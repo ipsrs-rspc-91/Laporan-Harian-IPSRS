@@ -333,6 +333,9 @@
   }
 
   function clearDraft_(){
+    // Lock before touching the UI so reset-generated synthetic events cannot
+    // recreate the draft. Unlock only on the next trusted user interaction.
+    draftClearedAfterSuccess = true;
     // Batalkan debounce yang mungkin masih antre dari event focusout saat tombol Simpan ditekan.
     if(saveTimer) window.clearTimeout(saveTimer);
     saveTimer = null;
@@ -355,6 +358,9 @@
   }
 
   function onFieldEvent_(event){
+    // Ignore synthetic events emitted by reset/synchronization code. Only a real
+    // user edit may unlock autosave after a successful CREATE has cleared the draft.
+    if(!event.isTrusted) return;
     const target = event.target;
     if(!target || !root.contains(target)) return;
     if(!FIELD_IDS.includes(target.id)) return;
@@ -367,6 +373,8 @@
   }
 
   function onClick_(event){
+    // Programmatic clicks from UI reset code must not reactivate a cleared draft.
+    if(!event.isTrusted) return;
     const target = event.target && event.target.nodeType === 1 ? event.target : event.target?.parentElement;
     if(!target) return;
 
