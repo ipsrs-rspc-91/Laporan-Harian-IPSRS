@@ -20,6 +20,8 @@
 
   let saveTimer = null;
   let statusNode = null;
+  // Setelah CREATE berhasil, tahan penulisan ulang draft sampai petugas mulai mengisi form baru.
+  let draftClearedAfterSuccess = false;
 
   function getSession_(){
     try{
@@ -194,6 +196,7 @@
   }
 
   function saveNow_(){
+    if(draftClearedAfterSuccess) return false;
     const staffId = getStaffId_();
     const key = getKey_();
     if(!staffId || !key || isEditMode_()) return false;
@@ -329,11 +332,17 @@
   }
 
   function clearDraft_(){
+    // Batalkan debounce yang mungkin masih antre dari event focusout saat tombol Simpan ditekan.
+    if(saveTimer) window.clearTimeout(saveTimer);
+    saveTimer = null;
+    draftClearedAfterSuccess = true;
     const key = getKey_();
     if(key){
       try{ localStorage.removeItem(key);}catch(_e){}
     }
-    setStatus_('Laporan berhasil disimpan — draft dibersihkan','');
+    ensureStatusUi_();
+    if(statusNode) statusNode.hidden = false;
+    setStatus_('Laporan berhasil disimpan — draft lama sudah dibersihkan','');
   }
 
   function scheduleSave_(){
@@ -348,6 +357,11 @@
     const target = event.target;
     if(!target || !root.contains(target)) return;
     if(!FIELD_IDS.includes(target.id)) return;
+    // Input baru setelah laporan tersimpan mengaktifkan kembali Auto-Save.
+    draftClearedAfterSuccess = false;
+    ensureStatusUi_();
+    if(statusNode) statusNode.hidden = false;
+    setStatus_('Draft otomatis aktif — perubahan disimpan di perangkat ini','');
     scheduleSave_();
   }
 
@@ -366,6 +380,9 @@
 
     if(root.contains(target)){
       if(target.closest('#btnSaveInput,#btnDeleteReport')) return;
+      draftClearedAfterSuccess = false;
+      ensureStatusUi_();
+      if(statusNode) statusNode.hidden = false;
       scheduleSave_();
     }
   }
