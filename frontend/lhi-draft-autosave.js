@@ -231,6 +231,7 @@
   }
 
   function restoreNow_(){
+    if(draftClearedAfterSuccess) return false;
     const staffId = getStaffId_();
     const key = getKey_();
     if(!staffId || !key || isEditMode_()) return false;
