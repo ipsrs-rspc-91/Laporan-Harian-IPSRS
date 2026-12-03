@@ -582,8 +582,12 @@ test('LHI draft autosave persists locally and isolates each staff member', async
   await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.saveNow());
   await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
     .toBeNull();
-  const restoreBlockedAfterClear = await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.restoreNow());
+  const restoreBlockedAfterClear = await page.evaluate(() => window.__IPSRS_LHI_LHI_DRAFT_V1.restoreNow());
   expect(restoreBlockedAfterClear, 'A cleared draft must not be restored by the page activation observer').toBeFalsy();
+  // Blur after Save + OK must not reactivate autosave or recreate the previous draft.
+  await page.locator('#Ruang').evaluate(el => el.dispatchEvent(new Event('focusout', { bubbles: true })));
+  await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.saveNow());
+  await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key)).toBeNull();
   // Simulate a genuine user input event. This startup smoke page has no authenticated
   // session, so Playwright fill() is blocked by the login/permission overlay; dispatch
   // the same bubbling input event from the form control instead.
