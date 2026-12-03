@@ -193,6 +193,15 @@
     // CREATE: setelah penyimpanan berhasil, siapkan form baru dan kembali
     // ke bagian atas Form Input.
     startCreateReportForm(true);
+    // Pastikan draft tetap bersih setelah reset kedua pada tombol OK.
+    // Ini juga menahan observer halaman agar tidak memulihkan data laporan sebelumnya.
+    try{
+      if(window.__IPSRS_LHI_DRAFT_V1 && typeof window.__IPSRS_LHI_DRAFT_V1.clear === 'function'){
+        window.__IPSRS_LHI_DRAFT_V1.clear();
+      }
+    }catch(draftClearError){
+      console.warn('[LHI_DRAFT] Gagal memastikan draft bersih setelah konfirmasi OK:',draftClearError);
+    }
     goPage('input');
 
     const focusFormTop = function(){
