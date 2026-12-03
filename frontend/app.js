@@ -4318,6 +4318,16 @@
           invalidateLaporanViews();
           setMsg('msgInput', '');
           resetInputFieldsAfterCreate();
+          // Hapus draft lokal secara eksplisit setelah server mengonfirmasi CREATE berhasil.
+          // Jangan bergantung pada observer modal karena modal berada di fragment Laporan
+          // yang dimuat secara deferred dan bisa belum terpasang saat modul autosave init.
+          try {
+            if (window.__IPSRS_LHI_DRAFT_V1 && typeof window.__IPSRS_LHI_DRAFT_V1.clear === 'function') {
+              window.__IPSRS_LHI_DRAFT_V1.clear();
+            }
+          } catch (draftClearError) {
+            console.warn('[LHI_DRAFT] Gagal membersihkan draft setelah simpan:', draftClearError);
+          }
           openSaveSuccessModal('Laporan berhasil disimpan.');
         }
       } else {
