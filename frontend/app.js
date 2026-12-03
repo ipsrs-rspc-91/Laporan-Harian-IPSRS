@@ -204,6 +204,21 @@
     }
     goPage('input');
 
+    // Final reset AFTER navigation activates the input page. The page activation
+    // observer and mobile focus/blur sequence must never leave the previous report
+    // visible in the next CREATE form.
+    window.setTimeout(function(){
+      try{
+        startCreateReportForm(true);
+        resetInputFieldsAfterCreate();
+        if(window.__IPSRS_LHI_DRAFT_V1 && typeof window.__IPSRS_LHI_DRAFT_V1.clear === 'function'){
+          window.__IPSRS_LHI_DRAFT_V1.clear();
+        }
+      }catch(resetError){
+        console.error('[LHI_CREATE_RESET] Final reset after OK failed:',resetError);
+      }
+    },80);
+
     const focusFormTop = function(){
       const page = document.getElementById('page-input');
       if(!page) return false;
@@ -4348,8 +4363,12 @@
   }
 
   function resetInputFieldsAfterCreate(){
-    ['Tanggal','Pelapor','Pukul','NoLK','Ruang','MasalahKegiatan','Tindakan','SparePartUnit','Type','Jumlah','Keterangan'].forEach(id => {
-      const el = document.getElementById(id);
+    // Scope lookups to the visible Input page. Deferred pages can contain
+    // duplicate IDs; global lookup could clear a hidden copy instead.
+    const inputRoot = document.getElementById('page-input');
+    const field = id => inputRoot ? inputRoot.querySelector('#' + id) : document.getElementById(id);
+    ['Tanggal','Pelapor','Pukul','NoLK','Ruang','MasalahKegiatan','Tindakan','SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah','Keterangan'].forEach(id => {
+      const el = field(id);
       if(el) el.value = '';
     });
     resetSpmuState_();
