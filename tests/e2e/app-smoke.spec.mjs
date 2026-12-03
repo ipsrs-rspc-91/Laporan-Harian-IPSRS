@@ -588,13 +588,15 @@ test('LHI draft autosave persists locally and isolates each staff member', async
   await page.locator('#Ruang').evaluate(el => el.dispatchEvent(new Event('focusout', { bubbles: true })));
   await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.saveNow());
   await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key)).toBeNull();
-  // Simulate a genuine user input event. This startup smoke page has no authenticated
-  // session, so Playwright fill() is blocked by the login/permission overlay; dispatch
-  // the same bubbling input event from the form control instead.
+  // Synthetic events from reset/synchronization code must not unlock autosave
+  // or recreate the previous report draft after successful save.
   await page.locator('#Ruang').evaluate(el => {
-    el.value = 'Ruang laporan berikutnya';
+    el.value = 'Briefing lama';
     el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    el.dispatchEvent(new Event('click', { bubbles: true }));
   });
+  await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.saveNow());
   await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
-    .not.toBeNull();
+    .toBeNull();
 });
