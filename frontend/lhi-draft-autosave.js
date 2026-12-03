@@ -105,7 +105,14 @@
     const time = document.getElementById('Pukul');
     const dateLabel = document.getElementById('TanggalWaktuDate');
     const timeLabel = document.getElementById('TanggalWaktuTime');
-    if(dateLabel) dateLabel.textContent = date && date.value ? date.value : 'Pilih tanggal';
+    if(dateLabel){
+      let label = 'Pilih tanggal';
+      if(date && date.value){
+        const parsed = new Date(date.value+'T00:00:00');
+        label = Number.isNaN(parsed.getTime()) ? date.value : parsed.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+      }
+      dateLabel.textContent = label;
+    }
     if(timeLabel) timeLabel.textContent = time && time.value ? time.value : '--:--';
   }
 
@@ -170,6 +177,8 @@
         choice.removeAttribute('role');
         choice.removeAttribute('tabindex');
         choice.removeAttribute('aria-haspopup');
+        choice.onclick = null;
+        choice.onkeydown = null;
       }
     });
 
