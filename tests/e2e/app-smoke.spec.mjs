@@ -581,6 +581,8 @@ test('LHI draft autosave persists locally and isolates each staff member', async
   await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.saveNow());
   await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
     .toBeNull();
+  const restoreBlockedAfterClear = await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.restoreNow());
+  expect(restoreBlockedAfterClear, 'A cleared draft must not be restored by the page activation observer').toBeFalsy();
   // The next genuine field edit re-enables autosave for the next report.
   await page.locator('#Ruang').fill('Ruang laporan berikutnya');
   await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
