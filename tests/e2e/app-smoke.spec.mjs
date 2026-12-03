@@ -572,7 +572,17 @@ test('LHI draft autosave persists locally and isolates each staff member', async
   // Let change events raised during restoration finish before simulating the
   // successful-save modal; this mirrors the real app's post-save reset path.
   await page.waitForTimeout(25);
-  await page.locator('#saveSuccessModalBg').evaluate(el => el.classList.add('show'));
+  await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.clear());
   await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
     .toBeNull();
+  await expect(page.locator('#lhiDraftAutosaveNotice [data-draft-label]'))
+    .toHaveText('Laporan berhasil disimpan — draft lama sudah dibersihkan');
+  // A queued autosave after clear must not recreate the old draft.
+  await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.saveNow());
+  await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
+    .toBeNull();
+  // The next genuine field edit re-enables autosave for the next report.
+  await page.locator('#Ruang').fill('Ruang laporan berikutnya');
+  await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
+    .not.toBeNull();
 });
