@@ -404,7 +404,6 @@
 
     document.addEventListener('input',onFieldEvent_,true);
     document.addEventListener('change',onFieldEvent_,true);
-    document.addEventListener('focusout',onFieldEvent_,true);
     document.addEventListener('click',onClick_,true);
     document.addEventListener('visibilitychange',onPageVisibility_);
     window.addEventListener('pagehide',saveNow_);
