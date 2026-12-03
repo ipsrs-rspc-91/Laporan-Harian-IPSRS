@@ -510,7 +510,7 @@ test('server notice keeps ESTAFET inline and paragraph text justified', async ()
 test('LHI draft autosave persists locally and isolates each staff member', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
-  await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1, { timeout: 10000 });
+  await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1);
 
   const result = await page.evaluate(() => {
     const api = window.__IPSRS_LHI_DRAFT_V1;
@@ -550,7 +550,6 @@ test('LHI draft autosave persists locally and isolates each staff member', async
     };
 
     const successModal = document.getElementById('saveSuccessModalBg');
-    if (successModal) successModal.classList.add('show');
 
     return {
       key, saved, storedStaffId: stored && stored.staffId,
@@ -570,6 +569,10 @@ test('LHI draft autosave persists locally and isolates each staff member', async
     tindakan: 'Pengecekan panel dan motor'
   });
   expect(result.successModalAvailable).toBeTruthy();
+  // Let change events raised during restoration finish before simulating the
+  // successful-save modal; this mirrors the real app's post-save reset path.
+  await page.waitForTimeout(25);
+  await page.locator('#saveSuccessModalBg').evaluate(el => el.classList.add('show'));
   await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
     .toBeNull();
 });
