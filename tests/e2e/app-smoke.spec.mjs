@@ -550,8 +550,9 @@ test('LHI successful CREATE confirmation clears the real input form after OK', a
   expect(setup.stored, 'A report draft exists before successful-save confirmation').toBeTruthy();
   expect(setup.closeHandler, 'The real OK handler must be globally callable').toBe('function');
 
-  await page.evaluate(() => window.closeSaveSuccessModal());
-  await page.waitForTimeout(350);
+  // Gunakan klik browser sungguhan pada tombol OK, bukan memanggil handler dari evaluate.
+  await page.locator('#saveSuccessModalBg button').filter({ hasText: 'OK' }).click();
+  await page.waitForTimeout(1200);
 
   const after = await page.evaluate(key => {
     const ids = ['Pelapor','NoLK','Ruang','MasalahKegiatan','Tindakan','SparePartUnit','Type','Jumlah','Keterangan','Kategori','AreaKerja','Item','Status'];
