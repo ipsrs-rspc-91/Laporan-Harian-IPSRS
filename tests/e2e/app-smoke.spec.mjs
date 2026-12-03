@@ -74,7 +74,7 @@ test('IPSRS critical frontend assets are reachable', async ({ request }) => {
         'app.js','config.js','laporan-fast-v2.js','login-fast.js',
         'dashboard-loading-v2.js','access-policy-ui.js','static-data.js',
         'required-fields-ui.js','access-control.js','access-visibility-fix.js',
-        'laporan-loading-state.js','js/kategori-modal.js'
+        'laporan-loading-state.js','lhi-draft-autosave.js','js/kategori-modal.js'
       ].includes(clean);
     });
   expect(scriptAssets.length, 'Critical frontend asset references found in index.html').toBeGreaterThan(0);
@@ -504,4 +504,72 @@ test('server notice keeps ESTAFET inline and paragraph text justified', async ()
   // ESTAFET remains inline within the first paragraph and its punctuation.
   expect(appSource).toContain('secara <strong style="color:#c00000;font-weight:900">ESTAFET</strong>.');
   expect(appSource).toContain('text-align:justify;text-align-last:left;');
+});
+
+
+test('LHI draft autosave persists locally and isolates each staff member', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
+  await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1, { timeout: 10000 });
+
+  const result = await page.evaluate(() => {
+    const api = window.__IPSRS_LHI_DRAFT_V1;
+    const sessionKey = 'ipsrs_session_v1';
+    sessionStorage.setItem(sessionKey, JSON.stringify({
+      staff_id: 'TEST-DRAFT-STAFF-A', nama: 'Petugas Uji A'
+    }));
+
+    const key = api.getStorageKey();
+    const ruang = document.getElementById('Ruang');
+    const masalah = document.getElementById('MasalahKegiatan');
+    const tindakan = document.getElementById('Tindakan');
+    ruang.value = 'Ruang Uji Draft';
+    masalah.value = 'Pemeriksaan pompa transfer';
+    tindakan.value = 'Pengecekan panel dan motor';
+    const saved = api.saveNow();
+    const stored = JSON.parse(localStorage.getItem(key) || 'null');
+
+    ruang.value = '';
+    masalah.value = '';
+    tindakan.value = '';
+    sessionStorage.setItem(sessionKey, JSON.stringify({
+      staff_id: 'TEST-DRAFT-STAFF-B', nama: 'Petugas Uji B'
+    }));
+    const otherStaffRestore = api.restoreNow();
+    const otherStaffFieldsStayedEmpty =
+      ruang.value === '' && masalah.value === '' && tindakan.value === '';
+
+    sessionStorage.setItem(sessionKey, JSON.stringify({
+      staff_id: 'TEST-DRAFT-STAFF-A', nama: 'Petugas Uji A'
+    }));
+    const restored = api.restoreNow();
+    const restoredValues = {
+      ruang: ruang.value,
+      masalah: masalah.value,
+      tindakan: tindakan.value
+    };
+
+    const successModal = document.getElementById('saveSuccessModalBg');
+    if (successModal) successModal.classList.add('show');
+
+    return {
+      key, saved, storedStaffId: stored && stored.staffId,
+      otherStaffRestore, otherStaffFieldsStayedEmpty,
+      restored, restoredValues, successModalAvailable: !!successModal
+    };
+  });
+
+  expect(result.saved, 'Draft must be saved to localStorage').toBeTruthy();
+  expect(result.storedStaffId).toBe('TEST-DRAFT-STAFF-A');
+  expect(result.otherStaffRestore, 'A different staff member must not restore another staff draft').toBeFalsy();
+  expect(result.otherStaffFieldsStayedEmpty).toBeTruthy();
+  expect(result.restored).toBeTruthy();
+  expect(result.restoredValues).toEqual({
+    ruang: 'Ruang Uji Draft',
+    masalah: 'Pemeriksaan pompa transfer',
+    tindakan: 'Pengecekan panel dan motor'
+  });
+  expect(result.successModalAvailable).toBeTruthy();
+  await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
+    .toBeNull();
 });
