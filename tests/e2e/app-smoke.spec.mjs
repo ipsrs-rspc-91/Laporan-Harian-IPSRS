@@ -508,6 +508,67 @@ test('server notice keeps ESTAFET inline and paragraph text justified', async ()
 });
 
 
+test('LHI successful CREATE confirmation clears the real input form after OK', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
+  await expect(page.locator('#page-laporan')).toBeAttached({ timeout: 10000 });
+  await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1);
+  await exposeAppShellForIsolatedUiTest(page);
+
+  const setup = await page.evaluate(() => {
+    sessionStorage.setItem('ipsrs_session_v1', JSON.stringify({
+      staff_id: 'TEST-SAVE-RESET-STAFF', nama: 'Petugas Uji Simpan'
+    }));
+    const values = {
+      Tanggal: '2026-12-03',
+      Pukul: '08:00',
+      Pelapor: 'Petugas Uji',
+      NoLK: 'LK-RESET-01',
+      Ruang: 'Briefing',
+      MasalahKegiatan: 'Briefing',
+      Tindakan: 'Briefing',
+      SparePartUnitKind: 'UNIT',
+      SparePartUnitStatus: 'BARU',
+      SparePartUnit: 'Pompa uji',
+      Type: 'T-01',
+      Jumlah: '1',
+      Keterangan: 'Uji reset'
+    };
+    for(const [id,value] of Object.entries(values)){
+      const el=document.getElementById(id);
+      if(el) el.value=value;
+    }
+    const api=window.__IPSRS_LHI_DRAFT_V1;
+    const key=api.getStorageKey();
+    api.saveNow();
+    const stored=localStorage.getItem(key);
+    const modal=document.getElementById('saveSuccessModalBg');
+    if(modal) modal.classList.add('show');
+    return {key,stored:!!stored,closeHandler:typeof window.closeSaveSuccessModal};
+  });
+  expect(setup.stored, 'A report draft exists before successful-save confirmation').toBeTruthy();
+  expect(setup.closeHandler, 'The real OK handler must be globally callable').toBe('function');
+
+  await page.evaluate(() => window.closeSaveSuccessModal());
+  await page.waitForTimeout(350);
+
+  const after = await page.evaluate(key => {
+    const ids = ['Pelapor','NoLK','Ruang','MasalahKegiatan','Tindakan','SparePartUnit','Type','Jumlah','Keterangan','Kategori','AreaKerja','Item','Status'];
+    const values = Object.fromEntries(ids.map(id => [id, document.getElementById(id)?.value ?? null]));
+    return {
+      values,
+      draft: localStorage.getItem(key),
+      label: document.querySelector('#lhiDraftAutosaveNotice [data-draft-label]')?.textContent || ''
+    };
+  }, setup.key);
+  for(const [id,value] of Object.entries(after.values)){
+    expect(value, id + ' must be empty after CREATE confirmation').toBe('');
+  }
+  expect(after.draft, 'The previous local draft must be deleted after OK').toBeNull();
+  expect(after.label).toContain('Laporan berhasil disimpan');
+});
+
 test('LHI draft autosave persists locally and isolates each staff member', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
