@@ -46,7 +46,8 @@ baselines:
 
   - id: "BASE-2026-12-05-LHI-FORM-BLOK-CHECKPOINT"
     commit: "b24e4d58e092e93c28e58d6af78db56b1832d723"
-    purpose: "Recovery checkpoint before implementing README Form Blok revision 2026-12-05 (day-8 individual block, day-11 global block). Includes emergency relock-bug hotfix and DB backup tables lhi_*_backup_20261205. Rollback steps: backups/2026-12-05/ROLLBACK-CHECKPOINT.md"
+    purpose: "Recovery checkpoint before implementing README Form Blok revision 2026-12-05 (day-8 individual block, day-11 global block). Includes emergency relock-bug hotfix (backups/2026-12-05/hotfix-relock-guard-20261205.sql) and DB backup tables lhi_*_backup_20261205. Rollback steps: backups/2026-12-05/ROLLBACK-CHECKPOINT.md"
+    authorized_by: "KA IPSRS (Herry Hidayat) — UNLOCK CONTROL_BOOK 2026-12-06 03:56 WIB"
     previous_commit: "3a485edfae3169b3637737e435e2b4a34cf58b6d"
     status: "RECOVERY_CHECKPOINT"
 

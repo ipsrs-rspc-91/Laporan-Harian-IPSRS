@@ -147,11 +147,12 @@ Sistem mencatat, tanpa menghapus atau menimpa riwayat:
 16. Sabtu, Minggu, dan hari libur tetap dihitung.
 17. Setiap blokir individual, blokir ulang, dan pemicu blokir global menambah satu baris di riwayat petugas terblokir; pembukaan blokir melengkapi baris yang sama tanpa menghapus data; KA IPSRS dapat melihat jumlah blokir per petugas dan rekap per bulan.
 
-## 12. Status implementasi (per 05-12-2026)
-Dokumen ini adalah acuan. Implementasi produksi per tanggal ini **belum** sepenuhnya mengikuti revisi ini. Ringkasan:
-- Sudah berjalan: kode Reset ter-hash di server dengan batas percobaan; pembukaan blokir global + individual atomik; kelonggaran 120 jam idempoten; pengecualian NONAKTIF; LHI terhapus tidak dihitung; Form Blok fail-closed.
-- Perbaikan darurat 05-12-2026: kelonggaran yang berhasil tidak lagi me-reset tanggal acuan (bug kunci ulang otomatis sejak 9 Nov) — trigger `trg_lhi_guard_discipline_reset_at`.
-- Belum sesuai dan sedang dikerjakan: definisi hari ke-N (Bagian 2.2), peringatan hari ke-4/5/6/7/9/10 dengan seluruh nama, blokir hak akses terpisah dari status kepegawaian, buka blokir oleh KA dengan batas 24 jam, blokir global hari ke-11, penegakan blokir global di server, sesi terbatas pemulihan, snapshot hanya petugas lalai, KA ikut dipantau, reset hitungan saat aktivasi kembali, riwayat kewajiban append-only, riwayat petugas yang pernah terblokir (Bagian 10.1), dan penyelarasan kode GitHub dengan yang ter-deploy.
+## 12. Status implementasi (per 06-12-2026)
+- **Database — SUDAH BERJALAN** (migrasi `20261205211416_lhi_form_blok_rules_20261206`, diterapkan 06-12-2026 04:14 WIB): definisi hari ke-N (Bagian 2.2), peringatan hari ke-4/5/6/7/9/10 dengan seluruh nama ke seluruh petugas aktif, blokir hak akses individual hari ke-8 terpisah dari status kepegawaian, buka blokir oleh KA dengan batas 24 jam + blokir ulang otomatis (`lhi_admin_unblock`), blokir global hari ke-11, snapshot hanya petugas hari ke-8 ke atas, KA IPSRS ikut dipantau, reset hitungan saat aktivasi kembali, riwayat kewajiban append-only (`lhi_obligation_events`), riwayat petugas terblokir (`lhi_block_history`, termasuk migrasi data Okt–Des 2026; pemicu global 9/14/19 Nov ditandai TIDAK_SAH_BUG).
+- **Perbaikan darurat 05-12-2026:** kelonggaran yang berhasil tidak lagi me-reset tanggal acuan (`trg_lhi_guard_discipline_reset_at`, lihat `backups/2026-12-05/hotfix-relock-guard-20261205.sql`).
+- **Server `ipsrs-api` — KODE SIAP, MENUNGGU DEPLOY:** penegakan blokir hak akses dan Mode Blok global di server, penghapusan blokir lama berbasis tanggal kejadian, API buka blokir 24 jam, data hari ke-N untuk monitoring. Deploy otomatis membutuhkan secret `SUPABASE_ACCESS_TOKEN` di GitHub.
+- **Tampilan (frontend) — menyusul setelah `ipsrs-api` ter-deploy:** tombol "Buka blokir 24 jam" untuk KA IPSRS dan tampilan hari ke-N pada monitoring.
+- **Belum dikerjakan:** sesi terbatas pemulihan KA (Bagian 7.6), tampilan riwayat petugas terblokir di menu Hak Akses (Bagian 10.1), penyelarasan source edge function `lhi-block-status`/`lhi-recovery-*`/`lhi-reset-verify` ke repo.
 
 ## 13. Tata kelola implementasi
 1. Audit script dan skema database produksi yang benar-benar berjalan.
