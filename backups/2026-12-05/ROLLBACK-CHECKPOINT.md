@@ -1,7 +1,7 @@
 # Checkpoint Rollback — 2026-12-05
 
 **ID baseline:** `BASE-2026-12-05-LHI-FORM-BLOK-CHECKPOINT` (status `RECOVERY_CHECKPOINT`)
-**Tag Git:** `checkpoint-2026-12-05-form-blok`
+**Commit checkpoint:** commit yang menambahkan file ini (`backup: checkpoint rollback 2026-12-05 ...`).
 **Tujuan:** titik pemulihan sebelum implementasi revisi README Form Blok Aplikasi (blokir individu hari ke-8, global hari ke-11).
 
 ## 1. Titik commit
