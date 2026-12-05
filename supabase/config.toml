@@ -1,4 +1,4 @@
-# Konfigurasi Supabase CLI untuk deploy otomatis (Deploy IPSRS Production).
+# Konfigurasi Supabase CLI untuk deploy otomatis (Deploy IPSRS Production, CLI 3.5.0).
 project_id = "tcrmlhfsroyhaxdfwyll"
 
 [functions.ipsrs-api]
