@@ -1,8 +1,8 @@
-[project_id]
 project_id = "tcrmlhfsroyhaxdfwyll"
 
 [functions.ipsrs-api]
-verify_jwt = true
+# Sama dengan produksi (v114: verify_jwt=false). Autentikasi dilakukan di dalam fungsi (staff()).
+verify_jwt = false
 
 [functions.ipsrs-link-account]
 verify_jwt = true

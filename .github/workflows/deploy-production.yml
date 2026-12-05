@@ -138,7 +138,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "❌ Missing SUPABASE_ACCESS_TOKEN"; exit 1; }
-          supabase migration list --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions list --project-ref "$SUPABASE_PROJECT_REF"
 
       - name: Database migrations (applied via Supabase management connection)
         run: |
