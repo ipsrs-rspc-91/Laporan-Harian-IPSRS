@@ -1,4 +1,4 @@
-// BUILD-METADATA: 20261001-KATEGORI-SCROLL4 | rollback baseline 20261002-KATEGORI-SCROLL
+// BUILD-METADATA: 20261206-LHI-FORM-BLOK | rollback baseline 07c1b2e (README Form Blok revisi 05-12-2026)
 import { withSupabase } from "npm:@supabase/server@1.8.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2.116.0/cors";
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
@@ -226,7 +226,7 @@ if(a==="apiGetSystemInfo"){
  return{ok:true,data:{
    system_version:"20261001-KATEGORI-SCROLL4",
    frontend_build:"20261001-KATEGORI-SCROLL4",
-   api_version:"ipsrs-api v81",
+   api_version:"ipsrs-api LHI-FORM-BLOK-20261206",
    database_migration:"20260928092227",
    environment:"PRODUCTION",
    git_commit:"628ca81681620769821fe6491ba2aac32d53310d",
