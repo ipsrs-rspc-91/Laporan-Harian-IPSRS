@@ -1,212 +1,162 @@
 # README — FORM BLOK APLIKASI LHI
 
-**Status:** Dokumen konsep/acuan kebutuhan. Belum merupakan persetujuan untuk mengubah script, database, konfigurasi, atau melakukan deployment.
+**Status:** Spesifikasi resmi fitur Form Blok Aplikasi LHI. Revisi 05-12-2026 atas keputusan KA IPSRS.
+Perubahan script, database, konfigurasi, atau deployment tetap mengikuti `PROJECT_CONTROL.md` dan `SOP-UPDATE-DAN-DEPLOY.md`.
+Versi sebelumnya tersimpan di riwayat Git pada commit `3a485edfae3169b3637737e435e2b4a34cf58b6d`.
 
 ## 1. Tujuan
-Menerapkan pengingat bertahap atas keterlambatan pengisian Laporan Harian IPSRS (LHI), mendorong saling mengingatkan antarpetugas, dan menerapkan Mode Blok Aplikasi jika kewajiban LHI tidak dipenuhi.
+Menegakkan kewajiban pengisian Laporan Harian IPSRS (LHI) secara bertahap:
+1. memberi waktu dan peringatan kepada petugas yang lalai (hari ke-4 sampai ke-7);
+2. memberi efek jera kepada petugas yang lalai dengan memblokir hak aksesnya (hari ke-8);
+3. melibatkan seluruh tim untuk saling mengingatkan melalui notifikasi yang mencantumkan nama;
+4. memberlakukan Mode Blok Aplikasi global sebagai upaya terakhir (hari ke-11).
 
 ## 2. Aturan penghitungan
-- **Dasar kepatuhan adalah tanggal input LHI**, yaitu tanggal dan waktu ketika data LHI benar-benar berhasil disimpan ke sistem pada kolom **`created_at`**. Bukan tanggal kejadian pekerjaan atau tanggal kejadian yang dipilih pada formulir.
-- **Pemantauan kepatuhan ditentukan oleh status kepegawaian petugas (aktif/nonaktif), bukan status hak akses/login aplikasi.** Hanya petugas dengan status kepegawaian AKTIF yang masuk pemantauan. Petugas dengan status kepegawaian NONAKTIF tidak dihitung selama status kepegawaiannya nonaktif. Pemblokiran hak akses aplikasi karena tidak mengisi LHI tidak mengubah status kepegawaian petugas dan tidak mengeluarkannya dari pemantauan atau perhitungan pemicu blokir global hari ke-10.
-- Untuk petugas dengan status kepegawaian AKTIF yang **belum pernah memiliki satu pun LHI sah**, tanggal acuan awal penghitungan adalah **tanggal petugas mulai aktif/diaktifkan dalam master data atau sistem**. Hari aktivasi menjadi tanggal acuan awal, bukan dianggap sebagai tanggal input LHI. Hari tanpa input dihitung dengan aturan tanggal kalender penuh yang sama seperti petugas yang sudah pernah menginput LHI, dimulai setelah tanggal aktivasi. Setelah ada LHI sah, tanggal `created_at` WIB dari LHI sah terakhir menggantikan tanggal aktivasi sebagai acuan penghitungan.
-- **Setiap kali status kepegawaian petugas berubah dari NONAKTIF menjadi AKTIF kembali, titik awal penghitungan di-reset ke tanggal pengaktifan kembali tersebut**, termasuk bagi petugas yang sudah memiliki riwayat LHI sah sebelum masa NONAKTIF. LHI sah dan tanggal `created_at` sebelum periode NONAKTIF tidak digunakan sebagai titik awal untuk periode aktif yang baru. Hari pengaktifan kembali menjadi tanggal acuan, bukan hari tanpa input; penghitungan hari kalender tanpa input dimulai setelah tanggal tersebut. Setelah petugas menginput LHI sah pada periode aktif yang baru, tanggal `created_at` WIB LHI sah terakhir menjadi acuan berikutnya. **Khusus petugas yang hak akses individualnya sudah diblokir karena ketidakpatuhan LHI, kemudian status kepegawaiannya diubah menjadi NONAKTIF, lalu statusnya diaktifkan kembali menjadi AKTIF: blokir individual tersebut otomatis dibuka pada saat aktivasi kembali.** Ketentuan ini tidak berlaku jika status kepegawaian petugas tetap AKTIF selama blokir individual berlangsung. Jika Mode Blok Aplikasi global masih AKTIF, pembukaan blokir individual otomatis tersebut tidak membuka atau melewati blokir global; petugas tetap tidak dapat mengakses aplikasi normal sampai blokir global dipulihkan melalui prosedur KA IPSRS.
-- Semua waktu `created_at` wajib dikonversi ke zona waktu operasional **WIB (`Asia/Jakarta`)** sebelum menentukan tanggal input.
-- **Tanggal kejadian pekerjaan dan tanggal input LHI adalah dua informasi berbeda.** Tanggal kejadian hanya menjelaskan kapan pekerjaan berlangsung dan tidak digunakan untuk menghitung kepatuhan. Tanggal input menunjukkan kapan petugas benar-benar mengirim/menyimpan laporan dan menjadi dasar penghitungan aktivitas serta hari tanpa input.
-- Jika beberapa pekerjaan memiliki tanggal kejadian yang sama tetapi LHI-nya disimpan pada tanggal input yang berbeda, setiap tanggal penyimpanan tersebut tetap dihitung sebagai hari aktif input. Contohnya, tujuh pekerjaan dengan tanggal kejadian 22 Oktober yang diinput masing-masing pada 22, 23, 24, 25, 26, 27, dan 28 Oktober menunjukkan aktivitas input pada tujuh tanggal kalender.
-- Jika petugas menyimpan beberapa LHI pada tanggal kalender yang sama, tanggal tersebut dihitung **satu hari aktif input**, bukan sebanyak jumlah LHI yang disimpan. Jumlah laporan tidak menggandakan jumlah hari kepatuhan.
-- Penghitungan menggunakan **jumlah tanggal kalender penuh tanpa input setelah tanggal input terakhir**. Secara konsep: `hari_tidak_mengisi = max(0, tanggal_WIB_hari_ini - tanggal_WIB_input_terakhir - 1 hari)`. Hari tanggal input terakhir tidak dihitung sebagai hari tanpa input, dan tanggal berjalan yang belum selesai juga tidak dihitung.
-- Hari tanpa input bertambah pada pukul **00.00 WIB** setelah satu tanggal kalender tanpa input selesai terlewati. Penghitungan bukan berdasarkan pembulatan durasi jam atau kelipatan 24 jam dari jam input.
-- Contoh: input terakhir 22 Oktober 2026 pukul 08.37 WIB. Pada 1 November 2026, jumlah hari kalender penuh tanpa input adalah 9 hari (23–31 Oktober). Jika belum ada input sampai pergantian ke 2 November 2026 pukul 00.00 WIB, jumlahnya menjadi 10 hari (23 Oktober–1 November).
-- **Sabtu, Minggu, dan hari libur tetap dihitung** sebagai hari kalender.
-- Streak petugas terputus/reset setelah petugas menginput LHI baru yang sah. Penghitungan berikutnya dimulai dari tanggal input terbaru tersebut.
-- **LHI yang kemudian dibatalkan tidak dihitung sebagai aktivitas kepatuhan.** Tanggal `created_at` dari laporan yang dibatalkan diperlakukan seolah-olah tidak ada input LHI pada tanggal tersebut. Jika pada tanggal yang sama masih ada setidaknya satu LHI lain yang sah dan tidak dibatalkan, tanggal tersebut tetap dihitung sebagai satu hari aktif input; jika seluruh LHI pada tanggal itu dibatalkan, tanggal tersebut dihitung sebagai hari tanpa input.
-- Jika pembatalan menyebabkan tanggal input terakhir yang sah bergeser ke tanggal sebelumnya, penghitungan hari tanpa input dilanjutkan berdasarkan tanggal input sah terakhir yang tersisa. Dengan demikian, jika setelah pembatalan petugas mencapai hari ke-8 berturut-turut tanpa LHI sah, hak akses aplikasi petugas langsung diblokir sesuai ketentuan hari ke-8. Pembatalan tidak mengulang hitungan dari nol dan tidak memberi masa tenggang baru.
-- Perhitungan harus konsisten di backend/server untuk seluruh petugas, notifikasi, rekap kedisiplinan, pemblokiran hak akses individu, dan Mode Blok Aplikasi. Frontend hanya menampilkan angka hasil perhitungan server dan tidak menghitung ulang dengan aturan berbeda.
-- Notifikasi setiap tahap tidak boleh terkirim berulang kali untuk kejadian/tahap yang sama.
+
+### 2.1 Dasar hitung
+- Dasar kepatuhan adalah **tanggal input LHI**, yaitu waktu LHI berhasil disimpan ke sistem (kolom `created_at`), dikonversi ke **WIB (`Asia/Jakarta`)**. Tanggal kejadian pekerjaan yang dipilih di formulir **tidak** dipakai untuk menghitung kepatuhan.
+- Beberapa LHI yang disimpan pada tanggal input yang sama dihitung **satu hari aktif input**.
+- LHI yang dibatalkan/dihapus tidak dihitung. Jika seluruh LHI pada suatu tanggal input dibatalkan, tanggal itu menjadi hari tanpa input. Pembatalan tidak mengulang hitungan dari nol dan tidak memberi masa tenggang baru.
+- Sabtu, Minggu, dan hari libur tetap dihitung.
+
+### 2.2 Definisi "hari ke-N" (satu-satunya definisi yang berlaku)
+
+```
+hari_ke = tanggal_WIB_hari_ini − tanggal_WIB_acuan
+```
+
+- **Tanggal acuan** = tanggal input LHI sah terakhir. Untuk petugas yang belum pernah input LHI sah, tanggal acuan adalah tanggal mulai aktif. Untuk petugas yang diaktifkan kembali dari NONAKTIF, tanggal acuan adalah tanggal aktivasi kembali (riwayat LHI sebelum masa NONAKTIF tidak dipakai).
+- Hari ke-N berganti tepat pukul **00.00 WIB**; tindakan tahap baru dijalankan mulai **00.01 WIB** (penjadwal berjalan setiap 5 menit, sehingga paling lambat ±00.05 WIB).
+- Contoh: input LHI terakhir **28 November**.
+
+| Tanggal | Hari ke- | Hari kalender penuh tanpa input |
+|---|---|---|
+| 2 Desember | 4 | 3 (29 Nov–1 Des) |
+| 5 Desember | 7 | 6 (29 Nov–4 Des) |
+| 6 Desember 00.01 | 8 | 7 (29 Nov–5 Des) |
+| 9 Desember 00.01 | 11 | 10 (29 Nov–8 Des) |
+
+- Input LHI sah kapan pun mengubah tanggal acuan menjadi tanggal input tersebut, sehingga hitungan kembali ke hari ke-0.
+- Seluruh perhitungan dilakukan di **server (database)**. Frontend hanya menampilkan hasil server.
+
+### 2.3 Status kepegawaian dan status hak akses
+- Yang dipantau hanya petugas dengan **status kepegawaian AKTIF**, **termasuk KA IPSRS**. Petugas NONAKTIF tidak dihitung.
+- **Status hak akses** (NORMAL / DIBLOKIR) dicatat terpisah dari status kepegawaian. Pemblokiran karena LHI **tidak** mengubah status kepegawaian.
+- Cuti, sakit, izin, atau tidak masuk kerja tidak otomatis menghentikan hitungan.
 
 ## 3. Tahapan peringatan dan tindakan
 
-| Hari tanpa LHI | Tindakan |
-|---|---|
-| Hari 1–3 | Pemantauan, belum ada peringatan. |
-| Hari ke-4 (>3 hari) | Peringatan 1 kepada petugas yang lalai dan seluruh petugas. |
-| Hari ke-6 (>5 hari) | Peringatan 2 kepada petugas yang lalai dan seluruh petugas. |
-| Hari ke-7 | Peringatan 3 kepada petugas yang lalai dan seluruh petugas. Sampaikan bahwa jika besok belum mengisi, hak akses aplikasinya akan diblokir. Notifikasi kepada seluruh petugas wajib mencantumkan nama petugas yang lalai agar rekan kerja dapat mengingatkan orang yang bersangkutan secara langsung. |
-| Hari ke-8 | **Hak akses aplikasi petugas aktif yang belum mengisi LHI selama 7 hari berturut-turut diblokir.** Status kepegawaiannya tetap AKTIF; yang berubah hanya status hak akses aplikasinya. Petugas yang hak aksesnya diblokir menerima peringatan ketika mencoba login dan menekan tombol **Masuk**; setelah server memverifikasi status blokir akses, aplikasi menampilkan alasan pemblokiran. **Petugas aktif lain yang hak aksesnya tidak diblokir tetap dapat menggunakan aplikasi dan menerima notifikasi di dalam aplikasi**, yang menyebutkan nama petugas yang hak aksesnya diblokir. |
-| Hari ke-9 | Masa tunggu setelah hak akses individu diblokir. Mode Blok Aplikasi global belum diaktifkan pada hari ini. |
-| Hari ke-10 | **Jika minimal satu petugas berstatus kepegawaian AKTIF mencapai hari ke-10 tanpa LHI sah, Mode Blok Aplikasi global langsung diaktifkan untuk seluruh pengguna.** Tidak perlu menunggu petugas lain mencapai hari ke-10. Status blokir individual yang sudah terjadi pada hari ke-8 tetap tercatat dan baru dibuka bersamaan dengan blokir global ketika KA IPSRS berhasil melakukan Reset dan memulai kelonggaran 5 hari (120 jam). |
+| Hari ke- | Waktu | Tindakan | Penerima notifikasi |
+|---|---|---|---|
+| 1–3 | — | Pemantauan, belum ada peringatan | — |
+| 4 | 00.01 | **Peringatan 1** | Seluruh petugas aktif |
+| 5 | 00.01 | **Peringatan 2** | Seluruh petugas aktif |
+| 6 | 00.01 | **Peringatan 3** | Seluruh petugas aktif |
+| 7 | 00.01 | **Peringatan terakhir**: "jika hari ini belum input LHI, pukul 00.01 nanti malam hak akses aplikasi [nama] DIBLOKIR" | Seluruh petugas aktif |
+| **8** | **00.01** | **Blokir hak akses individual** petugas yang lalai (Bagian 5) | Seluruh petugas aktif (selain yang diblokir) |
+| 9 | 00.01 | Pengingat: "[nama] masih diblokir dan belum input LHI" | Seluruh petugas aktif |
+| 10 | 00.01 | **Peringatan keras**: "jika LHI [nama] belum diisi hari ini, pukul 00.01 nanti malam APLIKASI DIBLOKIR GLOBAL untuk seluruh pengguna" | Seluruh petugas aktif |
+| **11** | **00.01** | **Mode Blok Aplikasi global** (Bagian 6) jika minimal satu petugas mencapai hari ke-11 | Seluruh petugas aktif |
 
-Hari ke-4, ke-6, dan seterusnya berarti jumlah hari kalender berturut-turut tanpa LHI yang sah. **Pemicu blokir global hari ke-10 bersifat individual sebagai pemicu dan global sebagai dampak: cukup satu petugas berstatus kepegawaian AKTIF yang mencapai hari ke-10 tanpa LHI sah untuk mengaktifkan blokir aplikasi bagi seluruh pengguna. Pemblokiran hak akses individual pada hari ke-8 tidak menghentikan penghitungan petugas tersebut menuju hari ke-10.**
+Hari ke-4 sampai ke-7 adalah **masa waktu bagi petugas yang lalai untuk mengisi LHI**. Peringatan pada masa ini tidak menghalangi petugas login.
 
-## 4. Cakupan notifikasi
+## 4. Ketentuan notifikasi
+- Notifikasi dikirim kepada **seluruh petugas aktif**, termasuk petugas yang lalai, Kasie, dan KA IPSRS, agar tim dapat saling mengingatkan dan menjadi pengingat bersama.
+- Satu notifikasi per tahap per hari **mencantumkan seluruh nama** petugas pada tahap tersebut beserta jumlah harinya, contoh: *"Peringatan 2: Andi (hari ke-5), Budi (hari ke-5) belum input LHI. Mohon saling mengingatkan."*
+- Isi notifikasi bersifat fakta: nama, hari ke-, dan tindakan yang diharapkan. Tidak memuat kata yang merendahkan atau alasan pribadi.
+- Setiap tahap hanya dikirim satu kali per petugas per kejadian; daftar nama hanya berisi petugas yang benar-benar memenuhi kondisi tahap tersebut.
 
-Peringatan 1, 2, dan 3 dikirim kepada:
-1. Petugas yang belum mengisi LHI.
-2. Seluruh petugas lainnya.
+## 5. Blokir hak akses individual (hari ke-8)
+1. Pukul 00.01 WIB hari ke-8, hak akses aplikasi petugas yang lalai diubah menjadi **DIBLOKIR**. Status kepegawaian tetap AKTIF.
+2. Petugas yang diblokir **tidak dapat login sama sekali**. Saat menekan **Masuk**, setelah server memverifikasi status hak akses, aplikasi menampilkan alasan: tidak menginput LHI selama 7 hari kalender berturut-turut, dan arahan untuk menghubungi KA IPSRS.
+3. **Hanya KA IPSRS** yang dapat membuka blokir individual melalui menu **Hak Akses**.
+4. Setelah dibuka, petugas diberi **batas 24 jam** untuk menginput minimal 1 LHI sah.
+   - Jika LHI sah diinput dalam 24 jam: hak akses kembali NORMAL dan hitungan dimulai dari tanggal input tersebut.
+   - Jika tidak: hak akses **otomatis DIBLOKIR kembali** saat batas 24 jam berakhir.
+5. Pembukaan blokir tidak menghapus riwayat pelanggaran.
+6. Petugas yang tetap diblokir terus dihitung menuju hari ke-11.
+7. Pengecualian: jika petugas yang diblokir diubah menjadi NONAKTIF lalu diaktifkan kembali, blokir individual dibuka otomatis dan hitungan dimulai dari tanggal aktivasi kembali. Pembukaan ini tidak membuka Mode Blok global yang sedang aktif.
 
-**Ketentuan wajib untuk notifikasi kepada seluruh petugas:**
-- Notifikasi harus mencantumkan **nama petugas yang belum mengisi LHI**, bukan hanya menyebutkan bahwa terdapat petugas yang lalai.
-- Jika terdapat lebih dari satu petugas yang belum mengisi, cantumkan seluruh nama petugas yang memenuhi kondisi peringatan pada tahap tersebut.
-- Nama harus disertai tahap peringatan dan jumlah hari tanpa LHI agar rekan kerja mengetahui siapa yang perlu diingatkan dan dapat menghubungi orang tersebut secara langsung.
-- Pada Peringatan 3 (hari ke-7), pesan kepada seluruh petugas wajib menyebutkan bahwa hak akses aplikasi petugas yang namanya tercantum akan diblokir pada hari ke-8 apabila belum melengkapi LHI.
-- Pada hari ke-8 terdapat dua tampilan pemberitahuan yang berbeda: (a) petugas yang hak akses aplikasinya diblokir melihat peringatan saat mencoba login dan menekan tombol **Masuk**, setelah server memverifikasi status hak akses aplikasi; (b) petugas aktif lain yang hak aksesnya tidak diblokir menerima notifikasi di dalam aplikasi setelah berhasil login atau ketika sudah berada di aplikasi. Notifikasi untuk petugas aktif wajib mencantumkan nama petugas yang hak aksesnya diblokir dan informasi bahwa akses aplikasinya telah diblokir. Notifikasi ini bukan notifikasi yang dikirim kepada petugas yang hak akses aplikasinya sedang diblokir.
+## 6. Mode Blok Aplikasi global (hari ke-11)
+- Pukul 00.01 WIB hari ke-11, jika **minimal satu petugas berstatus kepegawaian AKTIF** mencapai hari ke-11 tanpa LHI sah, Mode Blok Aplikasi menjadi **AKTIF untuk seluruh pengguna**.
+- Tampilan awal aplikasi berubah menjadi **Form Blok Aplikasi**; form login normal disembunyikan untuk seluruh pengguna.
+- Form Blok Aplikasi menampilkan keterangan blokir global, nama petugas pemicu, dan tautan **Reset**.
+- Blokir global wajib ditegakkan juga di **server**: selama Mode Blok AKTIF, API menolak sesi semua pengguna kecuali sesi pemulihan KA IPSRS.
 
-Tujuannya agar rekan kerja/tim dapat mengingatkan petugas yang bersangkutan secara langsung. Notifikasi harus menyebut nama petugas, tahap peringatan, jumlah hari tanpa LHI, dan tindakan yang harus dilakukan. Notifikasi setiap tahap tidak boleh terkirim berulang kali untuk kejadian/tahap yang sama.
+## 7. Prosedur Reset
+1. KA IPSRS menekan **Reset** pada Form Blok Aplikasi dan memasukkan angka Reset.
+2. Angka Reset hanya disimpan sebagai hash di server (tidak tertanam di frontend) dan percobaan dibatasi. Angka salah tidak membuka apa pun.
+3. Angka benar hanya menampilkan **form login yang sama** dengan form login normal. Angka Reset tidak membuktikan identitas dan tidak memberikan sesi.
+4. Server memverifikasi username/password dan **role KA IPSRS**. Akun selain KA IPSRS ditolak meskipun mengetahui angka Reset.
+5. KA IPSRS yang hak aksesnya sendiri sedang diblokir individual tetap boleh masuk melalui jalur Reset khusus untuk pemulihan.
+6. Server memberikan **sesi terbatas pemulihan** yang hanya membuka menu Hak Akses untuk perintah **Buka Blokir dan Mulai Kelonggaran 5 hari (120 jam)**. Dashboard, laporan, rekap, dan menu lain tidak dapat diakses sampai pemulihan berhasil.
 
-## 5. Mode Blok Aplikasi global
+## 8. Kelonggaran 5 hari (120 jam)
+- Perintah pemulihan adalah **satu transaksi**: membuka Mode Blok global, membuka seluruh blokir hak akses individual akibat LHI, membuat snapshot, serta mencatat waktu mulai dan tenggat 120 jam. Jika satu langkah gagal, seluruh perubahan dibatalkan dan blokir tetap seperti semula.
+- Jika transaksi sudah berhasil tetapi respons hilang, percobaan ulang tidak membuka kelonggaran baru dan tidak menggeser tenggat.
+- **Snapshot** hanya berisi petugas yang lalai, yaitu petugas AKTIF yang berada pada hari ke-8 atau lebih saat pemulihan dijalankan, beserta waktu input LHI terakhir dan hari ke- saat itu. Snapshot dikunci sebagai catatan historis.
+- Selama kelonggaran semua petugas dapat login. Petugas dalam snapshot wajib menginput **minimal 1 LHI sah** sebelum tenggat. Satu laporan sudah cukup.
+- LHI sah yang kemudian dibatalkan tidak dihitung; jika tidak ada LHI sah pengganti, kewajiban kembali BELUM TERPENUHI.
+- Petugas snapshot yang berubah menjadi NONAKTIF sebelum tenggat dikecualikan (**DIKECUALIKAN — STATUS NONAKTIF**) dan tidak dapat memicu blokir global. Kewajiban lamanya tidak hidup kembali jika diaktifkan lagi.
+- Selama kelonggaran, petugas dalam snapshot yang belum memenuhi kewajiban tidak diblokir ulang secara individual.
+- Saat tenggat 120 jam berakhir:
+  - seluruh kewajiban yang masih berlaku terpenuhi → aplikasi **NORMAL**; hitungan setiap petugas berlanjut dari LHI sah terakhirnya, termasuk LHI selama kelonggaran. Keberhasilan **tidak boleh** me-reset tanggal acuan sehingga LHI selama kelonggaran terabaikan;
+  - masih ada kewajiban petugas AKTIF yang belum terpenuhi → Mode Blok global **AKTIF kembali** dan harus melalui Reset lagi.
 
-Pada hari ke-10:
-- Jika **minimal satu petugas dengan status kepegawaian AKTIF** mencapai hari ke-10 tanpa LHI sah, Mode Blok Aplikasi menjadi **AKTIF untuk seluruh pengguna**. Petugas tersebut tetap dihitung sebagai pemicu meskipun hak akses aplikasinya sudah diblokir pada hari ke-8. Sistem tidak menunggu seluruh petugas yang lalai mencapai hari ke-10.
-- Tampilan awal aplikasi secara otomatis berubah menjadi **Form Blok Aplikasi**.
-- Form login normal disembunyikan sepenuhnya dan tidak ditampilkan selama Mode Blok Aplikasi aktif.
-- Form Blok Aplikasi menggantikan tampilan form login untuk seluruh pengguna.
-- Form Blok Aplikasi menampilkan keterangan bahwa aplikasi sedang diblokir secara global dan menyediakan tautan **Reset**.
-- Semua petugas tidak dapat mengakses aplikasi melalui form login normal, termasuk petugas yang sudah memenuhi kewajiban LHI.
-- Hanya KA IPSRS yang dapat melanjutkan melalui prosedur Reset dan autentikasi akun KA IPSRS.
-
-Mode ini bersifat global, bukan hanya memblokir petugas yang terlambat mengisi.
-
-## 6. Prosedur Reset
-1. Saat Mode Blok Aplikasi aktif, seluruh pengguna melihat **Form Blok Aplikasi**, bukan form login normal.
-2. KA IPSRS menekan tautan **Reset** pada Form Blok Aplikasi.
-3. Sistem menampilkan modal untuk memasukkan angka reset.
-4. Angka reset sesuai konsep adalah **192645**.
-5. Jika angka salah, sistem tidak membuka form login dan akses tetap diblokir.
-6. Jika angka benar dan pengguna menekan **OK**, sistem menampilkan **form login yang sama dengan form login normal**. Sistem menggunakan kembali komponen/form login yang sudah ada; **tidak membuat form autentikasi atau form login baru**.
-7. Pada alur login setelah Reset, pengguna tetap wajib memasukkan username dan password melalui form login yang sama. Alur ini hanya mengizinkan akun dengan role **KA IPSRS** untuk berhasil masuk.
-8. **Validasi role KA IPSRS wajib dilakukan di server/backend** berdasarkan identitas dan role akun yang terautentikasi. Pembatasan di frontend saja tidak cukup dan tidak boleh menjadi dasar pemberian akses.
-9. Jika akun yang terautentikasi bukan KA IPSRS, server harus menolak akses dan aplikasi tetap dalam kondisi blokir. Petugas biasa tetap ditolak meskipun mengetahui angka Reset dan berhasil memasukkannya dengan benar.
-10. **Jika hak akses aplikasi KA IPSRS sendiri sedang diblokir individual karena tidak mengisi LHI, KA IPSRS tetap diperbolehkan melewati jalur autentikasi khusus Reset untuk masuk ke fungsi pemulihan.** Ketentuan ini bukan pembatalan atau penghapusan status pemblokiran hak akses individual KA IPSRS.
-11. Setelah kredensial dan role KA IPSRS diverifikasi oleh server melalui jalur Reset, server hanya boleh memberikan **sesi terbatas khusus pemulihan**. Sesi tersebut hanya dapat membuka menu/fungsi **Hak Akses** yang diperlukan untuk menjalankan perintah **Buka Blokir dan Mulai Kelonggaran 5 hari (120 jam)**.
-12. Selama sesi terbatas tersebut, KA IPSRS **tidak boleh** mengakses dashboard, laporan LHI, rekap, atau menu operasional lainnya. Akses operasional baru dipulihkan setelah perintah pemulihan terpadu berhasil dijalankan sesuai Bagian 7.
-13. Jika autentikasi gagal, role bukan KA IPSRS, atau server tidak dapat memastikan identitas dan role, akses pemulihan ditolak dan seluruh status blokir tetap berlaku.
-14. Angka Reset yang benar hanya mengizinkan form login yang sama ditampilkan untuk proses autentikasi KA IPSRS; angka tersebut **tidak** membuktikan identitas, tidak memberikan sesi login, tidak membuka aplikasi, dan tidak melewati pemeriksaan kredensial maupun role.
-
-**Ketentuan keamanan:** angka Reset tidak boleh menjadi jalan pintas untuk melewati autentikasi. Sebelum implementasi, mekanisme penyimpanan dan validasinya harus diaudit agar angka tidak tertanam terbuka di frontend. Keputusan menampilkan form login setelah Reset tidak mengubah kewajiban autentikasi username/password dan validasi role KA IPSRS di server.
-
-## 7. Kewenangan KA IPSRS dan kelonggaran 5 hari (120 jam)
-Setelah berhasil melewati prosedur Reset dan autentikasi role KA IPSRS, KA IPSRS masuk melalui sesi terbatas khusus pemulihan dan hanya dapat membuka menu **Hak Akses** yang diperlukan untuk menjalankan perintah **Buka Blokir dan Mulai Kelonggaran 5 hari (120 jam)**. Ketentuan ini tetap berlaku apabila hak akses aplikasi KA IPSRS sedang diblokir individual: jalur Reset mengizinkan KA masuk hanya untuk pemulihan, bukan untuk mengakses aplikasi secara normal. Perintah ini merupakan satu tindakan pemulihan terpadu: sistem membuka Mode Blok Aplikasi global **sekaligus memulihkan hak akses aplikasi seluruh petugas yang diblokir secara individual karena ketidakpatuhan LHI**. Pemulihan hak akses tidak mengubah status kepegawaian petugas. Kedua jenis blokir harus dibuka dalam satu proses yang sama; tidak boleh hanya blokir global yang dibuka sementara blokir individual masih menghalangi petugas masuk.
-
-Saat perintah tersebut berhasil dijalankan, sistem mencatat waktu mulai dan tenggat 5 hari (120 jam) serta membuat snapshot kewajiban LHI sebagaimana dijelaskan pada Bagian 8.
-
-**Jika perintah pemulihan gagal dijalankan:** tidak boleh ada perubahan sebagian. Mode Blok Aplikasi global tetap **AKTIF**, status blokir individual tetap seperti sebelum perintah dijalankan, dan kelonggaran 5 hari (120 jam) **belum dimulai**. Sistem harus menampilkan informasi bahwa pembukaan blokir gagal dan KA IPSRS dapat mencoba kembali. Seluruh perubahan pembukaan blokir, perubahan status insiden, pencatatan waktu mulai/tenggat, dan pembuatan snapshot harus berhasil sebagai satu transaksi; jika salah satu gagal, seluruh perubahan transaksi dibatalkan. Keberhasilan hanya boleh ditampilkan setelah server memastikan transaksi berhasil.
-
-Jika transaksi sebenarnya sudah berhasil tetapi respons kepada aplikasi terputus atau tidak diterima, percobaan ulang harus mengenali bahwa kelonggaran sudah berjalan. Percobaan ulang tersebut **tidak boleh membuka sesi kelonggaran baru atau menggeser waktu mulai dan tenggat 5 hari (120 jam)**. Waktu mulai dan tenggat hanya ditetapkan oleh keberhasilan transaksi pertama.
-
-Selama kelonggaran 5 hari (120 jam):
-- Semua petugas dapat login kembali, termasuk petugas yang hak akses aplikasinya sebelumnya diblokir secara individual pada hari ke-8.
-- **Hanya petugas yang lalai dan tercantum dalam snapshot** yang wajib melengkapi LHI untuk memenuhi syarat pembukaan blokir. Petugas lain yang tidak tercantum dalam snapshot tidak dibebani kewajiban tambahan untuk menggugurkan blokir.
-- Sistem memantau pemenuhan kewajiban setiap petugas dalam snapshot **hanya selama status kepegawaiannya AKTIF**. Jika status kepegawaian seorang petugas berubah menjadi NONAKTIF sebelum tenggat 5 hari (120 jam), sejak perubahan status tersebut petugas tidak lagi masuk pemantauan dan kewajiban LHI snapshot-nya tidak lagi menjadi syarat keberhasilan pemulihan blokir global.
-- Jika petugas dalam snapshot berubah menjadi NONAKTIF selama kelonggaran, catatan snapshot awal tetap dipertahankan untuk audit, tetapi status kewajiban aktifnya diubah menjadi **DIKECUALIKAN — STATUS NONAKTIF**. Petugas tersebut tidak boleh menyebabkan blokir global aktif kembali karena kewajiban snapshot yang sudah dikecualikan. Jika kemudian diaktifkan kembali, pemantauan kepatuhan baru dimulai dari tanggal aktivasi kembali sesuai Bagian 2; kewajiban snapshot dari periode kelonggaran sebelumnya tidak dihidupkan kembali.
-- Pembukaan blokir individual tidak menghapus riwayat pelanggaran maupun kewajiban LHI yang masih tertunggak.
-
-Ketika 5 hari (120 jam) berakhir:
-- Jika seluruh kewajiban petugas dalam snapshot yang **masih berstatus kepegawaian AKTIF dan masih wajib memenuhi kewajiban** telah dipenuhi, Mode Blok global tetap **NONAKTIF** dan aplikasi beroperasi normal. Ketentuan ini juga berlaku jika tidak ada lagi kewajiban snapshot yang masih berlaku karena seluruh petugas terkait telah berubah menjadi NONAKTIF dan dikecualikan.
-- Mode Blok Aplikasi global hanya boleh kembali **AKTIF** jika pada tenggat 5 hari (120 jam) masih ada setidaknya satu kewajiban yang belum dipenuhi oleh petugas snapshot yang **tetap berstatus kepegawaian AKTIF dan belum dikecualikan**. Petugas berstatus NONAKTIF dengan kewajiban **DIKECUALIKAN — STATUS NONAKTIF** tidak boleh menjadi pemicu pengaktifan kembali blokir global.
-- Jika blokir global aktif kembali, blokir individual tidak perlu diterapkan kembali satu per satu. Blokir global menjadi pengunci akses bagi seluruh petugas sampai KA IPSRS melakukan prosedur Reset dan pemulihan terpadu berikutnya.
-- **Jika seluruh kewajiban snapshot telah dipenuhi dan kelonggaran 5 hari (120 jam) berakhir dengan sukses, pemulihan dinyatakan selesai dan aplikasi kembali ke kondisi NORMAL secara permanen (sampai terjadi pelanggaran baru).** Seluruh status blokir akibat kejadian sebelumnya dinyatakan selesai; tidak ada sisa hitungan hari pelanggaran lama yang dibawa atau langsung memicu blokir kembali.
-- Setelah kembali normal, pemantauan kepatuhan berjalan seperti biasa untuk seluruh petugas. Bagi setiap petugas, hitungan hari tanpa input berikutnya didasarkan pada tanggal `created_at` dari LHI sah terakhir miliknya, termasuk LHI sah yang diinput selama masa kelonggaran. Hari kalender setelah tanggal input sah terakhir dihitung kembali dengan aturan yang sama pada Bagian 2. Jika kemudian petugas kembali tidak menginput selama tujuh hari kalender berturut-turut, tahapan peringatan dan pemblokiran baru berjalan lagi sesuai Bagian 3. Selama tidak ada pelanggaran baru, aplikasi tetap normal.
-
-KA IPSRS harus dapat melihat waktu mulai, tenggat 5 hari (120 jam), daftar petugas dan kewajiban dalam snapshot, serta status pemenuhan masing-masing.
-
-## 8. Definisi kewajiban petugas dan snapshot berdasarkan input LHI
-Syarat pemulihan global adalah **hanya petugas yang lalai dan tercantum dalam snapshot yang wajib melakukan input minimal satu LHI sah selama periode kelonggaran 5 hari (120 jam)**. Petugas lain yang tidak tercantum dalam snapshot tidak diwajibkan menginput LHI tambahan sebagai syarat untuk menggugurkan blokir global. Kewajiban ini dinilai berdasarkan aktivitas input LHI ke sistem, bukan berdasarkan tanggal kejadian pekerjaan, tanggal yang dipilih pada formulir, atau jumlah laporan untuk tanggal kejadian tertentu.
-
-Pada saat KA IPSRS menjalankan perintah **Buka Blokir dan Mulai Kelonggaran 5 hari (120 jam)**, sistem menyimpan snapshot tetap yang berisi:
-- Identitas **hanya petugas yang lalai/tidak memenuhi kewajiban LHI dan menjadi dasar kejadian blokir** berdasarkan perhitungan tanggal input LHI (`created_at`) dalam WIB. Petugas yang tidak lalai tidak dimasukkan ke dalam daftar kewajiban snapshot.
-- Waktu/tanggal input LHI terakhir yang sah milik masing-masing petugas pada saat snapshot dibuat.
-- Jumlah hari kalender tanpa input LHI yang telah tercapai pada saat snapshot dibuat.
-- Status pemenuhan kewajiban masing-masing petugas selama masa kelonggaran.
-
-**Snapshot tidak berisi daftar tanggal kejadian pekerjaan atau daftar laporan yang harus dilengkapi satu per satu.** Tanggal kejadian pada formulir tidak digunakan untuk menentukan kewajiban maupun keberhasilan pemenuhan.
-
-**Setiap petugas lalai yang tercantum dalam snapshot wajib menginput minimal 1 (satu) laporan LHI yang sah selama periode kelonggaran 5 hari (120 jam). Satu laporan yang berhasil disimpan sudah cukup untuk memenuhi kewajiban pemulihan petugas tersebut. Petugas yang tidak tercantum dalam snapshot tidak wajib menginput LHI tambahan untuk membuka blokir global.**
-
-**Jika LHI yang menjadi satu-satunya input sah petugas dalam snapshot selama masa kelonggaran kemudian dibatalkan sebelum tenggat 5 hari (120 jam), LHI tersebut tidak lagi dihitung sebagai pemenuhan kewajiban bagi petugas yang masih berstatus kepegawaian AKTIF dan belum dikecualikan.** Tanggal `created_at` LHI yang dibatalkan diperlakukan sebagai tanggal tanpa input apabila tidak ada LHI sah lain pada tanggal input tersebut. Jika setelah pembatalan tidak ada satu pun LHI sah yang tersimpan selama periode kelonggaran, status kewajiban petugas yang masih AKTIF dan belum dikecualikan kembali menjadi **BELUM TERPENUHI**. Jika sampai tenggat 5 hari (120 jam) kewajiban tersebut tetap belum dipenuhi dengan LHI sah lain, Mode Blok Aplikasi global **AKTIF KEMBALI untuk seluruh pengguna**. Apabila masih terdapat LHI sah lain yang memenuhi kewajiban selama periode kelonggaran, status kewajiban tetap terpenuhi. **Ketentuan pembatalan ini tidak mengaktifkan kembali kewajiban petugas yang telah berubah menjadi NONAKTIF dan berstatus DIKECUALIKAN — STATUS NONAKTIF; kewajibannya tetap dikecualikan dari evaluasi akhir dan tidak dapat menjadi pemicu blokir global, meskipun LHI yang pernah diinput kemudian dibatalkan.** Petugas tidak diwajibkan menginput sebanyak jumlah hari ia tidak aktif, sebanyak jumlah hari keterlambatan, atau sebanyak jumlah pekerjaan yang pernah dilakukan. Keberhasilan input dibuktikan oleh `created_at` yang tercatat selama periode kelonggaran. Tanggal kejadian pekerjaan pada laporan tidak memengaruhi penilaian ini.
-
-LHI untuk hari berjalan tidak menjadi kewajiban tambahan yang terpisah. Namun, setiap input LHI yang sah selama masa kelonggaran tetap dicatat sebagai aktivitas input sesuai tanggal `created_at` dalam WIB.
-
-Daftar identitas dan kondisi awal petugas dalam snapshot dikunci saat kelonggaran dimulai sebagai catatan historis. Pergantian tanggal selama 5 hari (120 jam) tidak menambah petugas atau kewajiban baru ke dalam snapshot. **Penguncian snapshot tidak berarti kewajiban tetap berlaku bagi petugas yang kemudian berstatus NONAKTIF.** Status kepegawaian harus diperiksa kembali selama masa kelonggaran. Jika petugas dalam snapshot berubah menjadi NONAKTIF sebelum tenggat, kewajibannya dikecualikan dari evaluasi akhir dengan status **DIKECUALIKAN — STATUS NONAKTIF**; catatan snapshot awal tidak dihapus. Jika petugas tersebut kembali AKTIF, penghitungan kepatuhan baru dimulai dari tanggal aktivasi kembali dan kewajiban snapshot lama tidak diaktifkan kembali. Pada akhir kelonggaran, blokir global hanya boleh aktif kembali jika masih ada kewajiban yang belum dipenuhi dari petugas snapshot yang tetap berstatus AKTIF dan masih wajib memenuhi kewajiban.
-
-## 9. Pengecualian dan kewenangan
-- **Petugas yang cuti, sakit, izin, atau tidak masuk kerja tidak memiliki status pengecualian khusus dalam penghitungan kepatuhan LHI.** Kondisi tersebut tidak otomatis menghentikan, menunda, atau mengatur ulang hitungan hari tanpa input.
-- Selama petugas belum mencapai tahapan pelanggaran dan hak akses aplikasi tidak sedang diblokir, status hak akses aplikasi tetap **NORMAL** dan petugas dapat menggunakan aplikasi seperti biasa. Tidak ada pemblokiran hanya karena petugas berstatus cuti, sakit, izin, atau tidak masuk kerja.
-- Jika setelah itu petugas tetap tidak memiliki input LHI yang sah selama tujuh hari kalender berturut-turut, tahapan peringatan dan pemblokiran berjalan sesuai Bagian 2 dan 3: peringatan ketiga pada hari ke-7, pemblokiran hak akses individual pada hari ke-8, masa tunggu pada hari ke-9, dan Mode Blok global pada hari ke-10.
-- Pemulihan hak akses aplikasi yang sudah diblokir tetap mengikuti prosedur pemulihan terpadu sebelumnya: Reset oleh KA IPSRS, autentikasi role KA IPSRS di server, lalu perintah **Buka Blokir dan Mulai Kelonggaran 5 hari (120 jam)**. Tidak ada jalur normalisasi khusus hanya karena alasan cuti, sakit, izin, atau tidak masuk kerja.
-- **Tidak ada pengecualian berdasarkan jabatan. Seluruh petugas aktif, termasuk KA IPSRS, wajib mengisi LHI dan mengikuti tahapan peringatan serta pemblokiran individual yang sama.** Jika petugas mana pun tidak memiliki LHI sah selama tujuh hari kalender berturut-turut, hak akses aplikasi petugas tersebut diblokir pada hari ke-8.
-- Jika petugas mana pun, termasuk KA IPSRS, tetap tidak memiliki LHI sah hingga hari ke-10, kondisi tersebut menjadi pemicu aktivasi Mode Blok Aplikasi global untuk seluruh pengguna. Saat blokir global aktif, hanya KA IPSRS yang berwenang menjalankan prosedur Reset dan pemulihan; kewenangan pemulihan ini **bukan pengecualian dari kewajiban LHI atau pemblokiran individual**.
-- Hanya KA IPSRS yang boleh membuka kelonggaran melalui menu Hak Akses.
-- **Ketentuan umum:** pembukaan blokir individual akibat ketidakpatuhan LHI dilakukan bersamaan dengan pembukaan blokir global oleh KA IPSRS melalui perintah pemulihan terpadu.
-- **Pengecualian reaktivasi kepegawaian yang terbatas:** pembukaan otomatis hanya berlaku jika hak akses individual petugas sudah diblokir karena ketidakpatuhan LHI ketika ia berstatus AKTIF, kemudian status kepegawaiannya diubah menjadi NONAKTIF, dan setelah itu diaktifkan kembali menjadi AKTIF. Blokir individual dibuka pada saat aktivasi kembali. Jika petugas tetap berstatus AKTIF selama blokir individual berlangsung dan tidak pernah melalui status NONAKTIF, blokir individual **tidak** dibuka otomatis dan tetap mengikuti prosedur pemulihan terpadu KA IPSRS. Dalam kedua kondisi, pembukaan blokir individual tidak membuka, menonaktifkan, atau melewati Mode Blok Aplikasi global yang masih AKTIF.
-- Tidak ada pembukaan blokir individual otomatis hanya karena pergantian hari atau tercapainya hari ke-10; selain pengecualian reaktivasi kepegawaian tersebut, pemulihan mengikuti prosedur KA IPSRS.
+## 9. Kewenangan
+- Tidak ada pengecualian berdasarkan jabatan: seluruh petugas aktif, termasuk KA IPSRS, wajib mengisi LHI dan mengikuti tahapan yang sama.
+- Hanya KA IPSRS yang dapat membuka blokir individual (Bagian 5) dan menjalankan pemulihan global (Bagian 7–8). Kewenangan ini bukan pengecualian dari kewajiban LHI.
 
 ## 10. Data dan audit
-Sistem perlu mencatat:
-- Identitas petugas, waktu input LHI terakhir yang sah (`created_at`), serta tanggal input hasil konversi WIB. Tanggal kejadian pekerjaan dicatat sebagai data laporan, tetapi tidak digunakan sebagai dasar hitung kepatuhan.
-- Status kepegawaian petugas (aktif/nonaktif) dan tanggal mulai aktif di master data/sistem sebagai tanggal acuan awal bagi petugas aktif yang belum pernah memiliki LHI sah.
-- Setiap perubahan status NONAKTIF menjadi AKTIF kembali, termasuk tanggal dan waktu pengaktifan kembali; tanggal ini menjadi titik awal penghitungan baru dan riwayat LHI sebelum periode NONAKTIF tidak dipakai sebagai acuan periode aktif yang baru.
-- Pembukaan otomatis blokir hak akses individual akibat ketidakpatuhan LHI **hanya jika urutannya adalah: hak akses individual diblokir saat petugas berstatus AKTIF, status kepegawaian kemudian menjadi NONAKTIF, lalu status diaktifkan kembali menjadi AKTIF**. Catat waktu, status sebelum/sesudah, alasan, dan sumber perubahan. Jika petugas tetap berstatus AKTIF selama blokir individual, pembukaan tetap mengikuti prosedur pemulihan terpadu KA IPSRS. Pembukaan otomatis setelah reaktivasi tidak boleh menonaktifkan atau melewati Mode Blok Aplikasi global yang masih aktif.
-- Status hak akses aplikasi secara terpisah (normal/diblokir), waktu dan alasan pemblokiran/pemulihan hak akses. Pemblokiran hak akses LHI tidak boleh dicatat sebagai perubahan status kepegawaian.
-- Status LHI (sah/aktif atau dibatalkan), waktu dan alasan pembatalan, serta dampak pembatalan terhadap tanggal aktivitas input dan penghitungan hari tanpa input. Laporan yang dibatalkan tetap tercatat dalam audit, tetapi tidak dihitung sebagai aktivitas kepatuhan.
-- Jumlah hari kalender berturut-turut tanpa LHI.
-- Tahap peringatan dan waktu pengiriman.
-- Perubahan status kepegawaian aktif/nonaktif, waktu, dan alasan. Catat terpisah perubahan status hak akses aplikasi (normal/diblokir/dipulihkan), waktu, dan alasannya.
-- Aktivasi Mode Blok global.
-- Identitas KA IPSRS yang melakukan reset/membuka kelonggaran.
-- Waktu mulai dan akhir kelonggaran 5 hari (120 jam).
-- Snapshot kepatuhan berdasarkan input LHI yang hanya memuat petugas lalai: identitas petugas, waktu input LHI terakhir (`created_at`), jumlah hari tanpa input saat snapshot dibuat, status pemenuhan LHI selama kelonggaran, serta perubahan status kewajiban menjadi **DIKECUALIKAN — STATUS NONAKTIF** apabila petugas berubah menjadi NONAKTIF sebelum tenggat. Catatan awal snapshot wajib dipertahankan untuk audit; status kepegawaian terkini menjadi dasar penentuan kewajiban yang dievaluasi pada akhir kelonggaran.
-- **Setiap perubahan status kewajiban LHI pada snapshot wajib dicatat sebagai riwayat audit peristiwa yang terpisah dan berurutan (append-only), bukan dengan menimpa catatan sebelumnya.** Setiap catatan wajib memuat status sebelum dan sesudah perubahan, tanggal dan waktu kejadian, jenis serta alasan pemicu perubahan, identitas pengguna/pelaksana atau proses sistem yang menjalankannya, dan ID referensi LHI atau perubahan status kepegawaian terkait jika tersedia. Peristiwa yang dicatat sekurang-kurangnya meliputi: input LHI sah yang mengubah **BELUM TERPENUHI** menjadi **TERPENUHI**; pembatalan LHI yang mengubah **TERPENUHI** menjadi **BELUM TERPENUHI** apabila tidak ada LHI sah pengganti; perubahan status kepegawaian menjadi NONAKTIF yang mengubah kewajiban menjadi **DIKECUALIKAN — STATUS NONAKTIF**; serta evaluasi akhir tenggat 5 hari (120 jam). Jika petugas yang telah dikecualikan kemudian diaktifkan kembali, kewajiban snapshot lama tetap **DIKECUALIKAN — STATUS NONAKTIF** dan tidak boleh berubah kembali menjadi **BELUM TERPENUHI** atau **TERPENUHI**; aktivasi kembali dicatat sebagai peristiwa tersendiri dan memulai pemantauan baru sesuai Bagian 2. Perubahan status kewajiban tanpa peristiwa pemicu yang sah harus ditolak oleh sistem. Riwayat peristiwa audit tidak boleh dihapus atau ditimpa.
-- Aktivasi ulang Mode Blok jika tenggat habis dan masih ada kewajiban yang belum dipenuhi.
-- Hasil setiap perintah pemulihan KA IPSRS, termasuk keberhasilan atau kegagalan, waktu percobaan, dan identitas pelaksana.
-- Jika perintah pemulihan gagal, catat kegagalan tanpa mengubah status blokir, snapshot, atau waktu kelonggaran yang sedang berlaku.
+Sistem mencatat, tanpa menghapus atau menimpa riwayat:
+- waktu input LHI sah terakhir (`created_at`) dan tanggal WIB-nya; status LHI sah/dibatalkan beserta waktu dan alasannya;
+- status kepegawaian dan tanggal mulai aktif/aktif kembali; status hak akses (NORMAL/DIBLOKIR) beserta waktu, alasan, dan pelaksana setiap perubahan;
+- setiap notifikasi tahap dan waktunya;
+- pembukaan blokir individual oleh KA IPSRS, batas 24 jam, dan pemblokiran ulang otomatis;
+- aktivasi Mode Blok global, petugas pemicu, Reset, identitas KA IPSRS, waktu mulai/tenggat kelonggaran, hasil setiap perintah pemulihan (berhasil/gagal);
+- snapshot dan **setiap perubahan status kewajiban** sebagai riwayat append-only: status sebelum/sesudah, waktu, pemicu, pelaksana, dan ID LHI terkait. Peristiwa minimal: BELUM TERPENUHI → TERPENUHI, TERPENUHI → BELUM TERPENUHI (pembatalan), → DIKECUALIKAN — STATUS NONAKTIF, dan evaluasi akhir tenggat.
 
-Riwayat audit tidak boleh dihapus atau ditimpa.
+### 10.1 Riwayat petugas yang pernah terblokir
+- Sistem menyimpan **daftar permanen petugas yang pernah terblokir**. Setiap kejadian blokir menjadi satu baris baru; baris lama tidak boleh dihapus atau ditimpa.
+- Isi setiap baris:
+  - nama dan ID petugas, seksi/bidang;
+  - jenis blokir: **INDIVIDUAL (hari ke-8)**, **BLOKIR ULANG (batas 24 jam habis)**, atau **PEMICU BLOKIR GLOBAL (hari ke-11)**;
+  - tanggal dan jam blokir, hari ke- saat diblokir, dan tanggal input LHI sah terakhir saat itu;
+  - tanggal dan jam dibuka, cara dibuka (oleh KA IPSRS / pemulihan global / aktivasi kembali), nama KA IPSRS yang membuka;
+  - apakah LHI diinput dalam batas 24 jam (YA/TIDAK) dan ID LHI-nya.
+- KA IPSRS dapat melihat daftar ini di menu **Hak Akses**, dengan ringkasan **jumlah blokir per petugas** dan **rekap per bulan**, sebagai bahan pembinaan dan dasar teguran/SP sesuai peraturan RS.
+- Riwayat ini hanya dapat dibaca oleh KA IPSRS; petugas lain tidak melihat riwayat pelanggaran rekan kerjanya (notifikasi tahap tetap berlaku sesuai Bagian 4).
+- Data blokir sebelum revisi ini (tercatat di `audit_log` sejak Oktober 2026) dimigrasikan ke daftar ini. Daftar nama pemicu blokir global tanggal 9, 14, dan 19 November 2026 diberi tanda **TIDAK SAH — akibat bug penghitungan**, karena memuat hampir seluruh petugas termasuk yang sudah patuh.
 
 ## 11. Skenario penerimaan minimum
-1. Empat hari kalender tanpa LHI: Peringatan 1 diterima petugas terkait dan seluruh tim; notifikasi seluruh tim mencantumkan nama petugas yang lalai.
-2. Enam hari tanpa LHI: Peringatan 2 diterima petugas terkait dan seluruh tim; notifikasi seluruh tim mencantumkan nama petugas yang lalai.
-3. Tujuh hari tanpa LHI: Peringatan 3 dan pemberitahuan bahwa hak akses aplikasi akan diblokir pada hari berikutnya diterima petugas terkait dan seluruh tim; notifikasi seluruh tim mencantumkan nama setiap petugas yang lalai agar dapat diingatkan langsung.
-4. Setelah tujuh hari kalender berturut-turut tanpa LHI sah, pada hari ke-8 hak akses aplikasi petugas aktif tersebut diblokir. Status kepegawaiannya tetap AKTIF dan ia tetap dihitung sebagai pemicu menuju blokir global hari ke-10. Saat mencoba login dan menekan tombol **Masuk**, aplikasi menampilkan alasan hak akses diblokir karena tidak mengisi LHI. Petugas aktif lain yang hak aksesnya tidak diblokir tetap dapat menggunakan aplikasi dan menerima notifikasi di dalam aplikasi yang mencantumkan nama petugas yang diblokir.
-5. Hari ke-9: masa tunggu setelah hak akses individu diblokir; Mode Blok global belum aktif.
-6. Hari ke-10: ketika minimal satu petugas berstatus kepegawaian AKTIF mencapai hari ke-10 tanpa LHI sah, Mode Blok Aplikasi global aktif untuk seluruh pengguna; tidak perlu menunggu petugas lain mencapai hari ke-10. Petugas tersebut tetap menjadi pemicu meskipun hak akses aplikasinya telah diblokir pada hari ke-8. Hak akses individual yang diblokir dipulihkan melalui perintah pemulihan terpadu oleh KA IPSRS.
-7. Saat Mode Blok aktif, tampilan awal aplikasi berubah menjadi Form Blok Aplikasi; form login normal tidak ditampilkan kepada seluruh pengguna.
-8. Form Blok Aplikasi menampilkan keterangan blokir global dan tautan Reset.
-9. Reset salah tidak membuka form autentikasi maupun akses aplikasi.
-10. Reset benar menampilkan kembali form login normal yang sama (tanpa membuat form autentikasi baru); pengguna tetap memasukkan username dan password, server memvalidasi role KA IPSRS, hanya akun KA IPSRS yang berhasil masuk, dan akun petugas biasa tetap ditolak meskipun mengetahui angka Reset.
-11. Jika hak akses aplikasi KA IPSRS sedang diblokir, KA tetap dapat melewati jalur autentikasi khusus Reset setelah kredensial dan role diverifikasi server, tetapi hanya memperoleh sesi terbatas untuk menu/fungsi Hak Akses pemulihan; dashboard, laporan, rekap, dan menu operasional lain tetap tidak dapat diakses.
-12. Setelah Reset dan autentikasi role KA IPSRS, KA menjalankan perintah pemulihan terpadu. Sistem membuka blokir global dan seluruh blokir individual akibat ketidakpatuhan LHI secara bersamaan, lalu mencatat waktu mulai serta tenggat kelonggaran 5 hari (120 jam).
-13. Petugas yang sebelumnya diblokir individual dapat login selama kelonggaran 5 hari (120 jam) dan melakukan input LHI yang sah; riwayat pelanggarannya tetap tersimpan.
-14. Hanya petugas lalai yang tercantum dalam snapshot wajib menginput minimal 1 (satu) laporan LHI yang sah selama kelonggaran 5 hari (120 jam). Satu laporan saja sudah cukup; petugas lain yang tidak tercantum dalam snapshot tidak wajib menginput LHI tambahan untuk menggugurkan blokir. Petugas yang lalai juga tidak diwajibkan mengganti seluruh hari tanpa input atau menginput sebanyak jumlah pekerjaan/tunggakannya.
-15. Pada saat tenggat 5 hari (120 jam) berakhir, seluruh petugas dalam snapshot yang masih berstatus kepegawaian AKTIF dan belum dikecualikan telah melakukan input minimal satu LHI sah: blokir global tetap nonaktif dan aplikasi kembali normal. Petugas snapshot yang berubah menjadi NONAKTIF dan berstatus DIKECUALIKAN — STATUS NONAKTIF tidak dihitung sebagai kewajiban yang harus dipenuhi.
-16. Saat tenggat 5 hari (120 jam) berakhir, Mode Blok Aplikasi global hanya aktif kembali untuk seluruh pengguna jika masih ada setidaknya satu petugas dalam snapshot yang berstatus kepegawaian AKTIF, masih memiliki kewajiban snapshot yang berlaku (belum dikecualikan), dan belum memenuhi kewajiban LHI sah; blokir individual tidak diterapkan ulang satu per satu. Petugas dalam snapshot yang berubah menjadi NONAKTIF dan berstatus kewajiban DIKECUALIKAN — STATUS NONAKTIF tidak dihitung dalam evaluasi dan tidak dapat memicu blokir global aktif kembali. Jika petugas tersebut kemudian diaktifkan kembali sebelum atau sesudah tenggat, kewajiban snapshot lama tetap tidak dihidupkan kembali; pemantauan kepatuhan baru dimulai dari tanggal aktivasi kembali sesuai Bagian 2.
-17. Petugas yang cuti, sakit, izin, atau tidak masuk kerja tetap berstatus normal selama belum mencapai tahapan pelanggaran dan hak akses aplikasi belum diblokir; kondisi tersebut tidak menghentikan hitungan hari tanpa input. Jika mencapai tujuh hari berturut-turut tanpa input, tahapan peringatan dan pemblokiran mengikuti ketentuan yang sama.
-18. Sabtu, Minggu, dan hari libur tetap dihitung.
-19. Setiap tahap peringatan hanya dikirim sekali per petugas per kejadian/tahap, dan notifikasi ke seluruh tim mencantumkan nama petugas yang benar-benar memenuhi kondisi tahap tersebut.
-20. Tujuh LHI dengan tanggal kejadian pekerjaan yang sama, tetapi disimpan pada tujuh tanggal input berbeda, dihitung sebagai aktivitas input pada tujuh hari tersebut. Beberapa LHI yang disimpan pada satu tanggal input yang sama hanya dihitung sebagai satu hari aktif input.
-21. LHI yang dibatalkan tidak dihitung sebagai aktivitas input pada tanggal `created_at`-nya. Jika seluruh LHI pada suatu tanggal dibatalkan, tanggal tersebut dihitung sebagai hari tanpa input; jika masih ada LHI sah lain pada tanggal yang sama, tanggal tersebut tetap menjadi satu hari aktif input.
-22. Jika pembatalan membuat jumlah hari tanpa input mencapai hari ke-8, hak akses aplikasi petugas diblokir sesuai tahapan hari ke-8 tanpa mengulang hitungan atau memberikan masa tenggang baru.
-23. Jika seluruh kewajiban snapshot milik petugas yang masih berstatus kepegawaian AKTIF dan belum dikecualikan telah dipenuhi dalam 5 hari (120 jam), setelah tenggat berakhir blokir global tetap nonaktif, seluruh hak akses aplikasi kembali normal, dan hitungan pelanggaran lama tidak dibawa ke periode berikutnya. Petugas snapshot yang berubah menjadi NONAKTIF dan berstatus DIKECUALIKAN — STATUS NONAKTIF tidak dihitung sebagai kewajiban yang harus dipenuhi; jika seluruh kewajiban yang masih berlaku telah dipenuhi, pemulihan dinyatakan berhasil meskipun petugas yang dikecualikan tidak menginput LHI.
-24. Setelah pemulihan berhasil, sistem memantau kembali seluruh petugas berdasarkan tanggal input LHI sah terakhir masing-masing. Jika kemudian ada petugas yang tidak menginput selama tujuh hari kalender berturut-turut, tahapan peringatan dan pemblokiran baru berjalan sesuai ketentuan yang sama; tanpa pelanggaran baru aplikasi tetap normal.
-25. Jika perintah **Buka Blokir dan Mulai Kelonggaran 5 hari (120 jam)** gagal pada salah satu tahap, tidak ada pembukaan blokir sebagian, Mode Blok global tetap aktif, status blokir individual tidak berubah, dan waktu kelonggaran tidak dimulai. KA IPSRS menerima informasi kegagalan dan dapat mencoba kembali.
-26. Jika perintah pemulihan sudah berhasil di server tetapi responsnya hilang, percobaan ulang tidak mengulang atau memperpanjang kelonggaran; sistem tetap menggunakan waktu mulai dan tenggat dari transaksi pertama yang berhasil.
-27. Jika petugas dalam snapshot yang masih berstatus kepegawaian AKTIF dan belum dikecualikan hanya memiliki satu LHI sah yang diinput selama kelonggaran 5 hari (120 jam), kemudian LHI tersebut dibatalkan sebelum tenggat dan tidak ada LHI sah lain sebagai pengganti, input tersebut tidak dihitung sebagai pemenuhan kewajiban; status kewajiban petugas kembali BELUM TERPENUHI. Jika sampai tenggat kewajiban tersebut tetap belum terpenuhi, Mode Blok Aplikasi global aktif kembali untuk seluruh pengguna. Jika masih ada LHI sah lain selama periode kelonggaran, kewajiban tetap terpenuhi. Ketentuan pembatalan ini tidak berlaku sebagai pemicu blokir global terhadap petugas yang telah berubah menjadi NONAKTIF dan berstatus DIKECUALIKAN — STATUS NONAKTIF; kewajibannya tetap dikecualikan dari evaluasi akhir meskipun LHI yang pernah diinput kemudian dibatalkan.
-28. Pemantauan kepatuhan hanya berlaku bagi petugas dengan status kepegawaian AKTIF, bukan berdasarkan status hak akses aplikasi. Petugas aktif yang belum pernah memiliki LHI sah menggunakan tanggal mulai aktif di master data/sistem sebagai tanggal acuan awal; setelah memiliki LHI sah, acuan berpindah ke tanggal `created_at` WIB LHI sah terakhir. Petugas dengan status kepegawaian NONAKTIF tidak ikut dihitung. Jika hak akses petugas aktif diblokir pada hari ke-8 karena tidak mengisi LHI, status kepegawaiannya tetap AKTIF dan ia tetap dihitung menuju pemicu blokir global hari ke-10.
-29. Petugas yang sebelumnya berstatus AKTIF dan memiliki riwayat LHI sah, kemudian berstatus NONAKTIF, tidak dihitung selama masa NONAKTIF. Ketika statusnya diaktifkan kembali menjadi AKTIF, penghitungan baru dimulai dari tanggal pengaktifan kembali; riwayat LHI sebelum masa NONAKTIF tidak membuat hitungan hari tanpa input langsung berlanjut.
-30. Petugas yang hak akses aplikasinya telah diblokir secara individual karena ketidakpatuhan LHI, kemudian status kepegawaiannya diubah menjadi NONAKTIF dan selanjutnya diaktifkan kembali menjadi AKTIF, memperoleh pembukaan otomatis atas blokir hak akses individual tersebut. Penghitungan kepatuhan dimulai ulang dari tanggal aktivasi kembali dan riwayat LHI sebelum masa NONAKTIF tidak digunakan sebagai titik awal. Jika Mode Blok Aplikasi global masih AKTIF, pembukaan blokir individual tidak melewati blokir global; akses normal tetap menunggu pemulihan global oleh KA IPSRS.
-31. Petugas yang hak akses individualnya diblokir karena ketidakpatuhan LHI dan status kepegawaiannya tetap AKTIF tidak memperoleh pembukaan otomatis. Blokir individualnya hanya dibuka melalui prosedur pemulihan terpadu KA IPSRS bersamaan dengan pembukaan blokir global.
-32. Petugas yang tercantum dalam snapshot kelonggaran 5 hari (120 jam) kemudian berubah status kepegawaiannya menjadi NONAKTIF sebelum tenggat, tidak lagi dipantau dan kewajiban LHI snapshot-nya dikecualikan dari evaluasi akhir. Catatan snapshot awal tetap disimpan untuk audit dengan status **DIKECUALIKAN — STATUS NONAKTIF**. Petugas tersebut tidak boleh menjadi penyebab blokir global aktif kembali. Jika diaktifkan kembali, penghitungan kepatuhan baru dimulai dari tanggal aktivasi kembali dan kewajiban snapshot lama tidak diaktifkan kembali.
+1. Input terakhir 28 Nov: 2 Des Peringatan 1, 3 Des Peringatan 2, 4 Des Peringatan 3, 5 Des peringatan terakhir; semua diterima seluruh petugas aktif dengan nama dan hari ke-.
+2. Tanggal 6 Des pukul 00.01–00.05: hak akses petugas tersebut DIBLOKIR; status kepegawaian tetap AKTIF; login ditolak dengan alasan yang jelas; petugas lain menerima notifikasi bernama.
+3. KA IPSRS membuka blokir; petugas input 1 LHI dalam 24 jam → hak akses NORMAL dan hari ke- kembali 0.
+4. KA IPSRS membuka blokir; petugas tidak input dalam 24 jam → otomatis DIBLOKIR kembali.
+5. 8 Des (hari ke-10): peringatan keras ke seluruh petugas aktif bahwa aplikasi akan diblokir global pukul 00.01 nanti malam.
+6. 9 Des pukul 00.01–00.05 (hari ke-11): Mode Blok global AKTIF; seluruh pengguna melihat Form Blok Aplikasi; API menolak sesi biasa.
+7. Reset salah tidak membuka apa pun; Reset benar hanya menampilkan form login yang sama; hanya akun KA IPSRS yang berhasil, dan hanya mendapat sesi terbatas pemulihan.
+8. Pemulihan membuka blokir global dan seluruh blokir individual sekaligus, membuat snapshot petugas hari ke-8 ke atas, dan memulai kelonggaran 120 jam; jika gagal tidak ada perubahan sebagian; percobaan ulang tidak menggeser tenggat.
+9. Semua petugas snapshot AKTIF input minimal 1 LHI sebelum tenggat → aplikasi NORMAL setelah tenggat dan **tidak terkunci ulang**.
+10. Masih ada petugas snapshot AKTIF yang belum input saat tenggat → Mode Blok global AKTIF kembali.
+11. Petugas snapshot berubah NONAKTIF sebelum tenggat → dikecualikan dan tidak memicu blokir global.
+12. Beberapa LHI pada tanggal input yang sama = satu hari aktif; tanggal kejadian tidak berpengaruh.
+13. LHI dibatalkan sehingga petugas langsung berada pada hari ke-8 → hak akses diblokir pada siklus penjadwal berikutnya tanpa masa tenggang baru.
+14. Petugas baru tanpa LHI dihitung dari tanggal mulai aktif; petugas yang diaktifkan kembali dari NONAKTIF dihitung dari tanggal aktivasi kembali.
+15. KA IPSRS yang lalai mengikuti tahapan yang sama.
+16. Sabtu, Minggu, dan hari libur tetap dihitung.
+17. Setiap blokir individual, blokir ulang, dan pemicu blokir global menambah satu baris di riwayat petugas terblokir; pembukaan blokir melengkapi baris yang sama tanpa menghapus data; KA IPSRS dapat melihat jumlah blokir per petugas dan rekap per bulan.
 
-## 12. Tata kelola implementasi
-Dokumen ini hanya acuan konsep. **Jangan mengubah script, database, konfigurasi, atau melakukan deployment sebelum audit dan persetujuan.**
+## 12. Status implementasi (per 05-12-2026)
+Dokumen ini adalah acuan. Implementasi produksi per tanggal ini **belum** sepenuhnya mengikuti revisi ini. Ringkasan:
+- Sudah berjalan: kode Reset ter-hash di server dengan batas percobaan; pembukaan blokir global + individual atomik; kelonggaran 120 jam idempoten; pengecualian NONAKTIF; LHI terhapus tidak dihitung; Form Blok fail-closed.
+- Perbaikan darurat 05-12-2026: kelonggaran yang berhasil tidak lagi me-reset tanggal acuan (bug kunci ulang otomatis sejak 9 Nov) — trigger `trg_lhi_guard_discipline_reset_at`.
+- Belum sesuai dan sedang dikerjakan: definisi hari ke-N (Bagian 2.2), peringatan hari ke-4/5/6/7/9/10 dengan seluruh nama, blokir hak akses terpisah dari status kepegawaian, buka blokir oleh KA dengan batas 24 jam, blokir global hari ke-11, penegakan blokir global di server, sesi terbatas pemulihan, snapshot hanya petugas lalai, KA ikut dipantau, reset hitungan saat aktivasi kembali, riwayat kewajiban append-only, riwayat petugas yang pernah terblokir (Bagian 10.1), dan penyelarasan kode GitHub dengan yang ter-deploy.
 
-Sebelum implementasi:
+## 13. Tata kelola implementasi
 1. Audit script dan skema database produksi yang benar-benar berjalan.
-2. Petakan alur login, status petugas, notifikasi, dan Hak Akses yang sudah ada.
-3. Pastikan fitur lama, termasuk mekanisme pembukaan blokir manual, tidak rusak.
-4. Buat backup dan checkpoint yang dapat dipulihkan.
-5. Siapkan perubahan terpisah dan uji di lingkungan nonproduksi.
-6. Minta persetujuan sebelum perubahan produksi.
-7. Uji seluruh skenario penerimaan dan verifikasi log sebelum menyatakan selesai.
-
----
-**Prinsip utama:** kepatuhan dihitung dari tanggal input LHI (`created_at`) dalam WIB, bukan tanggal kejadian pekerjaan; beberapa LHI dengan tanggal kejadian sama tetap dihitung menurut tanggal input masing-masing, sedangkan beberapa LHI pada tanggal input yang sama dihitung sebagai satu hari aktif; LHI yang dibatalkan tidak dihitung sebagai aktivitas kepatuhan dan tanggalnya menjadi hari tanpa input jika tidak ada LHI sah lain pada tanggal tersebut; peringatan bertahap pada hari ke-4, ke-6, dan ke-7 disampaikan kepada petugas yang lalai dan seluruh tim dengan mencantumkan nama petugas; pada hari ke-8 petugas yang hak akses aplikasinya diblokir menerima peringatan saat mencoba login dan menekan tombol Masuk, sedangkan petugas aktif lain yang hak aksesnya tidak diblokir menerima notifikasi di dalam aplikasi setelah berhasil login atau ketika sudah berada di aplikasi, dengan mencantumkan nama petugas yang hak akses aplikasinya diblokir; hari ke-9 merupakan masa tunggu; pada hari ke-10, cukup satu petugas berstatus kepegawaian AKTIF mencapai hari ke-10 tanpa LHI sah untuk mengaktifkan Mode Blok global bagi seluruh pengguna; setelah KA IPSRS berhasil melakukan Reset, satu perintah pemulihan terpadu membuka blokir global dan seluruh blokir individual akibat ketidakpatuhan LHI sekaligus serta memulai kelonggaran 5 hari (120 jam); jika perintah gagal, tidak ada perubahan sebagian, blokir tetap seperti semula dan kelonggaran tidak dimulai; jika transaksi berhasil tetapi respons hilang, percobaan ulang tidak boleh mengulang waktu kelonggaran; jika seluruh kewajiban snapshot dipenuhi aplikasi kembali normal dan pemantauan dimulai lagi berdasarkan tanggal input LHI sah terakhir masing-masing petugas tanpa membawa hitungan pelanggaran lama; jika kemudian terjadi pelanggaran baru, tahapan yang sama berlaku kembali; sedangkan jika masih ada kewajiban yang belum dipenuhi dari petugas snapshot yang tetap berstatus AKTIF dan masih wajib memenuhi kewajiban, blokir global aktif kembali untuk seluruh pengguna. Petugas dalam snapshot yang berubah menjadi NONAKTIF sebelum tenggat dikecualikan dari evaluasi kewajiban, tetapi catatan snapshot awal tetap disimpan untuk audit. Jika diaktifkan kembali, penghitungan kepatuhan baru dimulai dari tanggal pengaktifan kembali dan kewajiban snapshot lama tidak diaktifkan kembali. Setiap perubahan status kepegawaian dari NONAKTIF menjadi AKTIF kembali memulai penghitungan baru dari tanggal pengaktifan kembali, tanpa memakai riwayat LHI sebelum masa NONAKTIF sebagai titik awal.
+2. Buat backup/checkpoint yang dapat dipulihkan sebelum perubahan.
+3. Pastikan fitur lama (termasuk pembukaan blokir manual) tidak rusak.
+4. Ikuti SOP: commit → audit gate → regression → deploy → verifikasi → smoke test.
+5. Uji seluruh skenario Bagian 11 dan verifikasi log sebelum menyatakan selesai.
+6. Perbarui Bagian 12 setiap kali status implementasi berubah.
