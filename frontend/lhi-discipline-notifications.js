@@ -7,10 +7,6 @@
   function fmtMessage(msg){
     return String(msg==null?'':msg).split('\n').map(line=>/^\d+\.\s/.test(line)?'<span class="lhi-note-name">'+esc(line)+'</span>':esc(line)).join('\n');
   }
-  // Teks siap kirim WhatsApp: judul tebal (*...*), nama petugas bernomor satu per baris.
-  function waText(rows){
-    return '*🔔 Pemberitahuan Disiplin LHI — IPSRS*\n\n'+rows.map(x=>'*'+String(x.subject||'').trim()+'*\n'+String(x.message||'').split('\n').map(line=>/^\d+\.\s/.test(line)?'*'+line+'*':line).join('\n')).join('\n\n');
-  }
   // Gambar kartu peringatan (PNG) untuk dibagikan: tampilan sama dengan jendela notifikasi.
   function cardImage(rows){
     const W=1080, PAD=64, INNER=W-PAD*2-48;
@@ -50,18 +46,17 @@
     const bg=document.createElement('div');bg.id='lhiDisciplineNotice';
     bg.innerHTML='<div class="lhi-note-box" role="alertdialog" aria-modal="true"><h3>🔔 Pemberitahuan Disiplin LHI</h3>'+unread.map(x=>'<div class="lhi-note-item" data-id="'+Number(x.notification_id)+'"><div class="lhi-note-title">'+esc(x.subject)+'</div><div class="lhi-note-message">'+fmtMessage(x.message)+'</div></div>').join('')+'<div class="lhi-note-actions"><button type="button" id="lhiNoticeWa" class="lhi-btn-wa">Bagikan ke WA</button><button type="button" id="lhiNoticeClose">Saya Mengerti</button></div></div>';
     document.body.appendChild(bg);
-    const shareText=waText(unread);
     document.getElementById('lhiNoticeWa').onclick=async(ev)=>{
       const btn=ev.currentTarget; const label=btn.textContent; btn.disabled=true; btn.textContent='Menyiapkan...';
       try{
         const blob=await cardImage(unread);
         const file=new File([blob],'peringatan-lhi.png',{type:'image/png'});
         if(navigator.canShare&&navigator.canShare({files:[file]})){
-          try{ await navigator.share({files:[file],text:shareText}); }catch(e){ if(!(e&&e.name==='AbortError'))throw e; }
+          try{ await navigator.share({files:[file]}); }catch(e){ if(!(e&&e.name==='AbortError'))throw e; }
         }else{
-          // Perangkat tidak mendukung berbagi gambar: simpan gambar lalu buka WhatsApp dengan teks.
+          // Perangkat tidak mendukung berbagi gambar: simpan gambar kartu untuk dilampirkan manual di WhatsApp.
           const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='peringatan-lhi.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
-          window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener');
+          alert('Gambar kartu peringatan sudah disimpan. Lampirkan gambar tersebut di WhatsApp.');
         }
       }catch(e){ alert('Gagal membagikan: '+(e&&e.message?e.message:e)); }
       finally{ btn.disabled=false; btn.textContent=label; }
