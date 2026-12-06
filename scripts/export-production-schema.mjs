@@ -9,6 +9,7 @@
 //   schema/policies.sql              : seluruh RLS policy schema public
 //   schema/tables.sql                : kolom setiap tabel schema public (referensi)
 //   schema/cron.sql                  : jadwal pg_cron
+//   schema/privileges.sql            : hak anon/authenticated atas fungsi dan tabel
 //
 // Env: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF
 
@@ -76,5 +77,22 @@ await writeFile(path.join(out, 'schema', 'tables.sql'),
 const cron = await query(`select jobname, schedule, command, active from cron.job order by jobname`);
 await writeFile(path.join(out, 'schema', 'cron.sql'),
   header('Jadwal pg_cron') + cron.map((j) => `-- ${j.jobname} (active=${j.active})\nselect cron.schedule('${j.jobname}', '${j.schedule}', $cron$${j.command}$cron$);\n`).join('\n'));
+
+// Hak akses: siapa (anon, authenticated) yang dapat menjalankan fungsi dan membaca/mengubah tabel.
+// Dicatat agar celah hak akses terlihat dari GitHub tanpa membuka Supabase.
+const fnPriv = await query(`select p.proname, pg_get_function_identity_arguments(p.oid) args, p.prosecdef secdef,
+    has_function_privilege('anon', p.oid, 'EXECUTE') anon, has_function_privilege('authenticated', p.oid, 'EXECUTE') auth
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' order by 1, 2`);
+const tblPriv = await query(`select c.relname, c.relrowsecurity rls,
+    has_table_privilege('anon', c.oid, 'SELECT') anon_select, has_table_privilege('anon', c.oid, 'INSERT,UPDATE,DELETE') anon_write,
+    has_table_privilege('authenticated', c.oid, 'SELECT') auth_select, has_table_privilege('authenticated', c.oid, 'INSERT,UPDATE,DELETE') auth_write
+  from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','v') order by 1`);
+const yn = (v) => (v ? 'ya' : '-');
+await writeFile(path.join(out, 'schema', 'privileges.sql'),
+  header('Hak akses fungsi dan tabel schema public (anon dan authenticated)') +
+  '-- Fungsi: nama(argumen) | security definer | anon boleh jalankan | authenticated boleh jalankan\n' +
+  fnPriv.map((f) => `-- ${f.proname}(${f.args}) | definer ${yn(f.secdef)} | anon ${yn(f.anon)} | authenticated ${yn(f.auth)}`).join('\n') +
+  '\n\n-- Tabel: nama | RLS | anon baca | anon ubah | authenticated baca | authenticated ubah\n' +
+  tblPriv.map((t) => `-- ${t.relname} | RLS ${yn(t.rls)} | ${yn(t.anon_select)} | ${yn(t.anon_write)} | ${yn(t.auth_select)} | ${yn(t.auth_write)}`).join('\n') + '\n');
 
 console.log(`✅ Skema: ${fns.length} fungsi, ${trg.length} trigger, ${pol.length} policy, ${Object.keys(byTable).length} tabel, ${cron.length} cron.`);
