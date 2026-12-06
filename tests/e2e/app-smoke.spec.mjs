@@ -526,7 +526,8 @@ test('direct Area Kerja group selection is retained for Item Baru', async ({ pag
 
 
 test('server notice keeps ESTAFET inline and paragraph text justified', async () => {
-  const appSource = await readFile(new URL('../../frontend/app.js', import.meta.url), 'utf8');
+  // Layar Form Blok berada di modul lhi-disiplin sejak tahap modular 3a.
+  const appSource = await readFile(new URL('../../frontend/modules/lhi-disiplin/form-blok.js', import.meta.url), 'utf8');
 
   // Only the heading (direct child strong) may be rendered as a block.
   expect(appSource).toContain('#loginScreen .lhi-server-notice > strong{display:block;');
