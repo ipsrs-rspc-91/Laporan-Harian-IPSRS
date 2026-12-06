@@ -7,7 +7,7 @@
 |---|---|
 | **Repository** | `ipsrs-rspc-91/Laporan-Harian-IPSRS`, branch `main` |
 | **Pemilik / pemberi keputusan** | KA IPSRS |
-| **Versi dokumen** | 5.2 (06-12-2026) |
+| **Versi dokumen** | 5.3 (06-12-2026) |
 | **Tahap proyek** | Pengembangan. Tidak ada modul yang dikunci sampai aplikasi stabil 6 bulan (paling cepat 06-06-2027). |
 
 Dokumen pendamping yang tetap terpisah:
@@ -145,7 +145,7 @@ Aplikasi Laporan Harian IPSRS (LHI) dipakai Instalasi Pemeliharaan Sarana Rumah 
 | NF-03 Keamanan | Hak akses ditentukan server dan RLS database, bukan tampilan; rahasia tidak pernah ada di kode tampilan | Wajib |
 | NF-04 Integritas data | Laporan tidak hilang: hapus memakai soft delete, setiap edit tercatat di riwayat | Wajib |
 | NF-05 Ketersediaan | Mengikuti layanan Cloudflare dan Supabase; gangguan dilaporkan dan ditangani sesuai Bagian Operasional | Target |
-| NF-06 Kinerja | Halaman utama tampil dalam 3 detik dan respons aksi dalam 2 detik pada jaringan seluler normal | Target, belum diukur |
+| NF-06 Kinerja | Halaman utama tampil dalam 3 detik dan respons aksi dalam 2 detik pada jaringan seluler normal | Diukur mingguan oleh GitHub (Bagian 20). Hasil 06-12-2026 di 4G seluler normal: layar login siap 2,14 detik (pertama) dan 1,29 detik (ulang); tercapai. Di 4G lemah kunjungan pertama 3,60 detik, belum tercapai. Aksi yang memerlukan login belum diukur (perlu akun uji) |
 | NF-07 Pemulihan | Data dapat dipulihkan dari cadangan; kehilangan data maksimal 24 jam (RPO) dan aplikasi pulih dalam 4 jam (RTO) | Target, belum diuji |
 | NF-08 Keterlacakan | Setiap perubahan kode tercatat di GitHub dengan commit, hasil audit, dan hasil pemasangan | Wajib |
 
@@ -547,8 +547,10 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 | `scripts/audit-total.mjs` | Audit statis |
 | `scripts/apply-db-migrations.mjs` | Pemasang migrasi baru ke Supabase |
 | `scripts/export-production-schema.mjs` | Ekspor struktur produksi (hanya membaca) |
+| `scripts/monitor-production.mjs` | Pemeriksaan produksi untuk Pantau Produksi (hanya membaca) |
+| `scripts/measure-performance.mjs` | Pengukur kecepatan untuk Ukur Kecepatan (hanya membaca) |
 | `tests/e2e/app-smoke.spec.mjs` | Uji browser Playwright |
-| `.github/workflows/` | `ipsrs-audit-gate.yml`, `deploy-production.yml`, `sync-production-schema.yml` |
+| `.github/workflows/` | `ipsrs-audit-gate.yml`, `deploy-production.yml`, `sync-production-schema.yml`, `pantau-produksi.yml`, `ukur-kecepatan.yml` |
 | `github-pages-redirect/` | Halaman pengalih GitHub Pages |
 | `backups/2026-12-05/` | Titik pemulihan Form Blok 05-12-2026 (dirujuk `BASELINE_REGISTER.yaml`) |
 | `wrangler.jsonc` | Pengaturan Cloudflare Worker (assets dari `./frontend`) |
@@ -660,7 +662,7 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 ## 19. Pengujian
 
 - **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci, isolasi modul (tidak menimpa fungsi modul lain), dan fungsi pribadi modul.
-- **Uji browser** (Playwright, 21 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; peringatan dan unduh cadangan; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
+- **Uji browser** (Playwright, 24 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; peringatan dan unduh cadangan; Rekap bulanan; Monitoring harian; pengingat laporan lama; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
 - Uji login per peran dan RLS dengan akun asli belum tersedia; memerlukan akun uji khusus non-produksi.
 - Kegagalan uji memblokir pemasangan.
 
@@ -674,12 +676,12 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 | F-04 Draf otomatis | REPORT | draf otomatis per petugas | |
 | F-05 Daftar laporan dan Excel | LAPORAN | ekspor Excel (3 uji) | Uji filter |
 | F-06 Dashboard | DASH | 4 uji Dashboard | |
-| F-07 Rekap bulanan | REKAP | belum ada | Perlu uji tampilan rekap |
-| F-08 Monitoring | MONITORING | belum ada | Perlu uji tampilan monitoring |
+| F-07 Rekap bulanan | REKAP | rekap per petugas dan penanda muat | Uji dengan data server asli (perlu akun uji) |
+| F-08 Monitoring | MONITORING | hitungan sudah/belum isi dan penanda muat | Uji dengan data server asli (perlu akun uji) |
 | F-09 Pengelolaan oleh KA IPSRS | MASTER, AUTH | belum ada | Perlu akun uji |
 | F-10 Jejak audit | AUDIT_LOG | belum ada | Uji database dalam transaksi yang dibatalkan |
 | F-11 Disiplin LHI | LHI_FORM_BLOK | pemberitahuan server | Uji penjadwal dalam transaksi yang dibatalkan |
-| F-12 Pengingat laporan lama | REPORT | belum ada | Perlu uji tampilan pengingat |
+| F-12 Pengingat laporan lama | REPORT | hanya laporan Belum Selesai berumur 25 hari atau lebih yang tampil | |
 | F-13 Cadangan manual | CADANGAN | peringatan dan unduh cadangan | Uji server dengan akun uji |
 
 Celah pada tabel ini masuk Isu terbuka dan ditutup bertahap sesuai Peta jalan.
@@ -695,8 +697,12 @@ Celah pada tabel ini masuk Isu terbuka dan ditutup bertahap sesuai Peta jalan.
 | Log fungsi server dan database | Supabase, menu Logs |
 | Riwayat pemasangan tampilan | Cloudflare, Worker `laporan-harian-ipsrs` |
 | Penjadwal LHI | Supabase, tabel `cron.job_run_details` |
+| Kesehatan produksi setiap 30 menit | GitHub, workflow **Pantau Produksi LHI** |
+| Kecepatan aplikasi setiap Senin 03.13 WIB | GitHub, workflow **Ukur Kecepatan LHI** (ringkasan di halaman hasil) |
 
-Peringatan otomatis saat terjadi gangguan **belum ada** (target: notifikasi jika pemasangan gagal atau penjadwal tidak berjalan).
+### Peringatan otomatis
+- **Pantau Produksi LHI** memeriksa setiap 30 menit: tampilan Cloudflare dapat dibuka, `lhi-block-status` menjawab, `ipsrs-api` berjalan, dan penjadwal LHI berhasil dalam 20 menit terakhir. Bila ada gangguan, GitHub membuat pemberitahuan (issue berlabel `gangguan-produksi`) yang menyebut akun KA IPSRS sehingga terkirim ke email KA IPSRS. Pemberitahuan ditutup otomatis saat produksi pulih.
+- **Pemasangan gagal** (audit tidak lolos atau pemasangan ke Cloudflare, GitHub Pages, atau Supabase gagal) juga membuat pemberitahuan yang sama.
 
 ### Tingkat gangguan (disetujui KA IPSRS 06-12-2026)
 | Tingkat | Contoh | Target penanganan |
@@ -752,8 +758,8 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | Tahap | Target | Isi |
 |---|---|---|
 | 1 | Desember 2026 | Selesaikan sisa Form Blok (sesi pemulihan terbatas KA, tampilan riwayat blokir, nama pemicu di Form Blok); bersihkan salinan dan kode lama |
-| 2 | Januari sampai Februari 2027 | Uji login per peran dengan akun uji; tutup celah uji Bagian 19.1; ukur kinerja (dokumentasi cakupan data per peran sudah selesai 06-12-2026) |
-| 3 | Maret sampai April 2027 | Staging; cadangan berkala terpisah dan latihan pemulihan; peringatan otomatis saat gangguan |
+| 2 | Januari sampai Februari 2027 | Uji login per peran dengan akun uji; tutup sisa celah uji Bagian 19.1 (dokumentasi cakupan data per peran, uji Rekap, Monitoring, pengingat, dan pengukuran kecepatan sudah selesai 06-12-2026) |
+| 3 | Maret sampai April 2027 | Staging; latihan pemulihan dari file cadangan (cadangan manual dan peringatan otomatis gangguan sudah ada 06-12-2026) |
 | 4 | Desember 2026 | Modularisasi tanpa mengubah perilaku, **selesai 06-12-2026**: struktur `core`/`modules`, jalur resmi antar modul, `app.js` dipecah 18 file, fungsi pribadi tiap modul, dan `ipsrs-api` dipecah per modul |
 | 5 | Juni 2027 | Evaluasi stabilitas 6 bulan; penguncian per modul yang sudah stabil |
 
@@ -778,6 +784,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
+| 2026-12-06 | Pengaman tambahan: uji Rekap, Monitoring, dan pengingat laporan lama; uji keyboard Form Input distabilkan; Ukur Kecepatan LHI mingguan; Pantau Produksi LHI setiap 30 menit dan pemberitahuan pemasangan gagal |
 | 2026-12-06 | Masa simpan data ditetapkan KA IPSRS (laporan 10 tahun) dan fitur Cadangan Data: tombol unduh cadangan dan peringatan bulanan agar cadangan disimpan di hardisk eksternal atau Google Drive |
 | 2026-12-06 | Tahap modular 4: 110 fungsi dan variabel modul menjadi pribadi; penanda muat Laporan pindah ke jalur resmi; audit menambah Module privacy gate (commit `d3c8fe3`) |
 | 2026-12-06 | `ipsrs-api` dipecah per modul (`actions/`, `lib/`), pemeriksaan tipe sama dengan sebelumnya, pemasangan dicek berjalan di produksi (commit `cbd39a8`); diperiksa KA IPSRS di ponsel pukul 19.00 WIB: login, laporan, monitoring, rekap, dashboard, hak akses, dan penanda muat normal |
@@ -794,12 +801,12 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 1. Fitur Form Blok yang belum selesai: lihat `README-FORM-BLOK-APLIKASI.md` Bagian 12.
 2. Uji login per peran dan RLS dengan akun uji khusus belum tersedia.
 3. Uji pemulihan penuh (restore database) belum pernah dilatih.
-4. Ukuran kinerja (waktu muat) belum diukur secara angka.
+4. Kunjungan pertama di jaringan 4G lemah masih 3,60 detik (target 3 detik); aksi yang memerlukan login belum diukur karena belum ada akun uji.
 5. Data bersama antar modul tampilan (variabel global seperti sesi dan data laporan) masih dibaca langsung oleh beberapa modul; ke depan sebaiknya disediakan lewat fungsi inti. Tidak mendesak karena audit sudah mencegah penimpaan fungsi.
 6. Branch `main` belum diproteksi dengan pengaturan GitHub (wajib lolos audit sebelum merge); saat ini perlindungan lewat audit otomatis.
-7. Celah uji otomatis untuk F-07, F-08, F-09, F-10, F-11, dan F-12 (Bagian 19.1).
+7. Celah uji otomatis untuk F-09, F-10, dan F-11, serta uji dengan data server asli (Bagian 19.1); perlu akun uji.
 8. Lingkungan staging belum ada.
-9. Peringatan otomatis saat pemasangan gagal atau penjadwal berhenti belum ada.
+9. Peringatan otomatis saat ini lewat pemberitahuan GitHub (email). Peringatan lewat WhatsApp belum ada.
 10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; latihan pemulihan dari file cadangan manual belum pernah dilakukan.
 11. Ada 18 tabel cadangan lama di database produksi (Bagian 8.3). Sudah diperiksa 06-12-2026: tidak dipakai kode, fungsi, trigger, view, relasi, maupun jadwal. Keputusan KA IPSRS: dibiarkan dulu; ditinjau ulang 13-12-2026 dan dihapus (setelah diarsipkan) bila pembaruan aplikasi selama seminggu terbukti aman.
 12. Pemusnahan data yang melewati masa simpan (Bagian 9.1) belum punya prosedur tertulis; baru diperlukan mulai 2027 untuk data 1 tahun.
