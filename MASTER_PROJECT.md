@@ -298,7 +298,7 @@ Berdasarkan kode `ipsrs-api` per 06-12-2026 (fungsi `reportPolicyBatch`, `canVie
 | Laporan milik KA IPSRS | Terlihat | Tidak terlihat dan tidak dapat diedit |
 | Angka KPI dan grafik Dashboard | Seluruh laporan aktif bulan terpilih | Sama, karena berupa angka ringkasan tim |
 | Daftar laporan terbaru di Dashboard | Semua | Mengikuti aturan Daftar Laporan |
-| Monitoring petugas dan Rekap bulanan | Semua petugas aktif (jumlah hari isi dan transaksi) | Sama, berupa angka tanpa isi laporan |
+| Monitoring petugas dan Rekap bulanan | Semua petugas aktif (jumlah hari isi, transaksi, dan laporan belum selesai) | Sama, berupa angka tanpa isi laporan |
 | Kalender dan laporan harian satu petugas | Semua | Mengikuti aturan Daftar Laporan; laporan KA IPSRS tidak ditampilkan |
 | Jejak audit | Semua | Administrasi: semua kecuali jejak laporan KA IPSRS. Lainnya: tidak |
 | Riwayat Petugas Terblokir | Ya | Tidak |
@@ -786,6 +786,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
 | 2026-12-06 | Monitoring Petugas: "LHI hari ini" menjadi "Isi LHI hari ini" dan "Hari sudah isi bulan ini" menjadi "Isi LHI bulan ini", keduanya hanya menampilkan "Total N LHI" dengan judul 11 px (permintaan KA IPSRS) |
 | 2026-12-07 | Monitoring Petugas: "Hari belum isi bulan ini" menjadi "Hari sudah / belum isi LHI bulan ini" berisi "Sudah N hari | Belum N hari" dalam satu baris selebar kartu, judul 11 px (permintaan KA IPSRS) |
+| 2026-12-07 | Monitoring Petugas: kotak "Hari sudah / belum isi LHI bulan ini" diganti "Belum selesai" (jumlah laporan berstatus belum selesai dari semua bulan dan umur yang paling lama), karena hari libur mingguan membuat angka "belum isi" tampak seperti lalai (keputusan KA IPSRS) |
 | 2026-12-06 | Monitoring Petugas: label LOGIN AKTIF menjadi AKUN AKTIF (LOGIN DIBLOKIR menjadi AKUN DIBLOKIR); "Tanpa input LHI" menjadi "Hari tanpa input LHI" beserta waktu input terakhir; kartu petugas terblokir di ponsel tidak lagi mendesak nama |
 | 2026-12-06 | Pengaman tambahan: uji Rekap, Monitoring, dan pengingat laporan lama; uji keyboard Form Input distabilkan; Ukur Kecepatan LHI mingguan; Pantau Produksi LHI setiap 30 menit dan pemberitahuan pemasangan gagal |
 | 2026-12-06 | Masa simpan data ditetapkan KA IPSRS (laporan 10 tahun) dan fitur Cadangan Data: tombol unduh cadangan dan peringatan bulanan agar cadangan disimpan di hardisk eksternal atau Google Drive |
