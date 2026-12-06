@@ -56,7 +56,7 @@ async function apiTimes(n) {
   const base = `https://${ref}.supabase.co/functions/v1`;
   const out = { 'lhi-block-status': [], 'ipsrs-api (tanpa login)': [] };
   for (let i = 0; i < n; i++) {
-    let t = Date.now(); await fetch(`${base}/lhi-block-status`, { headers: { apikey: key } }).then(r => r.text()); out['lhi-block-status'].push(Date.now() - t);
+    let t = Date.now(); await fetch(`${base}/lhi-block-status`, { headers: { apikey: key, Origin: new URL(URL_APP).origin } }).then(r => { if (!r.ok) throw new Error('lhi-block-status HTTP ' + r.status); return r.text(); }); out['lhi-block-status'].push(Date.now() - t);
     t = Date.now(); await fetch(`${base}/ipsrs-api`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"apiWhoAmI","data":{}}' }).then(r => r.text()); out['ipsrs-api (tanpa login)'].push(Date.now() - t);
   }
   return out;

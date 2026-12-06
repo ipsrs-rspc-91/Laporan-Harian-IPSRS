@@ -40,7 +40,8 @@ await check('Tampilan Cloudflare dapat dibuka', async () => {
 });
 
 await check('Fungsi lhi-block-status menjawab', async () => {
-  const res = await fetch(`${base}/lhi-block-status`, { headers: { apikey: publishableKey } });
+  // Fungsi LHI hanya melayani asal (origin) aplikasi yang terdaftar, sama seperti dari browser pengguna.
+  const res = await fetch(`${base}/lhi-block-status`, { headers: { apikey: publishableKey, Origin: new URL(FRONTEND_URL).origin } });
   const json = await res.json().catch(() => null);
   return { ok: res.ok && json && json.ok === true, detail: `HTTP ${res.status}${json && json.blocked ? ', Mode Blok global aktif' : ''}` };
 });
