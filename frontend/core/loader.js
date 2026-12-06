@@ -1,0 +1,72 @@
+/*
+ * Pemuat aplikasi LHI. Membaca daftar resmi di core/manifest.js, mengunduh semua file
+ * secara paralel (preload), lalu menjalankannya berurutan. Halaman Dashboard, Laporan,
+ * dan Online dipasang tertunda; navigasi menunggu window.__ipsrsPageReady (app.js).
+ */
+(async function(){
+  const manifest = window.IPSRS_MANIFEST;
+  if(!manifest){ console.error('[IPSRS_LOADER] core/manifest.js belum dimuat'); return; }
+  const initialMounts = manifest.pages.initial;
+  const deferredMounts = manifest.pages.deferred;
+
+  window.__ipsrsPageReady = window.__ipsrsPageReady || {};
+  window.__ipsrsPageReady.dashboard = null;
+  window.__ipsrsPageReady.laporan = null;
+  window.__ipsrsPageReady.online = null;
+
+  // Mulai unduh semua script secara paralel; urutan eksekusi tetap dikendalikan di bawah.
+  manifest.scripts.concat(manifest.optional).forEach(function(entry){
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'script';
+    link.href = entry.src;
+    if(/^https:/.test(entry.src)) link.crossOrigin = 'anonymous';
+    document.head.appendChild(link);
+  });
+
+  async function fragment(id,url){
+    const el=document.getElementById(id);
+    if(!el) throw new Error('Mount point not found: '+id);
+    const r=await fetch(url,{cache:'no-store'});
+    if(!r.ok) throw new Error('Gagal memuat '+url+' ('+r.status+')');
+    el.outerHTML=await r.text();
+    const mounted=document.getElementById(id);
+    const pageName=id.replace(/^page-/,'');
+    const activeNav=document.querySelector('.nav-item.active');
+    if(mounted&&mounted.classList.contains('page')&&activeNav&&activeNav.dataset.page===pageName) mounted.classList.add('active');
+    if(pageName==='laporan'&&typeof window.buildMonthOptions==='function'){
+      try{ window.buildMonthOptions(); }catch(e){ console.warn('[IPSRS_MONTH_PICKER]',e); }
+    }
+    return true;
+  }
+
+  function script(src){
+    return new Promise(function(resolve,reject){
+      const s=document.createElement('script');
+      s.src=src;
+      s.onload=resolve;
+      s.onerror=function(){ reject(new Error('Gagal memuat '+src)); };
+      document.body.appendChild(s);
+    });
+  }
+
+  try{
+    await Promise.all(Object.entries(initialMounts).map(function(pair){ return fragment(pair[0],pair[1]); }));
+    for(const entry of manifest.scripts){
+      await script(entry.src);
+    }
+    window.__ipsrsPageReady.dashboard = fragment('page-dashboard', deferredMounts['page-dashboard']);
+    window.__ipsrsPageReady.laporan = fragment('page-laporan', deferredMounts['page-laporan']);
+    window.__ipsrsPageReady.online = fragment('page-online', deferredMounts['page-online']);
+    for(const entry of manifest.optional){
+      await script(entry.src).catch(function(e){ console.warn('['+entry.tag+'] Module could not be loaded:',e); });
+    }
+    Promise.all([window.__ipsrsPageReady.dashboard, window.__ipsrsPageReady.laporan, window.__ipsrsPageReady.online])
+      .catch(function(e){ console.warn('Deferred page load:',e); });
+    window.__ipsrsChartReady = script(manifest.chart).catch(function(e){ console.warn('Deferred Chart.js load:', e); throw e; });
+  }catch(e){
+    console.error(e);
+    const t=document.querySelector('.auth-loading-text');
+    if(t) t.textContent='Gagal memuat aplikasi. Silakan muat ulang halaman.';
+  }
+})();

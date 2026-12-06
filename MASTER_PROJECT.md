@@ -184,19 +184,21 @@ Catatan: cakupan data yang terlihat di daftar laporan, dashboard, dan monitoring
 
 | ID | Modul | File utama | Catatan penting |
 |---|---|---|---|
-| AUTH | Login, sesi, hak akses | `Page_Login.html`, `login-fast.js`, `access-control.js`, `access-policy-ui.js`, `access-visibility-fix.js` | Hak akses akhir ditentukan server, bukan tampilan. Peran: KA_IPSRS, ADMINISTRASI, KASIE, STAF, PETUGAS_SHIFT |
-| REPORT | Input dan siklus laporan | `Page_Input.html`, `required-fields-ui.js`, `lhi-draft-autosave.js`, `app.js` | Wajib: Tanggal, Item, Masalah/Kegiatan. Draf otomatis tersimpan di perangkat |
-| KAT | Kategori | `kategori-modal.js`, `app.js` | 8 kategori resmi sesuai keputusan KA IPSRS; dilarang menambah kategori tanpa permintaan |
-| MASTER | Area, item, kategori | `static-data.js`, `master-data-management.js`, `master-item-review.js` | Sumber utama tabel `master_data`; data statis hanya cadangan |
-| KESLING | Area KESLING | `static-data.js`, `master_data` | Umum, Sistem IPAL, Sistem Air Bersih, Sistem Limbah B3 |
+| AUTH | Login, sesi | `pages/Page_Login.html`, `modules/auth/login-fast.js` | Hak akses akhir ditentukan server, bukan tampilan. Peran: KA_IPSRS, ADMINISTRASI, KASIE, STAF, PETUGAS_SHIFT |
+| HAK_AKSES | Pengaturan hak akses, visibilitas, riwayat blokir | `modules/hak-akses/` (`access-control.js`, `access-policy-ui.js`, `access-visibility-fix.js`) | Khusus KA IPSRS (Administrasi sebagian) |
+| REPORT | Input dan siklus laporan | `pages/Page_Input.html`, `modules/laporan-input/` (`required-fields-ui.js`, `lhi-draft-autosave.js`, `laporan-input.css`), `app.js` | Wajib: Tanggal, Item, Masalah/Kegiatan. Draf otomatis tersimpan di perangkat |
+| KAT | Kategori | `modules/kategori/kategori-modal.js`, `app.js` | 8 kategori resmi sesuai keputusan KA IPSRS; dilarang menambah kategori tanpa permintaan |
+| MASTER | Area, item, kategori | `modules/master-data/` (`static-data.js`, `master-data-management.js`, `master-item-review.js`, `master-data.css`) | Sumber utama tabel `master_data`; data statis hanya cadangan |
+| KESLING | Area KESLING | `modules/master-data/static-data.js`, tabel `master_data` | Umum, Sistem IPAL, Sistem Air Bersih, Sistem Limbah B3 |
 | SPARE_MATERIAL_UNIT | Spare part / material / unit | `app.js`, `ipsrs-api` | Klasifikasi SPARE PART / MATERIAL atau UNIT, status BARU / KANIBAL / LAINNYA, nama, tipe, jumlah |
-| LAPORAN | Daftar laporan, Laporan Saya | `Page_Laporan.html`, `laporan-fast-v2.js`, `laporan-loading-state.js`, `export-laporan-excel.js` | Visibilitas ditentukan server |
+| LAPORAN | Daftar laporan, Laporan Saya, pengingat laporan lama | `pages/Page_Laporan.html`, `modules/laporan/` (`laporan-fast-v2.js`, `laporan-loading-state.js`, `export-laporan-excel.js`, `old-report-reminder.js`) | Visibilitas ditentukan server |
 | REKAP | Rekap bulanan | bagian dari `Page_Laporan.html` dan `app.js` | Periode mengikuti WIB |
-| DASH | Dashboard | `Page_Dashboard.html`, `dashboard-loading-v2.js` | KPI, drill-down Belum Selesai, tabel spare part/unit, tampilan mobile tanpa geser samping |
-| MONITORING | Monitoring petugas | `Page_Online.html` | Hanya petugas aktif; menampilkan hari ke-N LHI |
-| LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `lhi-discipline-notifications.js`, `old-report-reminder.js`, penjadwal database, `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
+| DASH | Dashboard | `pages/Page_Dashboard.html`, `modules/dashboard/dashboard-loading-v2.js` | KPI, drill-down Belum Selesai, tabel spare part/unit, tampilan mobile tanpa geser samping |
+| MONITORING | Monitoring petugas | `pages/Page_Online.html`, `app.js` | Hanya petugas aktif; menampilkan hari ke-N LHI |
+| LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `modules/lhi-disiplin/lhi-discipline-notifications.js`, layar Form Blok di `app.js`, penjadwal database, fungsi `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
 | AUDIT_LOG | Riwayat dan jejak | tabel `audit_log`, `report_history` | Jejak tidak dihapus saat laporan dihapus |
-| PWA | Instalasi dan cache | `manifest.json`, `sw.js` | Service worker tidak menyimpan data API |
+| SISTEM_INFO | Menu logo: informasi sistem dan manajemen data | `modules/sistem-info/system-info.js` | Khusus KA IPSRS |
+| PWA | Instalasi dan cache | `manifest.json`, `sw.js`, `core/pwa.js` | Service worker tidak menyimpan data API |
 | CLOUDFLARE, CICD, SECURITY, PERFORMANCE | Platform | lihat Bagian 3, 4, 9, 16 | |
 
 Kondisi kode: `frontend/app.js` sekitar 310 KB dan `ipsrs-api/index.ts` sekitar 75 KB, sehingga aplikasi belum modular penuh. Pemecahan file dilakukan bertahap, satu modul per tahap, dengan uji regresi, dan tidak boleh mengubah perilaku.
@@ -282,7 +284,8 @@ Setiap migrasi baru diikuti pembaruan `supabase/schema` dari produksi, sehingga 
 
 ## 11. Tampilan, cache, dan PWA
 
-- `index.html` memuat halaman dan script secara dinamis dengan penanda versi `?v=`. Setiap perubahan isi file wajib menaikkan penanda versinya.
+- Semua halaman dan script didaftarkan di `frontend/core/manifest.js` beserta penanda versi `?v=`, lalu dimuat oleh `core/loader.js`. Setiap perubahan isi file wajib menaikkan penanda versinya di manifest (diperiksa audit otomatis).
+- `index.html` hanya berisi kerangka halaman; tidak boleh ada script atau gaya tampilan sebaris (inline) baru.
 - Karena script dimuat dinamis, event `DOMContentLoaded` sudah lewat saat script berjalan; script tidak boleh bergantung pada event itu.
 - `sw.js` hanya untuk instalasi PWA dan tidak menyimpan data API.
 - Prinsip tampilan yang sudah disetujui: kartu laporan ramah ponsel; tanggal dd/mm/yyyy; status "Selesai" di kanan atas; tombol tutup modal cukup X; pilihan kategori tidak boleh melompat sampai teks terpilih hilang; field wajib bergaris merah yang jelas; tabel tidak boleh menyebabkan geser samping di ponsel.
@@ -308,8 +311,11 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 |---|---|
 | `frontend/` | Seluruh tampilan aplikasi (dipasang ke Cloudflare) |
 | `frontend/pages/` | Halaman Login, Input, Laporan, Dashboard, Online (dimuat dinamis oleh `index.html`) |
-| `frontend/js/` | `static-data.js`, `kategori-modal.js`, `master-data-management.js`, `master-item-review.js` |
-| `frontend/css/style.css` | Gaya tampilan bersama |
+| `frontend/index.html` | Kerangka halaman saja (markup); memuat `core/manifest.js` dan `core/loader.js` |
+| `frontend/core/` | Inti aplikasi: `manifest.js` (daftar resmi halaman dan modul beserta versi), `loader.js` (pemuat), `config.js` (konfigurasi publik), `pwa.js` |
+| `frontend/modules/<modul>/` | Satu folder per modul: script dan gaya tampilan khusus modul (auth, hak-akses, dashboard, laporan, laporan-input, kategori, master-data, lhi-disiplin, sistem-info) |
+| `frontend/app.js` | Kode lama gabungan banyak modul; dipecah bertahap ke `frontend/modules/` |
+| `frontend/css/` | `style.css` (gaya bersama) dan `shell.css` (kerangka aplikasi) |
 | `supabase/functions/` | 8 fungsi server (Bagian 7) |
 | `supabase/migrations/` | Riwayat migrasi database, **persis sama dengan produksi** |
 | `supabase/schema/` | Potret struktur produksi (fungsi, trigger, policy, tabel, cron) untuk pencocokan |
@@ -345,12 +351,13 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 ## 15. Standar kode dan konvensi
 
 1. **Catatan commit** memakai format `jenis(ruang lingkup): ringkasan` dalam Bahasa Indonesia. Jenis: `feat` (fitur), `fix` (perbaikan), `style` (tampilan), `docs` (dokumen), `test` (uji), `chore` (pemeliharaan), `refactor` (penataan tanpa ubah perilaku).
-2. **Penanda versi file tampilan** di `index.html` memakai format `?v=YYYYMMDD-NAMA-PERUBAHANn`.
+2. **Penanda versi file tampilan** di `core/manifest.js` (atau `index.html` untuk file inti) memakai format `?v=YYYYMMDD-NAMA-PERUBAHANn`.
 3. **Nama file migrasi**: `YYYYMMDDHHMMSS_nama_singkat.sql`, huruf kecil dan garis bawah.
 4. **Kode baru** ditulis dalam file modul yang sesuai; tidak menambah beban `app.js` jika fungsinya bisa berdiri sendiri. Fungsi bersama tidak digandakan.
 5. **Teks yang dilihat pengguna** dalam Bahasa Indonesia baku, singkat, tanpa singkatan yang tidak umum.
 6. **Komentar kode** menjelaskan alasan, bukan mengulang isi kode; aturan bisnis merujuk ke dokumen sumbernya.
 7. **Tidak ada kode mati**: fitur yang dihentikan dihapus dari kode (riwayatnya tetap di GitHub), bukan dinonaktifkan dan dibiarkan.
+8. **Modul baru** dibuat sebagai folder `frontend/modules/<nama-modul>/` berisi script dan gayanya sendiri, didaftarkan di `core/manifest.js`, dan tidak boleh menimpa (membungkus ulang) fungsi milik modul lain.
 
 ---
 
@@ -502,6 +509,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Notifikasi disiplin LHI (nama bernomor, live, kartu WA); KA IPSRS dikecualikan dari blokir individual; perbaikan kedip Form Input |
 | 2026-12-06 | Tidak ada blokir individual selama masa kelonggaran (migrasi `20261206062000`) |
 | 2026-12-06 | Perbaikan peringatan tampil ganda: satu peringatan per tahap per hari (migrasi `20261206082000`) |
+| 2026-12-06 | Tahap modular 0 dan 1: pembersihan salinan lama dan kode mati; struktur `frontend/core` dan `frontend/modules/<modul>`; `index.html` menjadi kerangka saja |
 | 2026-12-06 | Form Blok lengkap: nama pemicu di layar Form Blok, pesan login diperjelas, sesi terbatas pemulihan KA IPSRS, menu Riwayat Petugas Terblokir (migrasi `20261206073000`) |
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |

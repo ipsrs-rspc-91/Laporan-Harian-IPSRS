@@ -22,9 +22,9 @@ modules:
     protected_files:
       - "frontend/pages/Page_Dashboard.html"
       - "frontend/css/style.css"
-      - "frontend/laporan-fast-v2.js"
-      - "frontend/access-visibility-fix.js"
-      - "frontend/dashboard-loading-v2.js"
+      - "frontend/modules/laporan/laporan-fast-v2.js"
+      - "frontend/modules/hak-akses/access-visibility-fix.js"
+      - "frontend/modules/dashboard/dashboard-loading-v2.js"
     protected_behaviors:
       - "Belum Selesai card drilldown"
       - "spare-part/new-item dashboard table"
@@ -43,11 +43,11 @@ modules:
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
       - "frontend/app.js"
-      - "frontend/js/kategori-modal.js"
-      - "frontend/js/static-data.js"
+      - "frontend/modules/kategori/kategori-modal.js"
+      - "frontend/modules/master-data/static-data.js"
       - "frontend/index.html"
       - "frontend/pages/Page_Input.html"
-      - "frontend/required-fields-ui.js"
+      - "frontend/modules/laporan-input/required-fields-ui.js"
     protected_behaviors:
       - "parent category selection"
       - "category modal flow"
@@ -68,7 +68,7 @@ modules:
     version: "KES-2026.10.03.01"
     baseline_commit: "a10f4ad08ac317ae61a023c0365a982df2902040"
     protected_files:
-      - "frontend/js/static-data.js"
+      - "frontend/modules/master-data/static-data.js"
       - "frontend/index.html"
       - "frontend/app.js"
     protected_behaviors:
@@ -89,11 +89,11 @@ modules:
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
       - "frontend/app.js"
-      - "frontend/login-fast.js"
-      - "frontend/access-control.js"
-      - "frontend/access-policy-ui.js"
+      - "frontend/modules/auth/login-fast.js"
+      - "frontend/modules/hak-akses/access-control.js"
+      - "frontend/modules/hak-akses/access-policy-ui.js"
       - "frontend/pages/Page_Login.html"
-      - "frontend/config.js"
+      - "frontend/core/config.js"
       - "supabase/functions/ipsrs-api/index.ts"
     protected_behaviors:
       - "login"
@@ -115,8 +115,8 @@ modules:
       - "frontend/pages/Page_Input.html"
       - "frontend/pages/Page_Laporan.html"
       - "frontend/app.js"
-      - "frontend/laporan-fast-v2.js"
-      - "frontend/laporan-loading-state.js"
+      - "frontend/modules/laporan/laporan-fast-v2.js"
+      - "frontend/modules/laporan/laporan-loading-state.js"
       - "supabase/functions/ipsrs-api/index.ts"
     protected_behaviors:
       - "create report"
@@ -138,7 +138,7 @@ modules:
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
       - "frontend/app.js"
-      - "frontend/js/static-data.js"
+      - "frontend/modules/master-data/static-data.js"
       - "supabase/functions/ipsrs-api/index.ts"
     protected_behaviors:
       - "master area"
@@ -158,9 +158,9 @@ modules:
     protected_files:
       - "frontend/pages/Page_Input.html"
       - "frontend/app.js"
-      - "frontend/required-fields-ui.js"
-      - "frontend/js/static-data.js"
-      - "frontend/js/kategori-modal.js"
+      - "frontend/modules/laporan-input/required-fields-ui.js"
+      - "frontend/modules/master-data/static-data.js"
+      - "frontend/modules/kategori/kategori-modal.js"
       - "frontend/pages/Page_Laporan.html"
       - "frontend/pages/Page_Dashboard.html"
       - "supabase/functions/ipsrs-api/index.ts"
@@ -186,7 +186,7 @@ modules:
       - "frontend/index.html"
       - "frontend/sw.js"
       - "frontend/manifest.json"
-      - "frontend/config.js"
+      - "frontend/core/config.js"
     protected_behaviors:
       - "asset versioning"
       - "service worker update"
@@ -203,7 +203,7 @@ modules:
     protected_files:
       - "frontend/index.html"
       - "frontend/app.js"
-      - "frontend/laporan-fast-v2.js"
+      - "frontend/modules/laporan/laporan-fast-v2.js"
     protected_behaviors:
       - "startup loading"
       - "dashboard loading"
@@ -261,7 +261,7 @@ modules:
     version: "REKAP-BASELINE-PENDING"
     baseline_commit: "c35f7b83b33d3c80abe070e07ee03544693ec070"
     protected_files:
-      - "frontend/pages/Page_Rekap.html"
+      - "frontend/pages/Page_Laporan.html"
       - "frontend/app.js"
     protected_behaviors:
       - "monthly recap"
@@ -279,7 +279,7 @@ modules:
     protected_files:
       - "frontend/pages/Page_Online.html"
       - "frontend/app.js"
-      - "frontend/access-visibility-fix.js"
+      - "frontend/modules/hak-akses/access-visibility-fix.js"
     protected_behaviors:
       - "active staff monitoring"
       - "Page Online rendering"

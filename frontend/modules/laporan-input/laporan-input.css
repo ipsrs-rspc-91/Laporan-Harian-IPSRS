@@ -1,0 +1,25 @@
+/* Gaya tambahan Form Input (penanda field wajib). Dipindah dari index.html. */
+/* Required-field indicator: red border only. */
+/* Required-field indicator: red border ~30% lebih tegas, tanpa mengubah validasi. */
+#page-input .ipsrs-required-field {
+  border: 1px solid #df9490 !important;
+}
+#page-input .ipsrs-required-field:focus {
+  border-color: #d07a76 !important;
+  box-shadow: none !important;
+}
+
+/* STATUS: the required-field marker belongs to the two status buttons,
+   not to their wrapper. Prevent the red wrapper border from overlapping
+   the button fields. */
+#page-input .status-choice-group.ipsrs-required-field {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  background: transparent !important;
+}
+#page-input .ipsrs-required-label::after {
+  content: " *";
+  color: #d07a76;
+  font-weight: 600;
+}

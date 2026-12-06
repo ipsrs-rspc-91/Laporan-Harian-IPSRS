@@ -1,0 +1,14 @@
+/* Gaya kerangka aplikasi (topbar, menu pengguna, urutan sub-tab). Dipindah dari index.html. */
+.sub-tabs { display:flex; }
+.sub-tabs .sub-tab[data-subtab="saya"] { order:1; }
+.sub-tabs .sub-tab[data-subtab="monitoring"] { order:2; }
+.sub-tabs .sub-tab[data-subtab="rekap"] { order:3; }
+.sub-tabs .sub-tab[data-subtab="daftar"] { order:4; }
+.topbar-user { position:relative; margin-left:var(--sp-1); display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.topbar-user .user-chip { flex:0 0 auto; }
+.topbar-user .u-avatar { width:auto; min-width:26px; max-width:72px; flex:0 0 auto; padding:0 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:10px; line-height:26px; }
+.logout-direct { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 18px; margin-left:0; border:0; border-radius:10px; background:#dc2626; color:#fff; font:inherit; font-weight:700; cursor:pointer; white-space:nowrap; box-shadow:0 2px 7px rgba(0,0,0,.10); flex:0 0 auto; }
+.logout-direct:hover { background:#b91c1c; }
+.logout-direct:active { transform:translateY(1px); }
+.logout-direct svg { width:19px; height:19px; flex:none; }
+@media (max-width:700px) { .topbar-user { gap:5px; } .topbar-user .u-avatar { max-width:56px; font-size:9px; } .logout-direct { min-width:42px; width:42px; height:42px; padding:0; margin-left:0; border-radius:10px; } .logout-direct span { display:none; } }

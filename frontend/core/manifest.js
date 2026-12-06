@@ -1,0 +1,47 @@
+/*
+ * Daftar resmi halaman dan modul aplikasi LHI (satu-satunya tempat mendaftarkan file).
+ * Urutan pada `scripts` adalah urutan eksekusi. Setiap file lokal WAJIB memakai penanda
+ * versi ?v=YYYYMMDD-NAMA dan versinya dinaikkan setiap kali isi file berubah.
+ * Menambah modul baru: buat folder frontend/modules/<nama-modul>/, lalu daftarkan
+ * file-nya di sini (bagian `scripts` atau `optional`). Lihat MASTER_PROJECT.md.
+ */
+window.IPSRS_MANIFEST = {
+  pages: {
+    initial: {
+      loginScreen: 'pages/Page_Login.html',
+      'page-input': 'pages/Page_Input.html?v=20261010-EDIT-COLORS1'
+    },
+    deferred: {
+      'page-dashboard': 'pages/Page_Dashboard.html',
+      'page-laporan': 'pages/Page_Laporan.html',
+      'page-online': 'pages/Page_Online.html'
+    }
+  },
+  // Wajib dimuat berurutan sebelum aplikasi dianggap siap.
+  scripts: [
+    { module: 'master-data', src: 'modules/master-data/static-data.js?v=20261013-CEKLIST-CHILLER-MERGE1' },
+    { module: 'core', src: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js' },
+    { module: 'core', src: 'core/config.js?v=20260928-AUDITTOTAL3' },
+    { module: 'core', src: 'app.js?v=20261206-MODUL1' },
+    { module: 'master-data', src: 'modules/master-data/master-item-review.js?v=20261013-MASTER-ITEM-REVIEW2' },
+    { module: 'master-data', src: 'modules/master-data/master-data-management.js?v=20261013-FILTER-LABEL1' },
+    { module: 'kategori', src: 'modules/kategori/kategori-modal.js?v=20261013-ITEM-MODAL-ANDROID-FIX8' },
+    { module: 'laporan-input', src: 'modules/laporan-input/required-fields-ui.js?v=20261012-FIELD-COLOR-FIX1' },
+    { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261206-FORMBLOK-100-1' },
+    { module: 'hak-akses', src: 'modules/hak-akses/access-policy-ui.js?v=20260928-AUDITTOTAL3' },
+    { module: 'auth', src: 'modules/auth/login-fast.js?v=20261206-CLEAN1' },
+    { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/lhi-discipline-notifications.js?v=20261206-LHI-NOTIFICATIONS13' },
+    { module: 'laporan', src: 'modules/laporan/old-report-reminder.js?v=20261206-RED-CLOSE' },
+    { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20260928-AUDITTOTAL3' },
+    { module: 'hak-akses', src: 'modules/hak-akses/access-visibility-fix.js?v=20260928-AUDITTOTAL3' },
+    { module: 'laporan', src: 'modules/laporan/laporan-fast-v2.js?v=20260928-AUDITTOTAL3' },
+    { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20260928-AUDITTOTAL3' }
+  ],
+  // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
+  optional: [
+    { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261022-EXCEL-EXPORT2', tag: 'IPSRS_EXCEL_EXPORT' },
+    { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261206-NO-FLICKER1', tag: 'LHI_DRAFT' }
+  ],
+  // Pustaka grafik untuk Dashboard, dimuat paling akhir.
+  chart: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js'
+};

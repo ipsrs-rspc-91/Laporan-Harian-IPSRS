@@ -66,19 +66,27 @@ test('IPSRS critical frontend assets are reachable', async ({ request }) => {
   const indexResponse = await request.get('/index.html');
   expect(indexResponse.ok(), '/index.html').toBeTruthy();
   const indexHtml = await indexResponse.text();
-  const scriptAssets = [...indexHtml.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=[\"']([^\"']+)[\"']/gi)]
-    .map(m => m[1])
-    .filter(src => {
-      const clean = src.split('?')[0].split('#')[0].replace(/^\.\//, '').replace(/^\//, '');
-      return clean.endsWith('.js') && [
-        'app.js','config.js','laporan-fast-v2.js','login-fast.js',
-        'dashboard-loading-v2.js','access-policy-ui.js','static-data.js',
-        'required-fields-ui.js','access-control.js','access-visibility-fix.js',
-        'laporan-loading-state.js','lhi-draft-autosave.js','js/kategori-modal.js'
-      ].includes(clean);
-    });
-  expect(scriptAssets.length, 'Critical frontend asset references found in index.html').toBeGreaterThan(0);
-  const assets = ['/index.html', '/export-laporan-excel.js', ...scriptAssets.map(src => src.startsWith('/') ? src : '/'+src.replace(/^\.\//,'')).filter((v,i,a)=>a.indexOf(v)===i)];
+  // index.html memuat core; daftar resmi seluruh modul ada di core/manifest.js.
+  const indexAssets = [...indexHtml.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']+)["']/gi)].map(m => m[1]);
+  expect(indexAssets.some(src => src.startsWith('core/manifest.js?v=')), 'index.html loads core/manifest.js').toBeTruthy();
+  expect(indexAssets.some(src => src.startsWith('core/loader.js?v=')), 'index.html loads core/loader.js').toBeTruthy();
+  const manifestResponse = await request.get('/core/manifest.js');
+  expect(manifestResponse.ok(), '/core/manifest.js').toBeTruthy();
+  const manifestText = await manifestResponse.text();
+  const manifestAssets = [...manifestText.matchAll(/src:\s*'([^']+)'/g)].map(m => m[1]).filter(src => !/^https?:/i.test(src));
+  const critical = [
+    'app.js','core/config.js','modules/laporan/laporan-fast-v2.js','modules/auth/login-fast.js',
+    'modules/dashboard/dashboard-loading-v2.js','modules/hak-akses/access-policy-ui.js','modules/master-data/static-data.js',
+    'modules/laporan-input/required-fields-ui.js','modules/hak-akses/access-control.js','modules/hak-akses/access-visibility-fix.js',
+    'modules/laporan/laporan-loading-state.js','modules/laporan-input/lhi-draft-autosave.js','modules/kategori/kategori-modal.js',
+    'modules/laporan/export-laporan-excel.js'
+  ];
+  for (const file of critical) {
+    expect(manifestAssets.some(src => src.split('?')[0] === file), file + ' is registered in core/manifest.js').toBeTruthy();
+  }
+  const assets = ['/index.html', ...indexAssets.filter(src => !/^https?:/i.test(src)), ...manifestAssets]
+    .map(src => '/' + src.replace(/^\.?\//, ''))
+    .filter((v, i, a) => a.indexOf(v) === i);
   for (const path of assets) {
     const response = await request.get(path);
     expect(response.ok(), path).toBeTruthy();

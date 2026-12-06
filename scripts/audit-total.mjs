@@ -29,6 +29,12 @@ const rel = p => path.relative(root,p).replaceAll(path.sep,'/');
 const jsFiles = files.filter(f => f.endsWith('.js') && !f.includes('/supabase/functions/'));
 const htmlFiles = files.filter(f => f.endsWith('.html'));
 const indexPath=path.join(root,'frontend','index.html');
+// Sejak 06-12-2026 daftar halaman/script ada di core/manifest.js dan pemuatnya di core/loader.js.
+const manifestPath=path.join(root,'frontend','core','manifest.js');
+const loaderPath=path.join(root,'frontend','core','loader.js');
+const readIf=(p)=>fs.existsSync(p)?fs.readFileSync(p,'utf8'):'';
+const startupText=()=>readIf(indexPath)+'\n'+readIf(manifestPath)+'\n'+readIf(loaderPath);
+const manifestSrcs=(text)=>[...String(text||'').matchAll(/src:\s*'([^']+)'/g)].map(m=>m[1]);
 
 for (const f of jsFiles) {
   try { execFileSync('node', ['--check', f], {stdio:'pipe'}); }
@@ -46,7 +52,12 @@ for (const f of htmlFiles) {
     if (!fs.existsSync(target)) fail('Referenced asset exists: '+rel(f), 'Missing '+ref);
   }
 }
-if (!failures.some(x=>x.name.startsWith('Referenced asset exists:'))) pass('HTML asset references','All local script/style references resolve');
+for (const ref of manifestSrcs(readIf(manifestPath))) {
+  if (/^https?:/i.test(ref)) continue;
+  const target=path.resolve(root,'frontend',ref.split('?')[0]);
+  if (!fs.existsSync(target)) fail('Referenced asset exists: frontend/core/manifest.js', 'Missing '+ref);
+}
+if (!failures.some(x=>x.name.startsWith('Referenced asset exists:'))) pass('HTML asset references','All local script/style references resolve (index.html and core/manifest.js)');
 
 const allText = files.filter(f=>/\.(js|html|css|sql|json|yml|yaml|md)$/i.test(f));
 const secretPatterns = [/SUPABASE_SERVICE_ROLE_KEY\s*[:=]/gi,/sb_secret_[A-Za-z0-9_-]+/g,/-----BEGIN (?:RSA|OPENSSH|EC|PRIVATE) KEY-----/g];
@@ -60,7 +71,7 @@ for (const f of allText) {
 if (!failures.some(x=>x.name==='Secret exposure scan')) pass('Secret exposure scan','No exposed service-role key/private-key patterns found in tracked text');
 
 if (fs.existsSync(indexPath)) {
-  const indexTextForCache = fs.readFileSync(indexPath,'utf8');
+  const indexTextForCache = startupText();
   const appRefs = [...indexTextForCache.matchAll(/app\.js\?v=([^"'\s&]+)/g)].map(m=>m[1]);
   const uniqueAppRefs = [...new Set(appRefs)];
   if (uniqueAppRefs.length === 1) {
@@ -96,7 +107,7 @@ add('Changed-file impact scan','INFO',changed.length ? changed.join(', ') : 'No 
 // preserving lazy loading and parallel startup downloads.
 const appPath=path.join(root,'frontend','app.js');
 if(fs.existsSync(indexPath) && fs.existsSync(appPath)){
-  const indexText=fs.readFileSync(indexPath,'utf8');
+  const indexText=startupText();
   const appText=fs.readFileSync(appPath,'utf8');
   const hasDeferredPages=indexText.includes("deferredMounts") &&
     indexText.includes("window.__ipsrsPageReady.laporan") &&
@@ -125,7 +136,7 @@ if(fs.existsSync(indexPath) && fs.existsSync(appPath)){
     fail('Area picker browse-vs-select regression','Area picker can commit AreaKerja while browsing, or no longer commits on actual item selection');
   }
 
-  const fieldUiPath=path.join(root,'frontend','required-fields-ui.js');
+  const fieldUiPath=path.join(root,'frontend','modules','laporan-input','required-fields-ui.js');
   if(fs.existsSync(fieldUiPath) && fs.readFileSync(fieldUiPath,'utf8').includes('window.__ipsrsSyncFieldColors = refresh;')){
     pass('Modal close field-color refresh','Custom modal close paths can explicitly refresh field color state');
   }else{
@@ -230,7 +241,7 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
 // Shared Input regression contract — protects existing Pelapor/No LK while SPMU changes.
 const inputContractPath=path.join(root,'frontend','pages','Page_Input.html');
 const inputAppPath=path.join(root,'frontend','app.js');
-const inputRequiredPath=path.join(root,'frontend','required-fields-ui.js');
+const inputRequiredPath=path.join(root,'frontend','modules','laporan-input','required-fields-ui.js');
 const inputApiPath=path.join(root,'supabase','functions','ipsrs-api','index.ts');
 if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsSync(inputRequiredPath) && fs.existsSync(inputApiPath)){
   const page=fs.readFileSync(inputContractPath,'utf8');
@@ -377,9 +388,9 @@ const changedJs=changed.filter(x=>x.endsWith('.js'));
 if (changedJs.length) {
   const stale=[];
   const currentRefs=new Map();
-  for (const hf of htmlFiles) {
+  for (const hf of htmlFiles.concat(fs.existsSync(manifestPath)?[manifestPath]:[])) {
     const current=fs.readFileSync(hf,'utf8');
-    const srcs=[...current.matchAll(/<script\b[^>]*src=["']([^"']+)["']/gi)].map(m=>m[1]);
+    const srcs=[...current.matchAll(/<script\b[^>]*src=["']([^"']+)["']/gi)].map(m=>m[1]).concat(manifestSrcs(current));
     for (const jf of changedJs) {
       const hit=srcs.find(x=>x.split('?')[0].endsWith(jf) || x.split('?')[0].endsWith(path.basename(jf)));
       if (!hit) continue;
@@ -391,7 +402,7 @@ if (changedJs.length) {
         ? (() => { try { return execFileSync('git',['show','origin/'+process.env.GITHUB_BASE_REF+':'+rel(hf)],{encoding:'utf8'}); } catch { return ''; } })()
         : (() => { try { return execFileSync('git',['show','HEAD^:'+rel(hf)],{encoding:'utf8'}); } catch { return ''; } })();
       if (baseRef) {
-        const baseSrcs=[...baseRef.matchAll(/<script\b[^>]*src=["']([^"']+)["']/gi)].map(m=>m[1]);
+        const baseSrcs=[...baseRef.matchAll(/<script\b[^>]*src=["']([^"']+)["']/gi)].map(m=>m[1]).concat(manifestSrcs(baseRef));
         const baseHit=baseSrcs.find(x=>x.split('?')[0].endsWith(jf) || x.split('?')[0].endsWith(path.basename(jf)));
         if (baseHit && baseHit===hit) {
           stale.push(jf+' changed but '+rel(hf)+' kept the same cache version: '+hit);
