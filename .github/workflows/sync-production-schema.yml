@@ -1,13 +1,13 @@
 name: Sync Production Schema
 
 # Mengekspor struktur database produksi Supabase (migrasi, fungsi, trigger, policy, cron)
-# sebagai artifact, untuk dicocokkan dan disimpan di GitHub sebagai kode utama.
+# ke branch review sync/production-schema (bukan main), untuk dicocokkan dan disimpan di GitHub sebagai kode utama.
 # Hanya membaca produksi; tidak mengubah database.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   SUPABASE_PROJECT_REF: tcrmlhfsroyhaxdfwyll
@@ -23,8 +23,12 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: node scripts/export-production-schema.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: production-schema
-          path: export/
-          retention-days: 7
+      - name: Push export to review branch (not main)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B sync/production-schema
+          git add -f export
+          git commit -m "sync: ekspor skema produksi Supabase $(date -u +%Y-%m-%dT%H:%MZ)" || echo "Tidak ada perubahan"
+          git push -f origin sync/production-schema
