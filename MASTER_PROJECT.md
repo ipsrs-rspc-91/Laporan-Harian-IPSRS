@@ -762,7 +762,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
 | 2026-12-06 | Tahap modular 4: 110 fungsi dan variabel modul menjadi pribadi; penanda muat Laporan pindah ke jalur resmi; audit menambah Module privacy gate (commit `d3c8fe3`) |
-| 2026-12-06 | `ipsrs-api` dipecah per modul (`actions/`, `lib/`), pemeriksaan tipe sama dengan sebelumnya, pemasangan dicek berjalan di produksi (commit `cbd39a8`) |
+| 2026-12-06 | `ipsrs-api` dipecah per modul (`actions/`, `lib/`), pemeriksaan tipe sama dengan sebelumnya, pemasangan dicek berjalan di produksi (commit `cbd39a8`); diperiksa KA IPSRS di ponsel pukul 19.00 WIB: login, laporan, monitoring, rekap, dashboard, hak akses, dan penanda muat normal |
 | 2026-12-06 | Master Projek versi 5.0: tabel kesesuaian kaidah, panduan singkat pengguna, batasan dan asumsi, skenario pengguna dan kriteria penerimaan, strategi solusi, spesifikasi API, data pribadi dan masa simpan, pedoman desain tampilan, penanganan galat, penomoran rilis, pembagian tanggung jawab |
 | 2026-12-06 | Master Projek versi 4.0: gambar arsitektur, alur kerja utama, cakupan data per peran, kontrak modul, kamus data, kriteria selesai, dan keterlacakan kebutuhan ke uji; koreksi aturan versi file dan daftar aksi server |
 | 2026-12-06 | Tampilan ponsel: tombol Refresh dan Download di Laporan tidak lagi bertumpuk; bilah atas (logo, menu, akun, keluar) menjadi satu baris (`css/shell.css`, `modules/laporan/laporan.css`) |
