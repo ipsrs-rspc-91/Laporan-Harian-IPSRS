@@ -149,7 +149,8 @@ if(fs.existsSync(indexPath) && fs.existsSync(appPath)){
 // LHI global-reset login restoration: the lock screen replaces loginScreen.innerHTML.
 // A valid reset must restore the original login form before exposing KA-only login.
 if (fs.existsSync(appPath)) {
-  const source = fs.readFileSync(appPath, 'utf8');
+  // Layar Form Blok dipindah ke modul lhi-disiplin (06-12-2026); periksa gabungan sumbernya.
+  const source = readIf(path.join(root,'frontend','modules','lhi-disiplin','form-blok.js')) + '\n' + fs.readFileSync(appPath, 'utf8');
   const renderStart = source.indexOf('function renderLhiGlobalBlockScreen_(');
   const captureAt = source.indexOf('captureLhiLoginMarkup_(screen);', renderStart);
   const blockMarkupAt = source.indexOf('screen.innerHTML=`', renderStart);

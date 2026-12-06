@@ -195,7 +195,7 @@ Catatan: cakupan data yang terlihat di daftar laporan, dashboard, dan monitoring
 | REKAP | Rekap bulanan | bagian dari `Page_Laporan.html` dan `app.js` | Periode mengikuti WIB |
 | DASH | Dashboard | `pages/Page_Dashboard.html`, `modules/dashboard/dashboard-loading-v2.js` | KPI, drill-down Belum Selesai, tabel spare part/unit, tampilan mobile tanpa geser samping |
 | MONITORING | Monitoring petugas | `pages/Page_Online.html`, `app.js` | Hanya petugas aktif; menampilkan hari ke-N LHI |
-| LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `modules/lhi-disiplin/lhi-discipline-notifications.js`, layar Form Blok di `app.js`, penjadwal database, fungsi `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
+| LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `modules/lhi-disiplin/` (`form-blok.js`: layar Form Blok, Reset, Mode Pemulihan KA; `lhi-discipline-notifications.js`: notifikasi disiplin), penjadwal database, fungsi `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
 | AUDIT_LOG | Riwayat dan jejak | tabel `audit_log`, `report_history` | Jejak tidak dihapus saat laporan dihapus |
 | SISTEM_INFO | Menu logo: informasi sistem dan manajemen data | `modules/sistem-info/system-info.js` | Khusus KA IPSRS |
 | PWA | Instalasi dan cache | `manifest.json`, `sw.js`, `core/pwa.js` | Service worker tidak menyimpan data API |
