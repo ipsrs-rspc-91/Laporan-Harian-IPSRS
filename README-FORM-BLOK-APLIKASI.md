@@ -110,7 +110,9 @@ Hari ke-4 sampai ke-7 adalah **masa waktu bagi petugas yang lalai untuk mengisi 
 - Selama kelonggaran semua petugas dapat login. Petugas dalam snapshot wajib menginput **minimal 1 LHI sah** sebelum tenggat. Satu laporan sudah cukup.
 - LHI sah yang kemudian dibatalkan tidak dihitung; jika tidak ada LHI sah pengganti, kewajiban kembali BELUM TERPENUHI.
 - Petugas snapshot yang berubah menjadi NONAKTIF sebelum tenggat dikecualikan (**DIKECUALIKAN — STATUS NONAKTIF**) dan tidak dapat memicu blokir global. Kewajiban lamanya tidak hidup kembali jika diaktifkan lagi.
-- Selama kelonggaran, petugas dalam snapshot yang belum memenuhi kewajiban tidak diblokir ulang secara individual.
+- **Selama kelonggaran, tidak ada petugas yang diblokir hak aksesnya secara individual** (keputusan KA IPSRS 06-12-2026), baik petugas dalam snapshot maupun petugas lain yang mencapai hari ke-8 selama kelonggaran. Tujuannya agar semua petugas dapat membuka aplikasi dan mengisi LHI.
+- Selama kelonggaran, peringatan tetap dikirim. Petugas hari ke-8 dan ke-9 tercantum dalam peringatan biasa. Peringatan hari ke-7 dan ke-10 menyebut bahwa tindakan blokir berlaku setelah masa kelonggaran berakhir.
+- Selama kelonggaran, Mode Blok global tidak terpicu oleh petugas yang mencapai hari ke-11. Setelah kelonggaran berakhir, aturan normal berlaku kembali pada siklus penjadwal berikutnya: petugas hari ke-8 atau lebih diblokir individual, dan petugas hari ke-11 atau lebih memicu Mode Blok global.
 - Saat tenggat 120 jam berakhir:
   - seluruh kewajiban yang masih berlaku terpenuhi → aplikasi **NORMAL**; hitungan setiap petugas berlanjut dari LHI sah terakhirnya, termasuk LHI selama kelonggaran. Keberhasilan **tidak boleh** me-reset tanggal acuan sehingga LHI selama kelonggaran terabaikan;
   - masih ada kewajiban petugas AKTIF yang belum terpenuhi → Mode Blok global **AKTIF kembali** dan harus melalui Reset lagi.
@@ -158,6 +160,7 @@ Sistem mencatat, tanpa menghapus atau menimpa riwayat:
 15. KA IPSRS yang lalai menerima peringatan yang sama; pada hari ke-8 tidak diblokir individual dan tercantum dalam Peringatan LHI biasa tanpa menyebut pengecualian; pada hari ke-11 memicu Mode Blok global.
 16. Sabtu, Minggu, dan hari libur tetap dihitung.
 17. Setiap blokir individual, blokir ulang, dan pemicu blokir global menambah satu baris di riwayat petugas terblokir; pembukaan blokir melengkapi baris yang sama tanpa menghapus data; KA IPSRS dapat melihat jumlah blokir per petugas dan rekap per bulan.
+18. Selama kelonggaran, petugas di luar snapshot yang mencapai hari ke-8 tidak diblokir dan tetap dapat mengisi LHI; setelah kelonggaran berakhir dan belum input, petugas tersebut diblokir pada siklus penjadwal berikutnya.
 
 ## 12. Status implementasi (per 06-12-2026 10.30 WIB)
 - **Database: BERJALAN.** Migrasi `20261205211416` (aturan baru), `20261206002233` (nama bernomor), `20261206010623` (nama hidup), `20261206032000` (KA IPSRS dikecualikan dari blokir individual; pengingat hari ke-9 hanya untuk yang benar-benar diblokir), `20261206032500` (teks notifikasi KA netral, pengecualian tidak diumumkan). Penjadwal `run_lhi_discipline_scheduler()` berjalan otomatis setiap 5 menit (cron `*/5 * * * *`).

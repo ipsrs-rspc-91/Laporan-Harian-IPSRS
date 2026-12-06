@@ -401,6 +401,7 @@ KA IPSRS cukup meminta "perbaiki"; pemasangan ke produksi adalah bagian wajib da
 | 2026-12-06 | GitHub kode utama, Cloudflare hosting, Supabase tempat data; perubahan hanya lewat GitHub |
 | 2026-12-06 | Tidak ada modul yang dikunci selama tahap pengembangan; penguncian per modul setelah stabil 6 bulan |
 | 2026-12-06 | Dokumen kontrol digabung menjadi satu dokumen induk `MASTER_PROJECT.md` |
+| 2026-12-06 | Selama masa kelonggaran 5 hari, semua petugas dapat membuka aplikasi untuk mengisi LHI: tidak ada blokir individual, dan blokir global tidak terpicu sampai kelonggaran berakhir |
 | 2026-12-06 | Target disetujui: halaman tampil maksimal 3 detik dan aksi 2 detik; kehilangan data maksimal 24 jam (RPO) dan pulih maksimal 4 jam (RTO); penanganan gangguan kritis maksimal 4 jam, tinggi hari yang sama, sedang 1 sampai 3 hari; jadwal peta jalan Desember 2026 sampai Juni 2027 |
 
 ---
@@ -496,6 +497,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-11-06 | Peta master project dan checkpoint `checkpoint/2026-11-06-pre-modularization` |
 | 2026-12-05 | Aturan Form Blok revisi (hari ke-N, blokir individual hari ke-8, global hari ke-11); perbaikan darurat kunci ulang |
 | 2026-12-06 | Notifikasi disiplin LHI (nama bernomor, live, kartu WA); KA IPSRS dikecualikan dari blokir individual; perbaikan kedip Form Input |
+| 2026-12-06 | Tidak ada blokir individual selama masa kelonggaran (migrasi `20261206062000`) |
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
