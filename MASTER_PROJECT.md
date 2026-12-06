@@ -7,7 +7,7 @@
 |---|---|
 | **Repository** | `ipsrs-rspc-91/Laporan-Harian-IPSRS`, branch `main` |
 | **Pemilik / pemberi keputusan** | KA IPSRS |
-| **Versi dokumen** | 5.0 (06-12-2026) |
+| **Versi dokumen** | 5.1 (06-12-2026) |
 | **Tahap proyek** | Pengembangan. Tidak ada modul yang dikunci sampai aplikasi stabil 6 bulan (paling cepat 06-06-2027). |
 
 Dokumen pendamping yang tetap terpisah:
@@ -324,7 +324,7 @@ Berdasarkan kode `ipsrs-api` per 06-12-2026 (fungsi `reportPolicyBatch`, `canVie
 | PWA | Instalasi dan cache | `manifest.json`, `sw.js`, `core/pwa.js` | Service worker tidak menyimpan data API |
 | CLOUDFLARE, CICD, SECURITY, PERFORMANCE | Platform | lihat Bagian 3, 4, 9, 16 | |
 
-Kondisi kode (06-12-2026): `app.js` sudah dipecah per modul menjadi 18 file (inti di `frontend/core/`, sisanya di `frontend/modules/<modul>/`) dengan urutan muat yang sama, sehingga perilaku tidak berubah. Bagian-bagian ini masih berbagi lingkup global; pemisahan lebih lanjut (fungsi pribadi tiap modul, hanya berhubungan lewat `core/hooks.js`) dilakukan bertahap. `ipsrs-api/index.ts` (sekitar 75 KB) belum dipecah.
+Kondisi kode (06-12-2026): `app.js` sudah dipecah per modul menjadi 18 file (inti di `frontend/core/`, sisanya di `frontend/modules/<modul>/`). Setiap script modul dibungkus sehingga fungsinya pribadi; hanya fungsi yang dipakai file lain, halaman HTML, atau uji yang dibuka lewat `window`. Modul tidak boleh menimpa fungsi modul lain; perubahan alur hanya lewat `core/hooks.js`. Audit otomatis menegakkan keduanya (Module isolation gate dan Module privacy gate). Fungsi server `ipsrs-api` juga sudah dipecah per modul (Bagian 7).
 
 ### 6.1 Kontrak modul
 
@@ -335,7 +335,7 @@ Kontrak menjelaskan apa yang dipakai setiap modul dan lewat jalur mana ia terhub
 | `auth` | memperluas `performLogin` | `apiRecordLogin`, `apiWhoAmI`, `apiChangePassword`, `apiLogout` | startup, jalur resmi |
 | `hak-akses` | memperluas `authRun`, `canEditReport` | `apiGetAccessControl`, `apiSetAccessSetting`, `apiListEditPermissions`, `apiSetEditPermission`, `apiListStaff`, `apiAdminResetPassword`, `apiGetLhiGraceStatus`, `apiStartLhiGrace`, `apiGetLhiBlockHistory`, `apiGetStaffMonitoring` | jalur resmi |
 | `laporan-input` | tidak ada | `apiCreateReport`, `apiUpdateReport`, `apiDeleteReport`, `apiGetReportById`, `apiGetReportHistory`, `apiGetMasterData`, `apiGet*Kustom` | Form Input (8 uji), draf otomatis, tombol hapus |
-| `laporan` | memperluas `applyFilters`, `renderReportTable`, `loadReportsBySelectedMonth`; mendengar `login:success` | `apiGetReports` | ekspor Excel (3 uji) |
+| `laporan` | memperluas `applyFilters`, `renderReportTable`, `loadReportsBySelectedMonth`, `loadStaffMonitoring`, `loadMonthlyRecap` (penanda muat); mendengar `login:success` | `apiGetReports` | ekspor Excel (3 uji) |
 | `rekap` | tidak ada | `apiGetMonthlyRecap` | belum ada |
 | `monitoring` | tidak ada | `apiGetStaffMonitoring`, `apiGetStaffDailyStatus` | belum ada |
 | `dashboard` | memperluas `goPage` | `apiDashboardStats`, `apiGetStaffMonitoring` | Dashboard (4 uji) |
@@ -351,6 +351,12 @@ Fungsi inti yang boleh dipakai semua modul: pemanggil API dan sesi (`core/app-co
 ## 7. Fungsi server (Supabase Edge Functions)
 
 Semua kode ada di `supabase/functions/`, pengaturan `verify_jwt` di `supabase/config.toml` sama dengan produksi.
+
+Susunan `ipsrs-api` (dipecah per modul 06-12-2026, perilaku tidak berubah):
+- `index.ts`: pintu utama. Memeriksa sesi dan mode pemulihan, lalu meneruskan aksi ke modulnya.
+- `actions/<modul>.ts`: aksi per modul, yaitu `sesi`, `sistem-info`, `lhi-disiplin`, `laporan`, `monitoring`, `rekap`, `dashboard`, `master-data`, `hak-akses`. Aksi baru ditulis di file modulnya.
+- `lib/`: fungsi bantu bersama, yaitu `http` (jawaban dan CORS), `util` (periode, label peran, baca semua halaman data), `cache`, `kategori`, `laporan-akses` (aturan lihat dan edit laporan), `sesi` (pengenalan petugas dan jejak audit), `dispatch`.
+- Setelah dipasang, GitHub memeriksa bahwa `ipsrs-api` benar-benar berjalan di produksi.
 
 | Fungsi | Tugas | verify_jwt |
 |---|---|---|
@@ -521,7 +527,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 | `frontend/modules/<modul>/` | Satu folder per modul: script dan gaya tampilan khusus modul (auth, hak-akses, dashboard, laporan, laporan-input, kategori, master-data, monitoring, rekap, lhi-disiplin, sistem-info) |
 | `frontend/core/app-core.js`, `navigation.js`, `periode.js`, `init.js` | Inti aplikasi (dulu bagian `app.js`): sesi, pemanggil API, navigasi, periode, inisialisasi. `init.js` wajib dimuat paling akhir |
 | `frontend/css/` | `style.css` (gaya bersama) dan `shell.css` (kerangka aplikasi) |
-| `supabase/functions/` | 8 fungsi server (Bagian 7) |
+| `supabase/functions/` | 8 fungsi server (Bagian 7); `ipsrs-api` terdiri dari `index.ts`, `actions/`, dan `lib/` |
 | `supabase/migrations/` | Riwayat migrasi database, **persis sama dengan produksi** |
 | `supabase/schema/` | Potret struktur produksi (fungsi, trigger, policy, tabel, cron) untuk pencocokan |
 | `supabase/config.toml` | Pengaturan fungsi server (`verify_jwt`) |
@@ -540,7 +546,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 
 1. **Ikuti keputusan KA IPSRS.** Jangan menambah fitur, kategori, istilah, atau perubahan di luar yang diminta.
 2. **Ubah seminimal mungkin.** Satu file bisa dipakai banyak modul; mengubah file bersama tidak berarti boleh mengubah perilaku lain di dalamnya.
-3. **File berisiko tinggi** (dampaknya lintas modul): `frontend/core/*` (terutama `app-core.js`, `navigation.js`, `manifest.js`, `loader.js`, `hooks.js`), `frontend/index.html`, `frontend/css/style.css`, `frontend/modules/master-data/static-data.js`, `frontend/modules/kategori/kategori-modal.js`, `supabase/functions/ipsrs-api/index.ts`, dan semua migrasi. Petakan dampaknya sebelum mengubah.
+3. **File berisiko tinggi** (dampaknya lintas modul): `frontend/core/*` (terutama `app-core.js`, `navigation.js`, `manifest.js`, `loader.js`, `hooks.js`), `frontend/index.html`, `frontend/css/style.css`, `frontend/modules/master-data/static-data.js`, `frontend/modules/kategori/kategori-modal.js`, `supabase/functions/ipsrs-api/index.ts` dan `lib/`, dan semua migrasi. Petakan dampaknya sebelum mengubah.
 4. **Versi file tampilan wajib dinaikkan** setiap kali isi JS/CSS berubah, agar pengguna tidak memakai file lama: versi file modul di `core/manifest.js`, versi `manifest.js` dan file CSS inti di `index.html`. Audit otomatis menolak perubahan tanpa kenaikan versi.
 5. **Bukti, bukan dugaan.** Setiap klaim "sudah diperbaiki", "sudah dicek", "sudah live" wajib punya bukti: commit, hasil uji, hasil deploy, hasil query, atau log produksi. Jika belum ada bukti, tulis "belum bisa memastikan".
 6. **Jangan menyebut audit "total"** jika ada bagian yang belum diperiksa.
@@ -563,7 +569,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 6. **Komentar kode** menjelaskan alasan, bukan mengulang isi kode; aturan bisnis merujuk ke dokumen sumbernya.
 7. **Tidak ada kode mati**: fitur yang dihentikan dihapus dari kode (riwayatnya tetap di GitHub), bukan dinonaktifkan dan dibiarkan.
 8. **Modul baru** dibuat sebagai folder `frontend/modules/<nama-modul>/` berisi script dan gayanya sendiri, dan didaftarkan di `core/manifest.js`.
-9. **Hubungan antar modul hanya lewat jalur resmi** `frontend/core/hooks.js`: `IPSRS.hooks.extend(titik, fungsi, modul)` untuk mengubah alur fungsi inti (titik yang sah: `performLogin`, `goPage`, `authRun`, `canEditReport`, `applyFilters`, `renderReportTable`, `loadReportsBySelectedMonth`) dan `IPSRS.hooks.on(peristiwa, fungsi, modul)` untuk bereaksi (peristiwa: `login:success`). Menimpa fungsi global milik modul lain dilarang dan **digagalkan otomatis oleh audit** (Module isolation gate). Titik atau peristiwa baru ditambahkan di `hooks.js` dan dicatat di sini.
+9. **Hubungan antar modul hanya lewat jalur resmi** `frontend/core/hooks.js`: `IPSRS.hooks.extend(titik, fungsi, modul)` untuk mengubah alur fungsi inti (titik yang sah: `performLogin`, `goPage`, `authRun`, `canEditReport`, `applyFilters`, `renderReportTable`, `loadReportsBySelectedMonth`, `loadStaffMonitoring`, `loadMonthlyRecap`) dan `IPSRS.hooks.on(peristiwa, fungsi, modul)` untuk bereaksi (peristiwa: `login:success`). Menimpa fungsi global milik modul lain dilarang dan **digagalkan otomatis oleh audit** (Module isolation gate). Titik atau peristiwa baru ditambahkan di `hooks.js` dan dicatat di sini. Script modul wajib dibungkus agar fungsinya pribadi; fungsi yang perlu dipakai bersama dibuka secara tertulis lewat `window.nama = nama` (digagalkan otomatis oleh Module privacy gate bila tidak dibungkus).
 10. **Penanganan galat:** setiap pemanggilan server memeriksa `ok`; pesan galat untuk pengguna memakai `msg` dari server atau kalimat Bahasa Indonesia yang jelas, tidak menampilkan pesan teknis. Galat tidak boleh didiamkan tanpa jejak.
 11. **Pencatatan:** galat server dicatat dengan `console.error` beserta label yang mudah dicari (contoh `[AUDIT_LOG_FAILED]`) dan dibaca di log fungsi Supabase. Data rahasia dan isi laporan tidak dicatat di log.
 
@@ -638,7 +644,7 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 
 ## 19. Pengujian
 
-- **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci.
+- **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci, isolasi modul (tidak menimpa fungsi modul lain), dan fungsi pribadi modul.
 - **Uji browser** (Playwright, 20 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
 - Uji login per peran dan RLS dengan akun asli belum tersedia; memerlukan akun uji khusus non-produksi.
 - Kegagalan uji memblokir pemasangan.
@@ -731,7 +737,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 1 | Desember 2026 | Selesaikan sisa Form Blok (sesi pemulihan terbatas KA, tampilan riwayat blokir, nama pemicu di Form Blok); bersihkan salinan dan kode lama |
 | 2 | Januari sampai Februari 2027 | Uji login per peran dengan akun uji; tutup celah uji Bagian 19.1; ukur kinerja (dokumentasi cakupan data per peran sudah selesai 06-12-2026) |
 | 3 | Maret sampai April 2027 | Staging; cadangan berkala terpisah dan latihan pemulihan; peringatan otomatis saat gangguan |
-| 4 | Desember 2026 sampai 2027 | Modularisasi bertahap tanpa mengubah perilaku: tahap 0 sampai 3b selesai 06-12-2026 (struktur `core`/`modules`, jalur resmi antar modul, `app.js` dipecah 18 file); berikutnya fungsi pribadi tiap modul dan pemecahan `ipsrs-api` |
+| 4 | Desember 2026 | Modularisasi tanpa mengubah perilaku, **selesai 06-12-2026**: struktur `core`/`modules`, jalur resmi antar modul, `app.js` dipecah 18 file, fungsi pribadi tiap modul, dan `ipsrs-api` dipecah per modul |
 | 5 | Juni 2027 | Evaluasi stabilitas 6 bulan; penguncian per modul yang sudah stabil |
 
 ---
@@ -755,6 +761,8 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
+| 2026-12-06 | Tahap modular 4: 110 fungsi dan variabel modul menjadi pribadi; penanda muat Laporan pindah ke jalur resmi; audit menambah Module privacy gate (commit `d3c8fe3`) |
+| 2026-12-06 | `ipsrs-api` dipecah per modul (`actions/`, `lib/`), pemeriksaan tipe sama dengan sebelumnya, pemasangan dicek berjalan di produksi (commit `cbd39a8`) |
 | 2026-12-06 | Master Projek versi 5.0: tabel kesesuaian kaidah, panduan singkat pengguna, batasan dan asumsi, skenario pengguna dan kriteria penerimaan, strategi solusi, spesifikasi API, data pribadi dan masa simpan, pedoman desain tampilan, penanganan galat, penomoran rilis, pembagian tanggung jawab |
 | 2026-12-06 | Master Projek versi 4.0: gambar arsitektur, alur kerja utama, cakupan data per peran, kontrak modul, kamus data, kriteria selesai, dan keterlacakan kebutuhan ke uji; koreksi aturan versi file dan daftar aksi server |
 | 2026-12-06 | Tampilan ponsel: tombol Refresh dan Download di Laporan tidak lagi bertumpuk; bilah atas (logo, menu, akun, keluar) menjadi satu baris (`css/shell.css`, `modules/laporan/laporan.css`) |
@@ -769,7 +777,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 2. Uji login per peran dan RLS dengan akun uji khusus belum tersedia.
 3. Uji pemulihan penuh (restore database) belum pernah dilatih.
 4. Ukuran kinerja (waktu muat) belum diukur secara angka.
-5. Modul tampilan masih berbagi lingkup global (belum terisolasi penuh), dan `ipsrs-api` masih satu file; pemisahan dilanjutkan bertahap.
+5. Data bersama antar modul tampilan (variabel global seperti sesi dan data laporan) masih dibaca langsung oleh beberapa modul; ke depan sebaiknya disediakan lewat fungsi inti. Tidak mendesak karena audit sudah mencegah penimpaan fungsi.
 6. Branch `main` belum diproteksi dengan pengaturan GitHub (wajib lolos audit sebelum merge); saat ini perlindungan lewat audit otomatis.
 7. Celah uji otomatis untuk F-07, F-08, F-09, F-10, F-11, dan F-12 (Bagian 19.1).
 8. Lingkungan staging belum ada.
