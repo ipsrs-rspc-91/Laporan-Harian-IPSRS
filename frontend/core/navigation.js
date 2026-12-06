@@ -183,7 +183,7 @@
             ? '<span style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#DCFCE7;color:#15803D;font-size:12px;font-weight:800;white-space:nowrap">AKUN AKTIF</span>'
             : '');
         const initials=String(x.nama||x.staff_id||'?').trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase();
-        const todayCount=Number(l.laporan_hari_ini||0),todayStatus=l.status_hari_ini==='SUDAH_ISI'?'<span class="lhi-done">SUDAH ISI (Total '+todayCount+' LHI)</span>':(l.status_hari_ini==='BELUM_TERJADI'?'BELUM TERJADI':'<span class="lhi-missing">BELUM ISI (Total 0 LHI)</span>');
+        const todayCount=Number(l.laporan_hari_ini||0),todayStatus=l.status_hari_ini==='SUDAH_ISI'?'<span class="lhi-done">Total '+todayCount+' LHI</span>':(l.status_hari_ini==='BELUM_TERJADI'?'BELUM TERJADI':'<span class="lhi-missing">Total 0 LHI</span>');
         const streak=Number(l.hari_tidak_isi_berturut_turut||0);
         const effectiveStreak=(l.hari_ke!==undefined&&l.hari_ke!==null)?Number(l.hari_ke||0):streak+(l.status_hari_ini==='BELUM_ISI'?1:0);
         const blocked=String(l.status||'').toUpperCase()==='DIBLOKIR_LHI_7_HARI'||!!l.akses_diblokir||effectiveStreak>7;
@@ -197,7 +197,7 @@
           +loginAccessBadge+unblockLhiButton+unblockUntilBadge
           +'</div>'
           +'<div class="online-lhi"><div class="online-lhi-title">MONITORING PENGISIAN LHI · '+escapeHtml(monthLabel)+'</div><div class="online-lhi-grid">'
-          +'<div class="online-lhi-item"><b>LHI hari ini</b><span>'+todayStatus+'</span></div>'
+          +'<div class="online-lhi-item"><b>Isi LHI hari ini</b><span>'+todayStatus+'</span></div>'
           +'<div class="online-lhi-item"><b>Hari sudah isi bulan ini</b><span class="lhi-done">'+Number(l.sudah_isi_hari_bulan_ini||0)+' hari (Total '+Number(l.total_transaksi_bulan_ini||0)+' LHI)</span></div>'
           +'<div class="online-lhi-item"><b>Hari belum isi bulan ini</b><span class="lhi-missing">'+Number(l.belum_isi_hari_bulan_ini||0)+' hari</span></div>'
           +'<div class="online-lhi-item"><b>Hari tanpa input LHI</b><span class="'+(effectiveStreak>=4?'lhi-missing':'')+'">Hari ke-'+effectiveStreak+(blocked?', sudah melewati batas blokir':'')+'</span><small class="online-lhi-note">'+escapeHtml(lastLhiInputText_(l.input_lhi_terakhir))+'</small></div>'
