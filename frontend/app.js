@@ -506,6 +506,10 @@
         payload.token=token; payload.staffId=args[0]||''; payload.newPassword=args[1]||''; break;
       case 'apiAdminUnblockLhi':
         payload.token=token; payload.staffId=args[0]||''; break;
+      case 'apiGetLhiNotifications':
+        payload.token=token; break;
+      case 'apiMarkLhiNotificationRead':
+        payload.token=token; payload.notificationId=args[0]; break;
       default: throw new Error('Action API tidak dikenal: '+fnName);
     }
 
