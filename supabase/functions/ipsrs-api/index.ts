@@ -1,4 +1,4 @@
-// BUILD-METADATA: 20261206-LHI-FORM-BLOK3 | rollback baseline 1432ffc (notifikasi tampil setiap login)
+// BUILD-METADATA: 20261206-LHI-FORM-BLOK4 | rollback baseline 872aa71 (notifikasi nama hidup)
 import { withSupabase } from "npm:@supabase/server@1.8.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2.116.0/cors";
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
@@ -253,7 +253,8 @@ if(a==="apiGetLhiNotifications"){
  const wibToday=new Date(Date.now()+7*3600*1000).toISOString().slice(0,10);
  const sinceIso=new Date(wibToday+"T00:00:00+07:00").toISOString();
  const since=sinceIso>"2026-12-05T21:00:00.000Z"?sinceIso:"2026-12-05T21:00:00.000Z";
- const {data,error}=await db.from("lhi_discipline_notifications").select("notification_id,subject,message,created_at,read_at").eq("recipient_staff_id",s.staff_id).gte("created_at",since).order("created_at",{ascending:false}).limit(20);
+ // Daftar nama "hidup": petugas yang sudah input LHI hari ini dihapus; notifikasi tanpa nama tersisa tidak dikirim.
+ const {data,error}=await db.rpc("lhi_notifications_for",{p_staff_id:s.staff_id,p_since:since});
  if(error)throw error;
  return{ok:true,data:data||[]};
 }

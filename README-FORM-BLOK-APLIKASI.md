@@ -67,6 +67,7 @@ Hari ke-4 sampai ke-7 adalah **masa waktu bagi petugas yang lalai untuk mengisi 
 - Setiap tahap hanya dikirim satu kali per petugas per kejadian; daftar nama hanya berisi petugas yang benar-benar memenuhi kondisi tahap tersebut.
 - Daftar nama ditulis bernomor, satu nama per baris, dan ditampilkan **merah tebal**.
 - Notifikasi tahap **hari ini (WIB)** ditampilkan **setiap kali petugas login/membuka aplikasi**, walaupun sudah pernah dibaca, agar seluruh tim terus saling mengingatkan. Dalam satu sesi yang sama hanya tampil satu kali; waktu pertama kali dibaca tetap tercatat untuk audit.
+- Daftar nama bersifat **hidup**: nama petugas yang sudah menginput LHI sah hari ini langsung dihapus dari peringatan saat ditampilkan; jika semua nama sudah menginput, peringatan tidak ditampilkan lagi. Jendela notifikasi tidak menampilkan tanggal.
 
 ## 5. Blokir hak akses individual (hari ke-8)
 1. Pukul 00.01 WIB hari ke-8, hak akses aplikasi petugas yang lalai diubah menjadi **DIBLOKIR**. Status kepegawaian tetap AKTIF.
