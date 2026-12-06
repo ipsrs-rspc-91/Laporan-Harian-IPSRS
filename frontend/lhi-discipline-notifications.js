@@ -33,6 +33,17 @@
     window.__ipsrsLhiNotificationWrapped=true;
     window.performLogin=async function(){const result=await original.apply(this,arguments);if(result)setTimeout(load,1200);return result;};
   }
-  window.addEventListener('DOMContentLoaded',()=>setTimeout(load,2500));
-  setInterval(load,5*60*1000);
+  // File ini dimuat dinamis SETELAH DOMContentLoaded, sehingga listener DOMContentLoaded
+  // tidak pernah terpanggil. Cek segera, lalu pantau sesi tiap 10 detik: begitu ada sesi
+  // baru (login), notifikasi langsung dimuat; setelah itu periksa ulang tiap 5 menit.
+  let lastSessionKey='', lastLoadAt=0;
+  function sessionKey(){try{const s=typeof window.getSession==='function'?window.getSession():null;return s?String(s.staff_id||s.username||s.token||'on'):'';}catch(e){return '';}}
+  function tick(){
+    const key=sessionKey();
+    if(!key){lastSessionKey='';return;}
+    const now=Date.now();
+    if(key!==lastSessionKey||now-lastLoadAt>=5*60*1000){lastSessionKey=key;lastLoadAt=now;load();}
+  }
+  setTimeout(tick,1500);
+  setInterval(tick,10*1000);
 })();
