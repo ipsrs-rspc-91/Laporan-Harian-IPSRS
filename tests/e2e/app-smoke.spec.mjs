@@ -414,6 +414,8 @@ test('add-item modal opens from input form when report fields are populated', as
   await expect(page.locator('#itemModalBg')).toBeAttached({ timeout: 10000 });
   await expect(page.locator('#itemBaruAreaLabel')).toBeAttached();
   await expect(page.locator('#itemBaruInput')).toBeAttached();
+  // Tunggu script Form Input selesai dimuat (bukan hanya HTML-nya) agar uji tidak bergantung pada kecepatan mesin uji.
+  await page.waitForFunction(() => typeof window.handleItemChange === 'function', null, { timeout: 15000 });
 
   // Isi form secara lokal saja. Tidak login, tidak memanggil simpan, dan tidak menulis ke API/DB.
   const setup = await page.evaluate(async () => {
