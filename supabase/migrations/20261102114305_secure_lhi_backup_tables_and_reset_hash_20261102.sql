@@ -1,7 +1,5 @@
--- Stage 1 security hardening for LHI recovery data.
--- The six dated recovery snapshots are retained for controlled restoration only.
--- No anon/authenticated application user may read or modify these tables.
 
+-- Stage 1: close direct client access to LHI recovery backups.
 ALTER TABLE public.lhi_access_settings_backup_20261102 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lhi_agung_obligations_backup_20261102 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lhi_cron_job_backup_20261102 ENABLE ROW LEVEL SECURITY;
@@ -18,8 +16,8 @@ REVOKE ALL PRIVILEGES ON TABLE
   public.lhi_staff_agung_backup_20261102
 FROM PUBLIC, anon, authenticated, service_role;
 
--- Keep recovery snapshots read-only to the server role.
--- The postgres owner retains full administrative access for controlled restoration.
+-- Recovery snapshots are read-only to the server role. The postgres owner retains
+-- full administrative access for controlled restoration.
 GRANT SELECT ON TABLE
   public.lhi_access_settings_backup_20261102,
   public.lhi_agung_obligations_backup_20261102,
@@ -29,8 +27,9 @@ GRANT SELECT ON TABLE
   public.lhi_staff_agung_backup_20261102
 TO service_role;
 
--- Never expose the reset hash to authenticated users, including KA IPSRS.
--- The lhi-reset-verify Edge Function reads it with the server-side service_role key.
+-- Keep the reset hash inaccessible to all authenticated application users,
+-- including KA IPSRS. The reset-verification Edge Function uses service_role,
+-- which bypasses RLS and continues to read the hash server-side.
 DROP POLICY IF EXISTS access_settings_read_ka ON public.access_settings;
 CREATE POLICY access_settings_read_ka
 ON public.access_settings

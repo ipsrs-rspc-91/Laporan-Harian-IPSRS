@@ -1,5 +1,4 @@
--- Prevent new reports and Item changes from storing a blank Item.
--- Legacy reports whose Item is already blank remain readable and can be remediated deliberately.
+
 CREATE OR REPLACE FUNCTION public.guard_report_item_required()
 RETURNS trigger
 LANGUAGE plpgsql

@@ -1,4 +1,3 @@
--- Diterapkan ke produksi 06-12-2026 08:06 WIB melalui koneksi Supabase (versi riwayat 20261206010623).
 -- Notifikasi Form Blok LHI untuk satu penerima, dengan daftar nama "hidup":
 -- nama petugas yang sudah menginput LHI sah hari ini (hari ke-0) dihapus dari daftar;
 -- notifikasi yang daftar namanya habis tidak dikembalikan.

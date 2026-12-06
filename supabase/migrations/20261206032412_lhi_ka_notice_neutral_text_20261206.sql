@@ -1,5 +1,3 @@
--- Keputusan KA IPSRS 06-12-2026: pengecualian blokir individual adalah hak prerogatif KA IPSRS
--- dan tidak diumumkan. Notifikasi hari ke-8/9 untuk KA IPSRS memakai teks peringatan biasa.
 do $mig$
 declare
   d text := pg_get_functiondef('public.run_lhi_discipline_scheduler'::regproc);

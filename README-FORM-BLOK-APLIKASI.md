@@ -170,6 +170,7 @@ Sistem mencatat, tanpa menghapus atau menimpa riwayat:
 
 ## 13. Tata kelola implementasi
 Sesuai `MASTER_PROJECT_LHI/00_MASTER_PROJECT.md` bagian 1: **GitHub adalah kode utama**, Cloudflare adalah hosting tampilan, Supabase adalah tempat data dan runtime. Semua perubahan fungsi database, migrasi, dan Edge Function ditulis dulu di GitHub (`supabase/migrations`, `supabase/functions`), lolos audit, lalu dipasang otomatis oleh GitHub Actions (`scripts/apply-db-migrations.mjs` dan `supabase functions deploy`). Perubahan langsung di Supabase hanya untuk keadaan darurat dengan izin KA IPSRS, dan wajib segera disalin ke GitHub.
+Sejak 06-12-2026 `supabase/migrations` berisi riwayat migrasi persis produksi, `supabase/schema` berisi potret struktur produksi (fungsi, trigger, policy, tabel, cron) untuk pencocokan, dan migrasi lama yang berbeda versi dipindah ke `supabase/migrations_archive`. Pencocokan ulang dilakukan dengan workflow **Sync Production Schema** (hanya membaca produksi).
 
 1. Audit script dan skema database produksi yang benar-benar berjalan.
 2. Buat backup/checkpoint yang dapat dipulihkan sebelum perubahan.

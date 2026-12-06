@@ -1,0 +1,1 @@
+insert into public.lhi_discipline_incidents(started_at,deadline_at,status,started_by_staff_id,started_by_name) select now(),now()+interval '12 hours','LOCKED','LEGACY_GLOBAL_LOCK','Migrasi Mode Blok versi 106' where not exists(select 1 from public.lhi_discipline_incidents);

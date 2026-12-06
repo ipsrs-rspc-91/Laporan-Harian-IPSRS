@@ -1,5 +1,3 @@
--- Diterapkan ke produksi 06-12-2026 07:22 WIB melalui koneksi Supabase (versi riwayat 20261206002233).
--- Notifikasi Form Blok LHI: nama petugas bernomor, satu nama per baris (permintaan KA IPSRS).
 create or replace function public.lhi_numbered_names(p_names text[])
 returns text language sql immutable set search_path to 'public','pg_temp' as $$
   select string_agg(n.ord::text||'. '||n.nama, chr(10) order by n.ord)
@@ -12,8 +10,10 @@ declare d text; o text;
 begin
   d := pg_get_functiondef('public.run_lhi_discipline_scheduler()'::regprocedure);
   o := d;
+  -- kunci event tetap memakai format lama agar notifikasi tidak terkirim ganda
   d := replace(d, $q$'LHI_STAGE_'||v_stage||':'||v_today||':'||md5(v_names)$q$, $q$'LHI_STAGE_'||v_stage||':'||v_today||':'||md5(array_to_string(v_arr, ', '))$q$);
   d := replace(d, $q$'LHI_STAGE_8:'||v_today||':'||md5(v_names)$q$, $q$'LHI_STAGE_8:'||v_today||':'||md5(array_to_string(v_n8, ', '))$q$);
+  -- daftar nama bernomor, satu nama per baris
   d := replace(d, $q$v_names := array_to_string(v_arr, ', ');$q$, $q$v_names := public.lhi_numbered_names(v_arr);$q$);
   d := replace(d, $q$v_names := array_to_string(v_n8, ', ');$q$, $q$v_names := public.lhi_numbered_names(v_n8);$q$);
   d := replace(d, $q$v_names := array_to_string(v_trig, ', ');$q$, $q$v_names := public.lhi_numbered_names(v_trig);$q$);
@@ -28,6 +28,7 @@ begin
   execute d;
 end $mig$;
 
+-- Samakan format notifikasi hari ini yang belum dibaca.
 update public.lhi_discipline_notifications
 set message = 'Peringatan 2: petugas berikut belum menginput LHI selama 5 hari (hari ke-5):'||chr(10)||
               public.lhi_numbered_names(array['Kabul Wardoyo','Teguh Iman Wahyudi'])||chr(10)||

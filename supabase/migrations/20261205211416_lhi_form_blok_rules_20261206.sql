@@ -1,58 +1,26 @@
--- Diterapkan ke produksi 06-12-2026 04:14 WIB melalui koneksi Supabase (versi riwayat 20261205211416).
--- LHI Form Blok Aplikasi — implementasi README revisi 05-12-2026
--- Hari ke-N = tanggal WIB hari ini - tanggal acuan (input LHI sah terakhir / aktif / aktif kembali)
--- Peringatan hari ke-4,5,6,7,9,10 ke seluruh petugas aktif; hari ke-8 blokir hak akses individual;
--- buka oleh KA IPSRS dengan batas 24 jam; hari ke-11 Mode Blok global.
--- Backup sebelum perubahan: tabel lhi_*_backup_20261205 (lihat backups/2026-12-05/ROLLBACK-CHECKPOINT.md).
-
--- 1. Struktur ---------------------------------------------------------------
 alter table public.staff
   add column if not exists lhi_access_blocked_at timestamptz,
   add column if not exists lhi_access_block_reason text;
-
 alter table public.lhi_discipline_obligations
   add column if not exists snapshot_at timestamptz,
   add column if not exists last_input_at timestamptz,
   add column if not exists days_without_input integer;
 
 create table if not exists public.lhi_obligation_events (
-  event_id bigserial primary key,
-  occurred_at timestamptz not null default clock_timestamp(),
-  incident_id bigint not null,
-  obligation_id bigint,
-  staff_id text,
-  event_type text not null,
-  status_before text,
-  status_after text,
-  reason text,
-  actor text not null default 'SYSTEM',
-  report_id text
-);
+  event_id bigserial primary key, occurred_at timestamptz not null default clock_timestamp(),
+  incident_id bigint not null, obligation_id bigint, staff_id text, event_type text not null,
+  status_before text, status_after text, reason text, actor text not null default 'SYSTEM', report_id text);
 alter table public.lhi_obligation_events enable row level security;
 revoke all on public.lhi_obligation_events from anon, authenticated;
 
 create table if not exists public.lhi_block_history (
-  history_id bigserial primary key,
-  staff_id text not null,
-  nama text,
-  bidang text,
+  history_id bigserial primary key, staff_id text not null, nama text, bidang text,
   block_type text not null check (block_type in ('INDIVIDUAL','BLOKIR_ULANG','PEMICU_BLOKIR_GLOBAL')),
-  blocked_at timestamptz not null,
-  day_number integer,
-  last_input_at timestamptz,
-  incident_id bigint,
-  unblocked_at timestamptz,
-  unblock_method text,
-  unblocked_by_staff_id text,
-  unblocked_by_name text,
-  unblock_until timestamptz,
-  input_within_24h boolean,
-  input_report_id text,
-  validity text not null default 'SAH',
-  source text not null default 'SYSTEM',
-  note text,
-  created_at timestamptz not null default clock_timestamp()
-);
+  blocked_at timestamptz not null, day_number integer, last_input_at timestamptz, incident_id bigint,
+  unblocked_at timestamptz, unblock_method text, unblocked_by_staff_id text, unblocked_by_name text,
+  unblock_until timestamptz, input_within_24h boolean, input_report_id text,
+  validity text not null default 'SAH', source text not null default 'SYSTEM', note text,
+  created_at timestamptz not null default clock_timestamp());
 create index if not exists lhi_block_history_staff_idx on public.lhi_block_history(staff_id, blocked_at desc);
 alter table public.lhi_block_history enable row level security;
 revoke all on public.lhi_block_history from anon, authenticated;
@@ -66,7 +34,6 @@ begin
   if tg_table_name = 'lhi_obligation_events' then
     raise exception 'Riwayat audit kewajiban LHI bersifat append-only.';
   end if;
-  -- lhi_block_history: hanya kolom pembukaan/hasil yang boleh dilengkapi.
   if new.staff_id is distinct from old.staff_id or new.block_type is distinct from old.block_type
      or new.blocked_at is distinct from old.blocked_at or new.day_number is distinct from old.day_number
      or new.last_input_at is distinct from old.last_input_at or new.nama is distinct from old.nama then
@@ -81,14 +48,12 @@ drop trigger if exists trg_lhi_block_history_guard on public.lhi_block_history;
 create trigger trg_lhi_block_history_guard before update or delete on public.lhi_block_history
   for each row execute function public.lhi_append_only_guard();
 
--- Status lama (blokir lewat kolom status kepegawaian) dipindahkan ke status hak akses.
 update public.staff
 set lhi_access_blocked_at = coalesce(lhi_access_blocked_at, now()),
     lhi_access_block_reason = coalesce(lhi_access_block_reason, 'Migrasi status lama '||status),
     status = 'Aktif'
 where status in ('Nonaktif_LHI_HARI_8','DIBLOKIR_LHI_7_HARI');
 
--- 2. Fungsi hitung ------------------------------------------------------------
 create or replace function public.lhi_last_valid_input_at(p_staff_id text)
 returns timestamptz language sql stable security definer set search_path to 'public','pg_temp' as $$
   select max(r.created_at) from public.reports r where r.staff_id = p_staff_id and r.deleted_at is null;
@@ -120,7 +85,6 @@ revoke all on function public.lhi_last_valid_input_at(text) from anon, authentic
 revoke all on function public.lhi_day_number(text,date) from anon, authenticated;
 revoke all on function public.lhi_discipline_status_all() from anon, authenticated;
 
--- 3. Aktivasi kembali NONAKTIF -> AKTIF ---------------------------------------
 create or replace function public.lhi_on_staff_reactivated()
 returns trigger language plpgsql security definer set search_path to 'public','pg_temp' as $$
 begin
@@ -151,7 +115,6 @@ create trigger trg_lhi_on_staff_reactivated before update of status on public.st
 drop trigger if exists trg_reactivate_lhi_staff_after_report on public.reports;
 drop trigger if exists trg_protect_lhi_manual_unblock_status on public.staff;
 
--- 4. Buka blokir individual oleh KA IPSRS (batas 24 jam) -----------------------
 create or replace function public.lhi_admin_unblock(p_ka_staff_id text, p_target_staff_id text)
 returns jsonb language plpgsql security definer set search_path to 'public','pg_temp' as $$
 declare
@@ -187,7 +150,6 @@ begin
 end; $$;
 revoke all on function public.lhi_admin_unblock(text,text) from anon, authenticated;
 
--- 5. Penjadwal ----------------------------------------------------------------
 create or replace function public.run_lhi_discipline_scheduler()
 returns jsonb language plpgsql security definer set search_path to 'public','pg_temp' as $$
 declare
@@ -206,7 +168,6 @@ declare
   v_stage integer;
   v_subject text; v_msg text; v_arr text[];
 begin
-  -- 5a. Kelonggaran 5 hari yang sedang berjalan.
   select * into v_grace from public.lhi_discipline_incidents where status='GRACE' order by incident_id desc limit 1;
   if found then
     with ex as (
@@ -288,7 +249,6 @@ begin
     end if;
   end if;
 
-  -- 5b. Tandai hasil batas 24 jam pada riwayat blokir.
   update public.lhi_block_history h
   set input_within_24h = true,
       input_report_id = (select x.report_id::text from public.reports x where x.staff_id=h.staff_id and x.deleted_at is null
@@ -299,7 +259,6 @@ begin
   update public.lhi_block_history h set input_within_24h = false
   where h.unblock_method='KA_IPSRS' and h.input_within_24h is null and h.unblock_until <= now();
 
-  -- 5c. Evaluasi setiap petugas berstatus kepegawaian AKTIF (termasuk KA IPSRS).
   for r in
     select s.staff_id, s.nama, s.bidang, s.lhi_access_blocked_at, s.lhi_manual_unblock_until,
            public.lhi_day_number(s.staff_id, v_today) as d,
@@ -344,7 +303,6 @@ begin
     end if;
   end loop;
 
-  -- 5d. Notifikasi tahap: satu notifikasi per tahap per hari dengan seluruh nama.
   foreach v_stage in array array[4,5,6,7,9,10] loop
     v_arr := case v_stage when 4 then v_n4 when 5 then v_n5 when 6 then v_n6 when 7 then v_n7 when 9 then v_n9 else v_n10 end;
     if coalesce(array_length(v_arr,1),0) > 0 then
@@ -376,7 +334,6 @@ begin
     on conflict(event_key,recipient_staff_id) do nothing;
   end if;
 
-  -- 5e. Hari ke-11: Mode Blok global.
   select value into v_lock from public.access_settings where key='LHI_GLOBAL_BLOCK';
   if coalesce(array_length(v_trig,1),0) > 0
      and coalesce(v_lock,'NONAKTIF') <> 'AKTIF'
@@ -409,7 +366,6 @@ begin
     'hari10',coalesce(array_length(v_n10,1),0),'pemicu_hari11',coalesce(array_length(v_trig,1),0));
 end; $$;
 
--- 6. Pemulihan global oleh KA IPSRS --------------------------------------------
 create or replace function public.open_lhi_global_grace(p_staff_id text, p_staff_name text)
 returns jsonb language plpgsql security definer set search_path to 'public','pg_temp' as $$
 declare
@@ -444,7 +400,6 @@ begin
     raise exception 'Data insiden blokir global tidak ditemukan. Blokir tetap aktif dan tidak ada akun yang diubah.';
   end if;
 
-  -- Snapshot: hanya petugas lalai (hari ke-8 atau lebih), status kepegawaian AKTIF.
   with ins as (
     insert into public.lhi_discipline_obligations(incident_id,staff_id,required_date,snapshot_at,last_input_at,days_without_input)
     select v_incident.incident_id, s.staff_id, v_today, v_now,
@@ -467,7 +422,6 @@ begin
   where o.incident_id=v_incident.incident_id and o.completed_at is null and o.excluded_at is null
     and s.status in ('Aktif','Nonaktif_LHI_HARI_8','DIBLOKIR_LHI_7_HARI');
 
-  -- Buka seluruh blokir hak akses individual LHI.
   update public.staff set status='Aktif', updated_at=v_now where status in ('Nonaktif_LHI_HARI_8','DIBLOKIR_LHI_7_HARI');
   update public.lhi_block_history
   set unblocked_at=v_now, unblock_method='PEMULIHAN_GLOBAL', unblocked_by_staff_id=p_staff_id, unblocked_by_name=p_staff_name
@@ -531,7 +485,6 @@ revoke all on function public.get_lhi_grace_status_v2() from anon, authenticated
 revoke all on function public.lhi_on_staff_reactivated() from anon, authenticated;
 revoke all on function public.lhi_append_only_guard() from anon, authenticated;
 
--- 7. Migrasi riwayat blokir lama dari audit_log ---------------------------------
 insert into public.lhi_block_history(staff_id,nama,bidang,block_type,blocked_at,validity,source,note)
 select a.staff_id, s.nama, s.bidang, 'INDIVIDUAL', min(a."timestamp"), 'SAH', 'MIGRASI_AUDIT_LOG',
        'Migrasi dari audit_log: '||string_agg(distinct a.action, ', ')||' (aturan lama).'

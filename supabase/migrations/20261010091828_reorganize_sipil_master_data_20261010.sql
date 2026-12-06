@@ -1,5 +1,4 @@
--- Reorganize existing Sipil items into eight operational groups.
--- Preserves item IDs and report rows; keeps a full master-data rollback snapshot.
+
 create table public.master_data_sipil_backup_20261010 as
 select * from public.master_data
 where id in (23,24,25,26) or parent_id in (23,24,25,26);
@@ -83,16 +82,7 @@ from item_map m
 join public.master_data area on area.data_type='AREA' and area.name=m.area_name and area.is_active=true
 where item.id=m.item_id and item.data_type='ITEM';
 
-with ranked as (
- select i.id,row_number() over(partition by i.parent_id order by lower(trim(i.name)),i.id) as new_order
- from public.master_data i
- join public.master_data a on a.id=i.parent_id
- where i.data_type='ITEM' and a.data_type='AREA' and a.name like 'SIPIL - %' and i.is_active
-)
-update public.master_data i
-set sort_order=r.new_order, updated_at=now()
-from ranked r where i.id=r.id;
-
 update public.master_data
 set is_active=false, sort_order=9999, updated_at=now()
 where id in (23,24,25,26) and data_type='AREA';
+

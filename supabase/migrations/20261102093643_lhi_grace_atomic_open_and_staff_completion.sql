@@ -1,4 +1,4 @@
--- Atomic KA IPSRS recovery action: a failure leaves both global and individual LHI blocks unchanged.
+
 CREATE OR REPLACE FUNCTION public.open_lhi_global_grace(
   p_staff_id text,
   p_staff_name text
@@ -122,8 +122,6 @@ $function$;
 REVOKE ALL ON FUNCTION public.open_lhi_global_grace(text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.open_lhi_global_grace(text, text) TO service_role;
 
--- Keep the 12-hour grace window open until its deadline, freeze its snapshot,
--- and count one valid report saved during the window for each snapshot-listed staff member.
 DO $migration$
 DECLARE
   v_definition text;

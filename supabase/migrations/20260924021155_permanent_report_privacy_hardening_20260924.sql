@@ -1,3 +1,4 @@
+
 -- Permanent IPSRS report privacy hardening.
 -- Rule: KA IPSRS reports are private to KA IPSRS; other users cannot view/edit
 -- them, even when role_snapshot is stale. The same rule applies to history,

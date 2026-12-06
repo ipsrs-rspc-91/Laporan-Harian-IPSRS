@@ -1,0 +1,1 @@
+create table if not exists public.lhi_discipline_notifications (notification_id bigserial primary key, event_key text not null, recipient_staff_id text not null, subject text not null, message text not null, created_at timestamptz not null default now(), read_at timestamptz, unique(event_key,recipient_staff_id));
