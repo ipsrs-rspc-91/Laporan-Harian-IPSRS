@@ -238,6 +238,29 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
   fail('LOCK register gate','LOCK_REGISTER.yaml is missing');
 }
 
+// Pemotongan data: server Supabase membatasi 1.000 baris per pengambilan. Pengambilan dari tabel besar
+// wajib memakai fetchAllPages, atau dipersempit (satu baris, satu petugas, id tertentu), atau diberi tanda
+// "halaman-tunggal-aman" beserta alasannya pada baris yang sama atau tepat di atasnya.
+{
+  const base=path.join(root,'supabase','functions');
+  const BIG=['reports','audit_log','report_history','master_data','lhi_discipline_notifications','lhi_discipline_obligations','lhi_block_history','lhi_obligation_events'];
+  const SAFE=/\.maybeSingle\(\)|\.single\(\)|\.eq\("(report_id|id|history_id|notification_id|incident_id)"|\.in\("report_id"|\.eq\("staff_id",\s*d\.staffId\)|\.eq\("parent_id"|\.ilike\("name"|\.limit\((?:[1-9]\d{0,2})\)|head:\s*true|\.insert\(|\.update\(|\.upsert\(|\.delete\(/;
+  const offenders=[];
+  const walk=d=>{ if(!fs.existsSync(d)) return; for(const n of fs.readdirSync(d)){ const p2=path.join(d,n); if(fs.statSync(p2).isDirectory()) walk(p2); else if(n.endsWith('.ts')){
+    const src=fs.readFileSync(p2,'utf8'); const lines=src.split('\n');
+    const re=new RegExp('\\.from\\(["\'](' + BIG.join('|') + ')["\']\\)','g'); let m;
+    while((m=re.exec(src))){
+      const start=m.index, before=src.slice(Math.max(0,start-60),start), end=src.indexOf(';',start), stmt=src.slice(start,end>0?end:start+400);
+      const ln=src.slice(0,start).split('\n').length;
+      const marked=/halaman-tunggal-aman/.test(lines[ln-1]||'')||/halaman-tunggal-aman/.test(lines[ln-2]||'');
+      if(/fetchAllPages\(/.test(before)||SAFE.test(stmt)||marked) continue;
+      offenders.push(rel(p2)+':'+ln+' ('+m[1]+')');
+    }}}};
+  walk(base);
+  if(offenders.length) fail('Data truncation gate','Pengambilan tabel besar tanpa fetchAllPages (batas 1.000 baris): '+offenders.join(', '));
+  else pass('Data truncation gate','Semua pengambilan tabel besar dibaca bertahap atau dipersempit');
+}
+
 // Kode ipsrs-api dipecah per modul (index.ts, lib/, actions/); kontrak dibaca dari gabungan semua filenya.
 function apiSource(){
   const base=path.join(root,'supabase','functions','ipsrs-api');

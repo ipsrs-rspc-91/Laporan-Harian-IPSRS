@@ -661,7 +661,7 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 
 ## 19. Pengujian
 
-- **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci, isolasi modul (tidak menimpa fungsi modul lain), dan fungsi pribadi modul.
+- **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci, isolasi modul (tidak menimpa fungsi modul lain), fungsi pribadi modul, dan pemotongan data (pengambilan tabel besar wajib dibaca bertahap karena batas server 1.000 baris).
 - **Uji browser** (Playwright, 24 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; peringatan dan unduh cadangan; Rekap bulanan; Monitoring harian; pengingat laporan lama; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
 - Uji login per peran dan RLS dengan akun asli belum tersedia; memerlukan akun uji khusus non-produksi.
 - Kegagalan uji memblokir pemasangan.
@@ -786,6 +786,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
 | 2026-12-06 | Monitoring Petugas: "LHI hari ini" menjadi "Isi LHI hari ini" dan "Hari sudah isi bulan ini" menjadi "Isi LHI bulan ini", keduanya hanya menampilkan "Total N LHI" dengan judul 11 px (permintaan KA IPSRS) |
 | 2026-12-07 | Monitoring Petugas: "Hari belum isi bulan ini" menjadi "Hari sudah / belum isi LHI bulan ini" berisi "Sudah N hari | Belum N hari" dalam satu baris selebar kartu, judul 11 px (permintaan KA IPSRS) |
+| 2026-12-07 | Pemotongan data 1.000 baris diperbaiki di Monitoring Petugas/Harian (angka Oktober dan November sebelumnya kurang), master data, jejak audit, riwayat blokir, dan Rekap; audit menambah Data truncation gate. Tabel titik pemulihan `lhi_function_backup_20261206` dikunci (RLS, tanpa hak anon/authenticated). Potret skema kini memuat `privileges.sql` |
 | 2026-12-07 | Keamanan: hak publik atas enam fungsi database LHI berhak penuh (antara lain `lhi_admin_unblock`, yang dapat membuka blokir tanpa login) dicabut; Pantau Produksi kini juga memeriksa agar tidak ada fungsi seperti itu yang terbuka lagi |
 | 2026-12-07 | Perbaikan Pengingat Laporan IPSRS: server hanya membaca 1.000 laporan terbaru sehingga laporan belum selesai sebelum 19-10-2026 tidak tampil (9 dari 22). Kini server mengambil hanya laporan yang belum Selesai dan membaca semua halaman |
 | 2026-12-07 | Monitoring Petugas: kotak "Hari sudah / belum isi LHI bulan ini" diganti "Belum selesai" (jumlah laporan berstatus belum selesai dari semua bulan dan umur yang paling lama), karena hari libur mingguan membuat angka "belum isi" tampak seperti lalai (keputusan KA IPSRS) |

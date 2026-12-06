@@ -39,8 +39,8 @@ if(a==="apiGetAuditLog"){
   const {data,error}=await db.from("audit_log").select("*").eq("report_id",d.reportId).order("timestamp",{ascending:false});
   if(error)throw error;return{ok:true,data:data||[]};
  }
- let q=db.from("audit_log").select("*").order("timestamp",{ascending:false});
- const {data:logs,error}=await q;if(error)throw error;
+ // Dibaca per halaman sampai habis (jejak audit lebih dari 1.000 baris).
+ const logs=await fetchAllPages(()=>db.from("audit_log").select("*").order("timestamp",{ascending:false}).order("audit_id",{ascending:false}));
  if(s.role==="KA_IPSRS")return{ok:true,data:logs||[]};
  // Administrasi must not receive audit entries belonging to KA IPSRS reports.
  // Edge Function uses service-role DB access, so enforce the privacy rule here

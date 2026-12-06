@@ -6,7 +6,8 @@ import { NOT_HANDLED } from "../lib/dispatch.ts";
 
 export async function handleMasterData(a:string,d:any,s:any,db:any,ctx:any,req?:Request):Promise<any>{
 if(a==="apiGetMasterData"){
- const {data,error}=await db.from("master_data").select("id,data_type,parent_id,name,sort_order,is_active").eq("is_active",true).order("sort_order").order("id");
+ // Dibaca per halaman sampai habis: master data mendekati batas server 1.000 baris.
+ const data=await fetchAllPages(()=>db.from("master_data").select("id,data_type,parent_id,name,sort_order,is_active").eq("is_active",true).order("sort_order").order("id"));const error=null;
  if(error)throw error;
  const rows=data||[], byId:any={};for(const x of rows)byId[String(x.id)]=x;
  const areas:any[]=[],items:any={},categories:any[]=[],displayNameById:any={};
@@ -20,8 +21,11 @@ if(a==="apiGetMasterData"){
  categories.sort((a:any,b:any)=>Number(a.sort_order||0)-Number(b.sort_order||0)||String(a.name).localeCompare(String(b.name),"id"));
  return{ok:true,data:{areas,items,kategori:categories}};
 }
+// halaman-tunggal-aman: hanya kategori/area/item tambahan (puluhan baris)
 if(a==="apiGetKategoriKustom"){const {data,error}=await db.from("master_data").select("name").eq("data_type","KATEGORI").gte("id",695).eq("is_active",true).order("id");if(error)throw error;return{ok:true,kategori:(data||[]).map((x:any)=>x.name).sort((a:any,b:any)=>String(a).localeCompare(String(b),"id"))}}
+// halaman-tunggal-aman: hanya kategori/area/item tambahan (puluhan baris)
 if(a==="apiGetAreaKerjaKustom"){const {data,error}=await db.from("master_data").select("name").eq("data_type","AREA").gte("id",700).eq("is_active",true).order("id");if(error)throw error;return{ok:true,area:(data||[]).map((x:any)=>x.name).sort((a:any,b:any)=>String(a).localeCompare(String(b),"id"))}}
+// halaman-tunggal-aman: hanya item tambahan dan daftar AREA (ratusan baris)
 if(a==="apiGetItemKustom"){const {data,error}=await db.from("master_data").select("name,parent_id").eq("data_type","ITEM").gte("id",707).eq("is_active",true).order("id");if(error)throw error;const {data:aa,error:ae}=await db.from("master_data").select("id,name").eq("data_type","AREA");if(ae)throw ae;const nm:any={};for(const x of aa||[])nm[x.id]=x.name;const items:any={};for(const x of data||[]){const area=nm[x.parent_id];if(area)(items[area]??=[]).push(x.name)}return{ok:true,items}}
 if(a==="apiTambahKategori"){return{ok:false,msg:"Kategori baku sudah dikunci. Penambahan kategori baru tidak diizinkan."}}
 if(a==="apiTambahAreaKerja"){if(s.role!=="KA_IPSRS")return{ok:false,msg:"Hanya KA IPSRS yang dapat menambah area kerja."};const n=String(d.nama||"").trim();if(!n)return{ok:false,msg:"Nama area kerja wajib diisi."};if(n.length>120)return{ok:false,msg:"Nama area kerja maksimal 120 karakter."};const norm=(v:any)=>String(v||"").trim().toLocaleLowerCase("id");const staticList=Array.isArray(d.staticList)?d.staticList:[];if(staticList.some((x:any)=>norm(x)===norm(n)))return{ok:false,msg:"Area kerja sudah ada."};const {data:dup}=await db.from("master_data").select("id").eq("data_type","AREA").ilike("name",n).limit(1);if((dup||[]).length)return{ok:false,msg:"Area kerja sudah ada."};const {data,error}=await db.from("master_data").insert({data_type:"AREA",name:n,sort_order:999,is_active:true,created_by:ctx.userClaims.sub}).select("name").single();if(error)throw error;return{ok:true,area:data.name}}
@@ -35,7 +39,7 @@ if(a==="apiTambahItem"){
  if(ae)throw ae;if(!a1||!a1.is_active)return{ok:false,msg:"Area kerja tidak ditemukan atau tidak aktif."};
  // Global scan: active ITEM records from every AREA/SUBAREA, not just the selected parent.
  const rows=await fetchAllPages(()=>db.from("master_data").select("id,name,parent_id,is_active").eq("data_type","ITEM").eq("is_active",true).order("id"),1000);
- const {data:parents,error:pe}=await db.from("master_data").select("id,name,parent_id,data_type,is_active").in("data_type",["AREA","SUBAREA"]).eq("is_active",true).limit(5000);
+ const parents=await fetchAllPages(()=>db.from("master_data").select("id,name,parent_id,data_type,is_active").in("data_type",["AREA","SUBAREA"]).eq("is_active",true).order("id"));const pe=null;
  if(pe)throw pe;
  const parentById=new Map((parents||[]).map((x:any)=>[Number(x.id),x]));
  const locationOf=(parentId:any)=>{
@@ -66,7 +70,7 @@ if(a==="apiManageMasterData"){
  const op=String(d.operation||"LIST").toUpperCase(),now=new Date().toISOString();
  const validTypes=["KATEGORI","AREA","SUBAREA","ITEM"];
  if(op==="LIST"){
-  const {data,error}=await db.from("master_data").select("id,data_type,parent_id,name,sort_order,is_active,created_at,updated_at").order("data_type").order("sort_order").order("name");
+  const data=await fetchAllPages(()=>db.from("master_data").select("id,data_type,parent_id,name,sort_order,is_active,created_at,updated_at").order("data_type").order("sort_order").order("name").order("id"));const error=null;
   if(error)throw error;const rows=data||[],byId:any={};for(const r of rows)byId[String(r.id)]=r;
   return{ok:true,data:rows.map((r:any)=>({...r,parent_name:r.parent_id?String(byId[String(r.parent_id)]?.name||""):"",parent_type:r.parent_id?String(byId[String(r.parent_id)]?.data_type||""):""}))};
  }
