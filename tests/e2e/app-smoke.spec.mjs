@@ -314,7 +314,9 @@ test('mobile-input-keyboard-scroll-keeps-next-field-visible-checkpoint-mode', as
   await content.evaluate(el => { el.scrollTop = 0; });
   const masalahBefore = await masalah.evaluate(el => el.getBoundingClientRect().bottom);
   await ruang.focus();
-  await page.waitForTimeout(700);
+  // Tunggu animasi gulir selesai (bukan jeda tetap) agar uji tidak gagal hanya karena mesin uji lambat.
+  await expect.poll(() => masalah.evaluate(el => el.getBoundingClientRect().bottom), { timeout: 5000 })
+    .toBeLessThanOrEqual(430 - 33);
   const masalahAfter = await masalah.evaluate(el => el.getBoundingClientRect().bottom);
 
   expect(masalahAfter, 'Masalah/Kegiatan must be above the keyboard after Ruang focus')
@@ -326,7 +328,8 @@ test('mobile-input-keyboard-scroll-keeps-next-field-visible-checkpoint-mode', as
   await content.evaluate(el => { el.scrollTop = 0; });
   const tindakanBefore = await tindakan.evaluate(el => el.getBoundingClientRect().bottom);
   await masalah.focus();
-  await page.waitForTimeout(700);
+  await expect.poll(() => tindakan.evaluate(el => el.getBoundingClientRect().bottom), { timeout: 5000 })
+    .toBeLessThanOrEqual(430 - 33 + 1);
   const tindakanAfter = await tindakan.evaluate(el => el.getBoundingClientRect().bottom);
 
   // Allow 1 CSS px for sub-pixel layout rounding in Chromium mobile viewport metrics.
@@ -725,4 +728,76 @@ test('backup reminder asks KA IPSRS to back up and downloads one backup file', a
   await expect(notice).toContainText('sudah diunduh');
   const calls = await page.evaluate(() => window.__backupCalls);
   expect(calls).toEqual(['apiGetBackupStatus', 'apiGetBackupStatus', 'apiExportBackupTable', 'apiExportBackupTable', 'apiRecordBackupDone']);
+});
+
+async function mockAuthRun(page, responses){
+  await page.evaluate((responses) => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji' });
+    window.__mockCalls = [];
+    window.authRun = async (fn, ...args) => {
+      window.__mockCalls.push(fn);
+      return responses[fn] || { ok: true };
+    };
+  }, responses);
+}
+
+test('rekap bulanan renders per-staff recap and clears the loading indicator', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadMonthlyRecap === 'function' && document.getElementById('rekapStaffBody'), null, { timeout: 15000 });
+  await mockAuthRun(page, {
+    apiGetMonthlyRecap: {
+      ok: true,
+      ringkasan: { total_staff: 2, total_staff_days_sudah_isi: 9, total_staff_days_belum_isi: 3, persentase_kepatuhan: 75 },
+      per_staff: [
+        { nama: 'Petugas Uji A', jabatan: 'Teknisi', bidang: 'ME', sudah_isi_hari_bulan_ini: 5, belum_isi_hari_bulan_ini: 1, total_transaksi_bulan_ini: 7 },
+        { nama: 'Petugas Uji B', jabatan: 'Teknisi', bidang: 'SIPIL', sudah_isi_hari_bulan_ini: 4, belum_isi_hari_bulan_ini: 2, total_transaksi_bulan_ini: 4 }
+      ],
+      per_bidang: []
+    }
+  });
+  const ok = await page.evaluate(() => window.loadMonthlyRecap());
+  expect(ok).toBe(true);
+  await expect(page.locator('#rekapStaffBody tr')).toHaveCount(2);
+  await expect(page.locator('#rekapStaffBody')).toContainText('Petugas Uji A');
+  await expect(page.locator('#rekapSummaryGrid')).toContainText('75%');
+  await expect(page.locator('#ipsrsLaporanLoadingOverlay')).toHaveCount(0, { timeout: 5000 });
+});
+
+test('monitoring harian counts filled and unfilled staff and clears the loading indicator', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadStaffMonitoring === 'function' && document.getElementById('monStaffGrid'), null, { timeout: 15000 });
+  const staff = (nama, st) => ({ staff_id: nama, nama, jabatan: 'Teknisi', role_label: 'Staf', bidang: 'ME', status: 'Aktif', status_hari_ini: st, laporan_hari_ini: st === 'SUDAH_ISI' ? 1 : 0, sudah_isi_hari_bulan_ini: 3, belum_isi_hari_bulan_ini: 1, total_transaksi_bulan_ini: 3 });
+  await mockAuthRun(page, {
+    apiGetStaffMonitoring: { ok: true, data: [staff('Petugas Uji A', 'SUDAH_ISI'), staff('Petugas Uji B', 'BELUM_ISI')], hari_wajib_terhitung: 6, tanggal: '2026-12-06', bulan: '2026-12' }
+  });
+  const ok = await page.evaluate(() => window.loadStaffMonitoring());
+  expect(ok).toBe(true);
+  const grid = page.locator('#monStaffGrid');
+  await expect(grid).toContainText('Petugas Uji A');
+  await expect(grid).toContainText('Sudah Isi');
+  await expect(grid).toContainText('Belum Isi');
+  await expect(page.locator('#monSummaryGrid')).toContainText('50');
+  await expect(page.locator('#ipsrsLaporanLoadingOverlay')).toHaveCount(0, { timeout: 5000 });
+});
+
+test('old report reminder lists only unfinished reports aged 25 days or more', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsCheckOldReportReminder === 'function', null, { timeout: 15000 });
+  const iso = d => { const x = new Date(Date.now() - d * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  await mockAuthRun(page, {
+    apiGetOverdueReports: { ok: true, data: [
+      { ID: 'R-LAMA', Tanggal: iso(30), Status: 'Belum Selesai', Item: 'Item Lama Belum', Ruang: 'R1', MasalahKegiatan: 'x', Tindakan: 'y' },
+      { ID: 'R-SELESAI', Tanggal: iso(40), Status: 'Selesai', Item: 'Item Lama Selesai', Ruang: 'R2', MasalahKegiatan: 'x', Tindakan: 'y' },
+      { ID: 'R-BARU', Tanggal: iso(3), Status: 'Belum Selesai', Item: 'Item Masih Baru', Ruang: 'R3', MasalahKegiatan: 'x', Tindakan: 'y' }
+    ] }
+  });
+  await page.evaluate(() => window.__ipsrsCheckOldReportReminder());
+  const box = page.locator('#ipsrsOldReportReminder');
+  await expect(box).toBeVisible({ timeout: 10000 });
+  await expect(box).toContainText('Item Lama Belum');
+  await expect(box).not.toContainText('Item Lama Selesai');
+  await expect(box).not.toContainText('Item Masih Baru');
 });

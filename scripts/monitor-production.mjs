@@ -1,0 +1,79 @@
+// Pantau produksi LHI (dijalankan oleh GitHub secara terjadwal). Hanya membaca, tidak mengubah data.
+//
+// Memeriksa:
+// 1. Tampilan di Cloudflare dapat dibuka.
+// 2. Fungsi lhi-block-status menjawab normal.
+// 3. Fungsi ipsrs-api berjalan (permintaan tanpa login ditolak normal, bukan gagal dimuat).
+// 4. Penjadwal LHI (pg_cron) masih berjalan dan berhasil dalam 20 menit terakhir.
+//
+// Env: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF. Hasil ditulis ke monitor-result.json.
+// Keluar dengan kode 1 bila ada pemeriksaan yang gagal.
+
+import { readFile, writeFile } from 'node:fs/promises';
+
+const ref = process.env.SUPABASE_PROJECT_REF || 'tcrmlhfsroyhaxdfwyll';
+const token = process.env.SUPABASE_ACCESS_TOKEN;
+const FRONTEND_URL = process.env.IPSRS_FRONTEND_URL || 'https://laporan-harian-ipsrs.rspc.workers.dev/';
+const SCHEDULER_JOB = 'lhi-discipline-scheduler-every-5-minutes';
+const SCHEDULER_MAX_AGE_MIN = 20;
+
+const config = await readFile(new URL('../frontend/core/config.js', import.meta.url), 'utf8');
+const publishableKey = (config.match(/IPSRS_SUPABASE_PUBLISHABLE_KEY\s*=\s*'([^']+)'/) || [])[1] || '';
+const base = `https://${ref}.supabase.co/functions/v1`;
+
+async function timed(fn) {
+  const t0 = Date.now();
+  try { const v = await fn(); return { ms: Date.now() - t0, ...v }; }
+  catch (e) { return { ms: Date.now() - t0, ok: false, detail: String(e && e.message || e) }; }
+}
+
+const checks = [];
+async function check(name, fn) {
+  const r = await timed(fn);
+  checks.push({ name, ok: !!r.ok, ms: r.ms, detail: r.detail || '' });
+}
+
+await check('Tampilan Cloudflare dapat dibuka', async () => {
+  const res = await fetch(FRONTEND_URL, { cache: 'no-store' });
+  const html = await res.text();
+  return { ok: res.ok && html.includes('core/manifest.js'), detail: `HTTP ${res.status}` };
+});
+
+await check('Fungsi lhi-block-status menjawab', async () => {
+  const res = await fetch(`${base}/lhi-block-status`, { headers: { apikey: publishableKey } });
+  const json = await res.json().catch(() => null);
+  return { ok: res.ok && json && json.ok === true, detail: `HTTP ${res.status}${json && json.blocked ? ', Mode Blok global aktif' : ''}` };
+});
+
+await check('Fungsi ipsrs-api berjalan', async () => {
+  const res = await fetch(`${base}/ipsrs-api`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'apiWhoAmI', data: {} }),
+  });
+  return { ok: res.status < 500, detail: `HTTP ${res.status}` };
+});
+
+await check('Penjadwal LHI berjalan', async () => {
+  if (!token) return { ok: false, detail: 'SUPABASE_ACCESS_TOKEN tidak tersedia' };
+  const sql = `select d.status, d.end_time, extract(epoch from (now()-d.end_time))/60 as menit_lalu
+    from cron.job_run_details d join cron.job j on j.jobid=d.jobid
+    where j.jobname='${SCHEDULER_JOB}' order by d.start_time desc limit 1`;
+  const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: sql }),
+  });
+  const rows = await res.json().catch(() => null);
+  const last = Array.isArray(rows) ? rows[0] : null;
+  if (!res.ok || !last) return { ok: false, detail: `Tidak dapat membaca riwayat penjadwal (HTTP ${res.status})` };
+  const age = Math.round(Number(last.menit_lalu));
+  return {
+    ok: last.status === 'succeeded' && age <= SCHEDULER_MAX_AGE_MIN,
+    detail: `terakhir ${last.status}, ${age} menit lalu`,
+  };
+});
+
+const failed = checks.filter(c => !c.ok);
+const result = { waktu_utc: new Date().toISOString(), ok: failed.length === 0, checks };
+await writeFile('monitor-result.json', JSON.stringify(result, null, 2));
+for (const c of checks) console.log(`${c.ok ? '✅' : '❌'} ${c.name}: ${c.detail} (${c.ms} ms)`);
+process.exit(failed.length ? 1 : 0);

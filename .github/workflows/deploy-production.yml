@@ -363,3 +363,33 @@ jobs:
       - name: Production deployment passed
         run: echo "✅ IPSRS SELECTIVE PRODUCTION DEPLOYMENT PASSED"
 
+
+  notify-failure:
+    name: Beri tahu KA IPSRS bila pemasangan gagal
+    needs: production-result
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Buat pemberitahuan di GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          AUDIT_RESULT: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          gh label create gangguan-produksi --color d9483c --description "Pemberitahuan otomatis gangguan produksi LHI" 2>/dev/null || true
+          if [ "$AUDIT_RESULT" != "success" ]; then
+            reason="Audit atau uji otomatis tidak lolos, sehingga perubahan tidak dipasang. Aplikasi di produksi tetap memakai versi sebelumnya."
+          else
+            reason="Audit lolos, tetapi pemasangan ke Cloudflare, GitHub Pages, atau Supabase gagal. Periksa apakah aplikasi masih berjalan normal."
+          fi
+          body="@ipsrs-rspc-91 Pemasangan perubahan ${HEAD_SHA:0:7} tidak berhasil.
+
+          ${reason}
+
+          Rincian: ${RUN_URL}"
+          gh issue create --title "Pemasangan gagal: ${HEAD_SHA:0:7}" --label gangguan-produksi --body "$body"

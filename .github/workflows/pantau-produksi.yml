@@ -1,0 +1,68 @@
+name: Pantau Produksi LHI
+
+# Memeriksa produksi setiap 30 menit (hanya membaca). Bila ada gangguan, GitHub membuat
+# pemberitahuan (issue berlabel gangguan-produksi) yang dikirim ke KA IPSRS, dan
+# menutupnya otomatis saat produksi pulih.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: pantau-produksi
+  cancel-in-progress: false
+
+jobs:
+  pantau:
+    name: Pantau produksi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_PROJECT_REF: tcrmlhfsroyhaxdfwyll
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Periksa produksi
+        id: periksa
+        continue-on-error: true
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/monitor-production.mjs
+      - name: Kirim atau tutup pemberitahuan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          HASIL: ${{ steps.periksa.outcome }}
+        run: |
+          set -euo pipefail
+          gh label create gangguan-produksi --color d9483c --description "Pemberitahuan otomatis gangguan produksi LHI" 2>/dev/null || true
+          open_issue="$(gh issue list --label gangguan-produksi --state open --search 'Gangguan produksi LHI in:title' --json number --jq '.[0].number // empty')"
+          rincian="$(node -e "const r=require('./monitor-result.json');console.log(r.checks.map(c=>(c.ok?'- Normal: ':'- GANGGUAN: ')+c.name+' ('+c.detail+')').join('\n'))")"
+          if [ "$HASIL" = "success" ]; then
+            if [ -n "$open_issue" ]; then
+              gh issue comment "$open_issue" --body "Produksi sudah pulih.
+
+          $rincian
+
+          Rincian: $RUN_URL"
+              gh issue close "$open_issue"
+            fi
+            echo "✅ Produksi normal"
+          else
+            if [ -z "$open_issue" ]; then
+              gh issue create --title "Gangguan produksi LHI" --label gangguan-produksi --body "@ipsrs-rspc-91 Pemantauan otomatis menemukan gangguan.
+
+          $rincian
+
+          Pemberitahuan ini tertutup otomatis saat produksi pulih. Rincian: $RUN_URL"
+            fi
+            echo "❌ Ada gangguan produksi"
+            exit 1
+          fi

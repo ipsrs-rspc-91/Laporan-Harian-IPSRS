@@ -1,0 +1,35 @@
+name: Ukur Kecepatan LHI
+
+# Mengukur kecepatan aplikasi di produksi terhadap target Master Projek (NF-06):
+# halaman tampil maksimal 3 detik, aksi maksimal 2 detik. Hanya membaca, tidak login.
+on:
+  schedule:
+    - cron: '13 20 * * 0'   # setiap Senin 03.13 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ukur:
+    name: Ukur kecepatan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Ukur
+        run: node scripts/measure-performance.mjs
+      - name: Simpan hasil
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ukur-kecepatan-${{ github.run_id }}
+          path: performance-result.json
+          retention-days: 90
