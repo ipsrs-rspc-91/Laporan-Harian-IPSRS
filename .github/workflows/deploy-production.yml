@@ -291,7 +291,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment_first.outputs.page_url }}
     steps:
       - name: Checkout audited commit
         uses: actions/checkout@v4
@@ -319,14 +319,27 @@ jobs:
           name: ${{ steps.pages-artifact.outputs.name }}
 
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: deployment_first
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ steps.pages-artifact.outputs.name }}
+
+      # GitHub Pages kadang gagal sementara ("Deployment failed, try again later"); coba sekali lagi.
+      - name: Wait before retrying GitHub Pages
+        if: ${{ steps.deployment_first.outcome == 'failure' }}
+        run: sleep 30
+
+      - name: Retry GitHub Pages deployment
+        id: deployment_retry
+        if: ${{ steps.deployment_first.outcome == 'failure' }}
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ steps.pages-artifact.outputs.name }}
 
       - name: Post-deployment smoke check
         env:
-          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          SITE_URL: ${{ steps.deployment_retry.outputs.page_url || steps.deployment_first.outputs.page_url }}
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4 5 6; do
