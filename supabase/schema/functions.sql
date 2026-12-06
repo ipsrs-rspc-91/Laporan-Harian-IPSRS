@@ -716,7 +716,7 @@ declare
   v_type text;
   v_names text;
   v_n4 text[] := '{}'; v_n5 text[] := '{}'; v_n6 text[] := '{}'; v_n7 text[] := '{}';
-  v_n8 text[] := '{}'; v_n9 text[] := '{}'; v_n10 text[] := '{}'; v_nka text[] := '{}';
+  v_n8 text[] := '{}'; v_n9 text[] := '{}'; v_n10 text[] := '{}'; v_nka text[] := '{}'; v_grace_active boolean := false;
   v_trig text[] := '{}'; v_trig_ids text[] := '{}';
   v_stage integer;
   v_subject text; v_msg text; v_arr text[];
@@ -812,6 +812,8 @@ begin
   update public.lhi_block_history h set input_within_24h = false
   where h.unblock_method='KA_IPSRS' and h.input_within_24h is null and h.unblock_until <= now();
 
+  v_grace_active := exists (select 1 from public.lhi_discipline_incidents where status='GRACE');
+
   for r in
     select s.staff_id, s.nama, s.bidang, s.role, s.lhi_access_blocked_at, s.lhi_manual_unblock_until,
            public.lhi_day_number(s.staff_id, v_today) as d,
@@ -823,15 +825,13 @@ begin
     if r.d = 6 then v_n6 := v_n6 || r.nama; end if;
     if r.d = 7 then v_n7 := v_n7 || r.nama; end if;
     if r.d = 9 and r.lhi_access_blocked_at is not null then v_n9 := v_n9 || r.nama; end if;
-    if r.d in (8,9) and upper(coalesce(r.role,'')) = 'KA_IPSRS' then v_nka := v_nka || (r.nama||' (hari ke-'||r.d||')'); end if;
+    if r.d in (8,9) and (upper(coalesce(r.role,'')) = 'KA_IPSRS' or v_grace_active) then v_nka := v_nka || (r.nama||' (hari ke-'||r.d||')'); end if;
     if r.d = 10 then v_n10 := v_n10 || r.nama; end if;
 
     if r.d >= 8 and r.lhi_access_blocked_at is null
        and upper(coalesce(r.role,'')) <> 'KA_IPSRS'
        and not coalesce(r.lhi_manual_unblock_until > now(), false)
-       and not exists (select 1 from public.lhi_discipline_obligations o
-                       join public.lhi_discipline_incidents i on i.incident_id=o.incident_id
-                       where o.staff_id=r.staff_id and i.status='GRACE' and o.excluded_at is null) then
+       and not v_grace_active then
       v_type := case when r.lhi_manual_unblock_until is not null
                        and r.lhi_manual_unblock_until > coalesce(r.last_input, '-infinity'::timestamptz)
                      then 'BLOKIR_ULANG' else 'INDIVIDUAL' end;
@@ -870,9 +870,13 @@ begin
         when 4 then 'Peringatan ke-1: petugas berikut belum menginput LHI selama 4 hari (hari ke-4):'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
         when 5 then 'Peringatan ke-2: petugas berikut belum menginput LHI selama 5 hari (hari ke-5):'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
         when 6 then 'Peringatan ke-3: petugas berikut belum menginput LHI selama 6 hari (hari ke-6):'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
-        when 7 then 'Peringatan terakhir (hari ke-7):'||chr(10)||v_names||chr(10)||'Jika hari ini belum menginput LHI, pukul 00.01 WIB nanti malam hak akses aplikasi petugas tersebut DIBLOKIR.'
+        when 7 then 'Peringatan terakhir (hari ke-7):'||chr(10)||v_names||chr(10)||case when v_grace_active
+          then 'Masa kelonggaran sedang berlaku. Jika belum menginput LHI sampai masa kelonggaran berakhir, hak akses aplikasi petugas tersebut DIBLOKIR.'
+          else 'Jika hari ini belum menginput LHI, pukul 00.01 WIB nanti malam hak akses aplikasi petugas tersebut DIBLOKIR.' end
         when 9 then 'Pengingat (hari ke-9): hak akses petugas berikut masih diblokir dan belum ada LHI sah:'||chr(10)||v_names||chr(10)||'Mohon segera menghubungi KA IPSRS.'
-        else 'PERINGATAN KERAS (hari ke-10): LHI petugas berikut belum diisi:'||chr(10)||v_names||chr(10)||'Jika hari ini belum diisi, pukul 00.01 WIB nanti malam APLIKASI DIBLOKIR GLOBAL untuk seluruh pengguna.' end;
+        else 'PERINGATAN KERAS (hari ke-10): LHI petugas berikut belum diisi:'||chr(10)||v_names||chr(10)||case when v_grace_active
+          then 'Masa kelonggaran sedang berlaku. Jika belum diisi sampai masa kelonggaran berakhir, APLIKASI DIBLOKIR GLOBAL untuk seluruh pengguna.'
+          else 'Jika hari ini belum diisi, pukul 00.01 WIB nanti malam APLIKASI DIBLOKIR GLOBAL untuk seluruh pengguna.' end end;
       insert into public.lhi_discipline_notifications(event_key,recipient_staff_id,subject,message)
       select 'LHI_STAGE_'||v_stage||':'||v_today||':'||md5(array_to_string(v_arr, ', ')), s.staff_id, v_subject, v_msg
       from public.staff s where s.status = any(c_monitored)
