@@ -784,7 +784,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
-| 2026-12-06 | Monitoring Petugas: label LOGIN AKTIF menjadi AKUN AKTIF (LOGIN DIBLOKIR menjadi AKUN DIBLOKIR); "Tanpa input LHI" menjadi "Hari tanpa input LHI" beserta waktu input terakhir; kartu petugas terblokir di ponsel tidak lagi mendesak nama |
+| 2026-12-06 | Monitoring Petugas: label LOGIN AKTIF menjadi AKUN AKTIF (LOGIN DIBLOKIR menjadi AKUN DIBLOKIR); "Tanpa input LHI" menjadi "Hitungan Form Blok" beserta waktu input terakhir; "Hari sudah/belum isi bulan ini" menjadi "Tanggal terisi/kosong bulan ini" dengan keterangan; kartu petugas terblokir di ponsel tidak lagi mendesak nama |
 | 2026-12-06 | Pengaman tambahan: uji Rekap, Monitoring, dan pengingat laporan lama; uji keyboard Form Input distabilkan; Ukur Kecepatan LHI mingguan; Pantau Produksi LHI setiap 30 menit dan pemberitahuan pemasangan gagal |
 | 2026-12-06 | Masa simpan data ditetapkan KA IPSRS (laporan 10 tahun) dan fitur Cadangan Data: tombol unduh cadangan dan peringatan bulanan agar cadangan disimpan di hardisk eksternal atau Google Drive |
 | 2026-12-06 | Tahap modular 4: 110 fungsi dan variabel modul menjadi pribadi; penanda muat Laporan pindah ke jalur resmi; audit menambah Module privacy gate (commit `d3c8fe3`) |
