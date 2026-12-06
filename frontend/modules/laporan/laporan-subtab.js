@@ -1,14 +1,28 @@
 /*
  * Modul LAPORAN: sub-tab Laporan Saya, Monitoring Harian, Rekap Bulanan, Daftar Laporan.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
+// Data bersama modul ini (dipakai file lain), tetap di lingkup global.
+let _laporanSubTabLoaded;
+let _laporanSubTabLoading;
+let _laporanMode;
+let _laporanPageInitialized;
+let _laporanNeedsRefresh;
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.resetLaporanFilterControls_ = resetLaporanFilterControls_;
+  window.goLaporanSubTab = goLaporanSubTab;
+  window.invalidateLaporanViews = invalidateLaporanViews;
+  window.resetLaporanSubTabCache = resetLaporanSubTabCache;
   // ============================================================
   // SUB-TAB HALAMAN LAPORAN (Monitoring Harian / Rekap Bulanan / Daftar Laporan)
   // ============================================================
-  const _laporanSubTabLoaded = { monitoring: false, rekap: false, daftar: false, saya: false };
-  const _laporanSubTabLoading = { monitoring: false, rekap: false, daftar: false, saya: false };
-  let _laporanMode = 'saya';
+  _laporanSubTabLoaded = { monitoring: false, rekap: false, daftar: false, saya: false };
+  _laporanSubTabLoading = { monitoring: false, rekap: false, daftar: false, saya: false };
+  _laporanMode = 'saya';
 
   function loadLaporanSubTabOnce_(name, loader){
     if(_laporanSubTabLoaded[name] || _laporanSubTabLoading[name]) return;
@@ -35,8 +49,8 @@
   }
   // Laporan tidak perlu mengulang request setiap kali user bolak-balik menu.
   // Refresh hanya dipaksa saat pertama dibuka atau setelah data laporan berubah.
-  let _laporanPageInitialized = false;
-  let _laporanNeedsRefresh = false;
+  _laporanPageInitialized = false;
+  _laporanNeedsRefresh = false;
 
   function resetLaporanFilterControls_(options){
     const opts = options || {};
@@ -214,3 +228,5 @@
     // Jangan dibersihkan di sini karena loadReportsBySelectedMonth() berjalan async.
     window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = '';
   }
+
+})();

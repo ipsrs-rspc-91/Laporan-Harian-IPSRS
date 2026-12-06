@@ -1,3 +1,7 @@
+// Data bersama modul ini (dipakai file lain), tetap di lingkup global.
+let ITEMS_BY_AREA;
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
 // GENERATED FROM live public.master_data in Supabase; do not hand-edit.
 // Snapshot generated: 2026-10-12 (Asia/Jakarta). Live counts: 12 categories, 46 active areas, 641 active items mapped to active areas.
 // Runtime source of truth is apiGetMasterData. This snapshot must never override a successful live response.
@@ -65,7 +69,7 @@ const STATIC_AREA = [
   "Area IPSRS"
 ];
 
-const ITEMS_BY_AREA = {
+ITEMS_BY_AREA = {
   "SIPIL - Bangunan dan Struktur": [
     "Akustik",
     "Area ruangan Renovasi",
@@ -798,3 +802,5 @@ const ITEMS_BY_AREA = {
     "Kebersihan dan Kerapian"
   ]
 };
+
+})();

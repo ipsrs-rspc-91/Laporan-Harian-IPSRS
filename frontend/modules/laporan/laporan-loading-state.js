@@ -146,16 +146,14 @@
     return 'saya';
   }
 
-  function wrapLoader(fnName,resolveName){
-    var fn=window[fnName];
-    if(typeof fn!=='function') return false;
-    if(fn.__ipsrsLoadingWrappedV2) return true;
-
-    function wrapped(){
+  // Penanda muat dipasang lewat jalur resmi core/hooks.js (tidak menimpa fungsi modul lain).
+  function loadingExtension(resolveName){
+    return function(next){
+      var args=Array.prototype.slice.call(arguments,1);
       var name=(typeof resolveName==='function') ? resolveName() : resolveName;
       show(name);
       try{
-        var result=fn.apply(this,arguments);
+        var result=next.apply(this,args);
         if(result && typeof result.then==='function'){
           return result.then(function(v){
             clear();
@@ -171,19 +169,23 @@
         showError(name,err&&err.message?err.message:'Terjadi kesalahan.');
         throw err;
       }
-    }
-    wrapped.__ipsrsLoadingWrappedV2=true;
-    window[fnName]=wrapped;
-    return true;
+    };
+  }
+
+  var loadingExtensionsInstalled=false;
+  function installLoadingExtensions(){
+    if(loadingExtensionsInstalled) return;
+    loadingExtensionsInstalled=true;
+    IPSRS.hooks.extend('loadReportsBySelectedMonth',loadingExtension(currentReportTab),'laporan');
+    IPSRS.hooks.extend('loadStaffMonitoring',loadingExtension('monitoring'),'laporan');
+    IPSRS.hooks.extend('loadMonthlyRecap',loadingExtension('rekap'),'laporan');
   }
 
   function laporanLoadingInstall(){
     installStyle();
 
     /* Request-level loader: dipertahankan untuk operasi data. */
-    wrapLoader('loadReportsBySelectedMonth',currentReportTab);
-    wrapLoader('loadStaffMonitoring','monitoring');
-    wrapLoader('loadMonthlyRecap','rekap');
+    installLoadingExtensions();
 
     /* Navigation-level loader: tampil walaupun data sudah cached. */
     if(!window.__ipsrsLaporanNavigationLoadingV1){
@@ -203,15 +205,7 @@
 
   function laporanLoadingBoot(){
     laporanLoadingInstall();
-    var tries=0;
-    var timer=setInterval(function(){
-      tries++;
-      wrapLoader('loadReportsBySelectedMonth',currentReportTab);
-      wrapLoader('loadStaffMonitoring','monitoring');
-      wrapLoader('loadMonthlyRecap','rekap');
-      if(tries>=30) clearInterval(timer);
-    },500);
   }
 
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else laporanLoadingBoot();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',laporanLoadingBoot); else laporanLoadingBoot();
 })();

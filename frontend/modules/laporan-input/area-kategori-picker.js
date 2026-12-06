@@ -1,7 +1,21 @@
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.syncAreaKerjaPicker_ = syncAreaKerjaPicker_;
+  window.buildAreaKerjaPicker_ = buildAreaKerjaPicker_;
+  window.closeAreaItemPicker_ = closeAreaItemPicker_;
+  window.syncKategoriPicker_ = syncKategoriPicker_;
+  window.populateStaticSelects = populateStaticSelects;
+  window.loadMasterDataFromSupabase = loadMasterDataFromSupabase;
+  window.loadItemKustomAll = loadItemKustomAll;
+  window.appendAddNewOption = appendAddNewOption;
+  window.appendKategoriOption = appendKategoriOption;
+  window.appendAreaKerjaOption = appendAreaKerjaOption;
 /*
  * Modul FORM INPUT: pemilih Area Kerja dan Kategori, pemuatan master data dari Supabase.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
   // ============================================================
   // KATEGORI / AREA / ITEM (data asli dari aplikasi lama, lihat StaticData.html)
@@ -971,3 +985,5 @@
   function appendAreaKerjaOption(nama){
     ['AreaKerja','FilterArea'].forEach(id => insertOptionBeforeAddNew(document.getElementById(id), nama, nama));
   }
+
+})();

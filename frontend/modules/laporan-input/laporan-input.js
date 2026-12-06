@@ -1,7 +1,27 @@
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.setStatusValue = setStatusValue;
+  window.selectInputStatus = selectInputStatus;
+  window.openDateTimePicker = openDateTimePicker;
+  window.closeDateTimePicker = closeDateTimePicker;
+  window.goToDateTimeTimeMode = goToDateTimeTimeMode;
+  window.backToDateTimeDateMode = backToDateTimeDateMode;
+  window.changeDateTimeMonth = changeDateTimeMonth;
+  window.applyDateTimePicker = applyDateTimePicker;
+  window.closeRequiredFieldsModal = closeRequiredFieldsModal;
+  window.validateInputPayload = validateInputPayload;
+  window.saveData = saveData;
+  window.resetInputFieldsAfterCreate = resetInputFieldsAfterCreate;
+  window.startCreateReportForm = startCreateReportForm;
+  window.setInputSelectValue = setInputSelectValue;
+  window.openEditModalForReport = openEditModalForReport;
+  window.deleteCurrentReport = deleteCurrentReport;
 /*
  * Modul FORM INPUT: status, pemilih tanggal-waktu, validasi, simpan, edit, hapus laporan.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
   // ============================================================
   // INPUT LAPORAN
@@ -934,3 +954,5 @@
     }
     await openEditModalForReport(report);
   };
+
+})();

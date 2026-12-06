@@ -1,8 +1,19 @@
 /*
  * Modul AUTH: layar login, performLogin, doLogin, doLogout, ganti password.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.showLoginScreen = showLoginScreen;
+  window.performLogin = performLogin;
+  window.doLogin = doLogin;
+  window.doLogout = doLogout;
+  window.openPwModal = openPwModal;
+  window.closePwModal = closePwModal;
+  window.doChangePassword = doChangePassword;
   // ============================================================
   // LOGIN / LOGOUT / PASSWORD
   // ============================================================
@@ -187,3 +198,5 @@
       else setMsg('pwMsg', (json && json.msg) ? json.msg : 'Gagal mengganti password.', true);
     }catch(err){ setMsg('pwMsg', 'Error: ' + (err && err.message ? err.message : err), true); }
   }
+
+})();

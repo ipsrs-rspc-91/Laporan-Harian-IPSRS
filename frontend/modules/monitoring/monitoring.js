@@ -1,15 +1,25 @@
 /*
  * Modul MONITORING: monitoring harian petugas dan detail staf (kalender bulanan).
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
+// Data bersama modul ini (dipakai file lain), tetap di lingkup global.
+let _monData;
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.loadStaffMonitoring = loadStaffMonitoring;
+  window.renderStaffMonitoring = renderStaffMonitoring;
+  window.closeStaffDetailModal = closeStaffDetailModal;
   // ============================================================
   // MONITORING HARIAN
   // ============================================================
-  let _monData = [];
+  _monData = [];
   let _monSummary = {};
 
-  async function loadStaffMonitoring(){
+  function loadStaffMonitoring(){ return IPSRS.hooks.invoke('loadStaffMonitoring', loadStaffMonitoring__core, this, arguments); }
+  async function loadStaffMonitoring__core(){
     const bulan = document.getElementById('MonBulan').value;
     const tanggal = document.getElementById('MonTanggal').value;
     // FIX: samakan perilaku dengan loadDashboard() -- Monitoring Harian
@@ -207,3 +217,5 @@
       wrap.appendChild(card);
     });
   }
+
+})();

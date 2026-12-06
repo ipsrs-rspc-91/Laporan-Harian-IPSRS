@@ -1,8 +1,15 @@
 /*
  * Modul FORM INPUT: posisi field di atas keyboard, tombol Simpan, inisialisasi bagian SPMU, modal tambah kategori.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.openTambahKategoriModal = openTambahKategoriModal;
+  window.closeTambahKategoriModal = closeTambahKategoriModal;
+  window.simpanKategoriBaru = simpanKategoriBaru;
   // ============================================================
   // POSISI SELECT BAWAH FORM
   // Area Kerja + Item tetap memakai target tombol Simpan.
@@ -368,3 +375,5 @@
       setMsg('kategoriBaruMsg', 'Error: ' + (err && err.message ? err.message : err), true);
     }
   }
+
+})();

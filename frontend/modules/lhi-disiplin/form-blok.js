@@ -6,6 +6,13 @@
  * Memakai fungsi app.js saat dijalankan: showLoginScreen, loadRememberedCredentials,
  * checkAuthAndInit, doLogout.
  */
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.showLhiRecoveryMode_ = showLhiRecoveryMode_;
+  window.captureLhiLoginMarkup_ = captureLhiLoginMarkup_;
+  window.restoreLhiLoginMarkup_ = restoreLhiLoginMarkup_;
+  window.renderLhiGlobalBlockScreen_ = renderLhiGlobalBlockScreen_;
 
   // Sesi terbatas pemulihan (README Form Blok 7.6): saat Mode Blok global aktif, KA IPSRS
   // hanya dapat membuka menu Hak Akses untuk Buka Blokir dan Mulai Kelonggaran 5 hari.
@@ -224,3 +231,5 @@
     });
   }
 
+
+})();

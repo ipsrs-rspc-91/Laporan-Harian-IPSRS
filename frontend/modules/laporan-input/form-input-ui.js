@@ -1,7 +1,33 @@
+// Data bersama modul ini (dipakai file lain), tetap di lingkup global.
+let keyboardFocusedField;
+let keyboardScrollTarget;
+let keyboardMoveTimers;
+let keyboardResizeTimer;
+let keyboardOriginalPadding;
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.setPelaporLkSection = setPelaporLkSection;
+  window.togglePelaporLkSection = togglePelaporLkSection;
+  window.updatePelaporLkStatus_ = updatePelaporLkStatus_;
+  window.closeSparePartUnitModal = closeSparePartUnitModal;
+  window.saveSparePartUnitModal = saveSparePartUnitModal;
+  window.syncSparePartSection = syncSparePartSection;
+  window.toggleSpmuActionMenu = toggleSpmuActionMenu;
+  window.chooseSpmuAction = chooseSpmuAction;
+  window.updateSparePartToggleStatus = updateSparePartToggleStatus;
+  window.getKeyboardContent = getKeyboardContent;
+  window.isKeyboardFieldVisible = isKeyboardFieldVisible;
+  window.getNextKeyboardField = getNextKeyboardField;
+  window.clearKeyboardMoveTimers = clearKeyboardMoveTimers;
+  window.restoreKeyboardSpacer = restoreKeyboardSpacer;
+  window.extendKeyboardBottomSpace = extendKeyboardBottomSpace;
+  window.moveActiveFieldAboveKeyboard = moveActiveFieldAboveKeyboard;
 /*
  * Modul FORM INPUT: Pelapor/No LK, modal SPMU, menu aksi SPMU, gulir keyboard ponsel.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
   // ============================================================
   // PELAPOR / NO LK — KONTROL LAMA YANG HARUS TETAP UTUH
@@ -500,11 +526,11 @@
   // MOBILE KEYBOARD SMART SCROLL STATE — restored from 2026-10-03 checkpoint.
   // These state variables are required by the focusin/change/viewport handlers.
   // Without them, clearKeyboardMoveTimers() throws before any scroll can run.
-  let keyboardFocusedField = null;
-  let keyboardScrollTarget = null;
-  let keyboardMoveTimers = [];
-  let keyboardResizeTimer = null;
-  let keyboardOriginalPadding = null;
+  keyboardFocusedField = null;
+  keyboardScrollTarget = null;
+  keyboardMoveTimers = [];
+  keyboardResizeTimer = null;
+  keyboardOriginalPadding = null;
 
   function getKeyboardContent(){
     return document.querySelector('.content');
@@ -722,3 +748,5 @@
       console.warn('Keyboard smart scroll:', err);
     }
   }
+
+})();

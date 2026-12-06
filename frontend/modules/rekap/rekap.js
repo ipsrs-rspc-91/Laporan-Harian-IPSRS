@@ -1,12 +1,18 @@
 /*
  * Modul REKAP: rekap bulanan per petugas.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.loadMonthlyRecap = loadMonthlyRecap;
   // ============================================================
   // REKAP BULANAN
   // ============================================================
-  async function loadMonthlyRecap(){
+  function loadMonthlyRecap(){ return IPSRS.hooks.invoke('loadMonthlyRecap', loadMonthlyRecap__core, this, arguments); }
+  async function loadMonthlyRecap__core(){
     const bulan = document.getElementById('RekapBulan').value;
     const staffBody = document.getElementById('rekapStaffBody');
     const bidangBody = document.getElementById('rekapBidangBody');
@@ -80,3 +86,5 @@
       `).join('');
     }
   }
+
+})();

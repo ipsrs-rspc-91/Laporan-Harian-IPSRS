@@ -19,7 +19,7 @@
   const IPSRS = window.IPSRS = window.IPSRS || {};
   if(IPSRS.hooks) return;
 
-  const POINTS = ['performLogin','goPage','authRun','canEditReport','applyFilters','renderReportTable','loadReportsBySelectedMonth'];
+  const POINTS = ['performLogin','goPage','authRun','canEditReport','applyFilters','renderReportTable','loadReportsBySelectedMonth','loadStaffMonitoring','loadMonthlyRecap'];
   const EVENTS = ['login:success'];
   const extensions = {};
   const listeners = {};

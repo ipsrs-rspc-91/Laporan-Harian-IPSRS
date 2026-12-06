@@ -99,7 +99,7 @@ test('core hooks: modules extend core functions through official extension point
   await page.waitForFunction(() => window.IPSRS && window.IPSRS.hooks && typeof window.goPage === 'function', null, { timeout: 15000 });
   await page.waitForFunction(() => {
     const d = window.IPSRS.hooks.describe();
-    return (d.extensions.loadReportsBySelectedMonth || []).length > 0;
+    return (d.extensions.loadMonthlyRecap || []).length > 0;
   }, null, { timeout: 15000 });
   const described = await page.evaluate(() => window.IPSRS.hooks.describe());
   expect(described.extensions.performLogin).toEqual(['auth']);
@@ -108,7 +108,9 @@ test('core hooks: modules extend core functions through official extension point
   expect(described.extensions.canEditReport).toEqual(['hak-akses']);
   expect(described.extensions.applyFilters).toEqual(['laporan']);
   expect(described.extensions.renderReportTable).toEqual(['laporan']);
-  expect(described.extensions.loadReportsBySelectedMonth).toEqual(['laporan']);
+  expect(described.extensions.loadReportsBySelectedMonth).toEqual(['laporan', 'laporan']);
+  expect(described.extensions.loadStaffMonitoring).toEqual(['laporan']);
+  expect(described.extensions.loadMonthlyRecap).toEqual(['laporan']);
   expect(described.events['login:success']).toEqual(['lhi-disiplin', 'laporan']);
 });
 

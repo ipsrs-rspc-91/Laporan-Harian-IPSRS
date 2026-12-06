@@ -1,8 +1,20 @@
 /*
  * Modul MASTER DATA: tambah Area Kerja baru dan Item baru dari Form Input, saran item mirip.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.handleAreaKerjaChange = handleAreaKerjaChange;
+  window.closeTambahAreaModal = closeTambahAreaModal;
+  window.simpanAreaBaru = simpanAreaBaru;
+  window.refreshItemOptions = refreshItemOptions;
+  window.handleItemChange = handleItemChange;
+  window.openTambahItemModal = openTambahItemModal;
+  window.closeTambahItemModal = closeTambahItemModal;
+  window.simpanItemBaru = simpanItemBaru;
   // ============================================================
   // TAMBAH AREA KERJA BARU (dipicu memilih "+ Tambah Area Kerja Baru" di select AreaKerja)
   // ============================================================
@@ -281,3 +293,5 @@
       setMsg('itemBaruMsg', 'Error: ' + (err && err.message ? err.message : err), true);
     }
   }
+
+})();

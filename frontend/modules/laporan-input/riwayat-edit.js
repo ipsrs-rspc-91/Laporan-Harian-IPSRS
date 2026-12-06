@@ -1,19 +1,30 @@
 /*
  * Modul FORM INPUT: status edit dan riwayat perubahan laporan.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
+// Data bersama modul ini (dipakai file lain), tetap di lingkup global.
+let _editingReportId;
+let _editTransitionToken;
+let _reportFormMode;
+let _customDataReady;
+let INPUT_EDITABLE_IDS;
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.toggleHistoryList = toggleHistoryList;
   // ============================================================
   // EDIT LAPORAN
   // ============================================================
-  let _editingReportId = null;
-  let _editTransitionToken = null;
-  let _reportFormMode = 'CREATE';
-  let _customDataReady = Promise.resolve();
+  _editingReportId = null;
+  _editTransitionToken = null;
+  _reportFormMode = 'CREATE';
+  _customDataReady = Promise.resolve();
 
   // Satu form dipakai untuk CREATE dan EDIT. Hanya mode, ID laporan,
   // data awal, dan endpoint penyimpanan yang berbeda.
-  const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
+  INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
     'MasalahKegiatan','Tindakan','SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah','Status',
     'Kategori','AreaKerja','Item','Keterangan'];
 
@@ -58,3 +69,5 @@
       list.innerHTML = '<div class="smallnote">Error: ' + escapeHtml(err && err.message ? err.message : err) + '</div>';
     }
   }
+
+})();

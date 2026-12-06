@@ -311,7 +311,7 @@ if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsS
   }
 
   const dualSideUiContract = [
-    'const SPMU_STATE = {',
+    'SPMU_STATE = {',
     'function captureSpmuModalState_(',
     'function getSpmuPayload_(',
     'function resetSpmuState_(',
@@ -415,19 +415,34 @@ if (changedJs.length) {
   else pass('Cache/version impact gate','Changed JS dependencies have cache-versioned HTML references that changed with the dependency');
 } else pass('Cache/version impact gate','No changed frontend JS detected');
 
-// Modularitas: modul tidak boleh menimpa fungsi inti milik modul lain.
+// Modularitas: modul tidak boleh menimpa fungsi milik modul lain.
 // Jalur resmi: IPSRS.hooks.extend / IPSRS.hooks.on (frontend/core/hooks.js).
 {
-  const corePoints='goPage|performLogin|authRun|renderReportTable|applyFilters|canEditReport|loadReportsBySelectedMonth';
-  const overrideRe=new RegExp('window\\.('+corePoints+')\\s*=(?!=)');
+  const declaredIn=new Map();
+  for (const f of jsFiles.filter(x=>x.includes(path.sep+'frontend'+path.sep))) {
+    for (const m of fs.readFileSync(f,'utf8').matchAll(/(?:^|\n)\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)) {
+      if(!declaredIn.has(m[1])) declaredIn.set(m[1],new Set()); declaredIn.get(m[1]).add(f);
+    }
+  }
   const captureRe=/const\s+original\w*\s*=\s*window\./;
-  const offenders=[];
+  const dynamicRe=/window\[[^\]]+\]\s*=(?!=)/;
+  const offenders=[], notPrivate=[];
   for (const f of jsFiles.filter(x=>x.includes(path.sep+'modules'+path.sep))) {
     const s2=fs.readFileSync(f,'utf8');
-    if (overrideRe.test(s2) || captureRe.test(s2)) offenders.push(rel(f));
+    const why=[];
+    if (captureRe.test(s2)) why.push('menyimpan fungsi asli window');
+    if (dynamicRe.test(s2)) why.push('menimpa window[...]');
+    for (const m of s2.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=(?!=)/g)) {
+      const owners=declaredIn.get(m[1]);
+      if (owners && !owners.has(f)) why.push('menimpa '+m[1]);
+    }
+    if (why.length) offenders.push(rel(f)+' ('+[...new Set(why)].join(', ')+')');
+    if (!/\(\s*function\s*\(|\(\s*\(\s*\)\s*=>/.test(s2)) notPrivate.push(rel(f));
   }
-  if (offenders.length) fail('Module isolation gate','Modul menimpa fungsi inti; gunakan IPSRS.hooks.extend/on: '+offenders.join(', '));
-  else pass('Module isolation gate','Tidak ada modul yang menimpa fungsi inti app.js');
+  if (offenders.length) fail('Module isolation gate','Modul menimpa fungsi modul lain; gunakan IPSRS.hooks.extend/on: '+offenders.join(', '));
+  else pass('Module isolation gate','Tidak ada modul yang menimpa fungsi modul lain');
+  if (notPrivate.length) fail('Module privacy gate','Script modul wajib dibungkus agar fungsinya pribadi: '+notPrivate.join(', '));
+  else pass('Module privacy gate','Semua script modul dibungkus; hanya fungsi yang dipakai bersama yang dibuka lewat window');
 }
 
 const functionNames=new Map();

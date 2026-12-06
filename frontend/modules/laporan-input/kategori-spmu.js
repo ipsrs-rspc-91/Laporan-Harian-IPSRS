@@ -1,7 +1,27 @@
+// Data bersama modul ini (dipakai file lain), tetap di lingkup global.
+let SPMU_STATE;
+// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+(function(){
+  // Fungsi yang dipakai file lain atau halaman HTML.
+  window.handleKategoriChange = handleKategoriChange;
+  window.isSparePartReportCategory_ = isSparePartReportCategory_;
+  window.isUnitBaruReportCategory_ = isUnitBaruReportCategory_;
+  window.openDashboardNewCategory = openDashboardNewCategory;
+  window.getDashboardCategoryTarget_ = getDashboardCategoryTarget_;
+  window.clearDashboardCategoryTarget_ = clearDashboardCategoryTarget_;
+  window.getSparePartUnitKind_ = getSparePartUnitKind_;
+  window.getSpmuModalKind_ = getSpmuModalKind_;
+  window.resetSpmuState_ = resetSpmuState_;
+  window.getSpmuSide_ = getSpmuSide_;
+  window.captureSpmuModalState_ = captureSpmuModalState_;
+  window.loadSpmuModalState_ = loadSpmuModalState_;
+  window.isSpmuSideComplete_ = isSpmuSideComplete_;
+  window.getSpmuPayload_ = getSpmuPayload_;
 /*
  * Modul FORM INPUT: perubahan kategori, target kategori Dashboard, status SPMU (spare part / material / unit).
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
+ * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
+ * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
   // ============================================================
   // TAMBAH KATEGORI BARU (dipicu memilih "+ Tambah Kategori Baru" di select Kategori)
@@ -105,7 +125,7 @@
   // SPMU v15: UNIT dan SPARE PART/MATERIAL adalah dua sisi independen.
   // Masing-masing menyimpan 4 field sendiri. Modal yang sama hanya menjadi
   // editor untuk sisi yang sedang diklik.
-  const SPMU_STATE = {
+  SPMU_STATE = {
     UNIT: {status:'', name:'', type:'', qty:''},
     'SPARE PART / MATERIAL': {status:'', name:'', type:'', qty:''}
   };
@@ -178,3 +198,5 @@
       Jumlah:legacy?.qty||''
     };
   }
+
+})();
