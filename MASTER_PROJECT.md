@@ -284,7 +284,7 @@ Setiap migrasi baru diikuti pembaruan `supabase/schema` dari produksi, sehingga 
 
 ## 11. Tampilan, cache, dan PWA
 
-- Semua halaman dan script didaftarkan di `frontend/core/manifest.js` beserta penanda versi `?v=`, lalu dimuat oleh `core/loader.js`. Setiap perubahan isi file wajib menaikkan penanda versinya di manifest (diperiksa audit otomatis).
+- Semua halaman dan script didaftarkan di `frontend/core/manifest.js` beserta penanda versi `?v=`, lalu dimuat oleh `core/loader.js`. Setiap perubahan isi file wajib menaikkan penanda versinya di manifest, dan setiap perubahan `core/manifest.js` sendiri wajib menaikkan versinya di `index.html` (keduanya diperiksa audit otomatis).
 - `index.html` hanya berisi kerangka halaman; tidak boleh ada script atau gaya tampilan sebaris (inline) baru.
 - Karena script dimuat dinamis, event `DOMContentLoaded` sudah lewat saat script berjalan; script tidak boleh bergantung pada event itu.
 - `sw.js` hanya untuk instalasi PWA dan tidak menyimpan data API.
