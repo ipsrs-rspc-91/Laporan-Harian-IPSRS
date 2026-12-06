@@ -892,7 +892,7 @@ begin
           then 'Masa kelonggaran sedang berlaku. Jika belum diisi sampai masa kelonggaran berakhir, APLIKASI DIBLOKIR GLOBAL untuk seluruh pengguna.'
           else 'Jika hari ini belum diisi, pukul 00.01 WIB nanti malam APLIKASI DIBLOKIR GLOBAL untuk seluruh pengguna.' end end;
       insert into public.lhi_discipline_notifications(event_key,recipient_staff_id,subject,message)
-      select 'LHI_STAGE_'||v_stage||':'||v_today||':'||md5(array_to_string(v_arr, ', ')), s.staff_id, v_subject, v_msg
+      select 'LHI_STAGE_'||v_stage||':'||v_today, s.staff_id, v_subject, v_msg
       from public.staff s where s.status = any(c_monitored)
       on conflict(event_key,recipient_staff_id) do nothing;
     end if;
@@ -910,7 +910,7 @@ begin
   if coalesce(array_length(v_nka,1),0) > 0 then
     v_names := public.lhi_numbered_names(v_nka);
     insert into public.lhi_discipline_notifications(event_key,recipient_staff_id,subject,message)
-    select 'LHI_STAGE_KA:'||v_today||':'||md5(array_to_string(v_nka, ', ')), s.staff_id, 'Peringatan LHI',
+    select 'LHI_STAGE_KA:'||v_today, s.staff_id, 'Peringatan LHI',
       'Peringatan: petugas berikut belum menginput LHI:'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
     from public.staff s where s.status = any(c_monitored)
     on conflict(event_key,recipient_staff_id) do nothing;
