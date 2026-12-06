@@ -5,3 +5,6 @@ supabase/.temp/
 .env
 .env.*
 !.env.example
+
+# Hasil audit dibuat ulang setiap audit; tidak disimpan di repository
+audit-output/

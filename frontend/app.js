@@ -444,7 +444,6 @@
       case 'apiHeartbeat':
       case 'apiGetOnlineUsers':
       case 'apiListStaff':
-      case 'apiGetDisciplineWarning':
       case 'apiGetMasterData':
       case 'apiGetKategoriKustom':
       case 'apiGetAreaKerjaKustom':
@@ -704,12 +703,6 @@
       // Run the overdue-report reminder from the real login path (performLogin is lexical).
       if(typeof window.__ipsrsCheckOldReportReminder==='function'){
         setTimeout(()=>window.__ipsrsCheckOldReportReminder(),900);
-      }
-      // Tampilkan warning server secara dinamis setelah login berhasil.
-      // Fungsi login utama bersifat lexical, sehingga warning dipanggil eksplisit
-      // di sini dan tidak bergantung pada wrapper window.performLogin.
-      if(typeof window.showServerDisciplineWarning_==='function'){
-        await window.showServerDisciplineWarning_();
       }
       return true;
     }catch(err){

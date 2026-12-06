@@ -241,7 +241,7 @@ Penegakan blokir LHI (individual dan global) dilakukan di setiap permintaan ke `
 4. Migrasi yang sudah terpasang **tidak boleh diubah isinya**; koreksi dibuat sebagai migrasi baru.
 5. Pencocokan GitHub dengan produksi: jalankan workflow **Sync Production Schema** (hanya membaca produksi). Hasilnya dikirim ke branch `sync/production-schema` untuk dibandingkan dengan `supabase/migrations` dan `supabase/schema`.
 
-Status 06-12-2026: 81 dari 81 migrasi dan seluruh potret struktur sama dengan produksi.
+Setiap migrasi baru diikuti pembaruan `supabase/schema` dari produksi, sehingga riwayat migrasi dan potret struktur di GitHub selalu sama dengan produksi.
 
 ---
 
@@ -320,7 +320,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 | `tests/e2e/app-smoke.spec.mjs` | Uji browser Playwright |
 | `.github/workflows/` | `ipsrs-audit-gate.yml`, `deploy-production.yml`, `sync-production-schema.yml` |
 | `github-pages-redirect/` | Halaman pengalih GitHub Pages |
-| `backups/` | Titik pemulihan yang masih berlaku |
+| `backups/2026-12-05/` | Titik pemulihan Form Blok 05-12-2026 (dirujuk `BASELINE_REGISTER.yaml`) |
 | `wrangler.jsonc` | Pengaturan Cloudflare Worker (assets dari `./frontend`) |
 
 ---
