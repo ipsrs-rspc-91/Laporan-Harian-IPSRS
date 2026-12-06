@@ -12,3 +12,21 @@
 .logout-direct:active { transform:translateY(1px); }
 .logout-direct svg { width:19px; height:19px; flex:none; }
 @media (max-width:700px) { .topbar-user { gap:5px; } .topbar-user .u-avatar { max-width:56px; font-size:9px; } .logout-direct { min-width:42px; width:42px; height:42px; padding:0; margin-left:0; border-radius:10px; } .logout-direct span { display:none; } }
+
+/* Ponsel: logo, 4 menu, akun, dan tombol keluar dalam SATU baris (06-12-2026).
+   Ukuran tombol tetap minimal 40px agar mudah disentuh. */
+@media (max-width:700px) {
+  .topbar { flex-wrap:nowrap; gap:4px; padding:8px; }
+  .topbar-brand { padding:0; flex:0 0 auto; }
+  .topbar-brand .logo-box { width:40px; height:40px; border-radius:11px; }
+  .topbar-nav { gap:2px; flex:0 0 auto; }
+  .nav-item { padding:8px 9px; min-height:40px; }
+  .topbar-user { margin-left:2px; gap:4px; }
+  .topbar-user .user-chip { padding:4px 6px 4px 4px; gap:3px; min-height:40px; }
+  .topbar-user .u-name { display:none; }
+  .logout-direct { min-width:40px; width:40px; height:40px; }
+}
+@media (max-width:370px) {
+  .nav-item { padding:8px 7px; }
+  .topbar-user .u-avatar { max-width:46px; }
+}
