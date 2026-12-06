@@ -313,7 +313,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 | `frontend/pages/` | Halaman Login, Input, Laporan, Dashboard, Online (dimuat dinamis oleh `index.html`) |
 | `frontend/index.html` | Kerangka halaman saja (markup); memuat `core/manifest.js` dan `core/loader.js` |
 | `frontend/core/` | Inti aplikasi: `manifest.js` (daftar resmi halaman dan modul beserta versi), `loader.js` (pemuat), `hooks.js` (jalur resmi antar modul), `config.js` (konfigurasi publik), `pwa.js` |
-| `frontend/modules/<modul>/` | Satu folder per modul: script dan gaya tampilan khusus modul (auth, hak-akses, dashboard, laporan, laporan-input, kategori, master-data, lhi-disiplin, sistem-info) |
+| `frontend/modules/<modul>/` | Satu folder per modul: script dan gaya tampilan khusus modul (auth, hak-akses, dashboard, laporan, laporan-input, kategori, master-data, monitoring, rekap, lhi-disiplin, sistem-info) |
 | `frontend/core/app-core.js`, `navigation.js`, `periode.js`, `init.js` | Inti aplikasi (dulu bagian `app.js`): sesi, pemanggil API, navigasi, periode, inisialisasi. `init.js` wajib dimuat paling akhir |
 | `frontend/css/` | `style.css` (gaya bersama) dan `shell.css` (kerangka aplikasi) |
 | `supabase/functions/` | 8 fungsi server (Bagian 7) |
@@ -517,6 +517,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
+| 2026-12-06 | Tampilan ponsel: tombol Refresh dan Download di Laporan tidak lagi bertumpuk; bilah atas (logo, menu, akun, keluar) menjadi satu baris (`css/shell.css`, `modules/laporan/laporan.css`) |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
