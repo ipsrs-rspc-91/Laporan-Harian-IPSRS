@@ -173,6 +173,7 @@ Hak akses akhir ditegakkan oleh fungsi server `ipsrs-api` dan RLS database. Tamp
 | Mengelola master data, memeriksa item baru, menambah area | Ya | Tidak | Tidak |
 | Menambah kategori | Tidak ada (kategori baku dikunci) | Tidak | Tidak |
 | Membuka blokir LHI individual (24 jam) | Ya | Tidak | Tidak |
+| Melihat riwayat petugas terblokir | Ya | Tidak | Tidak |
 | Reset Mode Blok dan memulai kelonggaran | Ya (melalui Reset) | Tidak | Tidak |
 
 Catatan: cakupan data yang terlihat di daftar laporan, dashboard, dan monitoring per peran ditentukan oleh fungsi server; pemetaan rincinya masuk daftar isu terbuka untuk didokumentasikan.
@@ -217,7 +218,9 @@ Semua kode ada di `supabase/functions/`, pengaturan `verify_jwt` di `supabase/co
 | `lhi-recovery-exchange` | Menerbitkan sesi pemulihan KA IPSRS | false |
 | `lhi-recovery-action` | Aksi pemulihan terbatas (status, mulai kelonggaran) | false |
 
-Aksi utama `ipsrs-api`: laporan (`apiGetReports`, `apiGetReportById`, `apiCreateReport`, `apiUpdateReport`, `apiDeleteReport`, `apiGetReportHistory`), dashboard dan rekap (`apiDashboardStats`, `apiGetMonthlyRecap`, `apiGetOverdueReports`), monitoring (`apiGetStaffMonitoring`, `apiGetStaffDailyStatus`, `apiGetOnlineUsers`, `apiGetStaffPerformance`, `apiGetStaffReports`), master data (`apiGetMasterData`, `apiManageMasterData`, `apiListMasterItemReviews`, `apiReviewMasterItem`, `apiTambah*`, `apiGet*Kustom`), akses (`apiGetAccessControl`, `apiSetAccessSetting`, `apiListEditPermissions`, `apiSetEditPermission`, `apiListStaff`, `apiAdminResetPassword`, `apiChangePassword`), sesi (`apiWhoAmI`, `apiRecordLogin`, `apiHeartbeat`, `apiLogout`, `apiGetSystemInfo`), jejak (`apiGetAuditLog`), dan LHI (`apiGetDisciplineWarning`, `apiAdminUnblockLhi`, `apiGetLhiNotifications`, `apiMarkLhiNotificationRead`, `apiGetLhiGraceStatus`, `apiStartLhiGrace`).
+Aksi utama `ipsrs-api`: laporan (`apiGetReports`, `apiGetReportById`, `apiCreateReport`, `apiUpdateReport`, `apiDeleteReport`, `apiGetReportHistory`), dashboard dan rekap (`apiDashboardStats`, `apiGetMonthlyRecap`, `apiGetOverdueReports`), monitoring (`apiGetStaffMonitoring`, `apiGetStaffDailyStatus`, `apiGetOnlineUsers`, `apiGetStaffPerformance`, `apiGetStaffReports`), master data (`apiGetMasterData`, `apiManageMasterData`, `apiListMasterItemReviews`, `apiReviewMasterItem`, `apiTambah*`, `apiGet*Kustom`), akses (`apiGetAccessControl`, `apiSetAccessSetting`, `apiListEditPermissions`, `apiSetEditPermission`, `apiListStaff`, `apiAdminResetPassword`, `apiChangePassword`), sesi (`apiWhoAmI`, `apiRecordLogin`, `apiHeartbeat`, `apiLogout`, `apiGetSystemInfo`), jejak (`apiGetAuditLog`), dan LHI (`apiGetDisciplineWarning`, `apiAdminUnblockLhi`, `apiGetLhiNotifications`, `apiMarkLhiNotificationRead`, `apiGetLhiGraceStatus`, `apiStartLhiGrace`, `apiGetLhiBlockHistory`).
+
+Saat Mode Blok global aktif, sesi KA IPSRS menjadi **sesi terbatas pemulihan**: hanya aksi sesi, notifikasi, dan menu Hak Akses yang diizinkan; aksi lain ditolak dengan kode `LHI_RECOVERY_ONLY`.
 
 Penegakan blokir LHI (individual dan global) dilakukan di setiap permintaan ke `ipsrs-api`.
 
@@ -498,6 +501,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-05 | Aturan Form Blok revisi (hari ke-N, blokir individual hari ke-8, global hari ke-11); perbaikan darurat kunci ulang |
 | 2026-12-06 | Notifikasi disiplin LHI (nama bernomor, live, kartu WA); KA IPSRS dikecualikan dari blokir individual; perbaikan kedip Form Input |
 | 2026-12-06 | Tidak ada blokir individual selama masa kelonggaran (migrasi `20261206062000`) |
+| 2026-12-06 | Form Blok lengkap: nama pemicu di layar Form Blok, pesan login diperjelas, sesi terbatas pemulihan KA IPSRS, menu Riwayat Petugas Terblokir (migrasi `20261206073000`) |
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |

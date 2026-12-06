@@ -451,6 +451,7 @@
       case 'apiGetAccessControl':
       case 'apiGetLhiGraceStatus':
       case 'apiStartLhiGrace':
+      case 'apiGetLhiBlockHistory':
       case 'apiListEditPermissions':
       case 'apiGetSystemInfo':
         payload.token=token; break;
@@ -556,6 +557,35 @@
     if(statusEl) statusEl.value = '';
   }
 
+  // Sesi terbatas pemulihan (README Form Blok 7.6): saat Mode Blok global aktif, KA IPSRS
+  // hanya dapat membuka menu Hak Akses untuk Buka Blokir dan Mulai Kelonggaran 5 hari.
+  // Server menolak aksi lain (kode LHI_RECOVERY_ONLY); layar ini hanya menyesuaikan tampilan.
+  function showLhiRecoveryMode_(){
+    window.__IPSRS_LHI_RECOVERY_MODE = true;
+    if(document.getElementById('lhiRecoveryOverlay')) return;
+    const box=document.createElement('div');
+    box.id='lhiRecoveryOverlay';
+    box.setAttribute('role','dialog');
+    box.style.cssText='position:fixed;inset:0;z-index:8000;background:#0f2a3d;display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit';
+    box.innerHTML='<div style="width:min(520px,100%);background:#fff;border-radius:16px;padding:22px;color:#172033;text-align:center">'
+      +'<div style="font-size:20px;font-weight:800;color:#b91c1c;margin-bottom:8px">Mode Pemulihan KA IPSRS</div>'
+      +'<div style="font-size:14px;line-height:1.55;margin-bottom:18px">Mode Blok Aplikasi sedang aktif. Selama pemulihan, hanya menu Hak Akses yang dapat dibuka untuk <b>Buka Blokir dan Mulai Kelonggaran 5 hari (120 jam)</b>. Menu lain terbuka setelah kelonggaran dimulai.</div>'
+      +'<button type="button" id="lhiRecoveryOpenAccess" style="display:block;width:100%;border:0;border-radius:10px;padding:12px;background:#0f766e;color:#fff;font-weight:700;font-size:15px;margin-bottom:10px;cursor:pointer">Buka Hak Akses</button>'
+      +'<button type="button" id="lhiRecoveryLogout" style="display:block;width:100%;border:1.5px solid #9CA3AF;border-radius:10px;padding:11px;background:#fff;color:#374151;font-weight:700;font-size:15px;cursor:pointer">Keluar</button>'
+      +'</div>';
+    document.body.appendChild(box);
+    const openBtn=document.getElementById('lhiRecoveryOpenAccess');
+    if(openBtn) openBtn.onclick=function(){
+      if(typeof window.__ipsrsOpenAccessPanel==='function') window.__ipsrsOpenAccessPanel();
+    };
+    const outBtn=document.getElementById('lhiRecoveryLogout');
+    if(outBtn) outBtn.onclick=function(){
+      try{ doLogout(); }catch(_e){}
+      setTimeout(function(){ location.reload(); },400);
+    };
+  }
+  window.__ipsrsShowLhiRecoveryMode = showLhiRecoveryMode_;
+
   async function authRun(fnName, ...args){
     const s = getSession();
     if(!s){
@@ -564,6 +594,10 @@
       throw new Error('Belum login');
     }
     const json = await gsRun(fnName, ...args);
+    if(json && json.ok === false && json.code === 'LHI_RECOVERY_ONLY'){
+      showLhiRecoveryMode_();
+      return json;
+    }
     if(json && json.ok === false && /sesi tidak valid/i.test(json.msg||'')){
       clearSession();
       resetLaporanUnfinishedState();
@@ -659,6 +693,11 @@
       if(msgEl) msgEl.innerText='';
       // Password dipertahankan di field login agar tetap terisi setelah logout.
       applyIdentityToUI();
+      if(whoJson.lhi_recovery_mode){
+        hideLoginScreen();
+        showLhiRecoveryMode_();
+        return true;
+      }
       await afterAuthReady();
       hideLoginScreen();
       goPage('input');
@@ -684,8 +723,8 @@
       if(msgEl){
         msgEl.innerText=/MODE FORM BLOK APLIKASI AKTIF|tidak dapat login|blokir aplikasi/i.test(rawMsg)
           ? 'FORM BLOK APLIKASI AKTIF. Login sementara ditutup oleh KA IPSRS.'
-          : (/tidak disiplin mengisi laporan selama 8 hari/i.test(rawMsg)
-              ? 'Anda tidak disiplin mengisi laporan selama 8 hari.'
+          : (/Hak akses aplikasi Anda diblokir/i.test(rawMsg)
+              ? rawMsg
               : (/invalid login credentials/i.test(rawMsg)
                   ? 'Username atau password salah.'
                   : 'Error: '+rawMsg));
@@ -6327,11 +6366,18 @@
       const days=Number(person.kewajiban_belum_selesai)||0;
       return !best||days>(Number(best.kewajiban_belum_selesai)||0)?person:best;
     },null);
-    const triggerName=trigger?escapeHtml(trigger.nama||'Petugas terkait'):'Petugas terkait';
-    const triggerRole=trigger?String(trigger.jabatan||'').trim():'';
+    // Seluruh petugas pemicu ditampilkan (README Form Blok Bagian 6), terbanyak harinya di atas.
+    const triggerList=staff.slice().sort((x,y)=>(Number(y.kewajiban_belum_selesai)||0)-(Number(x.kewajiban_belum_selesai)||0));
+    const triggerName=triggerList.length>1
+      ? triggerList.map((p,i)=>(i+1)+'. '+escapeHtml(p.nama||'Petugas terkait')).join('<br>')
+      : (trigger?escapeHtml(trigger.nama||'Petugas terkait'):'Petugas terkait');
+    const triggerRole=triggerList.length>1?'':(trigger?String(trigger.jabatan||'').trim():'');
+    const dayValues=triggerList.map(p=>Number(p.kewajiban_belum_selesai)||0);
+    const minDays=dayValues.length?Math.min.apply(null,dayValues):0;
     const triggerDays=trigger?(Number(trigger.kewajiban_belum_selesai)||0):0;
+    const triggerDaysText=(dayValues.length>1&&minDays!==triggerDays)?(minDays+' sampai '+triggerDays):String(triggerDays);
     const triggerNotice=trigger
-      ? '<div class="lhi-person-box"><div class="lhi-person-row"><div class="lhi-person-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="17" r="12" fill="currentColor"/><path d="M7 57c1-15 10-23 25-23s24 8 25 23z" fill="currentColor"/></svg></div><div class="lhi-person-divider"></div><div class="lhi-person-copy"><strong>'+triggerName+'</strong>'+(triggerRole?'<span>'+escapeHtml(triggerRole)+'</span>':'')+'</div></div><div class="lhi-person-separator"></div><div class="lhi-person-row lhi-person-days"><div class="lhi-person-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="13" width="48" height="44" rx="5" fill="none" stroke="currentColor" stroke-width="5"/><path d="M8 25h48M20 7v13M44 7v13M19 34h7m12 0h7M19 44h7m12 0h7" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></div><div class="lhi-person-divider"></div><div class="lhi-person-copy"><span>Tidak mengisi LHI selama</span><strong>'+triggerDays+' hari berturut-turut</strong></div></div></div>'
+      ? '<div class="lhi-person-box"><div class="lhi-person-row"><div class="lhi-person-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="17" r="12" fill="currentColor"/><path d="M7 57c1-15 10-23 25-23s24 8 25 23z" fill="currentColor"/></svg></div><div class="lhi-person-divider"></div><div class="lhi-person-copy"><strong>'+triggerName+'</strong>'+(triggerRole?'<span>'+escapeHtml(triggerRole)+'</span>':'')+'</div></div><div class="lhi-person-separator"></div><div class="lhi-person-row lhi-person-days"><div class="lhi-person-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="13" width="48" height="44" rx="5" fill="none" stroke="currentColor" stroke-width="5"/><path d="M8 25h48M20 7v13M44 7v13M19 34h7m12 0h7M19 44h7m12 0h7" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></div><div class="lhi-person-divider"></div><div class="lhi-person-copy"><span>Tidak mengisi LHI selama</span><strong>'+triggerDaysText+' hari berturut-turut</strong></div></div></div>'
       : '<div class="lhi-person-box"><div class="lhi-person-copy"><strong>Status blokir aktif</strong><span>Server telah mengaktifkan blokir aplikasi LHI.</span></div></div>';
 
     screen.innerHTML=`

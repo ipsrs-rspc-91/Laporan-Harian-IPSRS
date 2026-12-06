@@ -87,6 +87,18 @@ Deno.serve(async (req: Request) => {
       }
       graceIncident = grace || null;
     }
+    // README Form Blok Bagian 6: Form Blok menampilkan nama petugas pemicu.
+    let noncompliantStaff: Array<{ nama: string; jabatan: string; kewajiban_belum_selesai: number }> = [];
+    if (blocked) {
+      const { data: triggers, error: triggerError } = await db.rpc("lhi_global_block_triggers");
+      if (!triggerError && Array.isArray(triggers)) {
+        noncompliantStaff = triggers.map((row: { nama?: string; jabatan?: string; hari_ke?: number }) => ({
+          nama: String(row.nama || ""),
+          jabatan: String(row.jabatan || ""),
+          kewajiban_belum_selesai: Number(row.hari_ke) || 0,
+        })).filter((row) => row.nama);
+      }
+    }
     return response({
       ok: true,
       blocked,
@@ -97,7 +109,7 @@ Deno.serve(async (req: Request) => {
         : (graceIncident
           ? "Masa pemulihan LHI sedang berlangsung. KA IPSRS dapat melanjutkan sesi pemulihan terbatas."
           : "Mode Blok Aplikasi tidak aktif."),
-      noncompliant_staff: [],
+      noncompliant_staff: noncompliantStaff,
     }, 200, cors);
   } catch {
     return response({
