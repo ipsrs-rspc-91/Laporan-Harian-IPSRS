@@ -272,6 +272,9 @@ test('mobile-input-keyboard-scroll-keeps-next-field-visible-checkpoint-mode', as
   await expect(ruang).toBeAttached();
   await expect(masalah).toBeAttached();
   await expect(tindakan).toBeAttached();
+  // Script aplikasi dimuat dinamis; tunggu sampai app.js (pemasang handler keyboard)
+  // selesai dimuat agar uji tidak gagal karena balapan waktu muat.
+  await page.waitForFunction(() => typeof window.goPage === 'function', null, { timeout: 15000 });
 
   // Contract: production follows the 2026-10-05 checkpoint:
   // Android resizes the content viewport when the keyboard opens.
