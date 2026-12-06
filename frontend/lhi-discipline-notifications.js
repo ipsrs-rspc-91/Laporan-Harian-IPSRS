@@ -9,10 +9,13 @@
   }
   function close(){const x=document.getElementById('lhiDisciplineNotice');if(x)x.remove();}
   function render(rows){
-    const unread=rows.filter(x=>!x.read_at);
+    // Notifikasi hari ini selalu ditampilkan setiap login (sesi baru), walaupun sudah dibaca.
+    // Dalam satu sesi yang sama hanya ditampilkan satu kali.
+    const unread=rows;
     if(!unread.length||document.getElementById('lhiDisciplineNotice'))return;
-    const newest=unread[0];if(String(newest.notification_id)===lastShown)return;
-    lastShown=String(newest.notification_id);
+    const showKey=loginSeq+'|'+unread.map(x=>x.notification_id).join(',');
+    if(showKey===lastShown)return;
+    lastShown=showKey;
     const style=document.createElement('style');
     style.textContent='#lhiDisciplineNotice{position:fixed;inset:0;z-index:100050;background:rgba(15,23,42,.56);display:flex;align-items:center;justify-content:center;padding:14px;font-family:inherit}#lhiDisciplineNotice .lhi-note-box{width:min(620px,100%);max-height:85vh;overflow:auto;background:#fff;color:#172033;border-radius:14px;padding:18px;box-shadow:0 18px 55px rgba(0,0,0,.25)}#lhiDisciplineNotice h3{margin:0 0 12px;font-size:18px;color:#9a3412}#lhiDisciplineNotice .lhi-note-item{padding:11px 0;border-bottom:1px solid #e2e8f0}#lhiDisciplineNotice .lhi-note-item:last-child{border:0}#lhiDisciplineNotice .lhi-note-title{font-weight:800;margin-bottom:4px}#lhiDisciplineNotice .lhi-note-message{font-size:13px;line-height:1.5;color:#334155;white-space:pre-line}#lhiDisciplineNotice .lhi-note-name{color:#B91C1C;font-weight:800}#lhiDisciplineNotice .lhi-note-date{font-size:11px;color:#64748b;margin-top:5px}#lhiDisciplineNotice .lhi-note-actions{display:flex;justify-content:flex-end;margin-top:14px}#lhiDisciplineNotice button{border:0;border-radius:8px;padding:10px 16px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer}';
     if(!document.getElementById('lhiDisciplineNoticeStyle')){style.id='lhiDisciplineNoticeStyle';document.head.appendChild(style);}
@@ -35,18 +38,21 @@
   const original=window.performLogin;
   if(typeof original==='function'&&!window.__ipsrsLhiNotificationWrapped){
     window.__ipsrsLhiNotificationWrapped=true;
-    window.performLogin=async function(){const result=await original.apply(this,arguments);if(result)setTimeout(load,1200);return result;};
+    window.performLogin=async function(){const result=await original.apply(this,arguments);if(result)setTimeout(tick,1200);return result;};
   }
   // File ini dimuat dinamis SETELAH DOMContentLoaded, sehingga listener DOMContentLoaded
   // tidak pernah terpanggil. Cek segera, lalu pantau sesi tiap 10 detik: begitu ada sesi
   // baru (login), notifikasi langsung dimuat; setelah itu periksa ulang tiap 5 menit.
-  let lastSessionKey='', lastLoadAt=0;
-  function sessionKey(){try{const s=typeof window.getSession==='function'?window.getSession():null;return s?String(s.staff_id||s.username||s.token||'on'):'';}catch(e){return '';}}
+  // loginSeq bertambah setiap kali sesi login baru terdeteksi (buka aplikasi / login ulang),
+  // sehingga notifikasi hari ini ditampilkan lagi; refresh token tidak dihitung sebagai login.
+  let lastSessionKey='', lastLoadAt=0, loginSeq=0;
+  function sessionKey(){try{const s=typeof window.getSession==='function'?window.getSession():null;return s?String(s.staff_id||s.username||'on'):'';}catch(e){return '';}}
   function tick(){
     const key=sessionKey();
     if(!key){lastSessionKey='';return;}
     const now=Date.now();
-    if(key!==lastSessionKey||now-lastLoadAt>=5*60*1000){lastSessionKey=key;lastLoadAt=now;load();}
+    if(key!==lastSessionKey){loginSeq++;lastSessionKey=key;lastLoadAt=now;load();return;}
+    if(now-lastLoadAt>=5*60*1000){lastLoadAt=now;load();}
   }
   setTimeout(tick,1500);
   setInterval(tick,10*1000);

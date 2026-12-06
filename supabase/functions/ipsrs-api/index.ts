@@ -1,4 +1,4 @@
-// BUILD-METADATA: 20261206-LHI-FORM-BLOK2 | rollback baseline e14d875 (notifikasi Form Blok LHI)
+// BUILD-METADATA: 20261206-LHI-FORM-BLOK3 | rollback baseline 1432ffc (notifikasi tampil setiap login)
 import { withSupabase } from "npm:@supabase/server@1.8.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2.116.0/cors";
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
@@ -246,10 +246,14 @@ if(a==="apiRecordLogin"){
  await audit(db,s,"LOGIN",null,"Login berhasil",{new_value:device});
  return{ok:true,last_login_at:now};
 }
-// Notifikasi Form Blok LHI (README Bagian 4): hanya untuk penerima yang login.
+// Notifikasi Form Blok LHI (README Bagian 4): notifikasi hari ini (WIB) milik penerima
+// ditampilkan SETIAP login, walaupun sudah pernah dibaca, agar tim terus saling mengingatkan.
 // Notifikasi sebelum 06-12-2026 04:00 WIB tidak ditampilkan (dibuat oleh aturan lama/bug).
 if(a==="apiGetLhiNotifications"){
- const {data,error}=await db.from("lhi_discipline_notifications").select("notification_id,subject,message,created_at,read_at").eq("recipient_staff_id",s.staff_id).is("read_at",null).gte("created_at","2026-12-05T21:00:00Z").order("created_at",{ascending:false}).limit(20);
+ const wibToday=new Date(Date.now()+7*3600*1000).toISOString().slice(0,10);
+ const sinceIso=new Date(wibToday+"T00:00:00+07:00").toISOString();
+ const since=sinceIso>"2026-12-05T21:00:00.000Z"?sinceIso:"2026-12-05T21:00:00.000Z";
+ const {data,error}=await db.from("lhi_discipline_notifications").select("notification_id,subject,message,created_at,read_at").eq("recipient_staff_id",s.staff_id).gte("created_at",since).order("created_at",{ascending:false}).limit(20);
  if(error)throw error;
  return{ok:true,data:data||[]};
 }

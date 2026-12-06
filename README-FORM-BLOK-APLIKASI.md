@@ -65,6 +65,8 @@ Hari ke-4 sampai ke-7 adalah **masa waktu bagi petugas yang lalai untuk mengisi 
 - Satu notifikasi per tahap per hari **mencantumkan seluruh nama** petugas pada tahap tersebut beserta jumlah harinya, contoh: *"Peringatan 2: Andi (hari ke-5), Budi (hari ke-5) belum input LHI. Mohon saling mengingatkan."*
 - Isi notifikasi bersifat fakta: nama, hari ke-, dan tindakan yang diharapkan. Tidak memuat kata yang merendahkan atau alasan pribadi.
 - Setiap tahap hanya dikirim satu kali per petugas per kejadian; daftar nama hanya berisi petugas yang benar-benar memenuhi kondisi tahap tersebut.
+- Daftar nama ditulis bernomor, satu nama per baris, dan ditampilkan **merah tebal**.
+- Notifikasi tahap **hari ini (WIB)** ditampilkan **setiap kali petugas login/membuka aplikasi**, walaupun sudah pernah dibaca, agar seluruh tim terus saling mengingatkan. Dalam satu sesi yang sama hanya tampil satu kali; waktu pertama kali dibaca tetap tercatat untuk audit.
 
 ## 5. Blokir hak akses individual (hari ke-8)
 1. Pukul 00.01 WIB hari ke-8, hak akses aplikasi petugas yang lalai diubah menjadi **DIBLOKIR**. Status kepegawaian tetap AKTIF.
@@ -147,12 +149,13 @@ Sistem mencatat, tanpa menghapus atau menimpa riwayat:
 16. Sabtu, Minggu, dan hari libur tetap dihitung.
 17. Setiap blokir individual, blokir ulang, dan pemicu blokir global menambah satu baris di riwayat petugas terblokir; pembukaan blokir melengkapi baris yang sama tanpa menghapus data; KA IPSRS dapat melihat jumlah blokir per petugas dan rekap per bulan.
 
-## 12. Status implementasi (per 06-12-2026)
-- **Database — SUDAH BERJALAN** (migrasi `20261205211416_lhi_form_blok_rules_20261206`, diterapkan 06-12-2026 04:14 WIB): definisi hari ke-N (Bagian 2.2), peringatan hari ke-4/5/6/7/9/10 dengan seluruh nama ke seluruh petugas aktif, blokir hak akses individual hari ke-8 terpisah dari status kepegawaian, buka blokir oleh KA dengan batas 24 jam + blokir ulang otomatis (`lhi_admin_unblock`), blokir global hari ke-11, snapshot hanya petugas hari ke-8 ke atas, KA IPSRS ikut dipantau, reset hitungan saat aktivasi kembali, riwayat kewajiban append-only (`lhi_obligation_events`), riwayat petugas terblokir (`lhi_block_history`, termasuk migrasi data Okt–Des 2026; pemicu global 9/14/19 Nov ditandai TIDAK_SAH_BUG).
-- **Perbaikan darurat 05-12-2026:** kelonggaran yang berhasil tidak lagi me-reset tanggal acuan (`trg_lhi_guard_discipline_reset_at`, lihat `backups/2026-12-05/hotfix-relock-guard-20261205.sql`).
-- **Server `ipsrs-api` — KODE SIAP, MENUNGGU DEPLOY:** penegakan blokir hak akses dan Mode Blok global di server, penghapusan blokir lama berbasis tanggal kejadian, API buka blokir 24 jam, data hari ke-N untuk monitoring. Deploy otomatis membutuhkan secret `SUPABASE_ACCESS_TOKEN` di GitHub.
-- **Tampilan (frontend) — menyusul setelah `ipsrs-api` ter-deploy:** tombol "Buka blokir 24 jam" untuk KA IPSRS dan tampilan hari ke-N pada monitoring.
-- **Belum dikerjakan:** sesi terbatas pemulihan KA (Bagian 7.6), tampilan riwayat petugas terblokir di menu Hak Akses (Bagian 10.1), penyelarasan source edge function `lhi-block-status`/`lhi-recovery-*`/`lhi-reset-verify` ke repo.
+## 12. Status implementasi (per 06-12-2026 07.45 WIB)
+- **Database — BERJALAN** (migrasi `20261205211416`, 04.14 WIB; format nama bernomor `20261206002233`, 07.22 WIB). Penjadwal `run_lhi_discipline_scheduler()` berjalan otomatis setiap 5 menit (cron `*/5 * * * *`).
+- **Server `ipsrs-api` — BERJALAN** (deploy otomatis sejak 06-12-2026 05.43 WIB setelah secret `SUPABASE_ACCESS_TOKEN` dipasang): penegakan blokir hak akses dan Mode Blok global di server, API buka blokir 24 jam, data hari ke-N untuk monitoring, API notifikasi (`apiGetLhiNotifications`, `apiMarkLhiNotificationRead`).
+- **Tampilan — BERJALAN:** jendela "Pemberitahuan Disiplin LHI" (nama bernomor, merah, tampil setiap login), tombol "Buka blokir 24 jam" untuk KA IPSRS, tampilan hari ke-N pada monitoring. Notifikasi sebelum 06-12-2026 04.00 WIB (aturan lama/bug) tidak ditampilkan.
+- **Perbaikan darurat 05-12-2026:** kelonggaran berhasil tidak lagi me-reset tanggal acuan (`backups/2026-12-05/hotfix-relock-guard-20261205.sql`).
+- **Uji nyata pertama:** 07-12-2026 00.01 WIB (Peringatan 1 hari ke-4 dan Peringatan 3 hari ke-6 bila petugas terkait belum menginput LHI).
+- **Belum dikerjakan:** sesi terbatas pemulihan KA (Bagian 7.6), tampilan riwayat petugas terblokir di menu Hak Akses (Bagian 10.1), pembersihan jendela peringatan lama di `frontend/login-fast.js` (`missed_days >= 9`, tidak aktif), penyelarasan source edge function `lhi-block-status`/`lhi-recovery-*`/`lhi-reset-verify` ke repo.
 
 ## 13. Tata kelola implementasi
 1. Audit script dan skema database produksi yang benar-benar berjalan.
