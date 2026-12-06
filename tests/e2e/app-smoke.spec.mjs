@@ -75,7 +75,7 @@ test('IPSRS critical frontend assets are reachable', async ({ request }) => {
   const manifestText = await manifestResponse.text();
   const manifestAssets = [...manifestText.matchAll(/src:\s*'([^']+)'/g)].map(m => m[1]).filter(src => !/^https?:/i.test(src));
   const critical = [
-    'app.js','core/config.js','modules/laporan/laporan-fast-v2.js','modules/auth/login-fast.js',
+    'core/app-core.js','core/navigation.js','core/init.js','modules/laporan-input/laporan-input.js','modules/dashboard/dashboard.js','core/config.js','modules/laporan/laporan-fast-v2.js','modules/auth/login-fast.js',
     'modules/dashboard/dashboard-loading-v2.js','modules/hak-akses/access-policy-ui.js','modules/master-data/static-data.js',
     'modules/laporan-input/required-fields-ui.js','modules/hak-akses/access-control.js','modules/hak-akses/access-visibility-fix.js',
     'modules/laporan/laporan-loading-state.js','modules/laporan-input/lhi-draft-autosave.js','modules/kategori/kategori-modal.js',
@@ -299,7 +299,7 @@ test('mobile-input-keyboard-scroll-keeps-next-field-visible-checkpoint-mode', as
   await expect(ruang).toBeAttached();
   await expect(masalah).toBeAttached();
   await expect(tindakan).toBeAttached();
-  // Script aplikasi dimuat dinamis; tunggu sampai app.js (pemasang handler keyboard)
+  // Script aplikasi dimuat dinamis; tunggu sampai bagian aplikasi utama (pemasang handler keyboard)
   // selesai dimuat agar uji tidak gagal karena balapan waktu muat.
   await page.waitForFunction(() => typeof window.goPage === 'function', null, { timeout: 15000 });
 

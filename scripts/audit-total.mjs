@@ -35,6 +35,10 @@ const loaderPath=path.join(root,'frontend','core','loader.js');
 const readIf=(p)=>fs.existsSync(p)?fs.readFileSync(p,'utf8'):'';
 const startupText=()=>readIf(indexPath)+'\n'+readIf(manifestPath)+'\n'+readIf(loaderPath);
 const manifestSrcs=(text)=>[...String(text||'').matchAll(/src:\s*'([^']+)'/g)].map(m=>m[1]);
+// Sumber aplikasi (dulu satu file app.js; sejak 06-12-2026 dipecah per modul).
+// Gabungan seluruh script lokal di manifest sesuai urutan muat.
+const appSource=()=>manifestSrcs(readIf(manifestPath)).filter(x=>!/^https?:/i.test(x))
+  .map(x=>readIf(path.join(root,'frontend',x.split('?')[0]))).join('\n');
 
 for (const f of jsFiles) {
   try { execFileSync('node', ['--check', f], {stdio:'pipe'}); }
@@ -72,15 +76,10 @@ if (!failures.some(x=>x.name==='Secret exposure scan')) pass('Secret exposure sc
 
 if (fs.existsSync(indexPath)) {
   const indexTextForCache = startupText();
-  const appRefs = [...indexTextForCache.matchAll(/app\.js\?v=([^"'\s&]+)/g)].map(m=>m[1]);
-  const uniqueAppRefs = [...new Set(appRefs)];
-  if (uniqueAppRefs.length === 1) {
-    pass('app.js cache-version consistency','All index.html app.js references use the same cache version: '+uniqueAppRefs[0]);
-  } else if (uniqueAppRefs.length > 1) {
-    fail('app.js cache-version consistency','index.html contains inconsistent app.js cache versions: '+uniqueAppRefs.join(', '));
-  } else {
-    fail('app.js cache-version consistency','index.html does not contain a versioned app.js reference');
-  }
+  // Setiap file lokal di manifest wajib memakai penanda versi ?v=.
+  const unversioned=manifestSrcs(readIf(manifestPath)).filter(x=>!/^https?:/i.test(x)&&!/\?v=/.test(x));
+  if (unversioned.length) fail('Manifest cache-version','File tanpa penanda versi: '+unversioned.join(', '));
+  else pass('Manifest cache-version','Semua file lokal di core/manifest.js memakai penanda versi ?v=');
 }
 
 
@@ -105,10 +104,10 @@ add('Changed-file impact scan','INFO',changed.length ? changed.join(', ') : 'No 
 // Deferred-page navigation safety: every lazily mounted page must be guarded
 // before goPage() touches its DOM node. This prevents blank-screen races while
 // preserving lazy loading and parallel startup downloads.
-const appPath=path.join(root,'frontend','app.js');
+const appPath=manifestPath;
 if(fs.existsSync(indexPath) && fs.existsSync(appPath)){
   const indexText=startupText();
-  const appText=fs.readFileSync(appPath,'utf8');
+  const appText=appSource();
   const hasDeferredPages=indexText.includes("deferredMounts") &&
     indexText.includes("window.__ipsrsPageReady.laporan") &&
     indexText.includes("window.__ipsrsPageReady.dashboard");
@@ -150,7 +149,7 @@ if(fs.existsSync(indexPath) && fs.existsSync(appPath)){
 // A valid reset must restore the original login form before exposing KA-only login.
 if (fs.existsSync(appPath)) {
   // Layar Form Blok dipindah ke modul lhi-disiplin (06-12-2026); periksa gabungan sumbernya.
-  const source = readIf(path.join(root,'frontend','modules','lhi-disiplin','form-blok.js')) + '\n' + fs.readFileSync(appPath, 'utf8');
+  const source = appSource();
   const renderStart = source.indexOf('function renderLhiGlobalBlockScreen_(');
   const captureAt = source.indexOf('captureLhiLoginMarkup_(screen);', renderStart);
   const blockMarkupAt = source.indexOf('screen.innerHTML=`', renderStart);
@@ -241,12 +240,12 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
 
 // Shared Input regression contract — protects existing Pelapor/No LK while SPMU changes.
 const inputContractPath=path.join(root,'frontend','pages','Page_Input.html');
-const inputAppPath=path.join(root,'frontend','app.js');
+const inputAppPath=manifestPath;
 const inputRequiredPath=path.join(root,'frontend','modules','laporan-input','required-fields-ui.js');
 const inputApiPath=path.join(root,'supabase','functions','ipsrs-api','index.ts');
 if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsSync(inputRequiredPath) && fs.existsSync(inputApiPath)){
   const page=fs.readFileSync(inputContractPath,'utf8');
-  const app=fs.readFileSync(inputAppPath,'utf8');
+  const app=appSource();
   const req=fs.readFileSync(inputRequiredPath,'utf8');
   const api=fs.readFileSync(inputApiPath,'utf8');
 
@@ -295,8 +294,8 @@ if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsS
   }
 
   // SPMU filled-state contract: selected content must not repeat UNIT/SPARE labels.
-  if(/title\.textContent=hasValue \? '' : titleText/.test(fs.readFileSync(path.join(root,'frontend','app.js'),'utf8')) &&
-     !/UNIT: '\+unit\.name|SPARE PART \/ MATERIAL: '\+spare\.name/.test(fs.readFileSync(path.join(root,'frontend','app.js'),'utf8'))){
+  if(/title\.textContent=hasValue \? '' : titleText/.test(appSource()) &&
+     !/UNIT: '\+unit\.name|SPARE PART \/ MATERIAL: '\+spare\.name/.test(appSource())){
     pass('SPMU selected data-only contract','Filled SPMU content omits UNIT/SPARE labels');
   }else{
     fail('SPMU selected data-only contract','Filled SPMU content still contains UNIT/SPARE labels');
@@ -453,10 +452,10 @@ else pass('Frontend direct Supabase access','No obvious direct .from() Supabase 
 // Delete Report safety contract: UI placement + API authorization + soft-delete/RLS.
 const deleteApi=path.join(root,'supabase','functions','ipsrs-api','index.ts');
 const deletePage=path.join(root,'frontend','pages','Page_Input.html');
-const deleteApp=path.join(root,'frontend','app.js');
+const deleteApp=manifestPath;
 const deleteMigrationFiles=fs.existsSync(migrationDir) ? fs.readdirSync(migrationDir).filter(x=>x.includes('soft_delete_reports') && x.endsWith('.sql')) : [];
 if(fs.existsSync(deleteApi) && fs.existsSync(deletePage) && fs.existsSync(deleteApp)){
-  const api=fs.readFileSync(deleteApi,'utf8'), page=fs.readFileSync(deletePage,'utf8'), app=fs.readFileSync(deleteApp,'utf8');
+  const api=fs.readFileSync(deleteApi,'utf8'), page=fs.readFileSync(deletePage,'utf8'), app=appSource();
   const ok = api.includes('if(a==="apiDeleteReport")') && api.includes('s.role!=="KA_IPSRS"') && api.includes('deleted_at') && api.includes('audit(db,s,"DELETE_REPORT"') &&
     app.includes("case 'apiDeleteReport'") && app.includes('async function deleteCurrentReport()') &&
     page.includes('id="btnDeleteReport"') && page.includes('onclick="deleteCurrentReport()"');

@@ -42,7 +42,8 @@ modules:
     version: "KAT-2026.10.04.01"
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
-      - "frontend/app.js"
+      - "frontend/modules/laporan-input/area-kategori-picker.js"
+      - "frontend/modules/laporan-input/kategori-spmu.js"
       - "frontend/modules/kategori/kategori-modal.js"
       - "frontend/modules/master-data/static-data.js"
       - "frontend/index.html"
@@ -70,7 +71,7 @@ modules:
     protected_files:
       - "frontend/modules/master-data/static-data.js"
       - "frontend/index.html"
-      - "frontend/app.js"
+      - "frontend/modules/laporan-input/area-kategori-picker.js"
     protected_behaviors:
       - "four KESLING areas"
       - "area prioritization by bidang"
@@ -88,7 +89,8 @@ modules:
     version: "AUTH-BASELINE-PENDING"
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
-      - "frontend/app.js"
+      - "frontend/modules/auth/auth.js"
+      - "frontend/core/app-core.js"
       - "frontend/modules/auth/login-fast.js"
       - "frontend/modules/hak-akses/access-control.js"
       - "frontend/modules/hak-akses/access-policy-ui.js"
@@ -114,7 +116,8 @@ modules:
     protected_files:
       - "frontend/pages/Page_Input.html"
       - "frontend/pages/Page_Laporan.html"
-      - "frontend/app.js"
+      - "frontend/modules/laporan-input/laporan-input.js"
+      - "frontend/modules/laporan/laporan-list.js"
       - "frontend/modules/laporan/laporan-fast-v2.js"
       - "frontend/modules/laporan/laporan-loading-state.js"
       - "supabase/functions/ipsrs-api/index.ts"
@@ -137,7 +140,8 @@ modules:
     version: "MASTER-BASELINE-PENDING"
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
-      - "frontend/app.js"
+      - "frontend/modules/laporan-input/area-kategori-picker.js"
+      - "frontend/modules/master-data/tambah-master.js"
       - "frontend/modules/master-data/static-data.js"
       - "supabase/functions/ipsrs-api/index.ts"
     protected_behaviors:
@@ -157,7 +161,8 @@ modules:
     baseline_commit: "2313688c677b509e3bbe8b861d477e3438df2a2d"
     protected_files:
       - "frontend/pages/Page_Input.html"
-      - "frontend/app.js"
+      - "frontend/modules/laporan-input/kategori-spmu.js"
+      - "frontend/modules/laporan-input/form-input-ui.js"
       - "frontend/modules/laporan-input/required-fields-ui.js"
       - "frontend/modules/master-data/static-data.js"
       - "frontend/modules/kategori/kategori-modal.js"
@@ -202,7 +207,8 @@ modules:
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
       - "frontend/index.html"
-      - "frontend/app.js"
+      - "frontend/core/loader.js"
+      - "frontend/core/manifest.js"
       - "frontend/modules/laporan/laporan-fast-v2.js"
     protected_behaviors:
       - "startup loading"
@@ -262,7 +268,7 @@ modules:
     baseline_commit: "c35f7b83b33d3c80abe070e07ee03544693ec070"
     protected_files:
       - "frontend/pages/Page_Laporan.html"
-      - "frontend/app.js"
+      - "frontend/modules/rekap/rekap.js"
     protected_behaviors:
       - "monthly recap"
       - "month picker"
@@ -278,7 +284,7 @@ modules:
     baseline_commit: "c35f7b83b33d3c80abe070e07ee03544693ec070"
     protected_files:
       - "frontend/pages/Page_Online.html"
-      - "frontend/app.js"
+      - "frontend/modules/monitoring/monitoring.js"
       - "frontend/modules/hak-akses/access-visibility-fix.js"
     protected_behaviors:
       - "active staff monitoring"

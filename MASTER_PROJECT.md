@@ -186,22 +186,22 @@ Catatan: cakupan data yang terlihat di daftar laporan, dashboard, dan monitoring
 |---|---|---|---|
 | AUTH | Login, sesi | `pages/Page_Login.html`, `modules/auth/login-fast.js` | Hak akses akhir ditentukan server, bukan tampilan. Peran: KA_IPSRS, ADMINISTRASI, KASIE, STAF, PETUGAS_SHIFT |
 | HAK_AKSES | Pengaturan hak akses, visibilitas, riwayat blokir | `modules/hak-akses/` (`access-control.js`, `access-policy-ui.js`, `access-visibility-fix.js`) | Khusus KA IPSRS (Administrasi sebagian) |
-| REPORT | Input dan siklus laporan | `pages/Page_Input.html`, `modules/laporan-input/` (`required-fields-ui.js`, `lhi-draft-autosave.js`, `laporan-input.css`), `app.js` | Wajib: Tanggal, Item, Masalah/Kegiatan. Draf otomatis tersimpan di perangkat |
-| KAT | Kategori | `modules/kategori/kategori-modal.js`, `app.js` | 8 kategori resmi sesuai keputusan KA IPSRS; dilarang menambah kategori tanpa permintaan |
+| REPORT | Input dan siklus laporan | `pages/Page_Input.html`, `modules/laporan-input/` (`laporan-input.js`: simpan/edit/hapus dan pemilih tanggal; `form-input-ui.js`, `form-input-layout.js`: tampilan dan gulir; `riwayat-edit.js`; `required-fields-ui.js`; `lhi-draft-autosave.js`; `laporan-input.css`) | Wajib: Tanggal, Item, Masalah/Kegiatan. Draf otomatis tersimpan di perangkat |
+| KAT | Kategori | `modules/kategori/kategori-modal.js`, `modules/laporan-input/area-kategori-picker.js`, `modules/laporan-input/kategori-spmu.js` | 8 kategori resmi sesuai keputusan KA IPSRS; dilarang menambah kategori tanpa permintaan |
 | MASTER | Area, item, kategori | `modules/master-data/` (`static-data.js`, `master-data-management.js`, `master-item-review.js`, `master-data.css`) | Sumber utama tabel `master_data`; data statis hanya cadangan |
 | KESLING | Area KESLING | `modules/master-data/static-data.js`, tabel `master_data` | Umum, Sistem IPAL, Sistem Air Bersih, Sistem Limbah B3 |
-| SPARE_MATERIAL_UNIT | Spare part / material / unit | `app.js`, `ipsrs-api` | Klasifikasi SPARE PART / MATERIAL atau UNIT, status BARU / KANIBAL / LAINNYA, nama, tipe, jumlah |
+| SPARE_MATERIAL_UNIT | Spare part / material / unit | `modules/laporan-input/kategori-spmu.js`, `modules/laporan-input/form-input-ui.js`, `ipsrs-api` | Klasifikasi SPARE PART / MATERIAL atau UNIT, status BARU / KANIBAL / LAINNYA, nama, tipe, jumlah |
 | LAPORAN | Daftar laporan, Laporan Saya, pengingat laporan lama | `pages/Page_Laporan.html`, `modules/laporan/` (`laporan-fast-v2.js`, `laporan-loading-state.js`, `export-laporan-excel.js`, `old-report-reminder.js`) | Visibilitas ditentukan server |
-| REKAP | Rekap bulanan | bagian dari `Page_Laporan.html` dan `app.js` | Periode mengikuti WIB |
+| REKAP | Rekap bulanan | `modules/rekap/rekap.js` (ditampilkan di `pages/Page_Laporan.html`) | Periode mengikuti WIB |
 | DASH | Dashboard | `pages/Page_Dashboard.html`, `modules/dashboard/dashboard-loading-v2.js` | KPI, drill-down Belum Selesai, tabel spare part/unit, tampilan mobile tanpa geser samping |
-| MONITORING | Monitoring petugas | `pages/Page_Online.html`, `app.js` | Hanya petugas aktif; menampilkan hari ke-N LHI |
+| MONITORING | Monitoring petugas | `pages/Page_Online.html`, `modules/monitoring/monitoring.js`, Petugas Online di `core/navigation.js` | Hanya petugas aktif; menampilkan hari ke-N LHI |
 | LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `modules/lhi-disiplin/` (`form-blok.js`: layar Form Blok, Reset, Mode Pemulihan KA; `lhi-discipline-notifications.js`: notifikasi disiplin), penjadwal database, fungsi `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
 | AUDIT_LOG | Riwayat dan jejak | tabel `audit_log`, `report_history` | Jejak tidak dihapus saat laporan dihapus |
 | SISTEM_INFO | Menu logo: informasi sistem dan manajemen data | `modules/sistem-info/system-info.js` | Khusus KA IPSRS |
 | PWA | Instalasi dan cache | `manifest.json`, `sw.js`, `core/pwa.js` | Service worker tidak menyimpan data API |
 | CLOUDFLARE, CICD, SECURITY, PERFORMANCE | Platform | lihat Bagian 3, 4, 9, 16 | |
 
-Kondisi kode: `frontend/app.js` sekitar 310 KB dan `ipsrs-api/index.ts` sekitar 75 KB, sehingga aplikasi belum modular penuh. Pemecahan file dilakukan bertahap, satu modul per tahap, dengan uji regresi, dan tidak boleh mengubah perilaku.
+Kondisi kode (06-12-2026): `app.js` sudah dipecah per modul menjadi 18 file (inti di `frontend/core/`, sisanya di `frontend/modules/<modul>/`) dengan urutan muat yang sama, sehingga perilaku tidak berubah. Bagian-bagian ini masih berbagi lingkup global; pemisahan lebih lanjut (fungsi pribadi tiap modul, hanya berhubungan lewat `core/hooks.js`) dilakukan bertahap. `ipsrs-api/index.ts` (sekitar 75 KB) belum dipecah.
 
 ---
 
@@ -314,7 +314,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 | `frontend/index.html` | Kerangka halaman saja (markup); memuat `core/manifest.js` dan `core/loader.js` |
 | `frontend/core/` | Inti aplikasi: `manifest.js` (daftar resmi halaman dan modul beserta versi), `loader.js` (pemuat), `hooks.js` (jalur resmi antar modul), `config.js` (konfigurasi publik), `pwa.js` |
 | `frontend/modules/<modul>/` | Satu folder per modul: script dan gaya tampilan khusus modul (auth, hak-akses, dashboard, laporan, laporan-input, kategori, master-data, lhi-disiplin, sistem-info) |
-| `frontend/app.js` | Kode lama gabungan banyak modul; dipecah bertahap ke `frontend/modules/` |
+| `frontend/core/app-core.js`, `navigation.js`, `periode.js`, `init.js` | Inti aplikasi (dulu bagian `app.js`): sesi, pemanggil API, navigasi, periode, inisialisasi. `init.js` wajib dimuat paling akhir |
 | `frontend/css/` | `style.css` (gaya bersama) dan `shell.css` (kerangka aplikasi) |
 | `supabase/functions/` | 8 fungsi server (Bagian 7) |
 | `supabase/migrations/` | Riwayat migrasi database, **persis sama dengan produksi** |
@@ -335,7 +335,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 
 1. **Ikuti keputusan KA IPSRS.** Jangan menambah fitur, kategori, istilah, atau perubahan di luar yang diminta.
 2. **Ubah seminimal mungkin.** Satu file bisa dipakai banyak modul; mengubah file bersama tidak berarti boleh mengubah perilaku lain di dalamnya.
-3. **File berisiko tinggi** (dampaknya lintas modul): `frontend/app.js`, `frontend/index.html`, `frontend/css/style.css`, `frontend/js/static-data.js`, `frontend/js/kategori-modal.js`, `frontend/config.js`, `supabase/functions/ipsrs-api/index.ts`, dan semua migrasi. Petakan dampaknya sebelum mengubah.
+3. **File berisiko tinggi** (dampaknya lintas modul): `frontend/core/*` (terutama `app-core.js`, `navigation.js`, `manifest.js`, `loader.js`, `hooks.js`), `frontend/index.html`, `frontend/css/style.css`, `frontend/modules/master-data/static-data.js`, `frontend/modules/kategori/kategori-modal.js`, `supabase/functions/ipsrs-api/index.ts`, dan semua migrasi. Petakan dampaknya sebelum mengubah.
 4. **Versi file tampilan wajib dinaikkan** (`?v=` di `index.html`) setiap kali isi JS/CSS berubah, agar pengguna tidak memakai file lama.
 5. **Bukti, bukan dugaan.** Setiap klaim "sudah diperbaiki", "sudah dicek", "sudah live" wajib punya bukti: commit, hasil uji, hasil deploy, hasil query, atau log produksi. Jika belum ada bukti, tulis "belum bisa memastikan".
 6. **Jangan menyebut audit "total"** jika ada bagian yang belum diperiksa.
@@ -353,7 +353,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 1. **Catatan commit** memakai format `jenis(ruang lingkup): ringkasan` dalam Bahasa Indonesia. Jenis: `feat` (fitur), `fix` (perbaikan), `style` (tampilan), `docs` (dokumen), `test` (uji), `chore` (pemeliharaan), `refactor` (penataan tanpa ubah perilaku).
 2. **Penanda versi file tampilan** di `core/manifest.js` (atau `index.html` untuk file inti) memakai format `?v=YYYYMMDD-NAMA-PERUBAHANn`.
 3. **Nama file migrasi**: `YYYYMMDDHHMMSS_nama_singkat.sql`, huruf kecil dan garis bawah.
-4. **Kode baru** ditulis dalam file modul yang sesuai; tidak menambah beban `app.js` jika fungsinya bisa berdiri sendiri. Fungsi bersama tidak digandakan.
+4. **Kode baru** ditulis di folder modul yang sesuai, bukan di `core/` kecuali memang fungsi inti. Fungsi bersama tidak digandakan.
 5. **Teks yang dilihat pengguna** dalam Bahasa Indonesia baku, singkat, tanpa singkatan yang tidak umum.
 6. **Komentar kode** menjelaskan alasan, bukan mengulang isi kode; aturan bisnis merujuk ke dokumen sumbernya.
 7. **Tidak ada kode mati**: fitur yang dihentikan dihapus dari kode (riwayatnya tetap di GitHub), bukan dinonaktifkan dan dibiarkan.
@@ -474,7 +474,7 @@ Peringatan otomatis saat terjadi gangguan **belum ada** (target: notifikasi jika
 | Risiko | Dampak | Kemungkinan | Pengendalian saat ini | Tindak lanjut |
 |---|---|---|---|---|
 | Perubahan satu fitur merusak fitur lain | Tinggi | Sedang | Audit otomatis dan 19 uji browser | Tambah uji per modul |
-| `app.js` terlalu besar sehingga sulit dirawat | Sedang | Tinggi | Aturan ubah seminimal mungkin | Modularisasi bertahap |
+| Bagian modul masih berbagi lingkup global | Sedang | Sedang | Struktur per modul, jalur resmi `core/hooks.js`, Module isolation gate, uji otomatis | Lanjutkan pemisahan fungsi pribadi tiap modul |
 | Perubahan langsung di Supabase tanpa lewat GitHub | Tinggi | Rendah | Aturan arsitektur dan workflow Sync Production Schema | Cocokkan berkala |
 | Kehilangan data | Kritis | Rendah | Soft delete, riwayat edit, cadangan Supabase | Pastikan jadwal cadangan dan latih pemulihan |
 | Token bocor | Tinggi | Rendah | Token di penyimpanan rahasia | Tinjau token setiap 6 bulan |
@@ -493,7 +493,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 1 | Desember 2026 | Selesaikan sisa Form Blok (sesi pemulihan terbatas KA, tampilan riwayat blokir, nama pemicu di Form Blok); bersihkan salinan dan kode lama |
 | 2 | Januari sampai Februari 2027 | Dokumentasi rinci cakupan data per peran; uji login per peran dengan akun uji; ukur kinerja |
 | 3 | Maret sampai April 2027 | Staging; cadangan berkala terpisah dan latihan pemulihan; peringatan otomatis saat gangguan |
-| 4 | Mulai 2027 | Modularisasi `app.js` dan `ipsrs-api` satu modul per tahap tanpa mengubah perilaku |
+| 4 | Desember 2026 sampai 2027 | Modularisasi bertahap tanpa mengubah perilaku: tahap 0 sampai 3b selesai 06-12-2026 (struktur `core`/`modules`, jalur resmi antar modul, `app.js` dipecah 18 file); berikutnya fungsi pribadi tiap modul dan pemecahan `ipsrs-api` |
 | 5 | Juni 2027 | Evaluasi stabilitas 6 bulan; penguncian per modul yang sudah stabil |
 
 ---
@@ -512,6 +512,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Perbaikan peringatan tampil ganda: satu peringatan per tahap per hari (migrasi `20261206082000`) |
 | 2026-12-06 | Tahap modular 0 dan 1: pembersihan salinan lama dan kode mati; struktur `frontend/core` dan `frontend/modules/<modul>`; `index.html` menjadi kerangka saja |
 | 2026-12-06 | Tahap modular 2: semua penimpaan fungsi antar file diganti jalur resmi `core/hooks.js`; audit menggagalkan penimpaan baru; kode mati pembungkus Excel dihapus |
+| 2026-12-06 | Tahap modular 3: layar Form Blok ke `modules/lhi-disiplin/form-blok.js`; `app.js` dipecah menjadi 18 file per modul (isi dan urutan sama persis, diverifikasi) |
 | 2026-12-06 | Form Blok lengkap: nama pemicu di layar Form Blok, pesan login diperjelas, sesi terbatas pemulihan KA IPSRS, menu Riwayat Petugas Terblokir (migrasi `20261206073000`) |
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
@@ -527,7 +528,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 2. Uji login per peran dan RLS dengan akun uji khusus belum tersedia.
 3. Uji pemulihan penuh (restore database) belum pernah dilatih.
 4. Ukuran kinerja (waktu muat) belum diukur secara angka.
-5. `frontend/app.js` dan `ipsrs-api` masih besar; modularisasi bertahap belum dimulai.
+5. Modul tampilan masih berbagi lingkup global (belum terisolasi penuh), dan `ipsrs-api` masih satu file; pemisahan dilanjutkan bertahap.
 6. Branch `main` belum diproteksi dengan pengaturan GitHub (wajib lolos audit sebelum merge); saat ini perlindungan lewat audit otomatis.
 7. Pemetaan rinci cakupan data per peran (daftar laporan, dashboard, monitoring) belum didokumentasikan.
 8. Lingkungan staging belum ada.
