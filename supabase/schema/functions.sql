@@ -863,13 +863,13 @@ begin
     if coalesce(array_length(v_arr,1),0) > 0 then
       v_names := public.lhi_numbered_names(v_arr);
       v_subject := case v_stage
-        when 4 then 'Peringatan 1 LHI (hari ke-4)' when 5 then 'Peringatan 2 LHI (hari ke-5)'
-        when 6 then 'Peringatan 3 LHI (hari ke-6)' when 7 then 'Peringatan terakhir LHI (hari ke-7)'
-        when 9 then 'Pengingat: hak akses masih diblokir (hari ke-9)' else 'PERINGATAN KERAS LHI (hari ke-10)' end;
+        when 4 then 'Peringatan ke-1 (hari ke-4)' when 5 then 'Peringatan ke-2 (hari ke-5)'
+        when 6 then 'Peringatan ke-3 (hari ke-6)' when 7 then 'Peringatan terakhir (hari ke-7)'
+        when 9 then 'Pengingat: hak akses masih diblokir (hari ke-9)' else 'PERINGATAN KERAS (hari ke-10)' end;
       v_msg := case v_stage
-        when 4 then 'Peringatan 1: petugas berikut belum menginput LHI selama 4 hari (hari ke-4):'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
-        when 5 then 'Peringatan 2: petugas berikut belum menginput LHI selama 5 hari (hari ke-5):'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
-        when 6 then 'Peringatan 3: petugas berikut belum menginput LHI selama 6 hari (hari ke-6):'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
+        when 4 then 'Peringatan ke-1: petugas berikut belum menginput LHI selama 4 hari (hari ke-4):'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
+        when 5 then 'Peringatan ke-2: petugas berikut belum menginput LHI selama 5 hari (hari ke-5):'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
+        when 6 then 'Peringatan ke-3: petugas berikut belum menginput LHI selama 6 hari (hari ke-6):'||chr(10)||v_names||chr(10)||'Mohon saling mengingatkan agar LHI segera diinput.'
         when 7 then 'Peringatan terakhir (hari ke-7):'||chr(10)||v_names||chr(10)||'Jika hari ini belum menginput LHI, pukul 00.01 WIB nanti malam hak akses aplikasi petugas tersebut DIBLOKIR.'
         when 9 then 'Pengingat (hari ke-9): hak akses petugas berikut masih diblokir dan belum ada LHI sah:'||chr(10)||v_names||chr(10)||'Mohon segera menghubungi KA IPSRS.'
         else 'PERINGATAN KERAS (hari ke-10): LHI petugas berikut belum diisi:'||chr(10)||v_names||chr(10)||'Jika hari ini belum diisi, pukul 00.01 WIB nanti malam APLIKASI DIBLOKIR GLOBAL untuk seluruh pengguna.' end;
