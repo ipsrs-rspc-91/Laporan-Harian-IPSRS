@@ -1,0 +1,73 @@
+-- Hak akses fungsi dan tabel schema public (anon dan authenticated)
+-- Diekspor otomatis dari produksi Supabase (tcrmlhfsroyhaxdfwyll) oleh scripts/export-production-schema.mjs.
+-- Referensi struktur; perubahan tetap dibuat melalui supabase/migrations.
+
+-- Fungsi: nama(argumen) | security definer | anon boleh jalankan | authenticated boleh jalankan
+-- consume_lhi_recovery_challenge(p_nonce_hash text, p_auth_user_id uuid, p_session_token_hash text) | definer ya | anon - | authenticated -
+-- create_lhi_recovery_challenge(p_nonce_hash text, p_ip_hash text) | definer ya | anon - | authenticated -
+-- enforce_final_report_kategori() | definer - | anon ya | authenticated ya
+-- get_lhi_grace_status_v2() | definer ya | anon - | authenticated -
+-- guard_report_item_required() | definer - | anon ya | authenticated ya
+-- lhi_admin_unblock(p_ka_staff_id text, p_target_staff_id text) | definer ya | anon - | authenticated -
+-- lhi_append_only_guard() | definer - | anon ya | authenticated ya
+-- lhi_day_number(p_staff_id text, p_today date) | definer ya | anon - | authenticated -
+-- lhi_discipline_status_all() | definer ya | anon - | authenticated -
+-- lhi_global_block_triggers() | definer ya | anon - | authenticated -
+-- lhi_guard_discipline_reset_at() | definer - | anon ya | authenticated ya
+-- lhi_last_valid_input_at(p_staff_id text) | definer ya | anon - | authenticated -
+-- lhi_notifications_for(p_staff_id text, p_since timestamp with time zone) | definer ya | anon - | authenticated -
+-- lhi_numbered_names(p_names text[]) | definer - | anon ya | authenticated ya
+-- lhi_on_staff_reactivated() | definer ya | anon - | authenticated -
+-- open_lhi_global_grace(p_staff_id text, p_staff_name text) | definer ya | anon - | authenticated -
+-- open_lhi_global_grace_v2(p_recovery_session_token_hash text) | definer ya | anon - | authenticated -
+-- prevent_duplicate_master_item() | definer - | anon ya | authenticated ya
+-- prevent_kategori_master_mutation() | definer - | anon ya | authenticated ya
+-- protect_lhi_manual_unblock_status() | definer ya | anon - | authenticated -
+-- queue_new_master_item_for_review() | definer ya | anon - | authenticated -
+-- reactivate_lhi_staff_after_report() | definer ya | anon - | authenticated -
+-- register_lhi_reset_attempt(p_ip_hash text) | definer ya | anon - | authenticated -
+-- run_lhi_discipline_scheduler() | definer ya | anon - | authenticated -
+-- set_master_data_updated_at() | definer - | anon - | authenticated ya
+-- set_report_created_at() | definer - | anon - | authenticated ya
+-- set_reports_updated_at() | definer - | anon - | authenticated ya
+-- set_staff_updated_at() | definer - | anon - | authenticated ya
+-- validate_lhi_recovery_session(p_session_token_hash text, p_action text) | definer ya | anon - | authenticated -
+-- validate_master_data_parent() | definer - | anon - | authenticated ya
+
+-- Tabel: nama | RLS | anon baca | anon ubah | authenticated baca | authenticated ubah
+-- access_settings | RLS ya | - | - | ya | ya
+-- audit_log | RLS ya | - | - | ya | ya
+-- edit_permissions | RLS ya | - | - | ya | ya
+-- lhi_access_settings_backup_20261102 | RLS ya | - | - | - | -
+-- lhi_access_settings_backup_20261205 | RLS ya | - | - | - | -
+-- lhi_agung_obligations_backup_20261102 | RLS ya | - | - | - | -
+-- lhi_block_history | RLS ya | - | - | - | -
+-- lhi_cron_job_backup_20261102 | RLS ya | - | - | - | -
+-- lhi_cron_job_backup_20261205 | RLS ya | - | - | - | -
+-- lhi_discipline_incidents | RLS ya | - | - | - | -
+-- lhi_discipline_notifications | RLS ya | - | - | - | -
+-- lhi_discipline_obligations | RLS ya | - | - | - | -
+-- lhi_discipline_scheduler_backup_20261102 | RLS ya | - | - | - | -
+-- lhi_function_backup_20261206 | RLS - | - | - | ya | ya
+-- lhi_functions_backup_20261205 | RLS ya | - | - | - | -
+-- lhi_incidents_backup_20261102 | RLS ya | - | - | - | -
+-- lhi_incidents_backup_20261205 | RLS ya | - | - | - | -
+-- lhi_notifications_backup_20261205 | RLS ya | - | - | - | -
+-- lhi_obligation_events | RLS ya | - | - | - | -
+-- lhi_obligations_backup_20261205 | RLS ya | - | - | - | -
+-- lhi_recovery_challenges | RLS ya | - | - | - | -
+-- lhi_recovery_sessions | RLS ya | - | - | - | -
+-- lhi_reset_attempts | RLS ya | - | - | - | -
+-- lhi_staff_agung_backup_20261102 | RLS ya | - | - | - | -
+-- lhi_staff_backup_20261205 | RLS ya | - | - | - | -
+-- lhi_triggers_backup_20261205 | RLS ya | - | - | - | -
+-- master_data | RLS ya | - | - | ya | ya
+-- master_data_sipil_backup_20261010 | RLS ya | - | - | - | -
+-- master_item_review_queue | RLS ya | - | - | - | -
+-- migration_errors | RLS ya | - | - | ya | ya
+-- report_elektromedik_snapshot_20261012 | RLS ya | - | - | - | -
+-- report_history | RLS ya | - | - | ya | ya
+-- report_reclass_snapshot_20261011 | RLS ya | - | - | - | -
+-- reports | RLS ya | - | - | ya | ya
+-- staff | RLS ya | - | - | - | -
+-- staff_dropdown | RLS - | - | - | ya | ya
