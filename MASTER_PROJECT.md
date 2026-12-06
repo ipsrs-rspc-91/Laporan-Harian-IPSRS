@@ -1,13 +1,13 @@
-# MASTER PROJECT — Laporan Harian IPSRS (LHI)
+# MASTER PROJECT: Laporan Harian IPSRS (LHI)
 
-> **Dokumen induk tunggal proyek.** Berisi arsitektur, aturan kerja, alur perubahan sampai produksi, peta file, modul, backend, database, cadangan, dan riwayat.
+> **Dokumen induk tunggal proyek.** Disusun mengikuti kaidah dokumentasi perancangan aplikasi: tujuan dan kebutuhan, arsitektur, hak akses, modul, server, database, keamanan, lingkungan, aturan dan standar kerja, alur rilis, pengujian, operasional, cadangan, risiko, peta jalan, riwayat, dan tata kelola.
 > Dokumen ini menggantikan dan menggabungkan `PROJECT_CONTROL.md`, `MASTER_PROJECT_LHI/00_MASTER_PROJECT.md`, `SOP-UPDATE-DAN-DEPLOY.md`, `AI_AUDIT_PROTOCOL.md`, dan folder `AUDIT/` (digabung 06-12-2026; versi lama tetap ada di riwayat GitHub).
 
 | | |
 |---|---|
 | **Repository** | `ipsrs-rspc-91/Laporan-Harian-IPSRS`, branch `main` |
 | **Pemilik / pemberi keputusan** | KA IPSRS |
-| **Versi dokumen** | 3.0 (06-12-2026) |
+| **Versi dokumen** | 3.1 (06-12-2026) |
 | **Tahap proyek** | Pengembangan. Tidak ada modul yang dikunci sampai aplikasi stabil 6 bulan (paling cepat 06-06-2027). |
 
 Dokumen pendamping yang tetap terpisah:
@@ -17,7 +17,116 @@ Dokumen pendamping yang tetap terpisah:
 
 ---
 
-## 1. Arsitektur dan peran setiap layanan
+## Daftar isi
+1. Pendahuluan
+2. Istilah
+3. Kebutuhan aplikasi
+4. Arsitektur dan peran setiap layanan
+5. Peran dan hak akses
+6. Modul aplikasi
+7. Fungsi server (Supabase Edge Functions)
+8. Database Supabase
+9. Keamanan dan pengelolaan rahasia
+10. Cloudflare
+11. Tampilan, cache, dan PWA
+12. Lingkungan (environment)
+13. Peta repository
+14. Aturan kerja (wajib untuk AI dan engineer)
+15. Standar kode dan konvensi
+16. Alur setiap perubahan sampai produksi (SOP)
+17. Kunci modul
+18. Manajemen permintaan, rilis, dan keputusan
+19. Pengujian
+20. Operasional dan penanganan gangguan
+21. Cadangan dan pemulihan
+22. Register risiko
+23. Peta jalan
+24. Riwayat penting
+25. Isu terbuka
+26. Tata kelola dokumen
+
+---
+
+## 1. Pendahuluan
+
+### Tujuan aplikasi
+Aplikasi Laporan Harian IPSRS (LHI) dipakai Instalasi Pemeliharaan Sarana Rumah Sakit (IPSRS) RS Puri Cinere untuk:
+1. mencatat setiap kegiatan pemeliharaan, perbaikan, penggantian, dan permintaan layanan secara harian;
+2. memantau status pekerjaan (Selesai / Belum Selesai), pemakaian spare part / material / unit, dan kepatuhan petugas;
+3. menyediakan rekap dan dashboard sebagai dasar evaluasi, pelaporan ke manajemen, dan pembinaan petugas;
+4. menegakkan disiplin pengisian LHI secara bertahap (peringatan, blokir individual, Mode Blok Aplikasi).
+
+### Ruang lingkup
+- **Termasuk:** input dan pengelolaan laporan, master data area/item/kategori, dashboard, daftar dan rekap laporan, ekspor Excel, monitoring petugas, hak akses, jejak audit, disiplin LHI dan Form Blok Aplikasi, instalasi sebagai aplikasi (PWA).
+- **Tidak termasuk (saat ini):** pengelolaan inventaris/stok gudang, penjadwalan preventive maintenance otomatis, integrasi dengan sistem rumah sakit lain, notifikasi di luar aplikasi (WhatsApp/email otomatis).
+
+### Pemangku kepentingan dan pengguna
+| Pihak | Peran terhadap aplikasi |
+|---|---|
+| KA IPSRS | Pemilik aplikasi dan pemberi keputusan; admin tertinggi |
+| Administrasi IPSRS | Pengelolaan data dan akses terbatas sesuai pengaturan KA IPSRS |
+| Kasie (ME, Kesling, Elektromedis, Sipil, Workshop) | Pengisi laporan dan pemantau seksi |
+| Staf dan Petugas Shift | Pengisi laporan harian |
+| Manajemen RS | Penerima laporan/rekap (tidak memakai aplikasi langsung) |
+| AI / engineer | Pelaksana pengembangan atas perintah KA IPSRS, mengikuti dokumen ini |
+
+---
+
+## 2. Istilah
+
+| Istilah | Arti |
+|---|---|
+| LHI | Laporan Harian IPSRS; satu laporan kegiatan yang disimpan petugas |
+| LHI sah | LHI yang tersimpan di sistem dan tidak dihapus/dibatalkan |
+| Hari ke-N | Jumlah hari kalender WIB sejak input LHI sah terakhir (definisi resmi di README Form Blok) |
+| Blokir individual | Hak akses satu petugas ditutup karena tidak input LHI (hari ke-8) |
+| Mode Blok Aplikasi / blokir global | Aplikasi tertutup untuk semua pengguna (hari ke-11) sampai KA IPSRS menjalankan Reset |
+| Kelonggaran 120 jam | Masa 5 hari setelah Reset untuk memenuhi kewajiban LHI |
+| SPMU | Spare Part / Material / Unit: klasifikasi barang yang dipakai dalam pekerjaan |
+| Master data | Daftar baku area kerja, item, dan kategori |
+| Migrasi | File SQL yang mengubah struktur atau fungsi database secara tercatat |
+| Fungsi server | Supabase Edge Function, kode yang berjalan di server Supabase |
+| Deploy / pemasangan | Proses GitHub memasang kode ke Cloudflare dan Supabase |
+| Commit | Satu catatan perubahan kode di GitHub |
+| WIB | Zona waktu Asia/Jakarta (UTC+7), dasar semua perhitungan tanggal |
+
+---
+
+## 3. Kebutuhan aplikasi
+
+### Kebutuhan fungsional utama
+| Kode | Kebutuhan | Modul |
+|---|---|---|
+| F-01 | Petugas login dengan akun masing-masing; sesi berakhir saat logout | AUTH |
+| F-02 | Petugas membuat, melihat, dan mengedit laporan sesuai hak akses; KA IPSRS dapat menghapus laporan | REPORT |
+| F-03 | Laporan memuat tanggal, waktu, ruang, masalah/kegiatan, tindakan, kategori, area, item, status, keterangan, dan SPMU bila kategori memerlukan | REPORT, KAT, SPARE_MATERIAL_UNIT |
+| F-04 | Isian form tersimpan otomatis sebagai draf di perangkat | REPORT |
+| F-05 | Daftar laporan dengan filter periode, petugas, bidang, status, dan pencarian; ekspor Excel | LAPORAN |
+| F-06 | Dashboard KPI, grafik, drill-down Belum Selesai, tabel SPMU | DASH |
+| F-07 | Rekap bulanan per petugas | REKAP |
+| F-08 | Monitoring petugas aktif, aktivitas, dan hari ke-N LHI | MONITORING |
+| F-09 | KA IPSRS mengelola master data, pengaturan akses, izin edit, reset password, dan blokir LHI | MASTER, AUTH |
+| F-10 | Setiap perubahan laporan dan tindakan penting tercatat di jejak audit | AUDIT_LOG |
+| F-11 | Disiplin LHI: peringatan, blokir, Reset, kelonggaran, riwayat blokir sesuai README Form Blok | LHI_FORM_BLOK |
+| F-12 | Pengingat laporan Belum Selesai berumur 25 hari atau lebih | REPORT |
+
+### Kebutuhan non-fungsional
+| Kode | Kebutuhan | Target / ketentuan |
+|---|---|---|
+| NF-01 Perangkat | Utama ponsel Android (lebar 360 sampai 412 px) dan dapat dipasang sebagai aplikasi; tetap berjalan di desktop | Wajib |
+| NF-02 Bahasa dan waktu | Bahasa Indonesia; semua tanggal dan perhitungan memakai WIB | Wajib |
+| NF-03 Keamanan | Hak akses ditentukan server dan RLS database, bukan tampilan; rahasia tidak pernah ada di kode tampilan | Wajib |
+| NF-04 Integritas data | Laporan tidak hilang: hapus memakai soft delete, setiap edit tercatat di riwayat | Wajib |
+| NF-05 Ketersediaan | Mengikuti layanan Cloudflare dan Supabase; gangguan dilaporkan dan ditangani sesuai Bagian Operasional | Target usulan |
+| NF-06 Kinerja | Halaman utama tampil dalam 3 detik dan respons aksi dalam 2 detik pada jaringan seluler normal | Target usulan, belum diukur |
+| NF-07 Pemulihan | Data dapat dipulihkan dari cadangan; kehilangan data maksimal 24 jam (RPO) dan aplikasi pulih dalam 4 jam (RTO) | Target usulan, belum diuji |
+| NF-08 Keterlacakan | Setiap perubahan kode tercatat di GitHub dengan commit, hasil audit, dan hasil pemasangan | Wajib |
+
+Target usulan berlaku setelah disetujui KA IPSRS.
+
+---
+
+## 4. Arsitektur dan peran setiap layanan
 
 | Layanan | Peran | Bukan perannya |
 |---|---|---|
@@ -42,77 +151,31 @@ Pengguna membuka aplikasi di Cloudflare, aplikasi memanggil fungsi server di Sup
 1. Semua kode (tampilan, fungsi server, fungsi database, migrasi, jadwal otomatis) **ditulis dulu di GitHub**.
 2. Supabase dan Cloudflare hanya menerima hasil pemasangan dari GitHub.
 3. Perubahan langsung di Supabase atau Cloudflare **hanya untuk keadaan darurat dengan izin KA IPSRS**, dan wajib segera disalin ke GitHub sebagai migrasi atau kode.
-4. Koreksi **data** (bukan struktur atau kode) boleh dilakukan langsung di Supabase atas permintaan KA IPSRS, dan dicatat di Bagian 13 (Riwayat).
+4. Koreksi **data** (bukan struktur atau kode) boleh dilakukan langsung di Supabase atas permintaan KA IPSRS, dan dicatat di Bagian 24 (Riwayat).
 5. Cloudflare D1 pernah disebut sebagai rencana. Database aktif adalah Supabase PostgreSQL; D1 belum dipakai.
 
 ---
 
-## 2. Aturan kerja (wajib untuk AI dan engineer)
+## 5. Peran dan hak akses
 
-1. **Ikuti keputusan KA IPSRS.** Jangan menambah fitur, kategori, istilah, atau perubahan di luar yang diminta.
-2. **Ubah seminimal mungkin.** Satu file bisa dipakai banyak modul; mengubah file bersama tidak berarti boleh mengubah perilaku lain di dalamnya.
-3. **File berisiko tinggi** (dampaknya lintas modul): `frontend/app.js`, `frontend/index.html`, `frontend/css/style.css`, `frontend/js/static-data.js`, `frontend/js/kategori-modal.js`, `frontend/config.js`, `supabase/functions/ipsrs-api/index.ts`, dan semua migrasi. Petakan dampaknya sebelum mengubah.
-4. **Versi file tampilan wajib dinaikkan** (`?v=` di `index.html`) setiap kali isi JS/CSS berubah, agar pengguna tidak memakai file lama.
-5. **Bukti, bukan dugaan.** Setiap klaim "sudah diperbaiki", "sudah dicek", "sudah live" wajib punya bukti: commit, hasil uji, hasil deploy, hasil query, atau log produksi. Jika belum ada bukti, tulis "belum bisa memastikan".
-6. **Jangan menyebut audit "total"** jika ada bagian yang belum diperiksa.
-7. **Data produksi** tidak boleh diubah untuk keperluan uji. Uji yang menyentuh database dilakukan dalam transaksi yang dibatalkan, lalu dicek bahwa data tetap bersih.
-8. **Rahasia** (service role key, token, kata sandi) tidak boleh masuk kode tampilan, commit, log, atau dokumen.
-9. **Tindakan yang tidak bisa dibatalkan** (hapus data, hapus branch, hapus tabel) wajib mendapat persetujuan KA IPSRS lebih dulu.
-10. **Pertahankan perbaikan yang sudah terbukti**, kecuali KA IPSRS meminta rollback.
-11. **Akar masalah dulu.** Untuk perbaikan, telusuri seluruh jalurnya (data, logika, JavaScript, tampilan, cache, deploy) sebelum mengubah kode, lalu uji ulang setelah perbaikan.
-12. **Bahasa komunikasi** dengan KA IPSRS: Indonesia, kalimat biasa, tanpa simbol panah atau tanda sama dengan.
+Hak akses akhir ditegakkan oleh fungsi server `ipsrs-api` dan RLS database. Tampilan hanya menyembunyikan tombol. Tabel berikut berdasarkan kode server per 06-12-2026.
 
----
+| Aksi | KA IPSRS | Administrasi | Kasie / Staf / Petugas Shift |
+|---|---|---|---|
+| Membuat laporan | Ya | Ya | Ya |
+| Mengedit laporan sendiri | Ya | Ya | Ya |
+| Mengedit laporan petugas lain | Ya (semua) | Hanya jika pengaturan `ADMINISTRASI_EDIT` AKTIF; tidak untuk laporan KA IPSRS | Hanya jika diberi izin di `edit_permissions`; tidak untuk laporan KA IPSRS |
+| Menghapus laporan (soft delete) | Ya | Tidak | Tidak |
+| Melihat jejak audit | Ya | Ya | Tidak |
+| Melihat dan mengubah pengaturan akses | Lihat dan ubah | Lihat saja | Tidak |
+| Mengatur izin edit | Ya | Tidak | Tidak |
+| Reset password petugas | Ya | Ya | Tidak |
+| Mengelola master data, memeriksa item baru, menambah area | Ya | Tidak | Tidak |
+| Menambah kategori | Tidak ada (kategori baku dikunci) | Tidak | Tidak |
+| Membuka blokir LHI individual (24 jam) | Ya | Tidak | Tidak |
+| Reset Mode Blok dan memulai kelonggaran | Ya (melalui Reset) | Tidak | Tidak |
 
-## 3. Alur setiap perubahan sampai produksi (SOP)
-
-Setiap perubahan **tidak dianggap selesai saat commit dibuat**. Urutannya:
-
-1. **Persiapan:** baca dokumen ini dan dokumen fitur terkait; tentukan modul dan file yang terdampak.
-2. **Titik pemulihan:** catat commit sebelum perubahan. Untuk perubahan database, buat cadangan atau catat cara rollback.
-3. **Ubah kode di GitHub** (branch `main`, kecuali diminta lain), sesuai ruang lingkup yang diminta.
-4. **Audit otomatis GitHub** (`IPSRS Automated Audit Gate`): sintaks, rujukan file, versi cache, kebocoran rahasia, konsistensi migrasi, register kunci, dan uji browser (Playwright).
-5. **Jika audit gagal:** perbaiki penyebabnya, jangan pasang. Jika uji gagal karena waktu uji yang meleset (tanpa perubahan terkait), uji boleh dijalankan ulang satu kali dan hasilnya dilaporkan.
-6. **Pemasangan otomatis GitHub** (`Deploy IPSRS Production`) setelah audit lolos dan SHA yang diaudit masih `main` terbaru:
-   - tampilan ke Cloudflare dan GitHub Pages;
-   - migrasi database baru ke Supabase (`scripts/apply-db-migrations.mjs`, satu file satu transaksi);
-   - `ipsrs-api` dan fungsi server lain yang berubah ke Supabase.
-7. **Verifikasi:** cek hasil setiap job pemasangan dan, bila memungkinkan, log atau data produksi.
-8. **Laporan ke KA IPSRS:** apa yang berubah, commit, hasil audit, hasil pemasangan, dan bukti verifikasi. Audit lolos tidak sama dengan pemasangan berhasil, dan pemasangan berhasil tidak sama dengan aplikasi terbukti berjalan.
-
-KA IPSRS cukup meminta "perbaiki"; pemasangan ke produksi adalah bagian wajib dari pekerjaan dan tidak perlu diminta terpisah.
-
----
-
-## 4. Kunci modul
-
-- `LOCK_REGISTER.yaml` berisi daftar modul dan statusnya. Audit otomatis menggagalkan perubahan pada file modul berstatus `LOCKED` kecuali catatan commit memuat `[UNLOCK <ID_MODUL>]` atas izin KA IPSRS.
-- **Keputusan KA IPSRS 06-12-2026:** selama tahap pengembangan **tidak ada modul yang dikunci** (semua `STABLE_CANDIDATE`). Penguncian per modul dipertimbangkan setelah aplikasi stabil 6 bulan, paling cepat 06-06-2027, agar pengembangan satu modul tidak memengaruhi modul lain.
-- Saat penguncian diberlakukan kembali, cakupan kunci dibuat sempit (hanya file khusus modul tersebut, tidak termasuk file bersama seperti `style.css`).
-- Perlindungan selama pengembangan: audit otomatis dan uji regresi.
-
----
-
-## 5. Peta repository
-
-| Path | Isi |
-|---|---|
-| `frontend/` | Seluruh tampilan aplikasi (dipasang ke Cloudflare) |
-| `frontend/pages/` | Halaman Login, Input, Laporan, Dashboard, Online (dimuat dinamis oleh `index.html`) |
-| `frontend/js/` | `static-data.js`, `kategori-modal.js`, `master-data-management.js`, `master-item-review.js` |
-| `frontend/css/style.css` | Gaya tampilan bersama |
-| `supabase/functions/` | 8 fungsi server (Bagian 7) |
-| `supabase/migrations/` | Riwayat migrasi database, **persis sama dengan produksi** |
-| `supabase/schema/` | Potret struktur produksi (fungsi, trigger, policy, tabel, cron) untuk pencocokan |
-| `supabase/config.toml` | Pengaturan fungsi server (`verify_jwt`) |
-| `scripts/audit-total.mjs` | Audit statis |
-| `scripts/apply-db-migrations.mjs` | Pemasang migrasi baru ke Supabase |
-| `scripts/export-production-schema.mjs` | Ekspor struktur produksi (hanya membaca) |
-| `tests/e2e/app-smoke.spec.mjs` | Uji browser Playwright |
-| `.github/workflows/` | `ipsrs-audit-gate.yml`, `deploy-production.yml`, `sync-production-schema.yml` |
-| `github-pages-redirect/` | Halaman pengalih GitHub Pages |
-| `backups/` | Titik pemulihan yang masih berlaku |
-| `wrangler.jsonc` | Pengaturan Cloudflare Worker (assets dari `./frontend`) |
+Catatan: cakupan data yang terlihat di daftar laporan, dashboard, dan monitoring per peran ditentukan oleh fungsi server; pemetaan rincinya masuk daftar isu terbuka untuk didokumentasikan.
 
 ---
 
@@ -133,7 +196,7 @@ KA IPSRS cukup meminta "perbaiki"; pemasangan ke produksi adalah bagian wajib da
 | LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `lhi-discipline-notifications.js`, `old-report-reminder.js`, penjadwal database, `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
 | AUDIT_LOG | Riwayat dan jejak | tabel `audit_log`, `report_history` | Jejak tidak dihapus saat laporan dihapus |
 | PWA | Instalasi dan cache | `manifest.json`, `sw.js` | Service worker tidak menyimpan data API |
-| CLOUDFLARE, CICD, SECURITY, PERFORMANCE | Platform | lihat Bagian 1, 3, 7, 8 | |
+| CLOUDFLARE, CICD, SECURITY, PERFORMANCE | Platform | lihat Bagian 3, 4, 9, 16 | |
 
 Kondisi kode: `frontend/app.js` sekitar 310 KB dan `ipsrs-api/index.ts` sekitar 75 KB, sehingga aplikasi belum modular penuh. Pemecahan file dilakukan bertahap, satu modul per tahap, dengan uji regresi, dan tidak boleh mengubah perilaku.
 
@@ -179,7 +242,33 @@ Status 06-12-2026: 81 dari 81 migrasi dan seluruh potret struktur sama dengan pr
 
 ---
 
-## 9. Cloudflare
+## 9. Keamanan dan pengelolaan rahasia
+
+### Prinsip
+1. Autentikasi memakai Supabase Auth; setiap permintaan ke `ipsrs-api` diverifikasi di server dan dicocokkan dengan data `staff` (status, peran, blokir LHI).
+2. RLS aktif pada tabel aplikasi; akses langsung dari tampilan ke tabel dibatasi.
+3. Rahasia hanya disimpan di tempat penyimpanan rahasia platform, tidak di kode, commit, log, atau dokumen.
+4. Angka Reset Form Blok disimpan sebagai hash di `access_settings` (`LHI_RESET_CODE_HASH`), percobaan dibatasi per alamat.
+5. Fungsi LHI hanya menerima permintaan dari asal (origin) yang terdaftar di `LHI_ALLOWED_ORIGINS`.
+6. Setiap tindakan penting tercatat di `audit_log`.
+
+### Daftar rahasia (nama saja, nilainya tidak boleh ditulis)
+| Nama | Disimpan di | Dipakai untuk |
+|---|---|---|
+| `SUPABASE_ACCESS_TOKEN` | GitHub (secrets repository) | Pemasangan migrasi dan fungsi server ke Supabase, ekspor struktur |
+| `CLOUDFLARE_API_TOKEN` | GitHub | Pemasangan tampilan ke Cloudflare |
+| `CLOUDFLARE_ACCOUNT_ID` | GitHub | Identitas akun Cloudflare saat pemasangan |
+| `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS` | Supabase (otomatis untuk fungsi server) | Akses database dari fungsi server |
+| `LHI_ALLOWED_ORIGINS` | Supabase (secret fungsi) | Daftar asal yang diizinkan memanggil fungsi LHI |
+
+### Ketentuan
+- Token dibuat dan dimasukkan sendiri oleh KA IPSRS; AI tidak pernah meminta atau menampilkan nilai token.
+- Jika token diduga bocor: cabut di platform asalnya, buat baru, ganti di GitHub, lalu catat di Riwayat.
+- Peninjauan token: setiap 6 bulan, periksa token yang masih dipakai dan hapus yang tidak dipakai.
+
+---
+
+## 10. Cloudflare
 
 - Worker `laporan-harian-ipsrs`, URL `https://laporan-harian-ipsrs.rspc.workers.dev/`.
 - Pengaturan dari `wrangler.jsonc` (tanpa binding, `compatibility_date` 2026-09-23, assets dari `./frontend`).
@@ -188,7 +277,7 @@ Status 06-12-2026: 81 dari 81 migrasi dan seluruh potret struktur sama dengan pr
 
 ---
 
-## 10. Tampilan, cache, dan PWA
+## 11. Tampilan, cache, dan PWA
 
 - `index.html` memuat halaman dan script secara dinamis dengan penanda versi `?v=`. Setiap perubahan isi file wajib menaikkan penanda versinya.
 - Karena script dimuat dinamis, event `DOMContentLoaded` sudah lewat saat script berjalan; script tidak boleh bergantung pada event itu.
@@ -198,7 +287,124 @@ Status 06-12-2026: 81 dari 81 migrasi dan seluruh potret struktur sama dengan pr
 
 ---
 
-## 11. Pengujian
+## 12. Lingkungan (environment)
+
+| Lingkungan | Keberadaan | Keterangan |
+|---|---|---|
+| Produksi | Ada | Cloudflare `laporan-harian-ipsrs` dan Supabase `tcrmlhfsroyhaxdfwyll`; dipakai petugas |
+| Uji otomatis | Ada | Browser uji Playwright di GitHub, memakai tampilan dari repo tanpa data produksi |
+| Staging (salinan produksi untuk uji manual) | **Belum ada** | Target: project Supabase dan Worker terpisah agar perubahan besar diuji tanpa menyentuh data produksi |
+
+Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan, perubahan besar dibuat bertahap, dan cadangan dibuat sebelum perubahan database.
+
+---
+
+## 13. Peta repository
+
+| Path | Isi |
+|---|---|
+| `frontend/` | Seluruh tampilan aplikasi (dipasang ke Cloudflare) |
+| `frontend/pages/` | Halaman Login, Input, Laporan, Dashboard, Online (dimuat dinamis oleh `index.html`) |
+| `frontend/js/` | `static-data.js`, `kategori-modal.js`, `master-data-management.js`, `master-item-review.js` |
+| `frontend/css/style.css` | Gaya tampilan bersama |
+| `supabase/functions/` | 8 fungsi server (Bagian 7) |
+| `supabase/migrations/` | Riwayat migrasi database, **persis sama dengan produksi** |
+| `supabase/schema/` | Potret struktur produksi (fungsi, trigger, policy, tabel, cron) untuk pencocokan |
+| `supabase/config.toml` | Pengaturan fungsi server (`verify_jwt`) |
+| `scripts/audit-total.mjs` | Audit statis |
+| `scripts/apply-db-migrations.mjs` | Pemasang migrasi baru ke Supabase |
+| `scripts/export-production-schema.mjs` | Ekspor struktur produksi (hanya membaca) |
+| `tests/e2e/app-smoke.spec.mjs` | Uji browser Playwright |
+| `.github/workflows/` | `ipsrs-audit-gate.yml`, `deploy-production.yml`, `sync-production-schema.yml` |
+| `github-pages-redirect/` | Halaman pengalih GitHub Pages |
+| `backups/` | Titik pemulihan yang masih berlaku |
+| `wrangler.jsonc` | Pengaturan Cloudflare Worker (assets dari `./frontend`) |
+
+---
+
+## 14. Aturan kerja (wajib untuk AI dan engineer)
+
+1. **Ikuti keputusan KA IPSRS.** Jangan menambah fitur, kategori, istilah, atau perubahan di luar yang diminta.
+2. **Ubah seminimal mungkin.** Satu file bisa dipakai banyak modul; mengubah file bersama tidak berarti boleh mengubah perilaku lain di dalamnya.
+3. **File berisiko tinggi** (dampaknya lintas modul): `frontend/app.js`, `frontend/index.html`, `frontend/css/style.css`, `frontend/js/static-data.js`, `frontend/js/kategori-modal.js`, `frontend/config.js`, `supabase/functions/ipsrs-api/index.ts`, dan semua migrasi. Petakan dampaknya sebelum mengubah.
+4. **Versi file tampilan wajib dinaikkan** (`?v=` di `index.html`) setiap kali isi JS/CSS berubah, agar pengguna tidak memakai file lama.
+5. **Bukti, bukan dugaan.** Setiap klaim "sudah diperbaiki", "sudah dicek", "sudah live" wajib punya bukti: commit, hasil uji, hasil deploy, hasil query, atau log produksi. Jika belum ada bukti, tulis "belum bisa memastikan".
+6. **Jangan menyebut audit "total"** jika ada bagian yang belum diperiksa.
+7. **Data produksi** tidak boleh diubah untuk keperluan uji. Uji yang menyentuh database dilakukan dalam transaksi yang dibatalkan, lalu dicek bahwa data tetap bersih.
+8. **Rahasia** (service role key, token, kata sandi) tidak boleh masuk kode tampilan, commit, log, atau dokumen.
+9. **Tindakan yang tidak bisa dibatalkan** (hapus data, hapus branch, hapus tabel) wajib mendapat persetujuan KA IPSRS lebih dulu.
+10. **Pertahankan perbaikan yang sudah terbukti**, kecuali KA IPSRS meminta rollback.
+11. **Akar masalah dulu.** Untuk perbaikan, telusuri seluruh jalurnya (data, logika, JavaScript, tampilan, cache, deploy) sebelum mengubah kode, lalu uji ulang setelah perbaikan.
+12. **Bahasa komunikasi** dengan KA IPSRS: Indonesia, kalimat biasa, tanpa simbol panah atau tanda sama dengan.
+
+---
+
+## 15. Standar kode dan konvensi
+
+1. **Catatan commit** memakai format `jenis(ruang lingkup): ringkasan` dalam Bahasa Indonesia. Jenis: `feat` (fitur), `fix` (perbaikan), `style` (tampilan), `docs` (dokumen), `test` (uji), `chore` (pemeliharaan), `refactor` (penataan tanpa ubah perilaku).
+2. **Penanda versi file tampilan** di `index.html` memakai format `?v=YYYYMMDD-NAMA-PERUBAHANn`.
+3. **Nama file migrasi**: `YYYYMMDDHHMMSS_nama_singkat.sql`, huruf kecil dan garis bawah.
+4. **Kode baru** ditulis dalam file modul yang sesuai; tidak menambah beban `app.js` jika fungsinya bisa berdiri sendiri. Fungsi bersama tidak digandakan.
+5. **Teks yang dilihat pengguna** dalam Bahasa Indonesia baku, singkat, tanpa singkatan yang tidak umum.
+6. **Komentar kode** menjelaskan alasan, bukan mengulang isi kode; aturan bisnis merujuk ke dokumen sumbernya.
+7. **Tidak ada kode mati**: fitur yang dihentikan dihapus dari kode (riwayatnya tetap di GitHub), bukan dinonaktifkan dan dibiarkan.
+
+---
+
+## 16. Alur setiap perubahan sampai produksi (SOP)
+
+Setiap perubahan **tidak dianggap selesai saat commit dibuat**. Urutannya:
+
+1. **Persiapan:** baca dokumen ini dan dokumen fitur terkait; tentukan modul dan file yang terdampak.
+2. **Titik pemulihan:** catat commit sebelum perubahan. Untuk perubahan database, buat cadangan atau catat cara rollback.
+3. **Ubah kode di GitHub** (branch `main`, kecuali diminta lain), sesuai ruang lingkup yang diminta.
+4. **Audit otomatis GitHub** (`IPSRS Automated Audit Gate`): sintaks, rujukan file, versi cache, kebocoran rahasia, konsistensi migrasi, register kunci, dan uji browser (Playwright).
+5. **Jika audit gagal:** perbaiki penyebabnya, jangan pasang. Jika uji gagal karena waktu uji yang meleset (tanpa perubahan terkait), uji boleh dijalankan ulang satu kali dan hasilnya dilaporkan.
+6. **Pemasangan otomatis GitHub** (`Deploy IPSRS Production`) setelah audit lolos dan SHA yang diaudit masih `main` terbaru:
+   - tampilan ke Cloudflare dan GitHub Pages;
+   - migrasi database baru ke Supabase (`scripts/apply-db-migrations.mjs`, satu file satu transaksi);
+   - `ipsrs-api` dan fungsi server lain yang berubah ke Supabase.
+7. **Verifikasi:** cek hasil setiap job pemasangan dan, bila memungkinkan, log atau data produksi.
+8. **Laporan ke KA IPSRS:** apa yang berubah, commit, hasil audit, hasil pemasangan, dan bukti verifikasi. Audit lolos tidak sama dengan pemasangan berhasil, dan pemasangan berhasil tidak sama dengan aplikasi terbukti berjalan.
+
+KA IPSRS cukup meminta "perbaiki"; pemasangan ke produksi adalah bagian wajib dari pekerjaan dan tidak perlu diminta terpisah.
+
+---
+
+## 17. Kunci modul
+
+- `LOCK_REGISTER.yaml` berisi daftar modul dan statusnya. Audit otomatis menggagalkan perubahan pada file modul berstatus `LOCKED` kecuali catatan commit memuat `[UNLOCK <ID_MODUL>]` atas izin KA IPSRS.
+- **Keputusan KA IPSRS 06-12-2026:** selama tahap pengembangan **tidak ada modul yang dikunci** (semua `STABLE_CANDIDATE`). Penguncian per modul dipertimbangkan setelah aplikasi stabil 6 bulan, paling cepat 06-06-2027, agar pengembangan satu modul tidak memengaruhi modul lain.
+- Saat penguncian diberlakukan kembali, cakupan kunci dibuat sempit (hanya file khusus modul tersebut, tidak termasuk file bersama seperti `style.css`).
+- Perlindungan selama pengembangan: audit otomatis dan uji regresi.
+
+---
+
+## 18. Manajemen permintaan, rilis, dan keputusan
+
+### Permintaan perubahan
+1. Permintaan datang dari KA IPSRS (atau disetujui KA IPSRS).
+2. Untuk perubahan aturan bisnis, keputusan KA IPSRS dicatat dulu di dokumen fitur (contoh: README Form Blok) sebelum kode diubah.
+3. Perubahan yang ambigu ditanyakan dulu; perubahan yang tidak bisa dibatalkan wajib mendapat persetujuan eksplisit.
+
+### Rilis
+- Setiap commit yang lolos audit langsung dipasang ke produksi (rilis berkelanjutan).
+- Rilis yang mengubah aturan bisnis dicatat di Bagian Riwayat dan dokumen fitur terkait.
+- Rollback: pasang ulang commit sebelumnya dari GitHub; untuk database, gunakan migrasi pembalik yang disiapkan.
+
+### Log keputusan KA IPSRS
+| Tanggal | Keputusan |
+|---|---|
+| 2026-12-05 | Aturan Form Blok revisi: peringatan hari ke-4 sampai ke-7 ke seluruh petugas, blokir individual hari ke-8 (buka hanya oleh KA IPSRS, batas 24 jam), pengingat hari ke-9, peringatan keras hari ke-10, blokir global hari ke-11 |
+| 2026-12-06 | Notifikasi disiplin tampil setiap login, nama bernomor merah, hidup, tanpa tanggal, kartu bisa dikirim ke WA |
+| 2026-12-06 | KA IPSRS dikecualikan dari blokir individual (hak prerogatif, tidak diumumkan), tetap kena peringatan dan tetap memicu blokir global |
+| 2026-12-06 | GitHub kode utama, Cloudflare hosting, Supabase tempat data; perubahan hanya lewat GitHub |
+| 2026-12-06 | Tidak ada modul yang dikunci selama tahap pengembangan; penguncian per modul setelah stabil 6 bulan |
+| 2026-12-06 | Dokumen kontrol digabung menjadi satu dokumen induk `MASTER_PROJECT.md` |
+
+---
+
+## 19. Pengujian
 
 - **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci.
 - **Uji browser** (Playwright, 19 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
@@ -207,7 +413,40 @@ Status 06-12-2026: 81 dari 81 migrasi dan seluruh potret struktur sama dengan pr
 
 ---
 
-## 12. Cadangan dan pemulihan
+## 20. Operasional dan penanganan gangguan
+
+### Pemantauan yang tersedia
+| Yang dipantau | Tempat melihat |
+|---|---|
+| Hasil audit dan pemasangan | GitHub, menu Actions |
+| Log fungsi server dan database | Supabase, menu Logs |
+| Riwayat pemasangan tampilan | Cloudflare, Worker `laporan-harian-ipsrs` |
+| Penjadwal LHI | Supabase, tabel `cron.job_run_details` |
+
+Peringatan otomatis saat terjadi gangguan **belum ada** (target: notifikasi jika pemasangan gagal atau penjadwal tidak berjalan).
+
+### Tingkat gangguan (usulan, berlaku setelah disetujui KA IPSRS)
+| Tingkat | Contoh | Target penanganan |
+|---|---|---|
+| Kritis | Semua petugas tidak bisa login, data laporan hilang atau salah, blokir salah sasaran | Ditangani segera, maksimal 4 jam |
+| Tinggi | Satu fitur utama tidak berjalan (simpan laporan, dashboard) | Hari yang sama |
+| Sedang | Tampilan salah, fitur pendukung terganggu | 1 sampai 3 hari |
+| Rendah | Kosmetik, penyempurnaan | Sesuai jadwal pengembangan |
+
+### Langkah penanganan
+1. Catat gejala, waktu, dan siapa yang terdampak.
+2. Hentikan dampak lebih luas (contoh: kembalikan ke commit sebelumnya, atau buka blokir yang salah atas izin KA IPSRS).
+3. Cari akar masalah dari log dan riwayat perubahan.
+4. Perbaiki lewat GitHub sesuai alur perubahan; koreksi data hanya atas izin KA IPSRS dan dicatat.
+5. Laporkan ke KA IPSRS: penyebab, perbaikan, data yang terdampak, dan pencegahan.
+
+### Cadangan berkala
+- Cadangan database bawaan Supabase mengikuti paket langganan project; jadwal dan masa simpannya **perlu dipastikan** di dasbor Supabase.
+- Target tambahan: ekspor data penting (laporan, staff, master data) berkala ke penyimpanan terpisah, dan latihan pemulihan minimal setiap 6 bulan.
+
+---
+
+## 21. Cadangan dan pemulihan
 
 1. **Kode:** setiap commit di GitHub adalah titik pemulihan. Checkpoint penting dicatat di `BASELINE_REGISTER.yaml`.
 2. **Database:** riwayat migrasi di `supabase/migrations`. Sebelum perubahan besar, buat tabel cadangan atau catatan rollback (contoh: `backups/2026-12-05/ROLLBACK-CHECKPOINT.md` beserta tabel `lhi_*_backup_20261205`).
@@ -217,7 +456,36 @@ Status 06-12-2026: 81 dari 81 migrasi dan seluruh potret struktur sama dengan pr
 
 ---
 
-## 13. Riwayat penting
+## 22. Register risiko
+
+| Risiko | Dampak | Kemungkinan | Pengendalian saat ini | Tindak lanjut |
+|---|---|---|---|---|
+| Perubahan satu fitur merusak fitur lain | Tinggi | Sedang | Audit otomatis dan 19 uji browser | Tambah uji per modul |
+| `app.js` terlalu besar sehingga sulit dirawat | Sedang | Tinggi | Aturan ubah seminimal mungkin | Modularisasi bertahap |
+| Perubahan langsung di Supabase tanpa lewat GitHub | Tinggi | Rendah | Aturan arsitektur dan workflow Sync Production Schema | Cocokkan berkala |
+| Kehilangan data | Kritis | Rendah | Soft delete, riwayat edit, cadangan Supabase | Pastikan jadwal cadangan dan latih pemulihan |
+| Token bocor | Tinggi | Rendah | Token di penyimpanan rahasia | Tinjau token setiap 6 bulan |
+| Blokir LHI salah sasaran | Tinggi | Rendah | Uji transaksi, riwayat blokir, KA dapat membuka blokir | Uji skenario README Form Blok |
+| Tidak ada staging | Sedang | Sedang | Uji transaksi dibatalkan, cadangan sebelum ubah database | Siapkan staging |
+| Ketergantungan pada satu orang pengambil keputusan | Sedang | Sedang | Dokumen induk dan log keputusan | Tunjuk pengganti untuk keadaan darurat |
+
+---
+
+## 23. Peta jalan
+
+Usulan urutan kerja; jadwal ditetapkan KA IPSRS.
+
+| Tahap | Target | Isi |
+|---|---|---|
+| 1 | Desember 2026 | Selesaikan sisa Form Blok (sesi pemulihan terbatas KA, tampilan riwayat blokir, nama pemicu di Form Blok); bersihkan salinan dan kode lama |
+| 2 | Januari sampai Februari 2027 | Dokumentasi rinci cakupan data per peran; uji login per peran dengan akun uji; ukur kinerja |
+| 3 | Maret sampai April 2027 | Staging; cadangan berkala terpisah dan latihan pemulihan; peringatan otomatis saat gangguan |
+| 4 | Mulai 2027 | Modularisasi `app.js` dan `ipsrs-api` satu modul per tahap tanpa mengubah perilaku |
+| 5 | Juni 2027 | Evaluasi stabilitas 6 bulan; penguncian per modul yang sudah stabil |
+
+---
+
+## 24. Riwayat penting
 
 | Tanggal | Perubahan |
 |---|---|
@@ -234,7 +502,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 
 ---
 
-## 14. Isu terbuka
+## 25. Isu terbuka
 
 1. Fitur Form Blok yang belum selesai: lihat `README-FORM-BLOK-APLIKASI.md` Bagian 12.
 2. Uji login per peran dan RLS dengan akun uji khusus belum tersedia.
@@ -242,3 +510,18 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 4. Ukuran kinerja (waktu muat) belum diukur secara angka.
 5. `frontend/app.js` dan `ipsrs-api` masih besar; modularisasi bertahap belum dimulai.
 6. Branch `main` belum diproteksi dengan pengaturan GitHub (wajib lolos audit sebelum merge); saat ini perlindungan lewat audit otomatis.
+7. Pemetaan rinci cakupan data per peran (daftar laporan, dashboard, monitoring) belum didokumentasikan.
+8. Lingkungan staging belum ada.
+9. Peringatan otomatis saat pemasangan gagal atau penjadwal berhenti belum ada.
+10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; cadangan terpisah dan latihan pemulihan belum ada.
+11. Target kinerja, pemulihan (RPO/RTO), dan tingkat gangguan masih usulan dan menunggu persetujuan KA IPSRS.
+
+---
+
+## 26. Tata kelola dokumen
+
+- **Pemilik:** KA IPSRS. **Pemelihara:** AI/engineer yang mengerjakan perubahan.
+- Dokumen ini diperbarui **dalam commit yang sama** dengan perubahan yang mengubah arsitektur, aturan, modul, fungsi server, database, atau keputusan.
+- Tinjauan menyeluruh setiap 3 bulan, atau setelah perubahan besar.
+- Jika dokumen ini bertentangan dengan dokumen lain, dokumen ini yang berlaku, kecuali aturan rinci fitur Form Blok yang berpedoman pada `README-FORM-BLOK-APLIKASI.md`.
+- Isi dokumen harus sesuai keadaan nyata; status yang belum terbukti ditulis sebagai target atau isu terbuka.
