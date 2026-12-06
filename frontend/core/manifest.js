@@ -27,7 +27,7 @@ window.IPSRS_MANIFEST = {
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
     { module: 'core', src: 'core/app-core.js?v=20261206-CADANGAN1' },
     { module: 'auth', src: 'modules/auth/auth.js?v=20261206-MODUL4' },
-    { module: 'core', src: 'core/navigation.js?v=20261206-LABEL6' },
+    { module: 'core', src: 'core/navigation.js?v=20261207-LABEL7' },
     { module: 'core', src: 'core/periode.js?v=20261206-SPLIT1' },
     { module: 'laporan-input', src: 'modules/laporan-input/area-kategori-picker.js?v=20261206-MODUL4' },
     { module: 'laporan-input', src: 'modules/laporan-input/kategori-spmu.js?v=20261206-MODUL4' },
