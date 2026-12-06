@@ -501,6 +501,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-05 | Aturan Form Blok revisi (hari ke-N, blokir individual hari ke-8, global hari ke-11); perbaikan darurat kunci ulang |
 | 2026-12-06 | Notifikasi disiplin LHI (nama bernomor, live, kartu WA); KA IPSRS dikecualikan dari blokir individual; perbaikan kedip Form Input |
 | 2026-12-06 | Tidak ada blokir individual selama masa kelonggaran (migrasi `20261206062000`) |
+| 2026-12-06 | Perbaikan peringatan tampil ganda: satu peringatan per tahap per hari (migrasi `20261206082000`) |
 | 2026-12-06 | Form Blok lengkap: nama pemicu di layar Form Blok, pesan login diperjelas, sesi terbatas pemulihan KA IPSRS, menu Riwayat Petugas Terblokir (migrasi `20261206073000`) |
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
