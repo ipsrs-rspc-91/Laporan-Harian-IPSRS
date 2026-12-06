@@ -140,6 +140,19 @@
     }finally{ btn.disabled=false; }
   };
 
+  // Keterangan kapan petugas terakhir menginput LHI (dasar hitungan hari ke-N, README Form Blok 2.2).
+  function lastLhiInputText_(value){
+    const t=Date.parse(value||'');
+    if(!Number.isFinite(t)) return 'Belum pernah input LHI';
+    const tz={timeZone:'Asia/Jakarta'};
+    const day=d=>new Intl.DateTimeFormat('en-CA',tz).format(d);
+    const inputDay=day(new Date(t)), today=day(new Date()), yesterday=day(new Date(Date.now()-86400000));
+    const jam=new Intl.DateTimeFormat('id-ID',{...tz,hour:'2-digit',minute:'2-digit'}).format(new Date(t)).replace(':','.');
+    if(inputDay===today) return 'Input terakhir hari ini pukul '+jam;
+    if(inputDay===yesterday) return 'Input terakhir kemarin pukul '+jam;
+    return 'Input terakhir '+new Intl.DateTimeFormat('id-ID',{...tz,day:'numeric',month:'long',year:'numeric'}).format(new Date(t))+' pukul '+jam;
+  }
+
   async function loadOnlineUsers(){
     if(!CURRENT_SESSION) return;
     const box=document.getElementById('onlineUsersList'),meta=document.getElementById('onlineUsersMeta');
@@ -157,7 +170,7 @@
       const doneEl=document.getElementById('lhiTodaySummary'),missingEl=document.getElementById('lhiMissingSummary');
       if(doneEl)doneEl.innerText=done+' / '+lhiRows.length+' petugas';
       if(missingEl)missingEl.innerText=missing+' petugas';
-      const snapshot=JSON.stringify(rows.map(x=>{const l=lhiByStaff.get(String(x.staff_id||''))||{};return [x.staff_id,x.nama,x.role,x.bidang,!!x.online,x.last_login_at,x.last_seen_at,x.last_login_device,l.status,l.status_hari_ini,l.laporan_hari_ini,l.total_transaksi_bulan_ini,l.sudah_isi_hari_bulan_ini,l.belum_isi_hari_bulan_ini,l.hari_tidak_isi_berturut_turut,l.ambang_blokir_7_hari]}));
+      const snapshot=JSON.stringify(rows.map(x=>{const l=lhiByStaff.get(String(x.staff_id||''))||{};return [x.staff_id,x.nama,x.role,x.bidang,!!x.online,x.last_login_at,x.last_seen_at,x.last_login_device,l.status,l.status_hari_ini,l.laporan_hari_ini,l.total_transaksi_bulan_ini,l.sudah_isi_hari_bulan_ini,l.belum_isi_hari_bulan_ini,l.hari_tidak_isi_berturut_turut,l.ambang_blokir_7_hari,l.hari_ke,l.input_lhi_terakhir]}));
       if(snapshot===IPSRS_ONLINE_LAST_SNAPSHOT)return;
       IPSRS_ONLINE_LAST_SNAPSHOT=snapshot;
       if(!rows.length){box.innerHTML=emptyStateHtml('Belum ada petugas terpantau.');return;}
@@ -165,9 +178,9 @@
         const l=lhiByStaff.get(String(x.staff_id||''))||{},status=x.online?'ONLINE':'OFFLINE',device=x.last_login_device?escapeHtml(x.last_login_device):'-';
         const accountStatus=String(x.status||l.status||'').trim().toUpperCase();
         const loginAccessBadge=accountStatus==='DIBLOKIR_LHI_7_HARI'
-          ? '<span style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:12px;font-weight:800;white-space:nowrap">LOGIN DIBLOKIR</span>'
+          ? '<span style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:12px;font-weight:800;white-space:nowrap">AKUN DIBLOKIR</span>'
           : (accountStatus==='AKTIF'
-            ? '<span style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#DCFCE7;color:#15803D;font-size:12px;font-weight:800;white-space:nowrap">LOGIN AKTIF</span>'
+            ? '<span style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#DCFCE7;color:#15803D;font-size:12px;font-weight:800;white-space:nowrap">AKUN AKTIF</span>'
             : '');
         const initials=String(x.nama||x.staff_id||'?').trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase();
         const todayCount=Number(l.laporan_hari_ini||0),todayStatus=l.status_hari_ini==='SUDAH_ISI'?'<span class="lhi-done">SUDAH ISI (Total '+todayCount+' LHI)</span>':(l.status_hari_ini==='BELUM_TERJADI'?'BELUM TERJADI':'<span class="lhi-missing">BELUM ISI (Total 0 LHI)</span>');
@@ -180,14 +193,14 @@
         const cardColor=effectiveStreak>7?'lhi-streak-over-7':(effectiveStreak>=4?'lhi-streak-4-7':(effectiveStreak>=1?'lhi-streak-1-3':'lhi-streak-0'));
         return '<article class="online-user-card '+cardColor+'">'
           +'<div class="online-user-main"><div title="'+(x.online?'ONLINE':'OFFLINE')+'" style="width:58px;height:58px;flex:0 0 58px;border-radius:18px;background:'+(x.online?'#DCFCE7':'#F1F5F9')+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box"><span style="font-size:9px;line-height:12px;font-weight:800;letter-spacing:.25px;color:'+(x.online?'#15803D':'#64748B')+'">'+(x.online?'ONLINE':'OFFLINE')+'</span><span style="font-size:25px;line-height:28px;font-weight:800;color:'+(x.online?'#15803D':'#475569')+'">'+escapeHtml(initials)+'</span></div><div class="online-identity"><div class="online-name">'+escapeHtml(x.nama)+'</div><div class="online-meta">'+escapeHtml(x.staff_id)+' · '+escapeHtml(x.role_label||x.role)+(x.bidang?' · '+escapeHtml(x.bidang):'')+'</div></div></div>'
-          +'<div style="display:flex;align-items:center;justify-content:flex-end;flex-shrink:0;padding-top:7px">'
+          +'<div class="online-badges'+((unblockLhiButton||unblockUntilBadge)?' has-action':'')+'" style="display:flex;align-items:center;justify-content:flex-end;flex-shrink:0;padding-top:7px">'
           +loginAccessBadge+unblockLhiButton+unblockUntilBadge
           +'</div>'
           +'<div class="online-lhi"><div class="online-lhi-title">MONITORING PENGISIAN LHI · '+escapeHtml(monthLabel)+'</div><div class="online-lhi-grid">'
           +'<div class="online-lhi-item"><b>LHI hari ini</b><span>'+todayStatus+'</span></div>'
           +'<div class="online-lhi-item"><b>Hari sudah isi bulan ini</b><span class="lhi-done">'+Number(l.sudah_isi_hari_bulan_ini||0)+' hari (Total '+Number(l.total_transaksi_bulan_ini||0)+' LHI)</span></div>'
           +'<div class="online-lhi-item"><b>Hari belum isi bulan ini</b><span class="lhi-missing">'+Number(l.belum_isi_hari_bulan_ini||0)+' hari</span></div>'
-          +'<div class="online-lhi-item"><b>Tanpa input LHI</b><span class="'+(effectiveStreak>=4?'lhi-missing':'')+'">hari ke-'+effectiveStreak+(blocked?' · AMBANG BLOKIR':'')+'</span></div>'
+          +'<div class="online-lhi-item"><b>Hari tanpa input LHI</b><span class="'+(effectiveStreak>=4?'lhi-missing':'')+'">Hari ke-'+effectiveStreak+(blocked?', sudah melewati batas blokir':'')+'</span><small class="online-lhi-note">'+escapeHtml(lastLhiInputText_(l.input_lhi_terakhir))+'</small></div>'
           +'</div></div>'
           +'<div class="online-details"><div class="online-detail"><b>Login terakhir</b>'+formatLoginDateTime_(x.last_login_at)+'</div><div class="online-detail"><b>Aktivitas terakhir</b><span class="online-last-activity">'+formatLastSeen_(x.last_seen_at)+'</span></div><div class="online-detail online-detail-device"><b>Perangkat / browser</b><span class="device-text" title="'+device+'">'+device+'</span></div></div></article>';
       }).join('');
