@@ -240,13 +240,12 @@ modules:
     version: "CONTROL-2026.10.04.01"
     baseline_commit: "d415f5e12bec67f0a592515b56b7d72e1127b62a"
     protected_files:
-      - "PROJECT_CONTROL.md"
+      - "MASTER_PROJECT.md"
       - "LOCK_REGISTER.yaml"
       - "BASELINE_REGISTER.yaml"
       - "REGRESSION_MATRIX.yaml"
-      - "AI_AUDIT_PROTOCOL.md"
     protected_behaviors:
-      - "40-chapter control-book structure"
+      - "dokumen induk tunggal MASTER_PROJECT.md"
       - "lock/unlock governance"
       - "baseline/checkpoint governance"
       - "regression gate definitions"

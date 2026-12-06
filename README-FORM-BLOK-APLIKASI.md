@@ -1,7 +1,7 @@
 # README — FORM BLOK APLIKASI LHI
 
 **Status:** Spesifikasi resmi fitur Form Blok Aplikasi LHI. Revisi 05-12-2026 atas keputusan KA IPSRS; tambahan 06-12-2026: KA IPSRS dikecualikan dari blokir hak akses individual (Bagian 5.8).
-Perubahan script, database, konfigurasi, atau deployment tetap mengikuti `PROJECT_CONTROL.md` dan `SOP-UPDATE-DAN-DEPLOY.md`.
+Perubahan script, database, konfigurasi, atau deployment tetap mengikuti `MASTER_PROJECT.md`.
 Versi sebelumnya tersimpan di riwayat Git pada commit `3a485edfae3169b3637737e435e2b4a34cf58b6d`.
 
 ## 1. Tujuan
@@ -169,7 +169,7 @@ Sistem mencatat, tanpa menghapus atau menimpa riwayat:
 - **Kode sumber:** seluruh Edge Function Form Blok (`lhi-block-status`, `lhi-reset-verify`, `lhi-recovery-exchange`, `lhi-recovery-action`) sudah tersimpan di GitHub sejak 06-12-2026, dan migrasi database dipasang dari GitHub Actions.
 
 ## 13. Tata kelola implementasi
-Sesuai `MASTER_PROJECT_LHI/00_MASTER_PROJECT.md` bagian 1: **GitHub adalah kode utama**, Cloudflare adalah hosting tampilan, Supabase adalah tempat data dan runtime. Semua perubahan fungsi database, migrasi, dan Edge Function ditulis dulu di GitHub (`supabase/migrations`, `supabase/functions`), lolos audit, lalu dipasang otomatis oleh GitHub Actions (`scripts/apply-db-migrations.mjs` dan `supabase functions deploy`). Perubahan langsung di Supabase hanya untuk keadaan darurat dengan izin KA IPSRS, dan wajib segera disalin ke GitHub.
+Sesuai `MASTER_PROJECT.md` Bagian 1: **GitHub adalah kode utama**, Cloudflare adalah hosting tampilan, Supabase adalah tempat data dan runtime. Semua perubahan fungsi database, migrasi, dan Edge Function ditulis dulu di GitHub (`supabase/migrations`, `supabase/functions`), lolos audit, lalu dipasang otomatis oleh GitHub Actions (`scripts/apply-db-migrations.mjs` dan `supabase functions deploy`). Perubahan langsung di Supabase hanya untuk keadaan darurat dengan izin KA IPSRS, dan wajib segera disalin ke GitHub.
 Sejak 06-12-2026 `supabase/migrations` berisi riwayat migrasi persis produksi, `supabase/schema` berisi potret struktur produksi (fungsi, trigger, policy, tabel, cron) untuk pencocokan, dan migrasi lama yang berbeda versi dipindah ke `supabase/migrations_archive`. Pencocokan ulang dilakukan dengan workflow **Sync Production Schema** (hanya membaca produksi).
 
 1. Audit script dan skema database produksi yang benar-benar berjalan.
