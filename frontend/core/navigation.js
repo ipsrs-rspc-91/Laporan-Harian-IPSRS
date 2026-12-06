@@ -197,7 +197,7 @@
           +loginAccessBadge+unblockLhiButton+unblockUntilBadge
           +'</div>'
           +'<div class="online-lhi"><div class="online-lhi-title">MONITORING PENGISIAN LHI · '+escapeHtml(monthLabel)+'</div><div class="online-lhi-grid">'
-          +'<div class="online-lhi-item"><b>Isi LHI hari ini</b><span>'+todayStatus+'</span></div>'
+          +'<div class="online-lhi-item online-lhi-today"><b>Isi LHI hari ini</b><span>'+todayStatus+'</span></div>'
           +'<div class="online-lhi-item"><b>Hari sudah isi bulan ini</b><span class="lhi-done">'+Number(l.sudah_isi_hari_bulan_ini||0)+' hari (Total '+Number(l.total_transaksi_bulan_ini||0)+' LHI)</span></div>'
           +'<div class="online-lhi-item"><b>Hari belum isi bulan ini</b><span class="lhi-missing">'+Number(l.belum_isi_hari_bulan_ini||0)+' hari</span></div>'
           +'<div class="online-lhi-item"><b>Hari tanpa input LHI</b><span class="'+(effectiveStreak>=4?'lhi-missing':'')+'">Hari ke-'+effectiveStreak+(blocked?', sudah melewati batas blokir':'')+'</span><small class="online-lhi-note">'+escapeHtml(lastLhiInputText_(l.input_lhi_terakhir))+'</small></div>'
