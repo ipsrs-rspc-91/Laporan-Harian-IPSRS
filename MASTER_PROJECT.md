@@ -432,7 +432,7 @@ Daftar kolom lengkap ada di `supabase/schema/tables.sql`. Tabel berikut menjelas
 
 ### 8.3 Tabel cadangan lama
 
-Database produksi masih menyimpan 18 tabel cadangan dan snapshot dari perbaikan sebelumnya (nama berawalan `lhi_*_backup_*`, `*_snapshot_*`, dan `master_data_sipil_backup_20261010`). Tabel ini tidak dipakai aplikasi. Penghapusannya termasuk tindakan yang tidak bisa dibatalkan, sehingga menunggu persetujuan KA IPSRS dan dilakukan lewat migrasi di GitHub setelah isinya diekspor sebagai arsip.
+Database produksi masih menyimpan 18 tabel cadangan dan snapshot dari perbaikan sebelumnya (nama berawalan `lhi_*_backup_*`, `*_snapshot_*`, dan `master_data_sipil_backup_20261010`). Tabel ini tidak dipakai aplikasi. Penghapusannya termasuk tindakan yang tidak bisa dibatalkan. Keputusan KA IPSRS 06-12-2026: dibiarkan dulu selama satu minggu; bila pembaruan aplikasi aman, dihapus mulai 13-12-2026 lewat migrasi di GitHub setelah isinya diarsipkan. Arsip tabel yang memuat hash Reset tidak disimpan di GitHub, melainkan diserahkan ke KA IPSRS.
 
 ---
 
@@ -653,6 +653,7 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 | 2026-12-06 | Selama masa kelonggaran 5 hari, semua petugas dapat membuka aplikasi untuk mengisi LHI: tidak ada blokir individual, dan blokir global tidak terpicu sampai kelonggaran berakhir |
 | 2026-12-06 | Target disetujui: halaman tampil maksimal 3 detik dan aksi 2 detik; kehilangan data maksimal 24 jam (RPO) dan pulih maksimal 4 jam (RTO); penanganan gangguan kritis maksimal 4 jam, tinggi hari yang sama, sedang 1 sampai 3 hari; jadwal peta jalan Desember 2026 sampai Juni 2027 |
 | 2026-12-06 | Masa simpan resmi: laporan, riwayat, jejak audit, dan riwayat blokir 10 tahun; notifikasi LHI dan data login 1 tahun. Cadangan manual minimal sebulan sekali ke hardisk eksternal atau Google Drive, dengan peringatan di aplikasi |
+| 2026-12-06 | 18 tabel cadangan lama dibiarkan dulu; ditinjau 13-12-2026 dan dihapus setelah diarsipkan bila pembaruan aplikasi selama seminggu aman |
 
 ---
 
@@ -800,7 +801,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 8. Lingkungan staging belum ada.
 9. Peringatan otomatis saat pemasangan gagal atau penjadwal berhenti belum ada.
 10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; latihan pemulihan dari file cadangan manual belum pernah dilakukan.
-11. Ada 18 tabel cadangan lama di database produksi (Bagian 8.3); menunggu persetujuan KA IPSRS untuk diarsipkan lalu dihapus.
+11. Ada 18 tabel cadangan lama di database produksi (Bagian 8.3). Sudah diperiksa 06-12-2026: tidak dipakai kode, fungsi, trigger, view, relasi, maupun jadwal. Keputusan KA IPSRS: dibiarkan dulu; ditinjau ulang 13-12-2026 dan dihapus (setelah diarsipkan) bila pembaruan aplikasi selama seminggu terbukti aman.
 12. Pemusnahan data yang melewati masa simpan (Bagian 9.1) belum punya prosedur tertulis; baru diperlukan mulai 2027 untuk data 1 tahun.
 
 ---
