@@ -1,0 +1,12 @@
+/* Modul LAPORAN: baris info "Data tampil" dan tombol Download Excel / Refresh. */
+.laporan-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-2,8px);align-items:center;margin-bottom:var(--sp-2,8px)}
+.laporan-toolbar-info{box-sizing:border-box;width:100%;min-height:44px;padding:10px 14px;display:flex;align-items:center;border:1px solid var(--border,#d9e2e5);border-radius:12px;background:var(--surface-soft,#f7fbfc);font-size:var(--fs-sm);color:var(--muted);font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.laporan-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.laporan-toolbar-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;white-space:nowrap}
+.laporan-toolbar-actions .btn svg{flex:none;margin-right:0!important}
+/* Ponsel: info penuh satu baris, dua tombol sejajar dengan lebar sama di bawahnya. */
+@media (max-width:700px){
+  .laporan-toolbar{grid-template-columns:minmax(0,1fr)}
+  .laporan-toolbar-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .laporan-toolbar-actions .btn{width:100%;padding-left:8px;padding-right:8px}
+}
