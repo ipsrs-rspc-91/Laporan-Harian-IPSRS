@@ -496,6 +496,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-11-06 | Peta master project dan checkpoint `checkpoint/2026-11-06-pre-modularization` |
 | 2026-12-05 | Aturan Form Blok revisi (hari ke-N, blokir individual hari ke-8, global hari ke-11); perbaikan darurat kunci ulang |
 | 2026-12-06 | Notifikasi disiplin LHI (nama bernomor, live, kartu WA); KA IPSRS dikecualikan dari blokir individual; perbaikan kedip Form Input |
+| 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
 
