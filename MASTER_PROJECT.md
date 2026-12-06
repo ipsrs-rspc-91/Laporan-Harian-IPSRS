@@ -7,7 +7,7 @@
 |---|---|
 | **Repository** | `ipsrs-rspc-91/Laporan-Harian-IPSRS`, branch `main` |
 | **Pemilik / pemberi keputusan** | KA IPSRS |
-| **Versi dokumen** | 4.0 (06-12-2026) |
+| **Versi dokumen** | 5.0 (06-12-2026) |
 | **Tahap proyek** | Pengembangan. Tidak ada modul yang dikunci sampai aplikasi stabil 6 bulan (paling cepat 06-06-2027). |
 
 Dokumen pendamping yang tetap terpisah:
@@ -15,20 +15,39 @@ Dokumen pendamping yang tetap terpisah:
 - `README-FORM-BLOK-APLIKASI.md`: spesifikasi resmi fitur Form Blok Aplikasi LHI.
 - `LOCK_REGISTER.yaml`, `BASELINE_REGISTER.yaml`, `REGRESSION_MATRIX.yaml`: register data (status modul, checkpoint, daftar uji).
 
+### Kesesuaian dengan kaidah dokumen profesional
+
+Dokumen ini disusun agar memuat seluruh bagian yang lazim ada pada dokumentasi aplikasi profesional. Tabel berikut menunjukkan kaidah yang diacu dan bagian yang memenuhinya.
+
+| Kaidah yang diacu | Isi yang diminta kaidah | Bagian di dokumen ini |
+|---|---|---|
+| Spesifikasi kebutuhan perangkat lunak (ISO/IEC/IEEE 29148) | Tujuan, ruang lingkup, batasan dan asumsi, pengguna, kebutuhan fungsional dan non-fungsional, skenario pengguna dan kriteria penerimaan | 1, 2, 3 |
+| Dokumen desain arsitektur (arc42, ISO/IEC/IEEE 42010) | Konteks, strategi solusi, susunan modul, alur saat berjalan, pemasangan, konsep lintas modul, keputusan, risiko, istilah | 4, 6, 10, 12, 18, 22, 2 |
+| Desain hak akses dan keamanan (OWASP ASVS) | Peran, cakupan data, autentikasi, pengelolaan rahasia, jejak audit, perlindungan data pribadi | 5, 9 |
+| Desain data | Struktur database, kamus data, migrasi, masa simpan | 8, 9.1 |
+| Spesifikasi antarmuka layanan (API) | Format permintaan dan jawaban, kode galat, daftar aksi, aturan perubahan | 7, 7.1 |
+| Pedoman desain tampilan | Warna, huruf, jarak, ukuran sentuh, komponen, aturan ponsel | 11.1 |
+| Standar kode dan konfigurasi | Konvensi, struktur repository, penanganan galat, kontrol versi | 13, 15 |
+| Rencana uji (ISO/IEC/IEEE 29119) | Jenis uji, cakupan, keterlacakan kebutuhan ke uji | 19 |
+| Manajemen rilis dan perubahan (ITIL) | Alur perubahan, kriteria selesai, penomoran rilis, rollback, log keputusan | 16, 18 |
+| Operasional dan kelangsungan layanan (ISO 22301) | Pemantauan, tingkat gangguan, cadangan, RPO dan RTO | 20, 21 |
+| Tata kelola proyek | Peta jalan, riwayat, isu terbuka, tanggung jawab, tata kelola dokumen | 23 sampai 26 |
+| Dokumentasi pengguna | Panduan pemakaian per peran | Lampiran A |
+
 ---
 
 ## Daftar isi
 1. Pendahuluan
 2. Istilah
-3. Kebutuhan aplikasi
-4. Arsitektur dan peran setiap layanan (4.1 Gambar arsitektur, 4.2 Alur kerja utama)
+3. Kebutuhan aplikasi (3.1 Skenario pengguna dan kriteria penerimaan)
+4. Arsitektur dan peran setiap layanan (4.1 Gambar arsitektur, 4.2 Alur kerja utama, 4.3 Strategi solusi)
 5. Peran dan hak akses (5.1 Cakupan data per peran)
 6. Modul aplikasi (6.1 Kontrak modul)
-7. Fungsi server (Supabase Edge Functions)
+7. Fungsi server (7.1 Spesifikasi antarmuka ipsrs-api)
 8. Database Supabase (8.1 Migrasi, 8.2 Kamus data, 8.3 Tabel cadangan lama)
-9. Keamanan dan pengelolaan rahasia
+9. Keamanan dan pengelolaan rahasia (9.1 Data pribadi dan masa simpan)
 10. Cloudflare
-11. Tampilan, cache, dan PWA
+11. Tampilan, cache, dan PWA (11.1 Pedoman desain tampilan)
 12. Lingkungan (environment)
 13. Peta repository
 14. Aturan kerja (wajib untuk AI dan engineer)
@@ -44,6 +63,7 @@ Dokumen pendamping yang tetap terpisah:
 24. Riwayat penting
 25. Isu terbuka
 26. Tata kelola dokumen
+Lampiran A. Panduan singkat pengguna
 
 ---
 
@@ -59,6 +79,12 @@ Aplikasi Laporan Harian IPSRS (LHI) dipakai Instalasi Pemeliharaan Sarana Rumah 
 ### Ruang lingkup
 - **Termasuk:** input dan pengelolaan laporan, master data area/item/kategori, dashboard, daftar dan rekap laporan, ekspor Excel, monitoring petugas, hak akses, jejak audit, disiplin LHI dan Form Blok Aplikasi, instalasi sebagai aplikasi (PWA).
 - **Tidak termasuk (saat ini):** pengelolaan inventaris/stok gudang, penjadwalan preventive maintenance otomatis, integrasi dengan sistem rumah sakit lain, notifikasi di luar aplikasi (WhatsApp/email otomatis).
+
+### Batasan dan asumsi
+- **Batasan teknologi:** tampilan memakai HTML, CSS, dan JavaScript biasa tanpa kerangka kerja (framework) dan tanpa proses build; data dan fungsi server hanya di Supabase; hosting hanya di Cloudflare; kode hanya di GitHub.
+- **Batasan biaya:** memakai paket layanan yang sudah berjalan; penambahan layanan berbayar memerlukan persetujuan KA IPSRS.
+- **Batasan tim:** pengembangan dikerjakan oleh AI di bawah arahan KA IPSRS; KA IPSRS memberi keputusan dan memeriksa hasil di ponsel.
+- **Asumsi:** setiap petugas memiliki ponsel Android dengan koneksi internet; satu akun untuk satu petugas; waktu kerja dan perhitungan memakai WIB.
 
 ### Pemangku kepentingan dan pengguna
 | Pihak | Peran terhadap aplikasi |
@@ -123,6 +149,20 @@ Aplikasi Laporan Harian IPSRS (LHI) dipakai Instalasi Pemeliharaan Sarana Rumah 
 | NF-08 Keterlacakan | Setiap perubahan kode tercatat di GitHub dengan commit, hasil audit, dan hasil pemasangan | Wajib |
 
 Target disetujui KA IPSRS pada 06-12-2026.
+
+### 3.1 Skenario pengguna dan kriteria penerimaan
+
+| Kode | Pengguna | Skenario | Kriteria penerimaan |
+|---|---|---|---|
+| UC-01 | Semua petugas | Login dan membuka menu | Login berhasil dengan akun sendiri; petugas yang diblokir mendapat pesan yang jelas; empat menu tampil dalam satu baris di ponsel |
+| UC-02 | Semua petugas | Mengisi laporan harian | Kolom wajib ditandai; isian tidak hilang bila aplikasi tertutup (draf); setelah simpan muncul konfirmasi dan form kosong kembali |
+| UC-03 | Semua petugas | Mengedit laporan sendiri | Perubahan tersimpan, versi naik, riwayat edit dapat dilihat |
+| UC-04 | Semua petugas, sesuai cakupan Bagian 5.1 | Melihat dan mengunduh daftar laporan | Filter bekerja; Excel hanya berisi laporan yang tampil di daftar |
+| UC-05 | KA IPSRS | Memantau kinerja tim di Dashboard, Monitoring, dan Rekap | Angka sesuai data bulan terpilih; tampilan ponsel tanpa geser samping |
+| UC-06 | KA IPSRS | Mengatur hak akses, izin edit, dan reset password | Perubahan berlaku pada permintaan berikutnya dan tercatat di jejak audit |
+| UC-07 | KA IPSRS | Memeriksa item baru dan mengelola master data | Item yang disetujui muncul di pilihan Form Input |
+| UC-08 | Semua petugas | Menerima peringatan disiplin LHI | Peringatan tampil saat login, satu per tahap per hari, sesuai README Form Blok |
+| UC-09 | KA IPSRS | Memulihkan aplikasi saat blokir global | KA IPSRS masuk ke sesi terbatas, memulai kelonggaran, dan semua petugas dapat mengisi LHI lagi |
 
 ---
 
@@ -210,6 +250,19 @@ Lapisan tampilan (`frontend/`) terdiri dari tiga bagian:
 
 **Perubahan kode sampai produksi**
 Mengikuti Bagian 16.
+
+### 4.3 Strategi solusi
+
+| Keputusan teknis | Alasan |
+|---|---|
+| Tampilan tanpa framework dan tanpa proses build | Mudah dipelihara, cepat dimuat di ponsel, tidak bergantung pada alat build |
+| Satu daftar resmi file (`core/manifest.js`) dan pemuat bertahap | Urutan muat pasti, versi file terkendali, cache lama tidak terpakai |
+| Modul berhubungan hanya lewat jalur resmi `core/hooks.js` | Perubahan satu modul tidak merusak modul lain |
+| Satu pintu API (`ipsrs-api`) dengan pemeriksaan hak akses di server | Aturan akses ada di satu tempat dan tidak bisa dilewati dari tampilan |
+| RLS di database | Lapisan kedua pengaman data |
+| Aturan disiplin LHI dijalankan penjadwal database | Tetap berjalan walaupun tidak ada pengguna yang membuka aplikasi |
+| PWA tanpa menyimpan data API | Dapat dipasang seperti aplikasi tanpa risiko data lama |
+| GitHub sebagai satu-satunya jalur perubahan | Setiap perubahan teraudit, teruji, dan dapat dikembalikan |
 
 ---
 
@@ -316,6 +369,17 @@ Saat Mode Blok global aktif, sesi KA IPSRS menjadi **sesi terbatas pemulihan**: 
 
 Penegakan blokir LHI (individual dan global) dilakukan di setiap permintaan ke `ipsrs-api`.
 
+### 7.1 Spesifikasi antarmuka `ipsrs-api`
+
+- **Alamat:** `<SUPABASE_URL>/functions/v1/ipsrs-api`, metode `POST`.
+- **Autentikasi:** header `Authorization` berisi token login Supabase milik petugas. Tanpa token yang sah, permintaan ditolak.
+- **Isi permintaan:** objek JSON dengan `action` (nama aksi, contoh `apiGetReports`) dan `data` (parameter aksi).
+- **Jawaban berhasil:** objek JSON dengan `ok` bernilai benar, ditambah data aksi.
+- **Jawaban gagal:** objek JSON dengan `ok` bernilai salah, `msg` (pesan dalam Bahasa Indonesia untuk pengguna), dan `code` bila perlu ditangani khusus oleh tampilan.
+- **Kode khusus yang ditangani tampilan:** `LHI_RECOVERY_ONLY` (sesi terbatas pemulihan, tampilan membuka Mode Pemulihan). Pesan "sesi tidak valid" membuat tampilan keluar dan meminta login ulang.
+- **Pemanggilan dari tampilan:** hanya melalui `authRun(namaAksi, ...parameter)` di `core/app-core.js`; modul tidak memanggil `fetch` ke API secara langsung.
+- **Aturan perubahan:** aksi baru ditambahkan di `ipsrs-api` lewat GitHub, dicatat di daftar aksi Bagian 7 dan kontrak modul Bagian 6.1. Mengubah bentuk jawaban aksi yang sudah dipakai harus tetap cocok dengan tampilan lama sampai tampilan diperbarui dalam rilis yang sama.
+
 ---
 
 ## 8. Database Supabase
@@ -386,6 +450,13 @@ Database produksi masih menyimpan 18 tabel cadangan dan snapshot dari perbaikan 
 - Jika token diduga bocor: cabut di platform asalnya, buat baru, ganti di GitHub, lalu catat di Riwayat.
 - Peninjauan token: setiap 6 bulan, periksa token yang masih dipakai dan hapus yang tidak dipakai.
 
+### 9.1 Data pribadi dan masa simpan
+- **Data pribadi yang disimpan:** nama, jabatan, bidang, peran, waktu login terakhir, dan perangkat login petugas. Tidak ada data pasien.
+- **Akses:** hanya petugas yang login, sesuai cakupan Bagian 5.1. Data tidak dibagikan ke pihak lain.
+- **Masa simpan saat ini:** laporan, riwayat edit, dan jejak audit disimpan tanpa batas waktu; laporan yang dihapus tetap tersimpan sebagai soft delete. Petugas yang berhenti diubah statusnya, datanya tidak dihapus.
+- **Ekspor Excel** yang diunduh menjadi tanggung jawab pengunduh dan tidak boleh disebarkan di luar keperluan RS.
+- Masa simpan resmi (berapa tahun) belum ditetapkan dan masuk Isu terbuka.
+
 ---
 
 ## 10. Cloudflare
@@ -405,6 +476,25 @@ Database produksi masih menyimpan 18 tabel cadangan dan snapshot dari perbaikan 
 - `sw.js` hanya untuk instalasi PWA dan tidak menyimpan data API.
 - Prinsip tampilan yang sudah disetujui: kartu laporan ramah ponsel; tanggal dd/mm/yyyy; status "Selesai" di kanan atas; tombol tutup modal cukup X; pilihan kategori tidak boleh melompat sampai teks terpilih hilang; field wajib bergaris merah yang jelas; tabel tidak boleh menyebabkan geser samping di ponsel.
 - Perubahan tampilan diuji di lebar ponsel (360 sampai 412 px) dan desktop.
+
+### 11.1 Pedoman desain tampilan
+
+Nilai resmi ada sebagai variabel di `frontend/css/style.css` (`:root`). Gaya baru wajib memakai variabel ini, bukan angka atau warna baru.
+
+| Unsur | Ketentuan |
+|---|---|
+| Warna utama | Biru tua `--primary` #0e5f78 (gelap #093f50, muda #e5f2f5); aksen hijau toska `--accent` #16b3a3 |
+| Warna status | Berhasil hijau `--success` #1a9e57; bahaya atau tutup merah `--danger` #d9483c; peringatan kuning `--warning` #c98a12; masing-masing punya warna latar muda |
+| Latar dan teks | Latar `--bg` #f3f6f8, kartu putih, teks `--text` #1e2a32, teks pelengkap `--muted` #6b7c86, garis `--border` #e3e9ec |
+| Huruf | Plus Jakarta Sans; skala ukuran `--fs-xs` 11 px, `--fs-sm` 12,5 px, `--fs-base` 13,5 px, `--fs-md` 15 px, `--fs-lg` 19 px, `--fs-xl` 24 px |
+| Jarak | Kelipatan 4 dan 8 px: `--sp-1` 4 px sampai `--sp-7` 48 px |
+| Sudut dan bayangan | Sudut kartu `--radius` 14 px, kecil 10 px; bayangan `--shadow` dan `--shadow-lg` |
+| Ukuran sentuh | Tombol di ponsel minimal 40 px |
+| Tombol | Tombol utama biru; tombol keluar dan tutup merah; tombol WA tetap hijau sesuai bawaan |
+| Ponsel | Bilah atas satu baris; tidak ada geser samping; tombol yang berdampingan dibagi rata; kartu laporan menggantikan tabel lebar |
+| Bahasa tampilan | Bahasa Indonesia baku, kalimat pendek, tanpa simbol yang membingungkan |
+
+Gaya khusus modul ditulis di folder modulnya (contoh `modules/laporan/laporan.css`), sedangkan gaya bersama di `css/style.css` dan kerangka di `css/shell.css`.
 
 ---
 
@@ -474,6 +564,8 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 7. **Tidak ada kode mati**: fitur yang dihentikan dihapus dari kode (riwayatnya tetap di GitHub), bukan dinonaktifkan dan dibiarkan.
 8. **Modul baru** dibuat sebagai folder `frontend/modules/<nama-modul>/` berisi script dan gayanya sendiri, dan didaftarkan di `core/manifest.js`.
 9. **Hubungan antar modul hanya lewat jalur resmi** `frontend/core/hooks.js`: `IPSRS.hooks.extend(titik, fungsi, modul)` untuk mengubah alur fungsi inti (titik yang sah: `performLogin`, `goPage`, `authRun`, `canEditReport`, `applyFilters`, `renderReportTable`, `loadReportsBySelectedMonth`) dan `IPSRS.hooks.on(peristiwa, fungsi, modul)` untuk bereaksi (peristiwa: `login:success`). Menimpa fungsi global milik modul lain dilarang dan **digagalkan otomatis oleh audit** (Module isolation gate). Titik atau peristiwa baru ditambahkan di `hooks.js` dan dicatat di sini.
+10. **Penanganan galat:** setiap pemanggilan server memeriksa `ok`; pesan galat untuk pengguna memakai `msg` dari server atau kalimat Bahasa Indonesia yang jelas, tidak menampilkan pesan teknis. Galat tidak boleh didiamkan tanpa jejak.
+11. **Pencatatan:** galat server dicatat dengan `console.error` beserta label yang mudah dicari (contoh `[AUDIT_LOG_FAILED]`) dan dibaca di log fungsi Supabase. Data rahasia dan isi laporan tidak dicatat di log.
 
 ---
 
@@ -526,6 +618,7 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 
 ### Rilis
 - Setiap commit yang lolos audit langsung dipasang ke produksi (rilis berkelanjutan).
+- **Penomoran rilis:** setiap rilis dikenali dari kode commit GitHub (7 karakter) dan penanda versi file `YYYYMMDD-NAMA` di daftar resmi file. Perubahan besar yang mengubah aturan bisnis diberi tanda versi `vTAHUN.BULAN.URUTAN` (contoh `v2026.12.1`) di GitHub dan dicatat di Riwayat.
 - Rilis yang mengubah aturan bisnis dicatat di Bagian Riwayat dan dokumen fitur terkait.
 - Rollback: pasang ulang commit sebelumnya dari GitHub; untuk database, gunakan migrasi pembalik yang disiapkan.
 
@@ -662,6 +755,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
+| 2026-12-06 | Master Projek versi 5.0: tabel kesesuaian kaidah, panduan singkat pengguna, batasan dan asumsi, skenario pengguna dan kriteria penerimaan, strategi solusi, spesifikasi API, data pribadi dan masa simpan, pedoman desain tampilan, penanganan galat, penomoran rilis, pembagian tanggung jawab |
 | 2026-12-06 | Master Projek versi 4.0: gambar arsitektur, alur kerja utama, cakupan data per peran, kontrak modul, kamus data, kriteria selesai, dan keterlacakan kebutuhan ke uji; koreksi aturan versi file dan daftar aksi server |
 | 2026-12-06 | Tampilan ponsel: tombol Refresh dan Download di Laporan tidak lagi bertumpuk; bilah atas (logo, menu, akun, keluar) menjadi satu baris (`css/shell.css`, `modules/laporan/laporan.css`) |
 
@@ -682,13 +776,45 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 9. Peringatan otomatis saat pemasangan gagal atau penjadwal berhenti belum ada.
 10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; cadangan terpisah dan latihan pemulihan belum ada.
 11. Ada 18 tabel cadangan lama di database produksi (Bagian 8.3); menunggu persetujuan KA IPSRS untuk diarsipkan lalu dihapus.
+12. Masa simpan resmi data (Bagian 9.1) belum ditetapkan KA IPSRS.
 
 ---
 
 ## 26. Tata kelola dokumen
 
 - **Pemilik:** KA IPSRS. **Pemelihara:** AI/engineer yang mengerjakan perubahan.
+
+| Kegiatan | KA IPSRS | AI/engineer | Administrasi IPSRS |
+|---|---|---|---|
+| Menentukan kebutuhan dan prioritas | Memutuskan | Memberi masukan | Memberi masukan |
+| Menulis kode, migrasi, dan dokumen | Menyetujui hasil | Mengerjakan | |
+| Audit, uji, dan pemasangan | Menerima laporan | Mengerjakan dan membuktikan | |
+| Tindakan yang tidak bisa dibatalkan | Menyetujui | Menyiapkan dan menjalankan setelah disetujui | |
+| Memeriksa hasil di ponsel | Mengerjakan | | Membantu |
+| Mengelola token dan rahasia | Mengerjakan | Tidak pernah melihat nilainya | |
 - Dokumen ini diperbarui **dalam commit yang sama** dengan perubahan yang mengubah arsitektur, aturan, modul, fungsi server, database, atau keputusan.
 - Tinjauan menyeluruh setiap 3 bulan, atau setelah perubahan besar.
 - Jika dokumen ini bertentangan dengan dokumen lain, dokumen ini yang berlaku, kecuali aturan rinci fitur Form Blok yang berpedoman pada `README-FORM-BLOK-APLIKASI.md`.
 - Isi dokumen harus sesuai keadaan nyata; status yang belum terbukti ditulis sebagai target atau isu terbuka.
+
+---
+
+## Lampiran A. Panduan singkat pengguna
+
+**Semua petugas**
+1. Buka alamat aplikasi di ponsel, lalu pasang sebagai aplikasi bila ditawarkan.
+2. Login dengan akun masing-masing. Bila muncul peringatan LHI, baca lalu tutup.
+3. Menu di bilah atas, dari kiri: Monitoring Petugas, Form Input, Laporan, Dashboard. Tombol merah di kanan untuk keluar; menu akun (ID petugas) untuk ganti password.
+4. **Mengisi laporan:** buka Form Input, isi Tanggal, Item, dan Masalah/Kegiatan (wajib, bergaris merah) serta kolom lain, lalu tekan Simpan dan tunggu konfirmasi. Bila aplikasi tertutup sebelum simpan, isian kembali saat Form Input dibuka.
+5. **Mengedit laporan:** buka Laporan, pilih laporan, lalu edit. Riwayat perubahan tersimpan otomatis.
+6. Isi LHI setiap hari. Tujuh hari kalender berturut-turut tanpa LHI menyebabkan hak akses diblokir (aturan lengkap di README Form Blok).
+
+**Administrasi IPSRS**
+- Dapat melihat jejak audit dan mereset password petugas. Dapat mengedit laporan petugas lain hanya bila pengaturan `ADMINISTRASI_EDIT` diaktifkan KA IPSRS.
+
+**KA IPSRS**
+- **Hak Akses** (menu akun): mengatur `LAPORAN_TIM`, `ADMINISTRASI_EDIT`, izin edit, reset password, membuka blokir LHI individual, dan melihat Riwayat Petugas Terblokir.
+- **Menu logo:** informasi sistem dan manajemen data.
+- **Blokir global:** pada layar Form Blok, masukkan angka Reset, lalu di Mode Pemulihan tekan Buka Hak Akses untuk memulai masa kelonggaran.
+- Laporan masalah aplikasi: sampaikan menu, langkah, dan tangkapan layar agar dapat ditelusuri.
+
