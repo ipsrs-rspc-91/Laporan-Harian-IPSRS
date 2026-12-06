@@ -48,7 +48,7 @@
 -- lhi_discipline_notifications | RLS ya | - | - | - | -
 -- lhi_discipline_obligations | RLS ya | - | - | - | -
 -- lhi_discipline_scheduler_backup_20261102 | RLS ya | - | - | - | -
--- lhi_function_backup_20261206 | RLS - | - | - | ya | ya
+-- lhi_function_backup_20261206 | RLS ya | - | - | - | -
 -- lhi_functions_backup_20261205 | RLS ya | - | - | - | -
 -- lhi_incidents_backup_20261102 | RLS ya | - | - | - | -
 -- lhi_incidents_backup_20261205 | RLS ya | - | - | - | -
