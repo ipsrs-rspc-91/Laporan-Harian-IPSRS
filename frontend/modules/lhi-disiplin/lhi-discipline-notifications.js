@@ -74,10 +74,10 @@
     finally{loading=false;}
   }
   window.__ipsrsLoadLhiNotifications=load;
-  const original=window.performLogin;
-  if(typeof original==='function'&&!window.__ipsrsLhiNotificationWrapped){
+  // Dimuat setelah login berhasil (peristiwa resmi core/hooks.js).
+  if(window.IPSRS&&IPSRS.hooks&&!window.__ipsrsLhiNotificationWrapped){
     window.__ipsrsLhiNotificationWrapped=true;
-    window.performLogin=async function(){const result=await original.apply(this,arguments);if(result)setTimeout(tick,1200);return result;};
+    IPSRS.hooks.on('login:success',function(){setTimeout(tick,1200);},'lhi-disiplin');
   }
   // File ini dimuat dinamis SETELAH DOMContentLoaded, sehingga listener DOMContentLoaded
   // tidak pernah terpanggil. Cek segera, lalu pantau sesi tiap 10 detik: begitu ada sesi

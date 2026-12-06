@@ -23,15 +23,14 @@
   window.__IPSRS_ACCESS_VISIBILITY_FIX_V2 = true;
 
   var initializedToken = '';
-  var originalAuthRun = window.authRun;
 
   // -------------------------------------------------------------------
   // MONITORING: hanya SDM Aktif yang boleh masuk ke daftar kartu UI.
   // -------------------------------------------------------------------
-  if(typeof originalAuthRun === 'function'){
-    window.authRun = async function(fnName){
-      var args = Array.prototype.slice.call(arguments,1);
-      var result = await originalAuthRun.apply(this,[fnName].concat(args));
+  if(window.IPSRS && IPSRS.hooks){
+    IPSRS.hooks.extend('authRun', async function(next, fnName){
+      var args = Array.prototype.slice.call(arguments,2);
+      var result = await next.apply(this,[fnName].concat(args));
 
       if(fnName === 'apiGetStaffMonitoring' && result && result.ok === true){
         result.data = Array.isArray(result.data)
@@ -42,7 +41,7 @@
       }
 
       return result;
-    };
+    }, 'hak-akses');
   }
 
   function pageLaporanReady(){

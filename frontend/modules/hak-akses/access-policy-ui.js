@@ -1,6 +1,5 @@
 /* Sinkronisasi tampilan tombol edit dengan aturan hak akses backend. */
 (function(){
-  const originalCanEditReport = window.canEditReport;
   let adminEditActive = false;
   let hasEditPermission = false;
   let loadedForToken = '';
@@ -20,7 +19,9 @@
     }catch(e){ /* Backend tetap menjadi otoritas keamanan. */ }
   }
 
-  window.canEditReport = function(report){
+  // Aturan tombol edit mengikuti backend (CanEdit). Perluasan resmi yang menggantikan
+  // keputusan bawaan app.js, sehingga `next` sengaja tidak dipanggil.
+  IPSRS.hooks.extend('canEditReport', function(next, report){
     const s = typeof getSession === 'function' ? getSession() : null;
     if(!s || !report) return false;
     if(s.role === 'KA_IPSRS') return true;
@@ -30,7 +31,7 @@
     // ADMINISTRASI_EDIT hanya memicu reload policy; frontend tidak boleh
     // memberikan hak edit sendiri jika backend mengirim CanEdit=false.
     return report.CanEdit === true;
-  };
+  }, 'hak-akses');
 
   function refresh(){
     loadPolicy().then(function(){

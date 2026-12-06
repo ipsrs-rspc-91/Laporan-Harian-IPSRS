@@ -138,13 +138,13 @@
     else showDashboardError_('Dashboard gagal mengambil data. Silakan coba lagi.', seq);
   };
 
-  const originalGoPage = window.goPage;
-  if(typeof originalGoPage !== 'function') return;
+  if(!window.IPSRS || !IPSRS.hooks) return;
 
-  window.goPage = function(name, preserveInputMode){
+  // Layar memuat Dashboard sebagai perluasan resmi goPage (core/hooks.js).
+  IPSRS.hooks.extend('goPage', function(next, name, preserveInputMode){
     if(name !== 'dashboard'){
       hideLoading();
-      return originalGoPage(name, preserveInputMode);
+      return next(name, preserveInputMode);
     }
 
     if(navigationBusy) return;
@@ -162,7 +162,7 @@
       // startup; navigasi Dashboard langsung memulai loadDashboard/API.
       setText('Sedang mengambil data statistik...');
       try{
-        originalGoPage(name, preserveInputMode);
+        next(name, preserveInputMode);
       }catch(err){
         console.error('Dashboard navigation error:', err);
         showDashboardError_('Gagal memuat Dashboard.');
@@ -173,5 +173,5 @@
       console.error('Dashboard loading error:', err);
       showDashboardError_('Gagal memuat Dashboard.');
     });
-  };
+  }, 'dashboard');
 })();

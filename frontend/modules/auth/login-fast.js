@@ -1,7 +1,6 @@
 /* Login progress UI. Authentication itself is owned by app.js/Supabase. */
 (function(){
-  const originalPerformLogin=window.performLogin;
-  if(typeof originalPerformLogin!=='function') return;
+  if(!window.IPSRS||!IPSRS.hooks||typeof window.performLogin!=='function') return;
   if(!document.getElementById('ipsrsLoginProgressStyle')){
     const style=document.createElement('style');
     style.id='ipsrsLoginProgressStyle';
@@ -165,17 +164,17 @@
   setTimeout(function(){ restoreRememberedPassword_(); },0);
 
 
-  window.performLogin=async function(username,password,remember,msgEl,autoMode){
+  // Tampilan proses login sebagai perluasan resmi performLogin (core/hooks.js).
+  IPSRS.hooks.extend('performLogin', async function(next,username,password,remember,msgEl,autoMode){
     if(!username||!password){clearProgress(msgEl);if(msgEl)msgEl.innerText='Username dan password wajib diisi.';return false;}
     const b=button(),old=b?b.innerHTML:'',disabled=b?b.disabled:false;
     if(b){b.disabled=true;b.innerHTML='⟳ Memproses...';b.setAttribute('aria-busy','true');}
     setProgress(msgEl,'Memeriksa akun Supabase...');
     try{
       // Penyimpanan kredensial dilakukan di app.js setelah autentikasi berhasil.
-      return await originalPerformLogin(username,password,remember,msgEl,autoMode);
+      return await next(username,password,remember,msgEl,autoMode);
     }finally{clearProgress(msgEl);if(b){b.disabled=disabled;b.innerHTML=old;b.removeAttribute('aria-busy');}}
-  };
+  }, 'auth');
 
 })();
 
-// DEPLOY-VERIFY: 20261008 warning endpoint production check

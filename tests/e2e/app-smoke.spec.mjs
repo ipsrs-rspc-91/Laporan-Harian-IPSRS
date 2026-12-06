@@ -93,6 +93,25 @@ test('IPSRS critical frontend assets are reachable', async ({ request }) => {
   }
 });
 
+test('core hooks: modules extend core functions through official extension points', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.IPSRS && window.IPSRS.hooks && typeof window.goPage === 'function', null, { timeout: 15000 });
+  await page.waitForFunction(() => {
+    const d = window.IPSRS.hooks.describe();
+    return (d.extensions.loadReportsBySelectedMonth || []).length > 0;
+  }, null, { timeout: 15000 });
+  const described = await page.evaluate(() => window.IPSRS.hooks.describe());
+  expect(described.extensions.performLogin).toEqual(['auth']);
+  expect(described.extensions.goPage).toEqual(['dashboard']);
+  expect(described.extensions.authRun).toEqual(['hak-akses']);
+  expect(described.extensions.canEditReport).toEqual(['hak-akses']);
+  expect(described.extensions.applyFilters).toEqual(['laporan']);
+  expect(described.extensions.renderReportTable).toEqual(['laporan']);
+  expect(described.extensions.loadReportsBySelectedMonth).toEqual(['laporan']);
+  expect(described.events['login:success']).toEqual(['lhi-disiplin', 'laporan']);
+});
+
 test('Excel export module and Daftar Laporan button load without login', async ({ page }) => {
   const runtimeErrors = [];
   page.on('pageerror', error => runtimeErrors.push(error.message));

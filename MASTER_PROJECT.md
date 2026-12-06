@@ -312,7 +312,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 | `frontend/` | Seluruh tampilan aplikasi (dipasang ke Cloudflare) |
 | `frontend/pages/` | Halaman Login, Input, Laporan, Dashboard, Online (dimuat dinamis oleh `index.html`) |
 | `frontend/index.html` | Kerangka halaman saja (markup); memuat `core/manifest.js` dan `core/loader.js` |
-| `frontend/core/` | Inti aplikasi: `manifest.js` (daftar resmi halaman dan modul beserta versi), `loader.js` (pemuat), `config.js` (konfigurasi publik), `pwa.js` |
+| `frontend/core/` | Inti aplikasi: `manifest.js` (daftar resmi halaman dan modul beserta versi), `loader.js` (pemuat), `hooks.js` (jalur resmi antar modul), `config.js` (konfigurasi publik), `pwa.js` |
 | `frontend/modules/<modul>/` | Satu folder per modul: script dan gaya tampilan khusus modul (auth, hak-akses, dashboard, laporan, laporan-input, kategori, master-data, lhi-disiplin, sistem-info) |
 | `frontend/app.js` | Kode lama gabungan banyak modul; dipecah bertahap ke `frontend/modules/` |
 | `frontend/css/` | `style.css` (gaya bersama) dan `shell.css` (kerangka aplikasi) |
@@ -357,7 +357,8 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 5. **Teks yang dilihat pengguna** dalam Bahasa Indonesia baku, singkat, tanpa singkatan yang tidak umum.
 6. **Komentar kode** menjelaskan alasan, bukan mengulang isi kode; aturan bisnis merujuk ke dokumen sumbernya.
 7. **Tidak ada kode mati**: fitur yang dihentikan dihapus dari kode (riwayatnya tetap di GitHub), bukan dinonaktifkan dan dibiarkan.
-8. **Modul baru** dibuat sebagai folder `frontend/modules/<nama-modul>/` berisi script dan gayanya sendiri, didaftarkan di `core/manifest.js`, dan tidak boleh menimpa (membungkus ulang) fungsi milik modul lain.
+8. **Modul baru** dibuat sebagai folder `frontend/modules/<nama-modul>/` berisi script dan gayanya sendiri, dan didaftarkan di `core/manifest.js`.
+9. **Hubungan antar modul hanya lewat jalur resmi** `frontend/core/hooks.js`: `IPSRS.hooks.extend(titik, fungsi, modul)` untuk mengubah alur fungsi inti (titik yang sah: `performLogin`, `goPage`, `authRun`, `canEditReport`, `applyFilters`, `renderReportTable`, `loadReportsBySelectedMonth`) dan `IPSRS.hooks.on(peristiwa, fungsi, modul)` untuk bereaksi (peristiwa: `login:success`). Menimpa fungsi global milik modul lain dilarang dan **digagalkan otomatis oleh audit** (Module isolation gate). Titik atau peristiwa baru ditambahkan di `hooks.js` dan dicatat di sini.
 
 ---
 
@@ -510,6 +511,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Tidak ada blokir individual selama masa kelonggaran (migrasi `20261206062000`) |
 | 2026-12-06 | Perbaikan peringatan tampil ganda: satu peringatan per tahap per hari (migrasi `20261206082000`) |
 | 2026-12-06 | Tahap modular 0 dan 1: pembersihan salinan lama dan kode mati; struktur `frontend/core` dan `frontend/modules/<modul>`; `index.html` menjadi kerangka saja |
+| 2026-12-06 | Tahap modular 2: semua penimpaan fungsi antar file diganti jalur resmi `core/hooks.js`; audit menggagalkan penimpaan baru; kode mati pembungkus Excel dihapus |
 | 2026-12-06 | Form Blok lengkap: nama pemicu di layar Form Blok, pesan login diperjelas, sesi terbatas pemulihan KA IPSRS, menu Riwayat Petugas Terblokir (migrasi `20261206073000`) |
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |

@@ -112,14 +112,10 @@
       showCheckError(e&&e.message?e.message:'Terjadi kesalahan saat memeriksa laporan.');
     }finally{running=false;}
   }
-  const original=window.performLogin;
-  if(typeof original==='function'&&!window.__ipsrsOldReportReminderWrapped){
+  // Diperiksa setelah login berhasil (peristiwa resmi core/hooks.js).
+  if(window.IPSRS&&IPSRS.hooks&&!window.__ipsrsOldReportReminderWrapped){
     window.__ipsrsOldReportReminderWrapped=true;
-    window.performLogin=async function(){
-      const ok=await original.apply(this,arguments);
-      if(ok)setTimeout(check,900);
-      return ok;
-    };
+    IPSRS.hooks.on('login:success',function(){setTimeout(check,900);},'laporan');
   }
   window.__ipsrsCheckOldReportReminder=check;
 })();

@@ -180,23 +180,6 @@
     parent.appendChild(button);
   }
 
-  function decorateRenderedReports() {
-    // Ekspor seluruh laporan menggunakan tombol utama di toolbar.
-    // Jangan menambahkan tombol Excel tambahan pada setiap kartu laporan.
-  }
-
-  function installRendererHook() {
-    if (typeof window.renderReportTable !== 'function' || window.__IPSRS_EXCEL_RENDERER_WRAPPED) return;
-    const original = window.renderReportTable;
-    window.renderReportTable = function () {
-      const result = original.apply(this, arguments);
-      try { decorateRenderedReports(); }
-      catch (error) { console.warn('[IPSRS_EXCEL_EXPORT] Could not add row buttons.', error); }
-      return result;
-    };
-    window.__IPSRS_EXCEL_RENDERER_WRAPPED = true;
-  }
-
   function installToolbar() {
     const button = document.getElementById('btnDownloadLaporanExcel');
     if (button && !button.dataset.exportBound) {
@@ -214,8 +197,6 @@
         }
       });
     }
-    installRendererHook();
-    decorateRenderedReports();
   }
 
   function injectStyles() {

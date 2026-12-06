@@ -415,6 +415,21 @@ if (changedJs.length) {
   else pass('Cache/version impact gate','Changed JS dependencies have cache-versioned HTML references that changed with the dependency');
 } else pass('Cache/version impact gate','No changed frontend JS detected');
 
+// Modularitas: modul tidak boleh menimpa fungsi inti milik modul lain.
+// Jalur resmi: IPSRS.hooks.extend / IPSRS.hooks.on (frontend/core/hooks.js).
+{
+  const corePoints='goPage|performLogin|authRun|renderReportTable|applyFilters|canEditReport|loadReportsBySelectedMonth';
+  const overrideRe=new RegExp('window\\.('+corePoints+')\\s*=(?!=)');
+  const captureRe=/const\s+original\w*\s*=\s*window\./;
+  const offenders=[];
+  for (const f of jsFiles.filter(x=>x.includes(path.sep+'modules'+path.sep))) {
+    const s2=fs.readFileSync(f,'utf8');
+    if (overrideRe.test(s2) || captureRe.test(s2)) offenders.push(rel(f));
+  }
+  if (offenders.length) fail('Module isolation gate','Modul menimpa fungsi inti; gunakan IPSRS.hooks.extend/on: '+offenders.join(', '));
+  else pass('Module isolation gate','Tidak ada modul yang menimpa fungsi inti app.js');
+}
+
 const functionNames=new Map();
 for (const f of jsFiles) {
   const s=fs.readFileSync(f,'utf8');

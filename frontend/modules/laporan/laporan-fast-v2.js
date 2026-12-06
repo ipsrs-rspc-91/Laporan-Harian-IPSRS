@@ -183,7 +183,8 @@
     }
   }
 
-  window.loadReportsBySelectedMonth=loadReportsUltra;
+  // Pemuat laporan cepat menggantikan pemuat bawaan app.js (perluasan resmi, `next` tidak dipanggil).
+  IPSRS.hooks.extend('loadReportsBySelectedMonth', function(next){ return loadReportsUltra.apply(this, Array.prototype.slice.call(arguments,1)); }, 'laporan');
 
   // Public helper untuk tombol "Muat Ulang".
   // Tidak mengubah perilaku pemanggilan biasa dari filter/menu.
@@ -191,10 +192,11 @@
     return loadReportsUltra(true);
   };
 
-  const originalApply=window.applyFilters;
-  if(typeof originalApply==='function'){
-    window.applyFilters=function(){
-      if(mode()!=='saya') return originalApply.apply(this,arguments);
+  // Filter Laporan Saya: abaikan pilihan petugas admin (perluasan resmi applyFilters).
+  {
+    IPSRS.hooks.extend('applyFilters', function(next){
+      const callArgs=Array.prototype.slice.call(arguments,1);
+      if(mode()!=='saya') return next.apply(this,callArgs);
 
       let previous='';
       try{
@@ -202,13 +204,13 @@
           previous=adminSelectedStaffId;
           adminSelectedStaffId='';
         }
-        return originalApply.apply(this,arguments);
+        return next.apply(this,callArgs);
       }finally{
         try{
           if(typeof adminSelectedStaffId !== 'undefined') adminSelectedStaffId=previous;
         }catch(e){}
       }
-    };
+    }, 'laporan');
   }
 
   // -------------------------------------------------------------------
@@ -221,11 +223,10 @@
   // Laporan KA IPSRS untuk non-KA sudah disaring oleh backend.
   // -------------------------------------------------------------------
   function installRendererPolicy(){
-    if(rendererWrapped || typeof window.renderReportTable!=='function') return;
+    if(rendererWrapped) return;
 
-    const originalRenderReportTable=window.renderReportTable;
-    window.renderReportTable=function(viewData){
-      originalRenderReportTable.apply(this,arguments);
+    IPSRS.hooks.extend('renderReportTable', function(next, viewData){
+      next.apply(this,Array.prototype.slice.call(arguments,1));
 
       if(mode()!=='daftar') return;
 
@@ -254,18 +255,12 @@
           }
         });
       }
-    };
+    }, 'laporan');
 
     rendererWrapped=true;
   }
 
   installRendererPolicy();
-
-  const rendererObserver=new MutationObserver(function(){
-    installRendererPolicy();
-    if(rendererWrapped) rendererObserver.disconnect();
-  });
-  rendererObserver.observe(document.body,{childList:true,subtree:true});
 
 
   function clearReportCache(fnName,args){
@@ -281,11 +276,9 @@
   if(document.readyState==='loading'){
     document.addEventListener('DOMContentLoaded',function(){
       buildMonthOptions();
-      installRendererPolicy();
     },{once:true});
   }else{
     buildMonthOptions();
-    installRendererPolicy();
   }
 
   console.info('[LAPORAN_ULTRA] v20260917-REPORT-FIX1 active');

@@ -585,7 +585,10 @@
   }
   window.__ipsrsShowLhiRecoveryMode = showLhiRecoveryMode_;
 
-  async function authRun(fnName, ...args){
+  // Titik perluasan resmi (core/hooks.js). Modul lain memperluas lewat
+  // IPSRS.hooks.extend(...), bukan dengan menimpa fungsi global ini.
+  function authRun(){ return IPSRS.hooks.invoke('authRun', authRun__core, this, arguments); }
+  async function authRun__core(fnName, ...args){
     const s = getSession();
     if(!s){
       resetLaporanUnfinishedState();
@@ -633,7 +636,14 @@
     document.getElementById('appShell').classList.remove('hidden');
   }
 
-  async function performLogin(username,password,remember,msgEl,autoMode){
+  async function performLogin(){
+    const ok = await IPSRS.hooks.invoke('performLogin', performLogin__core, this, arguments);
+    // Modul yang perlu bereaksi setelah login (pengingat laporan, notifikasi LHI)
+    // mendengarkan peristiwa ini. Sesi pemulihan KA IPSRS tidak memicu reaksi tersebut.
+    if(ok && !window.__IPSRS_LHI_RECOVERY_MODE) IPSRS.hooks.emit('login:success', {});
+    return ok;
+  }
+  async function performLogin__core(username,password,remember,msgEl,autoMode){
     if(!username || !password){
       if(msgEl) msgEl.innerText='Username dan password wajib diisi.';
       return false;
@@ -700,10 +710,6 @@
       await afterAuthReady();
       hideLoginScreen();
       goPage('input');
-      // Run the overdue-report reminder from the real login path (performLogin is lexical).
-      if(typeof window.__ipsrsCheckOldReportReminder==='function'){
-        setTimeout(()=>window.__ipsrsCheckOldReportReminder(),900);
-      }
       return true;
     }catch(err){
       // FAIL-CLOSED: Supabase Auth membuat sesi sebelum pemeriksaan kebijakan
@@ -835,7 +841,8 @@
     if(onlineNav) onlineNav.classList.remove('hidden');
   }
 
-  function canEditReport(report){
+  function canEditReport(){ return IPSRS.hooks.invoke('canEditReport', canEditReport__core, this, arguments); }
+  function canEditReport__core(report){
     if(!CURRENT_SESSION || !report) return false;
 
     // Frontend hanya menentukan apakah UI menampilkan kontrol EDIT.
@@ -1035,7 +1042,8 @@
     console.error('[IPSRS_PAGE_MOUNT] timeout:',name);
   }
 
-  function goPage(name, preserveInputMode){
+  function goPage(){ return IPSRS.hooks.invoke('goPage', goPage__core, this, arguments); }
+  function goPage__core(name, preserveInputMode){
     // Deferred pages harus siap sebelum navigasi dijalankan.
     // Ini mencegah race condition: user dapat menekan menu Laporan/Dashboard
     // sebelum fragment HTML selesai di-mount. Tanpa guard ini, getElementById()
@@ -4805,7 +4813,8 @@
     return active && active.dataset && active.dataset.subtab === 'daftar' ? 'daftar' : 'saya';
   }
 
-  async function loadReportsBySelectedMonth(){
+  function loadReportsBySelectedMonth(){ return IPSRS.hooks.invoke('loadReportsBySelectedMonth', loadReportsBySelectedMonth__core, this, arguments); }
+  async function loadReportsBySelectedMonth__core(){
     const bulan = document.getElementById('FilterBulan').value;
     const cariElAtRequest = document.getElementById('FilterCari');
     const cariAtRequest = cariElAtRequest ? cariElAtRequest.value : '';
@@ -4868,7 +4877,8 @@
     }
   }
 
-  function applyFilters(){
+  function applyFilters(){ return IPSRS.hooks.invoke('applyFilters', applyFilters__core, this, arguments); }
+  function applyFilters__core(){
     const status = document.getElementById('FilterStatus').value;
     const isDashboardUnfinishedFilter = status === '__BELUM_SELESAI__';
     const kategori = document.getElementById('FilterKategori').value;
@@ -5034,7 +5044,8 @@
 
     inner.style.width=Math.max(wrap.scrollWidth,wrap.clientWidth)+'px';
   }
-  function renderReportTable(viewData){
+  function renderReportTable(){ return IPSRS.hooks.invoke('renderReportTable', renderReportTable__core, this, arguments); }
+  function renderReportTable__core(viewData){
     // Defense-in-depth privasi KA IPSRS:
     // backend adalah sumber kebenaran utama, tetapi renderer juga tidak
     // pernah menampilkan laporan KA IPSRS kepada petugas non-KA jika suatu
