@@ -53,8 +53,8 @@ hari_ke = tanggal_WIB_hari_ini − tanggal_WIB_acuan
 | 5 | 00.01 | **Peringatan 2** | Seluruh petugas aktif |
 | 6 | 00.01 | **Peringatan 3** | Seluruh petugas aktif |
 | 7 | 00.01 | **Peringatan terakhir**: "jika hari ini belum input LHI, pukul 00.01 nanti malam hak akses aplikasi [nama] DIBLOKIR" | Seluruh petugas aktif |
-| **8** | **00.01** | **Blokir hak akses individual** petugas yang lalai (Bagian 5). KA IPSRS tidak diblokir, tetapi menerima **Peringatan LHI KA IPSRS** (Bagian 5.8) | Seluruh petugas aktif (selain yang diblokir) |
-| 9 | 00.01 | Pengingat: "[nama] masih diblokir dan belum input LHI" (hanya petugas yang benar-benar diblokir; KA IPSRS menerima Peringatan LHI KA IPSRS) | Seluruh petugas aktif |
+| **8** | **00.01** | **Blokir hak akses individual** petugas yang lalai (Bagian 5). KA IPSRS tidak diblokir, tetapi tercantum dalam peringatan biasa (Bagian 5.8) | Seluruh petugas aktif (selain yang diblokir) |
+| 9 | 00.01 | Pengingat: "[nama] masih diblokir dan belum input LHI" (hanya petugas yang benar-benar diblokir; KA IPSRS tercantum dalam peringatan biasa) | Seluruh petugas aktif |
 | 10 | 00.01 | **Peringatan keras**: "jika LHI [nama] belum diisi hari ini, pukul 00.01 nanti malam APLIKASI DIBLOKIR GLOBAL untuk seluruh pengguna" | Seluruh petugas aktif |
 | **11** | **00.01** | **Mode Blok Aplikasi global** (Bagian 6) jika minimal satu petugas mencapai hari ke-11 | Seluruh petugas aktif |
 
@@ -85,7 +85,8 @@ Hari ke-4 sampai ke-7 adalah **masa waktu bagi petugas yang lalai untuk mengisi 
 7. Pengecualian aktivasi kembali: jika petugas yang diblokir diubah menjadi NONAKTIF lalu diaktifkan kembali, blokir individual dibuka otomatis dan hitungan dimulai dari tanggal aktivasi kembali. Pembukaan ini tidak membuka Mode Blok global yang sedang aktif.
 8. **Pengecualian KA IPSRS** (keputusan KA 06-12-2026): KA IPSRS **tidak diblokir hak aksesnya secara individual**, karena tidak ada pejabat lain yang dapat membuka blokir tersebut. KA IPSRS tetap:
    - menerima dan tercantum dalam Peringatan 1 sampai Peringatan terakhir (hari ke-4 sampai ke-7) dan Peringatan keras (hari ke-10);
-   - pada hari ke-8 dan ke-9 tercantum dalam notifikasi **Peringatan LHI KA IPSRS** ke seluruh petugas aktif;
+   - pada hari ke-8 dan ke-9 tercantum dalam notifikasi **Peringatan LHI** biasa ke seluruh petugas aktif ("petugas berikut belum menginput LHI ... Mohon saling mengingatkan");
+   - pengecualian ini adalah **hak prerogatif KA IPSRS dan tidak diumumkan** dalam notifikasi apa pun;
    - dihitung sebagai **pemicu Mode Blok global** pada hari ke-11, dan pemulihannya melalui Reset (Bagian 7).
 
 ## 6. Mode Blok Aplikasi global (hari ke-11)
@@ -154,16 +155,16 @@ Sistem mencatat, tanpa menghapus atau menimpa riwayat:
 12. Beberapa LHI pada tanggal input yang sama = satu hari aktif; tanggal kejadian tidak berpengaruh.
 13. LHI dibatalkan sehingga petugas langsung berada pada hari ke-8 → hak akses diblokir pada siklus penjadwal berikutnya tanpa masa tenggang baru.
 14. Petugas baru tanpa LHI dihitung dari tanggal mulai aktif; petugas yang diaktifkan kembali dari NONAKTIF dihitung dari tanggal aktivasi kembali.
-15. KA IPSRS yang lalai menerima peringatan yang sama; pada hari ke-8 tidak diblokir individual dan tercantum dalam Peringatan LHI KA IPSRS; pada hari ke-11 memicu Mode Blok global.
+15. KA IPSRS yang lalai menerima peringatan yang sama; pada hari ke-8 tidak diblokir individual dan tercantum dalam Peringatan LHI biasa tanpa menyebut pengecualian; pada hari ke-11 memicu Mode Blok global.
 16. Sabtu, Minggu, dan hari libur tetap dihitung.
 17. Setiap blokir individual, blokir ulang, dan pemicu blokir global menambah satu baris di riwayat petugas terblokir; pembukaan blokir melengkapi baris yang sama tanpa menghapus data; KA IPSRS dapat melihat jumlah blokir per petugas dan rekap per bulan.
 
 ## 12. Status implementasi (per 06-12-2026 10.30 WIB)
-- **Database: BERJALAN.** Migrasi `20261205211416` (aturan baru), `20261206002233` (nama bernomor), `20261206010623` (nama hidup), `20261206032000` (KA IPSRS dikecualikan dari blokir individual; pengingat hari ke-9 hanya untuk yang benar-benar diblokir). Penjadwal `run_lhi_discipline_scheduler()` berjalan otomatis setiap 5 menit (cron `*/5 * * * *`).
+- **Database: BERJALAN.** Migrasi `20261205211416` (aturan baru), `20261206002233` (nama bernomor), `20261206010623` (nama hidup), `20261206032000` (KA IPSRS dikecualikan dari blokir individual; pengingat hari ke-9 hanya untuk yang benar-benar diblokir), `20261206032500` (teks notifikasi KA netral, pengecualian tidak diumumkan). Penjadwal `run_lhi_discipline_scheduler()` berjalan otomatis setiap 5 menit (cron `*/5 * * * *`).
 - **Server `ipsrs-api`: BERJALAN.** Penegakan blokir hak akses dan Mode Blok global pada setiap permintaan API, API buka blokir 24 jam, data hari ke-N untuk monitoring, API notifikasi (`apiGetLhiNotifications`, `apiMarkLhiNotificationRead`).
 - **Tampilan: BERJALAN.** Jendela "Pemberitahuan Disiplin LHI": nama bernomor merah tebal, tampil setiap login, nama hidup, tanpa tanggal, tombol **Kirim ke WA** (hijau WhatsApp, kiri, hanya gambar kartu) dan **Saya Mengerti** (putih bergaris abu-abu, kanan). Tombol "Buka blokir 24 jam" untuk KA IPSRS dan tampilan hari ke-N pada monitoring. Notifikasi sebelum 06-12-2026 04.00 WIB (aturan lama/bug) tidak ditampilkan.
 - **Perbaikan darurat 05-12-2026:** kelonggaran berhasil tidak lagi me-reset tanggal acuan (`backups/2026-12-05/hotfix-relock-guard-20261205.sql`).
-- **Uji:** pengecualian KA IPSRS diuji 06-12-2026 dalam transaksi yang dibatalkan (KA hari ke-8 tidak diblokir dan Peringatan LHI KA IPSRS terkirim ke 21 petugas; petugas biasa hari ke-8 tetap diblokir). Uji nyata pertama tahap baru: 07-12-2026 00.01 WIB.
+- **Uji:** pengecualian KA IPSRS diuji 06-12-2026 dalam transaksi yang dibatalkan (KA hari ke-8 tidak diblokir dan peringatan terkirim ke 21 petugas; petugas biasa hari ke-8 tetap diblokir). Uji nyata pertama tahap baru: 07-12-2026 00.01 WIB.
 - **Belum dikerjakan:** sesi terbatas pemulihan KA (Bagian 7.6; saat ini KA mendapat sesi penuh selama Mode Blok global), tampilan riwayat petugas terblokir di menu Hak Akses (Bagian 10.1), pembersihan jendela peringatan lama di `frontend/login-fast.js` (`missed_days >= 9`, tidak aktif), penyelarasan source edge function `lhi-block-status`/`lhi-recovery-*`/`lhi-reset-verify` ke repo.
 
 ## 13. Tata kelola implementasi
