@@ -230,6 +230,15 @@
     }
   }
 
+  // Change event hasil restore draft ditandai agar handler auto-scroll
+  // (tombol Simpan / Kategori) di app.js tidak menggeser layar. Tanpa tanda ini,
+  // membuka Form Input dengan draft membuat layar melompat turun-naik (kedip).
+  function restoreChangeEvent_(){
+    const event = new Event('change',{bubbles:true});
+    event.__ipsrsDraftRestore = true;
+    return event;
+  }
+
   function restoreNow_(){
     if(draftClearedAfterSuccess) return false;
     const staffId = getStaffId_();
@@ -268,11 +277,11 @@
     setValue('Keterangan');
     setValue('Kategori');
     const kategori = document.getElementById('Kategori');
-    if(kategori) kategori.dispatchEvent(new Event('change',{bubbles:true}));
+    if(kategori) kategori.dispatchEvent(restoreChangeEvent_());
 
     setValue('AreaKerja');
     const area = document.getElementById('AreaKerja');
-    if(area) area.dispatchEvent(new Event('change',{bubbles:true}));
+    if(area) area.dispatchEvent(restoreChangeEvent_());
     if(typeof window.buildAreaKerjaPicker_ === 'function'){
       try{ window.buildAreaKerjaPicker_(); }catch(_e){}
     }

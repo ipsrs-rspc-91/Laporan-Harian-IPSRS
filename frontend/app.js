@@ -3411,6 +3411,8 @@
     });
 
     document.addEventListener('change', function(event){
+      // Restore draft otomatis bukan pilihan petugas: jangan auto-scroll.
+      if(event && event.__ipsrsDraftRestore) return;
       // Android dapat mengubah nilai <select> tanpa memindahkan fokus secara
       // konsisten. Kategori diperlakukan khusus agar tidak melompat terlalu
       // jauh ke atas setelah pilihan dibuat.

@@ -12,7 +12,7 @@
   <link rel="preload" href="js/static-data.js?v=20261013-CEKLIST-CHILLER-MERGE1" as="script">
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js" as="script" crossorigin>
   <link rel="preload" href="./config.js?v=20260928-AUDITTOTAL3" as="script">
-  <link rel="preload" href="./app.js?v=20261206-LHI-FORM-BLOK2" as="script">
+  <link rel="preload" href="./app.js?v=20261206-NO-FLICKER1" as="script">
   <link rel="preload" href="./js/kategori-modal.js?v=20261013-ITEM-MODAL-ANDROID-FIX8" as="script">
   <link rel="preload" href="./required-fields-ui.js?v=20261012-FIELD-COLOR-FIX1" as="script">
   <link rel="preload" href="./access-control.js?v=20261104-LHI-GRACE-120H-2" as="script">
@@ -22,7 +22,7 @@
   <link rel="preload" href="./access-visibility-fix.js?v=20260928-AUDITTOTAL3" as="script">
   <link rel="preload" href="./laporan-fast-v2.js?v=20260928-AUDITTOTAL3" as="script">
   <link rel="preload" href="./laporan-loading-state.js?v=20260928-AUDITTOTAL3" as="script">
-  <link rel="preload" href="./lhi-draft-autosave.js?v=20261203-DRAFT-AUTOSAVE6" as="script">
+  <link rel="preload" href="./lhi-draft-autosave.js?v=20261206-NO-FLICKER1" as="script">
   <style>
     .sub-tabs { display:flex; }
     .sub-tabs .sub-tab[data-subtab="saya"] { order:1; }
@@ -237,7 +237,7 @@
       await script('js/static-data.js?v=20261013-CEKLIST-CHILLER-MERGE1');
       await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js');
       await script('./config.js?v=20260928-AUDITTOTAL3');
-      await script('./app.js?v=20261206-LHI-FORM-BLOK2');
+      await script('./app.js?v=20261206-NO-FLICKER1');
       await script('./js/master-item-review.js?v=20261013-MASTER-ITEM-REVIEW2');
       await script('./js/master-data-management.js?v=20261013-FILTER-LABEL1');
       await script('./js/kategori-modal.js?v=20261013-ITEM-MODAL-ANDROID-FIX8');
@@ -255,7 +255,7 @@
       window.__ipsrsPageReady.laporan = fragment('page-laporan', deferredMounts['page-laporan']);
       window.__ipsrsPageReady.online = fragment('page-online', deferredMounts['page-online']);
       await script('./export-laporan-excel.js?v=20261022-EXCEL-EXPORT2').catch(e=>console.warn('[IPSRS_EXCEL_EXPORT] Module could not be loaded:',e));
-      await script('./lhi-draft-autosave.js?v=20261203-DRAFT-AUTOSAVE6').catch(e=>console.warn('[LHI_DRAFT] Module could not be loaded:',e));
+      await script('./lhi-draft-autosave.js?v=20261206-NO-FLICKER1').catch(e=>console.warn('[LHI_DRAFT] Module could not be loaded:',e));
       Promise.all([window.__ipsrsPageReady.dashboard, window.__ipsrsPageReady.laporan, window.__ipsrsPageReady.online]).catch(e=>console.warn('Deferred page load:',e));
       window.__ipsrsChartReady = script('https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js').catch(e=>{ console.warn('Deferred Chart.js load:', e); throw e; });
     }
