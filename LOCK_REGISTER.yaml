@@ -1,7 +1,13 @@
 version: "1.3"
 project: "Laporan-Harian-IPSRS"
 policy: "locked modules require explicit user approval before behavioral change"
-last_reviewed: "2026-10-04"
+last_reviewed: "2026-12-06"
+
+# KEPUTUSAN KA IPSRS 06-12-2026: aplikasi masih dalam tahap pengembangan, sehingga
+# TIDAK ADA modul yang dikunci (status LOCKED dicabut dari DASH dan CONTROL_BOOK).
+# Penguncian per modul baru dipertimbangkan setelah aplikasi berjalan stabil 6 bulan
+# (paling cepat 06-06-2027), agar pengembangan satu modul tidak memengaruhi modul lain.
+# Perlindungan selama masa pengembangan: audit otomatis dan uji regresi di GitHub.
 
 # LOCKED is granted only after source + regression + production verification.
 # STABLE_CANDIDATE means source is a reference point but production proof is incomplete.
@@ -10,7 +16,7 @@ last_reviewed: "2026-10-04"
 modules:
   - id: DASH
     name: "Dashboard"
-    status: LOCKED
+    status: STABLE_CANDIDATE  # dikunci sebelumnya; dicabut 06-12-2026 (masa pengembangan)
     version: "DASH-2026.10.03.01"
     baseline_commit: "27177ad80bd4f8faf6757f38a25ff497a828dff3"
     protected_files:
@@ -230,7 +236,7 @@ modules:
 
   - id: CONTROL_BOOK
     name: "Project Control Book / Control Registers"
-    status: LOCKED
+    status: STABLE_CANDIDATE  # dikunci sebelumnya; dicabut 06-12-2026 (masa pengembangan)
     version: "CONTROL-2026.10.04.01"
     baseline_commit: "d415f5e12bec67f0a592515b56b7d72e1127b62a"
     protected_files:
