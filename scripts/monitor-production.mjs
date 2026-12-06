@@ -5,6 +5,7 @@
 // 2. Fungsi lhi-block-status menjawab normal.
 // 3. Fungsi ipsrs-api berjalan (permintaan tanpa login ditolak normal, bukan gagal dimuat).
 // 4. Penjadwal LHI (pg_cron) masih berjalan dan berhasil dalam 20 menit terakhir.
+// 5. Tidak ada fungsi database SECURITY DEFINER yang dapat dipanggil tanpa melalui server.
 //
 // Env: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF. Hasil ditulis ke monitor-result.json.
 // Keluar dengan kode 1 bila ada pemeriksaan yang gagal.
@@ -71,6 +72,23 @@ await check('Penjadwal LHI berjalan', async () => {
     ok: last.status === 'succeeded' && age <= SCHEDULER_MAX_AGE_MIN,
     detail: `terakhir ${last.status}, ${age} menit lalu`,
   };
+});
+
+await check('Tidak ada fungsi database berhak penuh yang terbuka untuk publik', async () => {
+  if (!token) return { ok: false, detail: 'SUPABASE_ACCESS_TOKEN tidak tersedia' };
+  // Fungsi SECURITY DEFINER yang dapat dipanggil anon/authenticated melewati pemeriksaan hak akses server.
+  const sql = `select string_agg(p.proname, ', ' order by p.proname) as nama
+    from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.prosecdef and p.prorettype <> 'trigger'::regtype
+      and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))`;
+  const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: sql }),
+  });
+  const rows = await res.json().catch(() => null);
+  if (!res.ok || !Array.isArray(rows)) return { ok: false, detail: `Tidak dapat memeriksa (HTTP ${res.status})` };
+  const nama = rows[0] && rows[0].nama;
+  return { ok: !nama, detail: nama ? `terbuka: ${nama}` : 'semua tertutup' };
 });
 
 const failed = checks.filter(c => !c.ok);
