@@ -165,9 +165,12 @@ Sistem mencatat, tanpa menghapus atau menimpa riwayat:
 - **Tampilan: BERJALAN.** Jendela "Pemberitahuan Disiplin LHI": nama bernomor merah tebal, tampil setiap login, nama hidup, tanpa tanggal, tombol **Kirim ke WA** (hijau WhatsApp, kiri, hanya gambar kartu) dan **Saya Mengerti** (putih bergaris abu-abu, kanan). Tombol "Buka blokir 24 jam" untuk KA IPSRS dan tampilan hari ke-N pada monitoring. Notifikasi sebelum 06-12-2026 04.00 WIB (aturan lama/bug) tidak ditampilkan.
 - **Perbaikan darurat 05-12-2026:** kelonggaran berhasil tidak lagi me-reset tanggal acuan (`backups/2026-12-05/hotfix-relock-guard-20261205.sql`).
 - **Uji:** pengecualian KA IPSRS diuji 06-12-2026 dalam transaksi yang dibatalkan (KA hari ke-8 tidak diblokir dan peringatan terkirim ke 21 petugas; petugas biasa hari ke-8 tetap diblokir). Uji nyata pertama tahap baru: 07-12-2026 00.01 WIB.
-- **Belum dikerjakan:** sesi terbatas pemulihan KA (Bagian 7.6; saat ini KA mendapat sesi penuh selama Mode Blok global), tampilan riwayat petugas terblokir di menu Hak Akses (Bagian 10.1), pembersihan jendela peringatan lama di `frontend/login-fast.js` (`missed_days >= 9`, tidak aktif), penyelarasan source edge function `lhi-block-status`/`lhi-recovery-*`/`lhi-reset-verify` ke repo.
+- **Belum dikerjakan:** sesi terbatas pemulihan KA (Bagian 7.6; saat ini KA mendapat sesi penuh selama Mode Blok global), tampilan riwayat petugas terblokir di menu Hak Akses (Bagian 10.1), pembersihan jendela peringatan lama di `frontend/login-fast.js` (`missed_days >= 9`, tidak aktif).
+- **Kode sumber:** seluruh Edge Function Form Blok (`lhi-block-status`, `lhi-reset-verify`, `lhi-recovery-exchange`, `lhi-recovery-action`) sudah tersimpan di GitHub sejak 06-12-2026, dan migrasi database dipasang dari GitHub Actions.
 
 ## 13. Tata kelola implementasi
+Sesuai `MASTER_PROJECT_LHI/00_MASTER_PROJECT.md` bagian 1: **GitHub adalah kode utama**, Cloudflare adalah hosting tampilan, Supabase adalah tempat data dan runtime. Semua perubahan fungsi database, migrasi, dan Edge Function ditulis dulu di GitHub (`supabase/migrations`, `supabase/functions`), lolos audit, lalu dipasang otomatis oleh GitHub Actions (`scripts/apply-db-migrations.mjs` dan `supabase functions deploy`). Perubahan langsung di Supabase hanya untuk keadaan darurat dengan izin KA IPSRS, dan wajib segera disalin ke GitHub.
+
 1. Audit script dan skema database produksi yang benar-benar berjalan.
 2. Buat backup/checkpoint yang dapat dipulihkan sebelum perubahan.
 3. Pastikan fitur lama (termasuk pembukaan blokir manual) tidak rusak.
