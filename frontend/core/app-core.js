@@ -458,7 +458,12 @@
       case 'apiGetLhiBlockHistory':
       case 'apiListEditPermissions':
       case 'apiGetSystemInfo':
+      case 'apiGetBackupStatus':
         payload.token=token; break;
+      case 'apiExportBackupTable':
+        payload.token=token; payload.table=args[0]||''; break;
+      case 'apiRecordBackupDone':
+        payload.token=token; payload.counts=args[0]||{}; break;
       case 'apiChangePassword':
         payload.token=token; payload.oldPassword=args[0]||''; payload.newPassword=args[1]||''; break;
       case 'apiGetReportHistory':

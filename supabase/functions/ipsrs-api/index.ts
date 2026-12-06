@@ -13,8 +13,9 @@ import { handleRekap } from "./actions/rekap.ts";
 import { handleDashboard } from "./actions/dashboard.ts";
 import { handleMasterData } from "./actions/master-data.ts";
 import { handleHakAkses } from "./actions/hak-akses.ts";
+import { handleCadangan } from "./actions/cadangan.ts";
 
-const ACTION_MODULES=[handleSesi,handleSistemInfo,handleLhiDisiplin,handleLaporan,handleMonitoring,handleRekap,handleDashboard,handleMasterData,handleHakAkses];
+const ACTION_MODULES=[handleSesi,handleSistemInfo,handleLhiDisiplin,handleLaporan,handleMonitoring,handleRekap,handleDashboard,handleMasterData,handleHakAkses,handleCadangan];
 
 async function act(ctx:any,a:string,d:any,req?:Request){
 const db=ctx.supabaseAdmin,s=await staff(ctx,req);

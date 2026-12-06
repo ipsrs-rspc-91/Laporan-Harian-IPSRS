@@ -111,7 +111,7 @@ test('core hooks: modules extend core functions through official extension point
   expect(described.extensions.loadReportsBySelectedMonth).toEqual(['laporan', 'laporan']);
   expect(described.extensions.loadStaffMonitoring).toEqual(['laporan']);
   expect(described.extensions.loadMonthlyRecap).toEqual(['laporan']);
-  expect(described.events['login:success']).toEqual(['lhi-disiplin', 'laporan']);
+  expect(described.events['login:success']).toEqual(['lhi-disiplin', 'laporan', 'cadangan']);
 });
 
 test('Excel export module and Daftar Laporan button load without login', async ({ page }) => {
@@ -694,4 +694,35 @@ test('LHI draft autosave persists locally and isolates each staff member', async
   await page.evaluate(() => window.__IPSRS_LHI_DRAFT_V1.saveNow());
   await expect.poll(async () => page.evaluate(key => localStorage.getItem(key), result.key))
     .toBeNull();
+});
+
+test('backup reminder asks KA IPSRS to back up and downloads one backup file', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsCheckBackupReminder === 'function', null, { timeout: 15000 });
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS' });
+    window.__backupCalls = [];
+    window.authRun = async (fn, ...args) => {
+      if (/Backup/.test(fn)) window.__backupCalls.push(fn);
+      if (fn === 'apiGetBackupStatus') return { ok: true, last_backup_at: null, days_since: null, due: true, interval_days: 30, tables: ['reports', 'staff'] };
+      if (fn === 'apiExportBackupTable') return { ok: true, table: args[0], count: 1, rows: [{ id: 1 }] };
+      if (fn === 'apiRecordBackupDone') return { ok: true, last_backup_at: new Date().toISOString() };
+      return { ok: true };
+    };
+    try { localStorage.clear(); } catch (_e) {}
+    window.__ipsrsCheckBackupReminder();
+  });
+  const notice = page.locator('#ipsrsBackupReminder');
+  await expect(notice).toBeVisible({ timeout: 10000 });
+  await expect(notice).toContainText('hardisk eksternal');
+  await expect(notice).toContainText('Google Drive');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    notice.locator('[data-backup-run]').click()
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^cadangan-lhi-\d{4}-\d{2}-\d{2}\.json$/);
+  await expect(notice).toContainText('sudah diunduh');
+  const calls = await page.evaluate(() => window.__backupCalls);
+  expect(calls).toEqual(['apiGetBackupStatus', 'apiGetBackupStatus', 'apiExportBackupTable', 'apiExportBackupTable', 'apiRecordBackupDone']);
 });

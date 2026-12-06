@@ -7,7 +7,7 @@
 |---|---|
 | **Repository** | `ipsrs-rspc-91/Laporan-Harian-IPSRS`, branch `main` |
 | **Pemilik / pemberi keputusan** | KA IPSRS |
-| **Versi dokumen** | 5.1 (06-12-2026) |
+| **Versi dokumen** | 5.2 (06-12-2026) |
 | **Tahap proyek** | Pengembangan. Tidak ada modul yang dikunci sampai aplikasi stabil 6 bulan (paling cepat 06-06-2027). |
 
 Dokumen pendamping yang tetap terpisah:
@@ -135,6 +135,7 @@ Aplikasi Laporan Harian IPSRS (LHI) dipakai Instalasi Pemeliharaan Sarana Rumah 
 | F-10 | Setiap perubahan laporan dan tindakan penting tercatat di jejak audit | AUDIT_LOG |
 | F-11 | Disiplin LHI: peringatan, blokir, Reset, kelonggaran, riwayat blokir sesuai README Form Blok | LHI_FORM_BLOK |
 | F-12 | Pengingat laporan Belum Selesai berumur 25 hari atau lebih | REPORT |
+| F-13 | KA IPSRS dapat mengunduh cadangan seluruh data dan diingatkan bila cadangan terakhir sudah 30 hari atau lebih | CADANGAN |
 
 ### Kebutuhan non-fungsional
 | Kode | Kebutuhan | Target / ketentuan |
@@ -163,6 +164,7 @@ Target disetujui KA IPSRS pada 06-12-2026.
 | UC-07 | KA IPSRS | Memeriksa item baru dan mengelola master data | Item yang disetujui muncul di pilihan Form Input |
 | UC-08 | Semua petugas | Menerima peringatan disiplin LHI | Peringatan tampil saat login, satu per tahap per hari, sesuai README Form Blok |
 | UC-09 | KA IPSRS | Memulihkan aplikasi saat blokir global | KA IPSRS masuk ke sesi terbatas, memulai kelonggaran, dan semua petugas dapat mengisi LHI lagi |
+| UC-10 | KA IPSRS | Mencadangkan data | Peringatan tampil setelah login bila cadangan sudah 30 hari atau belum pernah; satu tombol mengunduh satu file cadangan; waktu cadangan tercatat dan masuk jejak audit |
 
 ---
 
@@ -321,6 +323,7 @@ Berdasarkan kode `ipsrs-api` per 06-12-2026 (fungsi `reportPolicyBatch`, `canVie
 | LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `modules/lhi-disiplin/` (`form-blok.js`: layar Form Blok, Reset, Mode Pemulihan KA; `lhi-discipline-notifications.js`: notifikasi disiplin), penjadwal database, fungsi `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
 | AUDIT_LOG | Riwayat dan jejak | tabel `audit_log`, `report_history` | Jejak tidak dihapus saat laporan dihapus |
 | SISTEM_INFO | Menu logo: informasi sistem dan manajemen data | `modules/sistem-info/system-info.js` | Khusus KA IPSRS |
+| CADANGAN | Cadangan manual data | `modules/cadangan/cadangan.js`, `ipsrs-api` `actions/cadangan.ts` | Khusus KA IPSRS. Tombol Cadangkan Data di menu logo bagian Manajemen; peringatan setelah login bila cadangan terakhir 30 hari atau lebih (sekali sehari per perangkat) |
 | PWA | Instalasi dan cache | `manifest.json`, `sw.js`, `core/pwa.js` | Service worker tidak menyimpan data API |
 | CLOUDFLARE, CICD, SECURITY, PERFORMANCE | Platform | lihat Bagian 3, 4, 9, 16 | |
 
@@ -343,6 +346,7 @@ Kontrak menjelaskan apa yang dipakai setiap modul dan lewat jalur mana ia terhub
 | `kategori` | tidak ada | tidak ada (kategori baku) | picker area |
 | `lhi-disiplin` | mendengar `login:success` | `apiGetLhiNotifications`, `apiMarkLhiNotificationRead`; fungsi `lhi-block-status`, `lhi-reset-verify`, `lhi-recovery-*` | pemberitahuan server |
 | `sistem-info` | tidak ada | `apiGetSystemInfo` | startup |
+| `cadangan` | mendengar `login:success` | `apiGetBackupStatus`, `apiExportBackupTable`, `apiRecordBackupDone` | peringatan dan unduh cadangan |
 
 Fungsi inti yang boleh dipakai semua modul: pemanggil API dan sesi (`core/app-core.js`), navigasi dan `goPage` (`core/navigation.js`), periode WIB (`core/periode.js`).
 
@@ -354,7 +358,7 @@ Semua kode ada di `supabase/functions/`, pengaturan `verify_jwt` di `supabase/co
 
 Susunan `ipsrs-api` (dipecah per modul 06-12-2026, perilaku tidak berubah):
 - `index.ts`: pintu utama. Memeriksa sesi dan mode pemulihan, lalu meneruskan aksi ke modulnya.
-- `actions/<modul>.ts`: aksi per modul, yaitu `sesi`, `sistem-info`, `lhi-disiplin`, `laporan`, `monitoring`, `rekap`, `dashboard`, `master-data`, `hak-akses`. Aksi baru ditulis di file modulnya.
+- `actions/<modul>.ts`: aksi per modul, yaitu `sesi`, `sistem-info`, `lhi-disiplin`, `laporan`, `monitoring`, `rekap`, `dashboard`, `master-data`, `hak-akses`, `cadangan`. Aksi baru ditulis di file modulnya.
 - `lib/`: fungsi bantu bersama, yaitu `http` (jawaban dan CORS), `util` (periode, label peran, baca semua halaman data), `cache`, `kategori`, `laporan-akses` (aturan lihat dan edit laporan), `sesi` (pengenalan petugas dan jejak audit), `dispatch`.
 - Setelah dipasang, GitHub memeriksa bahwa `ipsrs-api` benar-benar berjalan di produksi.
 
@@ -369,7 +373,7 @@ Susunan `ipsrs-api` (dipecah per modul 06-12-2026, perilaku tidak berubah):
 | `lhi-recovery-exchange` | Menerbitkan sesi pemulihan KA IPSRS | false |
 | `lhi-recovery-action` | Aksi pemulihan terbatas (status, mulai kelonggaran) | false |
 
-Aksi utama `ipsrs-api`: laporan (`apiGetReports`, `apiGetReportById`, `apiCreateReport`, `apiUpdateReport`, `apiDeleteReport`, `apiGetReportHistory`), dashboard dan rekap (`apiDashboardStats`, `apiGetMonthlyRecap`, `apiGetOverdueReports`), monitoring (`apiGetStaffMonitoring`, `apiGetStaffDailyStatus`, `apiGetOnlineUsers`, `apiGetStaffPerformance`, `apiGetStaffReports`), master data (`apiGetMasterData`, `apiManageMasterData`, `apiListMasterItemReviews`, `apiReviewMasterItem`, `apiTambah*`, `apiGet*Kustom`), akses (`apiGetAccessControl`, `apiSetAccessSetting`, `apiListEditPermissions`, `apiSetEditPermission`, `apiListStaff`, `apiAdminResetPassword`, `apiChangePassword`), sesi (`apiWhoAmI`, `apiRecordLogin`, `apiHeartbeat`, `apiLogout`, `apiGetSystemInfo`), jejak (`apiGetAuditLog`), dan LHI (`apiAdminUnblockLhi`, `apiGetLhiNotifications`, `apiMarkLhiNotificationRead`, `apiGetLhiGraceStatus`, `apiStartLhiGrace`, `apiGetLhiBlockHistory`).
+Aksi utama `ipsrs-api`: laporan (`apiGetReports`, `apiGetReportById`, `apiCreateReport`, `apiUpdateReport`, `apiDeleteReport`, `apiGetReportHistory`), dashboard dan rekap (`apiDashboardStats`, `apiGetMonthlyRecap`, `apiGetOverdueReports`), monitoring (`apiGetStaffMonitoring`, `apiGetStaffDailyStatus`, `apiGetOnlineUsers`, `apiGetStaffPerformance`, `apiGetStaffReports`), master data (`apiGetMasterData`, `apiManageMasterData`, `apiListMasterItemReviews`, `apiReviewMasterItem`, `apiTambah*`, `apiGet*Kustom`), akses (`apiGetAccessControl`, `apiSetAccessSetting`, `apiListEditPermissions`, `apiSetEditPermission`, `apiListStaff`, `apiAdminResetPassword`, `apiChangePassword`), sesi (`apiWhoAmI`, `apiRecordLogin`, `apiHeartbeat`, `apiLogout`, `apiGetSystemInfo`), jejak (`apiGetAuditLog`), cadangan (`apiGetBackupStatus`, `apiExportBackupTable`, `apiRecordBackupDone`), dan LHI (`apiAdminUnblockLhi`, `apiGetLhiNotifications`, `apiMarkLhiNotificationRead`, `apiGetLhiGraceStatus`, `apiStartLhiGrace`, `apiGetLhiBlockHistory`).
 
 Saat Mode Blok global aktif, sesi KA IPSRS menjadi **sesi terbatas pemulihan**: hanya aksi sesi, notifikasi, dan menu Hak Akses yang diizinkan; aksi lain ditolak dengan kode `LHI_RECOVERY_ONLY`.
 
@@ -459,9 +463,18 @@ Database produksi masih menyimpan 18 tabel cadangan dan snapshot dari perbaikan 
 ### 9.1 Data pribadi dan masa simpan
 - **Data pribadi yang disimpan:** nama, jabatan, bidang, peran, waktu login terakhir, dan perangkat login petugas. Tidak ada data pasien.
 - **Akses:** hanya petugas yang login, sesuai cakupan Bagian 5.1. Data tidak dibagikan ke pihak lain.
-- **Masa simpan saat ini:** laporan, riwayat edit, dan jejak audit disimpan tanpa batas waktu; laporan yang dihapus tetap tersimpan sebagai soft delete. Petugas yang berhenti diubah statusnya, datanya tidak dihapus.
+- **Masa simpan resmi (keputusan KA IPSRS 06-12-2026):**
+
+| Data | Masa simpan |
+|---|---|
+| Laporan, riwayat edit, jejak audit, riwayat blokir | 10 tahun |
+| Notifikasi dan peringatan LHI | 1 tahun |
+| Waktu dan perangkat login petugas | 1 tahun |
+| Data petugas yang sudah berhenti | Mengikuti masa simpan laporannya |
+
+  Setelah masa simpan habis, data diarsipkan lalu dihapus dengan persetujuan KA IPSRS; tidak ada penghapusan otomatis. Laporan yang dihapus pengguna tetap tersimpan sebagai soft delete sampai masa simpannya habis.
 - **Ekspor Excel** yang diunduh menjadi tanggung jawab pengunduh dan tidak boleh disebarkan di luar keperluan RS.
-- Masa simpan resmi (berapa tahun) belum ditetapkan dan masuk Isu terbuka.
+- Acuan: UU 8/1997 tentang Dokumen Perusahaan (10 tahun untuk catatan dan data pendukung administrasi keuangan) dan UU 27/2022 tentang Pelindungan Data Pribadi (data dihapus setelah masa retensi berakhir).
 
 ---
 
@@ -639,13 +652,14 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 | 2026-12-06 | Dokumen kontrol digabung menjadi satu dokumen induk `MASTER_PROJECT.md` |
 | 2026-12-06 | Selama masa kelonggaran 5 hari, semua petugas dapat membuka aplikasi untuk mengisi LHI: tidak ada blokir individual, dan blokir global tidak terpicu sampai kelonggaran berakhir |
 | 2026-12-06 | Target disetujui: halaman tampil maksimal 3 detik dan aksi 2 detik; kehilangan data maksimal 24 jam (RPO) dan pulih maksimal 4 jam (RTO); penanganan gangguan kritis maksimal 4 jam, tinggi hari yang sama, sedang 1 sampai 3 hari; jadwal peta jalan Desember 2026 sampai Juni 2027 |
+| 2026-12-06 | Masa simpan resmi: laporan, riwayat, jejak audit, dan riwayat blokir 10 tahun; notifikasi LHI dan data login 1 tahun. Cadangan manual minimal sebulan sekali ke hardisk eksternal atau Google Drive, dengan peringatan di aplikasi |
 
 ---
 
 ## 19. Pengujian
 
 - **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci, isolasi modul (tidak menimpa fungsi modul lain), dan fungsi pribadi modul.
-- **Uji browser** (Playwright, 20 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
+- **Uji browser** (Playwright, 21 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; peringatan dan unduh cadangan; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
 - Uji login per peran dan RLS dengan akun asli belum tersedia; memerlukan akun uji khusus non-produksi.
 - Kegagalan uji memblokir pemasangan.
 
@@ -665,6 +679,7 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 | F-10 Jejak audit | AUDIT_LOG | belum ada | Uji database dalam transaksi yang dibatalkan |
 | F-11 Disiplin LHI | LHI_FORM_BLOK | pemberitahuan server | Uji penjadwal dalam transaksi yang dibatalkan |
 | F-12 Pengingat laporan lama | REPORT | belum ada | Perlu uji tampilan pengingat |
+| F-13 Cadangan manual | CADANGAN | peringatan dan unduh cadangan | Uji server dengan akun uji |
 
 Celah pada tabel ini masuk Isu terbuka dan ditutup bertahap sesuai Peta jalan.
 
@@ -710,6 +725,7 @@ Peringatan otomatis saat terjadi gangguan **belum ada** (target: notifikasi jika
 3. **Fungsi server:** kode di `supabase/functions`; versi lama bisa dipasang ulang dari commit sebelumnya.
 4. **Cloudflare:** riwayat deployment Worker; pemasangan ulang dari commit sebelumnya.
 5. Rollback kode, database, dan platform adalah tiga prosedur berbeda. Rollback database hanya atas perintah KA IPSRS.
+6. **Cadangan manual data (keputusan KA IPSRS 06-12-2026):** KA IPSRS mengunduh cadangan seluruh data minimal sebulan sekali lewat menu logo, Manajemen, Cadangan Data. Hasilnya satu file `cadangan-lhi-YYYY-MM-DD.json` yang disimpan di hardisk eksternal atau Google Drive. Aplikasi menampilkan peringatan setelah login bila cadangan terakhir sudah 30 hari atau lebih. Tabel rahasia (angka Reset dan sesi pemulihan) tidak ikut dicadangkan. Setiap cadangan tercatat di `access_settings` (`CADANGAN_MANUAL_TERAKHIR`) dan jejak audit (`BACKUP_MANUAL`).
 
 ---
 
@@ -761,6 +777,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Judul peringatan disederhanakan: "Peringatan ke-2 (hari ke-5)" tanpa kata LHI (migrasi `20261206054000`, dipasang oleh GitHub) |
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
+| 2026-12-06 | Masa simpan data ditetapkan KA IPSRS (laporan 10 tahun) dan fitur Cadangan Data: tombol unduh cadangan dan peringatan bulanan agar cadangan disimpan di hardisk eksternal atau Google Drive |
 | 2026-12-06 | Tahap modular 4: 110 fungsi dan variabel modul menjadi pribadi; penanda muat Laporan pindah ke jalur resmi; audit menambah Module privacy gate (commit `d3c8fe3`) |
 | 2026-12-06 | `ipsrs-api` dipecah per modul (`actions/`, `lib/`), pemeriksaan tipe sama dengan sebelumnya, pemasangan dicek berjalan di produksi (commit `cbd39a8`); diperiksa KA IPSRS di ponsel pukul 19.00 WIB: login, laporan, monitoring, rekap, dashboard, hak akses, dan penanda muat normal |
 | 2026-12-06 | Master Projek versi 5.0: tabel kesesuaian kaidah, panduan singkat pengguna, batasan dan asumsi, skenario pengguna dan kriteria penerimaan, strategi solusi, spesifikasi API, data pribadi dan masa simpan, pedoman desain tampilan, penanganan galat, penomoran rilis, pembagian tanggung jawab |
@@ -782,9 +799,9 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 7. Celah uji otomatis untuk F-07, F-08, F-09, F-10, F-11, dan F-12 (Bagian 19.1).
 8. Lingkungan staging belum ada.
 9. Peringatan otomatis saat pemasangan gagal atau penjadwal berhenti belum ada.
-10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; cadangan terpisah dan latihan pemulihan belum ada.
+10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; latihan pemulihan dari file cadangan manual belum pernah dilakukan.
 11. Ada 18 tabel cadangan lama di database produksi (Bagian 8.3); menunggu persetujuan KA IPSRS untuk diarsipkan lalu dihapus.
-12. Masa simpan resmi data (Bagian 9.1) belum ditetapkan KA IPSRS.
+12. Pemusnahan data yang melewati masa simpan (Bagian 9.1) belum punya prosedur tertulis; baru diperlukan mulai 2027 untuk data 1 tahun.
 
 ---
 
@@ -823,6 +840,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 **KA IPSRS**
 - **Hak Akses** (menu akun): mengatur `LAPORAN_TIM`, `ADMINISTRASI_EDIT`, izin edit, reset password, membuka blokir LHI individual, dan melihat Riwayat Petugas Terblokir.
 - **Menu logo:** informasi sistem dan manajemen data.
+- **Cadangan data:** minimal sebulan sekali buka menu logo, Manajemen, lalu tekan Cadangkan Data. File `cadangan-lhi-tanggal.json` tersimpan di folder Download; pindahkan ke hardisk eksternal atau Google Drive. Aplikasi mengingatkan setelah login bila sudah 30 hari belum dicadangkan.
 - **Blokir global:** pada layar Form Blok, masukkan angka Reset, lalu di Mode Pemulihan tekan Buka Hak Akses untuk memulai masa kelonggaran.
 - Laporan masalah aplikasi: sampaikan menu, langkah, dan tangkapan layar agar dapat ditelusuri.
 

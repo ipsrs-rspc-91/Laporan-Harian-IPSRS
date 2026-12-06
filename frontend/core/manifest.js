@@ -25,7 +25,7 @@ window.IPSRS_MANIFEST = {
     { module: 'core', src: 'core/hooks.js?v=20261206-MODUL4' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261206-MODUL4' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
-    { module: 'core', src: 'core/app-core.js?v=20261206-SPLIT1' },
+    { module: 'core', src: 'core/app-core.js?v=20261206-CADANGAN1' },
     { module: 'auth', src: 'modules/auth/auth.js?v=20261206-MODUL4' },
     { module: 'core', src: 'core/navigation.js?v=20261206-SPLIT1' },
     { module: 'core', src: 'core/periode.js?v=20261206-SPLIT1' },
@@ -55,7 +55,8 @@ window.IPSRS_MANIFEST = {
     { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20261206-HOOKS1' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-visibility-fix.js?v=20261206-HOOKS1' },
     { module: 'laporan', src: 'modules/laporan/laporan-fast-v2.js?v=20261206-HOOKS1' },
-    { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261206-MODUL4' }
+    { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261206-MODUL4' },
+    { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261206-CADANGAN1' }
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [
