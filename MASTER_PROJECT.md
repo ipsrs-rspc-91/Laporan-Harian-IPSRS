@@ -117,12 +117,12 @@ Aplikasi Laporan Harian IPSRS (LHI) dipakai Instalasi Pemeliharaan Sarana Rumah 
 | NF-02 Bahasa dan waktu | Bahasa Indonesia; semua tanggal dan perhitungan memakai WIB | Wajib |
 | NF-03 Keamanan | Hak akses ditentukan server dan RLS database, bukan tampilan; rahasia tidak pernah ada di kode tampilan | Wajib |
 | NF-04 Integritas data | Laporan tidak hilang: hapus memakai soft delete, setiap edit tercatat di riwayat | Wajib |
-| NF-05 Ketersediaan | Mengikuti layanan Cloudflare dan Supabase; gangguan dilaporkan dan ditangani sesuai Bagian Operasional | Target usulan |
-| NF-06 Kinerja | Halaman utama tampil dalam 3 detik dan respons aksi dalam 2 detik pada jaringan seluler normal | Target usulan, belum diukur |
-| NF-07 Pemulihan | Data dapat dipulihkan dari cadangan; kehilangan data maksimal 24 jam (RPO) dan aplikasi pulih dalam 4 jam (RTO) | Target usulan, belum diuji |
+| NF-05 Ketersediaan | Mengikuti layanan Cloudflare dan Supabase; gangguan dilaporkan dan ditangani sesuai Bagian Operasional | Target |
+| NF-06 Kinerja | Halaman utama tampil dalam 3 detik dan respons aksi dalam 2 detik pada jaringan seluler normal | Target, belum diukur |
+| NF-07 Pemulihan | Data dapat dipulihkan dari cadangan; kehilangan data maksimal 24 jam (RPO) dan aplikasi pulih dalam 4 jam (RTO) | Target, belum diuji |
 | NF-08 Keterlacakan | Setiap perubahan kode tercatat di GitHub dengan commit, hasil audit, dan hasil pemasangan | Wajib |
 
-Target usulan berlaku setelah disetujui KA IPSRS.
+Target disetujui KA IPSRS pada 06-12-2026.
 
 ---
 
@@ -401,6 +401,7 @@ KA IPSRS cukup meminta "perbaiki"; pemasangan ke produksi adalah bagian wajib da
 | 2026-12-06 | GitHub kode utama, Cloudflare hosting, Supabase tempat data; perubahan hanya lewat GitHub |
 | 2026-12-06 | Tidak ada modul yang dikunci selama tahap pengembangan; penguncian per modul setelah stabil 6 bulan |
 | 2026-12-06 | Dokumen kontrol digabung menjadi satu dokumen induk `MASTER_PROJECT.md` |
+| 2026-12-06 | Target disetujui: halaman tampil maksimal 3 detik dan aksi 2 detik; kehilangan data maksimal 24 jam (RPO) dan pulih maksimal 4 jam (RTO); penanganan gangguan kritis maksimal 4 jam, tinggi hari yang sama, sedang 1 sampai 3 hari; jadwal peta jalan Desember 2026 sampai Juni 2027 |
 
 ---
 
@@ -425,7 +426,7 @@ KA IPSRS cukup meminta "perbaiki"; pemasangan ke produksi adalah bagian wajib da
 
 Peringatan otomatis saat terjadi gangguan **belum ada** (target: notifikasi jika pemasangan gagal atau penjadwal tidak berjalan).
 
-### Tingkat gangguan (usulan, berlaku setelah disetujui KA IPSRS)
+### Tingkat gangguan (disetujui KA IPSRS 06-12-2026)
 | Tingkat | Contoh | Target penanganan |
 |---|---|---|
 | Kritis | Semua petugas tidak bisa login, data laporan hilang atau salah, blokir salah sasaran | Ditangani segera, maksimal 4 jam |
@@ -473,7 +474,7 @@ Peringatan otomatis saat terjadi gangguan **belum ada** (target: notifikasi jika
 
 ## 23. Peta jalan
 
-Usulan urutan kerja; jadwal ditetapkan KA IPSRS.
+Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 
 | Tahap | Target | Isi |
 |---|---|---|
@@ -514,7 +515,6 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 8. Lingkungan staging belum ada.
 9. Peringatan otomatis saat pemasangan gagal atau penjadwal berhenti belum ada.
 10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; cadangan terpisah dan latihan pemulihan belum ada.
-11. Target kinerja, pemulihan (RPO/RTO), dan tingkat gangguan masih usulan dan menunggu persetujuan KA IPSRS.
 
 ---
 
