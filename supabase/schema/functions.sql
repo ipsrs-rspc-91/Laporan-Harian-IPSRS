@@ -316,6 +316,20 @@ AS $function$
   from public.staff s where s.status = 'Aktif';
 $function$;
 
+-- lhi_global_block_triggers()
+CREATE OR REPLACE FUNCTION public.lhi_global_block_triggers()
+ RETURNS TABLE(staff_id text, nama text, jabatan text, hari_ke integer)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  select s.staff_id, s.nama, s.jabatan, public.lhi_day_number(s.staff_id) as hari_ke
+  from public.staff s
+  where s.status = any(array['Aktif','DIBLOKIR_LHI_7_HARI','Nonaktif_LHI_HARI_8'])
+    and public.lhi_day_number(s.staff_id) >= 11
+  order by hari_ke desc, s.nama;
+$function$;
+
 -- lhi_guard_discipline_reset_at()
 CREATE OR REPLACE FUNCTION public.lhi_guard_discipline_reset_at()
  RETURNS trigger
