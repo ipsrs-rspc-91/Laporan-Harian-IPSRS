@@ -238,6 +238,15 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
   fail('LOCK register gate','LOCK_REGISTER.yaml is missing');
 }
 
+// Kode ipsrs-api dipecah per modul (index.ts, lib/, actions/); kontrak dibaca dari gabungan semua filenya.
+function apiSource(){
+  const base=path.join(root,'supabase','functions','ipsrs-api');
+  const out=[];
+  const walk=d=>{ for(const n of fs.readdirSync(d).sort()){ const p2=path.join(d,n); if(fs.statSync(p2).isDirectory()) walk(p2); else if(n.endsWith('.ts')) out.push(fs.readFileSync(p2,'utf8')); } };
+  if(fs.existsSync(base)) walk(base);
+  return out.join('\n');
+}
+
 // Shared Input regression contract — protects existing Pelapor/No LK while SPMU changes.
 const inputContractPath=path.join(root,'frontend','pages','Page_Input.html');
 const inputAppPath=manifestPath;
@@ -247,7 +256,7 @@ if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsS
   const page=fs.readFileSync(inputContractPath,'utf8');
   const app=appSource();
   const req=fs.readFileSync(inputRequiredPath,'utf8');
-  const api=fs.readFileSync(inputApiPath,'utf8');
+  const api=apiSource();
 
   const protectedPelapor = [
     'id="Pelapor"','id="NoLK"','id="pelaporLkFields"',
@@ -470,7 +479,7 @@ const deletePage=path.join(root,'frontend','pages','Page_Input.html');
 const deleteApp=manifestPath;
 const deleteMigrationFiles=fs.existsSync(migrationDir) ? fs.readdirSync(migrationDir).filter(x=>x.includes('soft_delete_reports') && x.endsWith('.sql')) : [];
 if(fs.existsSync(deleteApi) && fs.existsSync(deletePage) && fs.existsSync(deleteApp)){
-  const api=fs.readFileSync(deleteApi,'utf8'), page=fs.readFileSync(deletePage,'utf8'), app=appSource();
+  const api=apiSource(), page=fs.readFileSync(deletePage,'utf8'), app=appSource();
   const ok = api.includes('if(a==="apiDeleteReport")') && api.includes('s.role!=="KA_IPSRS"') && api.includes('deleted_at') && api.includes('audit(db,s,"DELETE_REPORT"') &&
     app.includes("case 'apiDeleteReport'") && app.includes('async function deleteCurrentReport()') &&
     page.includes('id="btnDeleteReport"') && page.includes('onclick="deleteCurrentReport()"');

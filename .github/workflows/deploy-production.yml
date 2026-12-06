@@ -179,6 +179,20 @@ jobs:
             exit 1
           fi
           echo "✅ Production OPTIONS response includes Access-Control-Max-Age: 600"
+      - name: Verify ipsrs-api starts
+        run: |
+          set -euo pipefail
+          # Fungsi yang gagal dimuat (misalnya file modul hilang) menjawab 5xx.
+          # Permintaan tanpa login harus ditolak normal (4xx), bukan gagal dimuat.
+          API_URL="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/ipsrs-api"
+          code="$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST "$API_URL" \
+            --header 'Content-Type: application/json' --data '{"action":"apiWhoAmI","data":{}}')"
+          echo "HTTP $code"
+          if [ "$code" -ge 500 ]; then
+            echo "❌ ipsrs-api gagal dimuat di produksi (HTTP $code)"
+            exit 1
+          fi
+          echo "✅ ipsrs-api berjalan di produksi"
 
   deploy-cloudflare:
     name: Deploy Cloudflare Worker
