@@ -138,7 +138,7 @@ let _monData;
           <div class="smc-stat"><div class="v">${s.laporan_hari_ini}</div><div class="l">Hari Ini</div></div>
           <div class="smc-stat"><div class="v">${s.sudah_isi_hari_bulan_ini}</div><div class="l">Hari Isi</div></div>
           <div class="smc-stat"><div class="v">${s.belum_isi_hari_bulan_ini}</div><div class="l">Belum Isi</div></div>
-          <div class="smc-stat"><div class="v">${s.total_transaksi_bulan_ini}</div><div class="l">Transaksi</div></div>
+          <div class="smc-stat"><div class="v">${s.total_transaksi_bulan_ini}</div><div class="l">Total LHI</div></div>
         </div>
       `;
       card.onclick = () => openStaffDetailModal(s);
@@ -146,7 +146,7 @@ let _monData;
     });
 
     setMsg('monMsg', 'Menampilkan ' + view.length + ' dari ' + _monData.length + ' staf' +
-      (_monSummary.hari_wajib_terhitung ? ' &middot; ' + _monSummary.hari_wajib_terhitung + ' hari wajib terhitung bulan ini' : ''));
+      (_monSummary.hari_wajib_terhitung ? ' · ' + _monSummary.hari_wajib_terhitung + ' hari wajib terhitung bulan ini' : ''));
   }
 
   // ============================================================
