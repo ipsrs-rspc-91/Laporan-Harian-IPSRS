@@ -904,3 +904,66 @@ test('Typing in Ruang does not shift the form (draft notice stays stable)', asyn
   expect(tops, 'Ruang field must not move while typing').toEqual([before.top]);
   expect((await measure()).label).toBe(before.label);
 });
+
+async function openInputAsStaff_(page, viewport) {
+  await page.setViewportSize(viewport);
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
+  await page.waitForFunction(() => typeof window.goPage === 'function' && typeof window.openSaveSuccessModal === 'function' && !!window.__IPSRS_LHI_DRAFT_V1, null, { timeout: 15000 });
+  await page.evaluate(() => {
+    sessionStorage.setItem('ipsrs_session_v1', JSON.stringify({ staff_id: 'TEST-SCROLL', nama: 'Uji Geser' }));
+    const s = id => { const e = document.getElementById(id); if (e) e.style.setProperty('display', 'none', 'important'); };
+    s('loginScreen'); s('authLoading');
+    const sh = document.getElementById('appShell'); sh.classList.remove('hidden'); sh.style.setProperty('display', 'flex', 'important');
+    goPage('input');
+  });
+  await page.waitForTimeout(1200);
+}
+
+async function recordScroll_(page, action, ms = 1200) {
+  await page.evaluate(() => {
+    const c = document.querySelector('.content'); window.__scrollSeq = []; const t0 = performance.now();
+    (function loop() { const v = Math.round(c.scrollTop); const q = window.__scrollSeq; if (q[q.length - 1] !== v) q.push(v); if (performance.now() - t0 < 1500) requestAnimationFrame(loop); })();
+  });
+  await action();
+  await page.waitForTimeout(ms);
+  return page.evaluate(() => window.__scrollSeq);
+}
+
+function reversals_(seq) {
+  let dir = 0, rev = 0;
+  for (let i = 1; i < seq.length; i++) {
+    if (Math.abs(seq[i] - seq[i - 1]) < 3) continue;
+    const d = Math.sign(seq[i] - seq[i - 1]);
+    if (dir && d !== dir) rev++;
+    dir = d;
+  }
+  return rev;
+}
+
+for (const viewport of [{ width: 412, height: 860 }, { width: 1366, height: 768 }]) {
+  test(`OK after save returns to the top in one move without bouncing (${viewport.width}px)`, async ({ page }) => {
+    await openInputAsStaff_(page, viewport);
+    await page.fill('#Ruang', 'Anggrek 5');
+    await page.fill('#MasalahKegiatan', 'AC bocor');
+    await page.fill('#Tindakan', 'Ganti selang');
+    await page.evaluate(() => { document.querySelector('.content').scrollTop = 99999; document.activeElement && document.activeElement.blur(); });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.openSaveSuccessModal('Laporan berhasil disimpan.'));
+    await page.waitForTimeout(300);
+    const seq = await recordScroll_(page, () => page.locator('#saveSuccessModalBg button').filter({ hasText: 'OK' }).click());
+    expect(reversals_(seq), 'scroll positions after OK: ' + seq.join(' > ')).toBe(0);
+    expect(seq[seq.length - 1]).toBe(0);
+    expect(await page.inputValue('#Ruang')).toBe('');
+  });
+}
+
+test('Opening Unit/Spare Part does not jump the form behind the dialog', async ({ page }) => {
+  await openInputAsStaff_(page, { width: 412, height: 860 });
+  const choice = page.locator('#page-input .spmu-choice:visible').first();
+  await choice.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(500);
+  const seq = await recordScroll_(page, () => choice.click());
+  expect(reversals_(seq), 'scroll positions after tapping Unit: ' + seq.join(' > ')).toBe(0);
+});

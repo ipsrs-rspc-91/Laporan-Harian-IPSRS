@@ -810,6 +810,9 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-07 | Excel unduhan: kolom Tanggal ditulis dd/mm/yyyy; Waktu Input dan Waktu Diubah ditulis dd/mm/yyyy, Pukul HH:MM (WIB) |
 | 2026-12-08 | Form Input berkedip saat mengetik di Ruang (dan field teks lain): kotak status draft mengganti tulisan dua kali tiap ketukan sehingga tingginya berubah dan form bergeser 9 sampai 27 px di HP. Tulisan kini hanya berubah sesudah draft tersimpan, dan baris waktu simpan punya tinggi tetap di layar HP; modul `laporan-input/lhi-draft-autosave.js`; uji baru memastikan posisi Ruang tidak bergeser saat mengetik |
 | 2026-12-08 | Kotak status draft di Form Input terlalu tinggi di HP (centang, tulisan, dan baris jam kosong masing-masing satu baris). Kini centang sejajar tulisan, jam simpan di bawah tulisan hanya bila ada; modul `laporan-input/lhi-draft-autosave.js` |
+| 2026-12-08 | Kedip setelah Simpan lalu OK: goPage menggulir ke atas (0, 80, 250 ms) sementara closeSaveSuccessModal menggulir ke kartu form (180 ms), dan form direset empat kali. Kini satu geser ke atas dan reset berlebih dihapus; modul `core/app-core.js`; uji baru HP dan PC memastikan gulir tidak bolak-balik |
+| 2026-12-08 | Kedip saat membuka jendela Unit/Spare Part di HP: geser papan ketik ikut bekerja untuk kolom di dalam jendela dan meloncatkan halaman ke atas. Kolom di dalam jendela kini dikecualikan; modul `laporan-input/form-input-ui.js`; uji baru |
+| 2026-12-08 | Pemeriksaan kedip menyeluruh (rekam posisi tiap gambar layar setelah 30 aksi utama di HP dan PC: menu, sub-tab Laporan, semua kolom Form Input, tanggal, Pelapor/LK, Kategori, Area Kerja, Unit, status, Simpan, OK, pilihan Excel). Sisa temuan setelah perbaikan: tidak ada. Belum teruji: memilih Item (mesin uji belum punya daftar item) |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 

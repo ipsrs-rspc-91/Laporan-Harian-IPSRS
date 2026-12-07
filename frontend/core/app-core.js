@@ -195,11 +195,11 @@
       return;
     }
 
-    // CREATE: setelah penyimpanan berhasil, siapkan form baru dan kembali
-    // ke bagian atas Form Input.
-    startCreateReportForm(true);
-    // Pastikan draft tetap bersih setelah reset kedua pada tombol OK.
-    // Ini juga menahan observer halaman agar tidak memulihkan data laporan sebelumnya.
+    // CREATE: setelah penyimpanan berhasil, kembali ke Form Input baru di posisi paling atas.
+    // goPage('input') sudah mengosongkan form (startCreateReportForm) dan menggulir ke atas,
+    // jadi di sini tidak ada geser layar tambahan. Dulu ada geser ke kartu form pada 180 ms
+    // yang bertabrakan dengan geser ke atas dari goPage (80 dan 250 ms), sehingga layar
+    // naik, turun, lalu naik lagi (kedip) setelah OK ditekan.
     try{
       if(window.__IPSRS_LHI_DRAFT_V1 && typeof window.__IPSRS_LHI_DRAFT_V1.clear === 'function'){
         window.__IPSRS_LHI_DRAFT_V1.clear();
@@ -207,14 +207,13 @@
     }catch(draftClearError){
       console.warn('[LHI_DRAFT] Gagal memastikan draft bersih setelah konfirmasi OK:',draftClearError);
     }
+    try{ if(document.activeElement) document.activeElement.blur(); }catch(e){}
     goPage('input');
 
-    // Final reset AFTER navigation activates the input page. The page activation
-    // observer and mobile focus/blur sequence must never leave the previous report
-    // visible in the next CREATE form.
+    // Pengaman terakhir setelah halaman aktif: urutan fokus/blur di HP tidak boleh
+    // menyisakan isi laporan sebelumnya. Hanya mengosongkan nilai; tidak menggeser layar.
     window.setTimeout(function(){
       try{
-        startCreateReportForm(true);
         resetInputFieldsAfterCreate();
         if(window.__IPSRS_LHI_DRAFT_V1 && typeof window.__IPSRS_LHI_DRAFT_V1.clear === 'function'){
           window.__IPSRS_LHI_DRAFT_V1.clear();
@@ -223,38 +222,6 @@
         console.error('[LHI_CREATE_RESET] Final reset after OK failed:',resetError);
       }
     },80);
-
-    const focusFormTop = function(){
-      const page = document.getElementById('page-input');
-      if(!page) return false;
-
-      const content = page.closest('.content') || document.querySelector('.content');
-      const header = page.querySelector('.page-header');
-      const formCard = header ? header.nextElementSibling : page.querySelector('.card');
-
-      try{
-        if(content && formCard){
-          const contentRect = content.getBoundingClientRect();
-          const cardRect = formCard.getBoundingClientRect();
-          const targetTop = Math.max(
-            0,
-            content.scrollTop + (cardRect.top - contentRect.top) - 8
-          );
-          content.scrollTo({top:targetTop, behavior:'auto'});
-        }else if(formCard){
-          formCard.scrollIntoView({behavior:'auto', block:'start'});
-        }
-      }catch(e){
-        try{ if(formCard) formCard.scrollIntoView({behavior:'auto', block:'start'}); }catch(ignore){}
-      }
-
-      try{ if(document.activeElement) document.activeElement.blur(); }catch(e){}
-      return true;
-    };
-    // Satu kali positioning setelah layout form selesai dirender.
-    // Sebelumnya ada dua scroll terjadwal (120ms dan 350ms) yang
-    // menyebabkan form terlihat bergoyang/kedip dua kali di perangkat mobile.
-    setTimeout(focusFormTop, 180);
   }
 
   // ============================================================

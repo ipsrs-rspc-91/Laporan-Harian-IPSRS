@@ -540,6 +540,10 @@ let keyboardOriginalPadding;
     if(!field || !field.matches) return false;
     if(!field.matches('#page-input input, #page-input textarea, #page-input select')) return false;
     if(field.disabled || field.hidden) return false;
+    // Kolom di dalam jendela (Unit/Spare Part, tanggal, Item Baru, dsb.) melayang di atas form.
+    // Jangan menggeser halaman di belakangnya: dulu setelah jendela Unit dibuka, halaman
+    // digeser ke bagian Spare Part lalu 0,2 detik kemudian meloncat ke paling atas.
+    if(field.closest('[role="dialog"], [aria-modal="true"], .modal-bg, .modal, .spmu-modal, #sparePartUnitModalHost, .datetime-picker-modal')) return false;
 
     const style = getComputedStyle(field);
     if(style.display === 'none' || style.visibility === 'hidden') return false;
