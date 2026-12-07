@@ -145,12 +145,8 @@
     const t=Date.parse(value||'');
     if(!Number.isFinite(t)) return 'Belum pernah input LHI';
     const tz={timeZone:'Asia/Jakarta'};
-    const day=d=>new Intl.DateTimeFormat('en-CA',tz).format(d);
-    const inputDay=day(new Date(t)), today=day(new Date()), yesterday=day(new Date(Date.now()-86400000));
     const jam=new Intl.DateTimeFormat('id-ID',{...tz,hour:'2-digit',minute:'2-digit'}).format(new Date(t)).replace(':','.');
-    if(inputDay===today) return 'Input terakhir hari ini pukul '+jam;
-    if(inputDay===yesterday) return 'Input terakhir kemarin pukul '+jam;
-    return 'Input terakhir '+new Intl.DateTimeFormat('id-ID',{...tz,day:'numeric',month:'long',year:'numeric'}).format(new Date(t))+' pukul '+jam;
+    return new Intl.DateTimeFormat('id-ID',{...tz,day:'numeric',month:'long',year:'numeric'}).format(new Date(t))+', pukul '+jam;
   }
 
   async function loadOnlineUsers(){
@@ -200,7 +196,7 @@
           +'<div class="online-lhi-item online-lhi-today"><b>Isi LHI hari ini</b><span>'+todayStatus+'</span></div>'
           +'<div class="online-lhi-item online-lhi-today"><b>Isi LHI bulan ini</b><span class="lhi-done">Total '+Number(l.total_transaksi_bulan_ini||0)+' LHI</span></div>'
           +'<div class="online-lhi-item online-lhi-today"><b>Belum selesai</b><span class="'+(Number(l.belum_selesai||0)?'lhi-missing':'lhi-done')+'">'+Number(l.belum_selesai||0)+' laporan</span>'+(Number(l.belum_selesai||0)?'<small class="online-lhi-note">Paling lama '+Number(l.belum_selesai_hari||0)+' hari</small>':'')+'</div>'
-          +'<div class="online-lhi-item"><b>Hari tanpa input LHI</b><span class="'+(effectiveStreak>=4?'lhi-missing':'')+'">Hari ke-'+effectiveStreak+(blocked?', sudah melewati batas blokir':'')+'</span><small class="online-lhi-note">'+escapeHtml(lastLhiInputText_(l.input_lhi_terakhir))+'</small></div>'
+          +'<div class="online-lhi-item"><b>Input Terakhir LHI</b><span class="'+(effectiveStreak>=4?'lhi-missing':'')+'">Hari ke-'+effectiveStreak+'/7 (7 hari blokir)'+(blocked?', sudah melewati batas blokir':'')+'</span><small class="online-lhi-note">'+escapeHtml(lastLhiInputText_(l.input_lhi_terakhir))+'</small></div>'
           +'</div></div>'
           +'<div class="online-details"><div class="online-detail"><b>Login terakhir</b>'+formatLoginDateTime_(x.last_login_at)+'</div><div class="online-detail"><b>Aktivitas terakhir</b><span class="online-last-activity">'+formatLastSeen_(x.last_seen_at)+'</span></div><div class="online-detail online-detail-device"><b>Perangkat / browser</b><span class="device-text" title="'+device+'">'+device+'</span></div></div></article>';
       }).join('');
