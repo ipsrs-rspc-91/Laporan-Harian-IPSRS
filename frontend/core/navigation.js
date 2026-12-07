@@ -99,7 +99,10 @@
     if(!value) return 'Belum pernah login';
     const d=new Date(value);
     if(Number.isNaN(d.getTime())) return '-';
-    return d.toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    // Format dd/mm/yyyy, Pukul jj:mm (WIB).
+    const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);
+    const g=k=>(p.find(x=>x.type===k)||{}).value||'';
+    return g('day')+'/'+g('month')+'/'+g('year')+', Pukul '+g('hour')+':'+g('minute');
   }
 
   function formatLastSeen_(value){
