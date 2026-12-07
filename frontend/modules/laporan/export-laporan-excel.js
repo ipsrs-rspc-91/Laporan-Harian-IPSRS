@@ -8,12 +8,17 @@
   const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
   let xlsxPromise = null;
 
+  // Dua pilihan susunan kolom (permintaan KA IPSRS 07-12-2026):
+  // - COLUMNS_FORM: 17 kolom mengikuti urutan Form Input.
+  // - COLUMNS: 25 kolom sesuai isi database (termasuk ID, Seksi/Tim, waktu input dan ubah).
+  // Kolom berupa [judul, daftar nama data] atau [judul, fungsi(row)].
   const COLUMNS = [
     ['ID Laporan', ['ID', 'report_id', 'ReportID', 'id']],
     ['Tanggal', ['Tanggal', 'tanggal']],
     ['Pukul', ['Pukul', 'pukul']],
-    ['Ruang', ['Ruang', 'ruang']],
+    ['Pelapor', ['Pelapor', 'pelapor']],
     ['No LK', ['NoLK', 'no_lk', 'No_LK']],
+    ['Ruang', ['Ruang', 'ruang']],
     ['Masalah/Kegiatan', ['MasalahKegiatan', 'masalah_kegiatan', 'Masalah', 'masalah']],
     ['Tindakan', ['Tindakan', 'tindakan']],
     ['Keterangan', ['Keterangan', 'keterangan']],
@@ -31,8 +36,42 @@
     ['Nama Spare Part/Material', ['SparePartMaterial', 'spare_part_material', 'SparePartUnit']],
     ['Tipe Spare Part/Material', ['SparePartMaterialType', 'spare_part_material_type', 'Type']],
     ['Jumlah Spare Part/Material', ['SparePartMaterialJumlah', 'spare_part_material_jumlah', 'Jumlah']],
-    ['Waktu Input', ['created_at', 'createdAt', 'CREATED_AT']]
+    ['Waktu Input', ['created_at', 'createdAt', 'CREATED_AT']],
+    ['Waktu Diubah', ['updated_at', 'updatedAt']]
   ];
+
+  function spmuKind(row) {
+    const kind = String(firstValue(row, ['SparePartUnitKind', 'spare_part_unit_kind']) || '').toUpperCase();
+    if (kind === 'UNIT') return 'Unit';
+    if (kind.indexOf('SPARE') === 0) return 'Spare Part/Material';
+    if (firstValue(row, ['UnitName', 'unit_name']) !== '') return 'Unit';
+    if (firstValue(row, ['SparePartMaterial', 'spare_part_material']) !== '') return 'Spare Part/Material';
+    return '';
+  }
+
+  const COLUMNS_FORM = [
+    ['Tanggal', ['Tanggal', 'tanggal']],
+    ['Pukul', ['Pukul', 'pukul']],
+    ['Pelapor', ['Pelapor', 'pelapor']],
+    ['No LK', ['NoLK', 'no_lk', 'No_LK']],
+    ['Ruang', ['Ruang', 'ruang']],
+    ['Masalah/Kegiatan', ['MasalahKegiatan', 'masalah_kegiatan', 'Masalah', 'masalah']],
+    ['Tindakan', ['Tindakan', 'tindakan']],
+    ['Kategori', ['Kategori', 'kategori']],
+    ['Area Kerja', ['AreaKerja', 'area_kerja', 'Area']],
+    ['Item', ['Item', 'item']],
+    ['Unit atau Spare Part', spmuKind],
+    ['Nama Unit/Spare Part', ['SparePartUnit', 'UnitName', 'SparePartMaterial', 'spare_part_unit', 'unit_name', 'spare_part_material']],
+    ['Tipe', ['Type', 'UnitType', 'SparePartMaterialType', 'type', 'unit_type', 'spare_part_material_type']],
+    ['Jumlah', ['Jumlah', 'UnitJumlah', 'SparePartMaterialJumlah', 'jumlah', 'unit_jumlah', 'spare_part_material_jumlah']],
+    ['Keterangan', ['Keterangan', 'keterangan']],
+    ['Status', ['Status', 'status']],
+    ['Petugas', ['Petugas', 'petugas', 'staff_name']]
+  ];
+
+  function cellValue(row, col) {
+    return typeof col[1] === 'function' ? col[1](row) : firstValue(row, col[1]);
+  }
 
   function firstValue(row, keys) {
     for (const key of keys) {
@@ -62,10 +101,11 @@
     return 'Laporan-IPSRS-' + filePart(suffix) + '-' + stamp;
   }
 
-  function csvFallback(rows, name) {
+  function csvFallback(rows, name, columns) {
+    columns = columns || COLUMNS;
     const values = [
-      COLUMNS.map(col => col[0]),
-      ...rows.map(row => COLUMNS.map(col => safeCell(firstValue(row, col[1]))))
+      columns.map(col => col[0]),
+      ...rows.map(row => columns.map(col => safeCell(cellValue(row, col))))
     ];
     const csv = '\uFEFF' + values.map(line =>
       line.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(',')
@@ -96,7 +136,8 @@
     return xlsxPromise;
   }
 
-  async function exportRows(rows, suffix) {
+  async function exportRows(rows, suffix, columns) {
+    columns = columns || COLUMNS;
     if (!Array.isArray(rows) || rows.length === 0) {
       alert('Tidak ada laporan yang tampil untuk diunduh.');
       return;
@@ -106,11 +147,11 @@
     try {
       const XLSX = await loadXlsx();
       const data = [
-        COLUMNS.map(col => col[0]),
-        ...rows.map(row => COLUMNS.map(col => safeCell(firstValue(row, col[1]))))
+        columns.map(col => col[0]),
+        ...rows.map(row => columns.map(col => safeCell(cellValue(row, col))))
       ];
       const sheet = XLSX.utils.aoa_to_sheet(data);
-      sheet['!cols'] = COLUMNS.map(col => ({ wch: Math.min(34, Math.max(14, col[0].length + 2)) }));
+      sheet['!cols'] = columns.map(col => ({ wch: Math.min(34, Math.max(14, col[0].length + 2)) }));
       sheet['!autofilter'] = { ref: sheet['!ref'] };
       const book = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book, sheet, 'Laporan IPSRS');
@@ -118,7 +159,7 @@
       setMessage('Excel berhasil dibuat: ' + rows.length + ' laporan.');
     } catch (error) {
       console.warn('[IPSRS_EXCEL_EXPORT] XLSX unavailable; using Excel-compatible CSV.', error);
-      csvFallback(rows, baseName);
+      csvFallback(rows, baseName, columns);
       setMessage('Library XLSX tidak tersedia. File CSV kompatibel Excel telah diunduh.');
     }
   }
@@ -180,17 +221,50 @@
     parent.appendChild(button);
   }
 
+  // Jendela pilihan susunan kolom sebelum mengunduh.
+  function chooseLayout() {
+    return new Promise(resolve => {
+      const old = document.getElementById('ipsrsExcelChoice');
+      if (old) old.remove();
+      const bg = document.createElement('div');
+      bg.id = 'ipsrsExcelChoice';
+      bg.className = 'modal-bg show';
+      bg.setAttribute('role', 'dialog');
+      bg.setAttribute('aria-modal', 'true');
+      bg.innerHTML = '<div class="modal" style="max-width:420px">' +
+        '<h3 style="margin:0 0 6px">Download Excel</h3>' +
+        '<div class="modal-sub" style="margin-bottom:12px">Pilih susunan kolom file Excel.</div>' +
+        '<div style="display:grid;gap:8px">' +
+        '<button type="button" class="btn primary" data-excel-choice="form" style="min-height:44px">Sesuai Form Input (' + COLUMNS_FORM.length + ' kolom)</button>' +
+        '<button type="button" class="btn" data-excel-choice="database" style="min-height:44px">Sesuai Database (' + COLUMNS.length + ' kolom)</button>' +
+        '<button type="button" class="btn" data-excel-choice="" style="min-height:40px">Batal</button>' +
+        '</div></div>';
+      const done = value => { bg.remove(); document.removeEventListener('keydown', onKey); resolve(value); };
+      const onKey = e => { if (e.key === 'Escape') done(''); };
+      bg.addEventListener('click', e => {
+        const btn = e.target.closest ? e.target.closest('[data-excel-choice]') : null;
+        if (btn) done(btn.getAttribute('data-excel-choice'));
+        else if (e.target === bg) done('');
+      });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(bg);
+    });
+  }
+
   function installToolbar() {
     const button = document.getElementById('btnDownloadLaporanExcel');
     if (button && !button.dataset.exportBound) {
       button.dataset.exportBound = '1';
       button.addEventListener('click', async () => {
+        const choice = await chooseLayout();
+        if (!choice) return;
         const rows = currentDisplayedRows();
         button.disabled = true;
         const oldText = button.textContent;
         button.textContent = 'Menyiapkan Excel...';
         try {
-          await exportRows(rows, 'Daftar-Tampil');
+          if (choice === 'form') await exportRows(rows, 'Daftar-Tampil-Form', COLUMNS_FORM);
+          else await exportRows(rows, 'Daftar-Tampil-Database', COLUMNS);
         } finally {
           button.disabled = false;
           button.textContent = oldText || 'Download Excel';

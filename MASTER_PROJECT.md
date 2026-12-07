@@ -805,6 +805,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Master Projek versi 5.0: tabel kesesuaian kaidah, panduan singkat pengguna, batasan dan asumsi, skenario pengguna dan kriteria penerimaan, strategi solusi, spesifikasi API, data pribadi dan masa simpan, pedoman desain tampilan, penanganan galat, penomoran rilis, pembagian tanggung jawab |
 | 2026-12-06 | Master Projek versi 4.0: gambar arsitektur, alur kerja utama, cakupan data per peran, kontrak modul, kamus data, kriteria selesai, dan keterlacakan kebutuhan ke uji; koreksi aturan versi file dan daftar aksi server |
 | 2026-12-06 | Tampilan ponsel: tombol Refresh dan Download di Laporan tidak lagi bertumpuk; bilah atas (logo, menu, akun, keluar) menjadi satu baris (`css/shell.css`, `modules/laporan/laporan.css`) |
+| 2026-12-07 | Download Excel di Laporan memunculkan pilihan: Sesuai Form Input (17 kolom, urutan Form Input) atau Sesuai Database (25 kolom, ditambah Pelapor dan Waktu Diubah); modul `laporan/export-laporan-excel.js`; uji otomatis memeriksa kedua pilihan dan tombol Batal |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 

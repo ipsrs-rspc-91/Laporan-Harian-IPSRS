@@ -126,6 +126,7 @@ test('Excel export module and Daftar Laporan button load without login', async (
 });
 
 test('Excel export downloads only reports rendered in the current list', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#btnDownloadLaporanExcel')).toBeAttached({ timeout: 10000 });
   await page.waitForFunction(() => document.getElementById('btnDownloadLaporanExcel')?.dataset.exportBound === '1');
@@ -170,19 +171,50 @@ test('Excel export downloads only reports rendered in the current list', async (
     document.getElementById('reportTableBody').innerHTML =
       '<tr data-report-id="TEST-ONLY-1"><td>synthetic test row</td></tr>';
   });
+  // Pilihan 1: sesuai database (25 kolom).
   await page.locator('#btnDownloadLaporanExcel').click();
+  await page.locator('#ipsrsExcelChoice [data-excel-choice="database"]').click();
   await page.waitForFunction(() => !!window.__ipsrsExportTestFile);
   const result = await page.evaluate(() => ({
     filename: window.__ipsrsExportTestFile,
     data: window.__ipsrsExportTestData
   }));
-  expect(result.filename).toContain('Daftar-Tampil');
+  expect(result.filename).toContain('Daftar-Tampil-Database');
   expect(result.filename).toMatch(/\.xlsx$/);
   expect(result.data).toHaveLength(3);
+  expect(result.data[0]).toHaveLength(25);
   expect(result.data[1][0]).toBe('TEST-ONLY-1');
-  expect(result.data[1][5]).toBe("'=1+1");
+  expect(result.data[1][result.data[0].indexOf('Masalah/Kegiatan')]).toBe("'=1+1");
   expect(result.data[2][0]).toBe('TEST-ONLY-2');
   expect(JSON.stringify(result.data)).not.toContain('TEST-NOT-DISPLAYED');
+
+  // Pilihan 2: sesuai Form Input (17 kolom), spare part/unit dalam satu set kolom.
+  await page.evaluate(() => {
+    window.__ipsrsExportTestFile = null;
+    window.__IPSRS_RENDERED_REPORT_ROWS[0].Pelapor = 'Pelapor Uji';
+    window.__IPSRS_RENDERED_REPORT_ROWS[0].SparePartUnitKind = 'SPARE PART / MATERIAL';
+    window.__IPSRS_RENDERED_REPORT_ROWS[0].SparePartUnit = 'Kapasitor';
+    window.__IPSRS_RENDERED_REPORT_ROWS[0].Jumlah = 2;
+  });
+  await page.locator('#btnDownloadLaporanExcel').click();
+  await page.locator('#ipsrsExcelChoice [data-excel-choice="form"]').click();
+  await page.waitForFunction(() => !!window.__ipsrsExportTestFile);
+  const form = await page.evaluate(() => ({ filename: window.__ipsrsExportTestFile, data: window.__ipsrsExportTestData }));
+  expect(form.filename).toContain('Daftar-Tampil-Form');
+  expect(form.data[0]).toHaveLength(17);
+  const col = name => form.data[0].indexOf(name);
+  expect(form.data[1][col('Pelapor')]).toBe('Pelapor Uji');
+  expect(form.data[1][col('Unit atau Spare Part')]).toBe('Spare Part/Material');
+  expect(form.data[1][col('Nama Unit/Spare Part')]).toBe('Kapasitor');
+  expect(form.data[1][col('Jumlah')]).toBe('2');
+  expect(form.data[0]).not.toContain('ID Laporan');
+
+  // Batal: tidak ada file yang dibuat.
+  await page.evaluate(() => { window.__ipsrsExportTestFile = null; });
+  await page.locator('#btnDownloadLaporanExcel').click();
+  await page.locator('#ipsrsExcelChoice [data-excel-choice=""]').click();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.__ipsrsExportTestFile)).toBeNull();
 });
 
 test('Individual report rows do not add duplicate Excel buttons', async ({ page }) => {
