@@ -145,8 +145,10 @@
     const t=Date.parse(value||'');
     if(!Number.isFinite(t)) return 'Belum pernah input LHI';
     const tz={timeZone:'Asia/Jakarta'};
-    const jam=new Intl.DateTimeFormat('id-ID',{...tz,hour:'2-digit',minute:'2-digit'}).format(new Date(t)).replace(':','.');
-    return new Intl.DateTimeFormat('id-ID',{...tz,day:'numeric',month:'long',year:'numeric'}).format(new Date(t))+', pukul '+jam;
+    // Format dd/mm/yyyy, pukul jj.mm.dd (WIB).
+    const p=new Intl.DateTimeFormat('en-GB',{...tz,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t));
+    const g=k=>(p.find(x=>x.type===k)||{}).value||'';
+    return g('day')+'/'+g('month')+'/'+g('year')+', pukul '+g('hour')+'.'+g('minute')+'.'+g('second');
   }
 
   async function loadOnlineUsers(){
@@ -196,7 +198,7 @@
           +'<div class="online-lhi-item online-lhi-today"><b>Isi LHI hari ini</b><span>'+todayStatus+'</span></div>'
           +'<div class="online-lhi-item online-lhi-today"><b>Isi LHI bulan ini</b><span class="lhi-done">Total '+Number(l.total_transaksi_bulan_ini||0)+' LHI</span></div>'
           +'<div class="online-lhi-item online-lhi-today"><b>Belum selesai</b><span class="'+(Number(l.belum_selesai||0)?'lhi-missing':'lhi-done')+'">'+Number(l.belum_selesai||0)+' laporan</span>'+(Number(l.belum_selesai||0)?'<small class="online-lhi-note">Paling lama '+Number(l.belum_selesai_hari||0)+' hari</small>':'')+'</div>'
-          +'<div class="online-lhi-item"><b>Input Terakhir LHI</b><span class="'+(effectiveStreak>=4?'lhi-missing':'')+'">Hari ke-'+effectiveStreak+'/7 (7 hari blokir)'+(blocked?', sudah melewati batas blokir':'')+'</span><small class="online-lhi-note">'+escapeHtml(lastLhiInputText_(l.input_lhi_terakhir))+'</small></div>'
+          +'<div class="online-lhi-item"><b>Input LHI Terakhir</b><span>'+escapeHtml(lastLhiInputText_(l.input_lhi_terakhir))+'</span><span class="online-lhi-day '+(effectiveStreak>=4?'lhi-missing':'')+'">Hari ke-'+effectiveStreak+'/7 (7 hari blokir)'+(blocked?', sudah melewati batas blokir':'')+'</span></div>'
           +'</div></div>'
           +'<div class="online-details"><div class="online-detail"><b>Login terakhir</b>'+formatLoginDateTime_(x.last_login_at)+'</div><div class="online-detail"><b>Aktivitas terakhir</b><span class="online-last-activity">'+formatLastSeen_(x.last_seen_at)+'</span></div><div class="online-detail online-detail-device"><b>Perangkat / browser</b><span class="device-text" title="'+device+'">'+device+'</span></div></div></article>';
       }).join('');
