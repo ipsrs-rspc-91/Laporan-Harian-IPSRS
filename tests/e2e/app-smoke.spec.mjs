@@ -865,3 +865,42 @@ test('desktop form input scrolls so Simpan is visible after choosing Item, keepi
   const after = await pos();
   expect(after.item).toBeGreaterThanOrEqual(after.top);
 });
+
+test('Typing in Ruang does not shift the form (draft notice stays stable)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
+  await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1);
+  await page.evaluate(() => {
+    sessionStorage.setItem('ipsrs_session_v1', JSON.stringify({ staff_id: 'TEST-FLICKER', nama: 'Uji Kedip' }));
+    const s = id => { const e = document.getElementById(id); if (e) e.style.setProperty('display', 'none', 'important'); };
+    s('loginScreen'); s('authLoading');
+    const sh = document.getElementById('appShell'); sh.classList.remove('hidden'); sh.style.setProperty('display', 'flex', 'important');
+    goPage('input');
+  });
+  await page.waitForTimeout(1200);
+  await page.locator('#Ruang').click();
+  await page.keyboard.type('An');
+  await page.waitForTimeout(1500);
+  const measure = () => page.evaluate(() => {
+    const n = document.getElementById('lhiDraftAutosaveNotice');
+    return {
+      top: Math.round(document.getElementById('Ruang').getBoundingClientRect().top),
+      label: n ? n.querySelector('[data-draft-label]').textContent : ''
+    };
+  });
+  const before = await measure();
+  expect(before.label).toContain('Draft tersimpan');
+  const seen = await page.evaluate(() => {
+    window.__ruangTops = new Set();
+    (function loop() { window.__ruangTops.add(Math.round(document.getElementById('Ruang').getBoundingClientRect().top)); if (!window.__stopLoop) requestAnimationFrame(loop); })();
+    return true;
+  });
+  expect(seen).toBeTruthy();
+  for (const k of ['g', 'g', 'Backspace', 'r']) { await page.keyboard.press(k); await page.waitForTimeout(250); }
+  await page.waitForTimeout(1200);
+  const tops = await page.evaluate(() => { window.__stopLoop = true; return [...window.__ruangTops]; });
+  expect(tops, 'Ruang field must not move while typing').toEqual([before.top]);
+  expect((await measure()).label).toBe(before.label);
+});

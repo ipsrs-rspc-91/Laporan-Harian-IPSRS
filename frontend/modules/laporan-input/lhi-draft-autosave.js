@@ -69,14 +69,17 @@
     if(!statusNode || !statusNode.isConnected) return;
     const label = statusNode.querySelector('[data-draft-label]');
     const time = statusNode.querySelector('[data-draft-time]');
-    if(label) label.textContent = message;
+    // Tulis hanya bila teks berubah, agar kotak tidak digambar ulang tiap ketukan.
+    if(label && label.textContent !== message) label.textContent = message;
     if(time){
+      let text = '';
       if(savedAt){
         const date = new Date(savedAt);
-        time.textContent = Number.isNaN(date.getTime())
+        text = Number.isNaN(date.getTime())
           ? ''
           : 'Terakhir tersimpan ' + date.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
-      }else time.textContent = '';
+      }
+      if(time.textContent !== text) time.textContent = text;
     }
   }
 
@@ -100,6 +103,14 @@
       '<span data-draft-label>Draft otomatis aktif — tersimpan di perangkat ini</span>' +
       '<span data-draft-time style="margin-left:auto;color:#64748b"></span>';
     header.insertAdjacentElement('afterend',statusNode);
+    // Di layar HP, waktu simpan selalu menempati baris sendiri yang tingginya tetap,
+    // sehingga muncul/hilangnya waktu tidak menggeser seluruh form naik turun (kedip).
+    if(!document.getElementById('lhiDraftAutosaveNoticeStyle')){
+      const style = document.createElement('style');
+      style.id = 'lhiDraftAutosaveNoticeStyle';
+      style.textContent = '@media (max-width:600px){#lhiDraftAutosaveNotice [data-draft-time]{flex-basis:100%;margin-left:0 !important;min-height:1.45em;padding-left:24px}}';
+      document.head.appendChild(style);
+    }
   }
 
   function renderDateTime_(){
@@ -377,7 +388,9 @@
     draftClearedAfterSuccess = false;
     ensureStatusUi_();
     if(statusNode) statusNode.hidden = false;
-    setStatus_('Draft otomatis aktif — perubahan disimpan di perangkat ini','');
+    // Sengaja tidak mengganti tulisan kotak di sini: dulu tulisan berganti dua kali
+    // setiap satu huruf diketik dan membuat form bergeser naik turun di HP.
+    // Tulisan diperbarui sekali oleh saveNow_ setelah jeda mengetik.
     scheduleSave_();
   }
 
