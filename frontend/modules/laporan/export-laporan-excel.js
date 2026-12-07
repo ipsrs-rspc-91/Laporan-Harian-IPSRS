@@ -71,8 +71,28 @@
     ['Petugas', ['Petugas', 'petugas', 'staff_name']]
   ];
 
+  // Format tanggal Indonesia: Tanggal jadi dd/mm/yyyy; Waktu Input/Diubah jadi dd/mm/yyyy, Pukul HH:MM (WIB).
+  function formatTanggal(value) {
+    const m = /^(\d{4})[-/](\d{2})[-/](\d{2})/.exec(String(value == null ? '' : value).trim());
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : value;
+  }
+
+  function formatWaktu(value) {
+    const text = String(value == null ? '' : value).trim();
+    if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(text)) return formatTanggal(value);
+    const date = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(text) ? text.replace(' ', 'T') : text.replace(' ', 'T') + 'Z');
+    if (isNaN(date.getTime())) return value;
+    const wib = new Date(date.getTime() + 7 * 3600 * 1000);
+    const two = n => String(n).padStart(2, '0');
+    return two(wib.getUTCDate()) + '/' + two(wib.getUTCMonth() + 1) + '/' + wib.getUTCFullYear() +
+      ', Pukul ' + two(wib.getUTCHours()) + ':' + two(wib.getUTCMinutes());
+  }
+
   function cellValue(row, col) {
-    return typeof col[1] === 'function' ? col[1](row) : firstValue(row, col[1]);
+    const value = typeof col[1] === 'function' ? col[1](row) : firstValue(row, col[1]);
+    if (col[0] === 'Tanggal') return formatTanggal(value);
+    if (col[0] === 'Waktu Input' || col[0] === 'Waktu Diubah') return formatWaktu(value);
+    return value;
   }
 
   function firstValue(row, keys) {

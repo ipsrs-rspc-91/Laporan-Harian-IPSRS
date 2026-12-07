@@ -807,6 +807,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Tampilan ponsel: tombol Refresh dan Download di Laporan tidak lagi bertumpuk; bilah atas (logo, menu, akun, keluar) menjadi satu baris (`css/shell.css`, `modules/laporan/laporan.css`) |
 | 2026-12-07 | Download Excel di Laporan memunculkan pilihan: Sesuai Form Input (17 kolom, urutan Form Input) atau Sesuai Database (25 kolom, ditambah Pelapor dan Waktu Diubah); modul `laporan/export-laporan-excel.js`; uji otomatis memeriksa kedua pilihan dan tombol Batal |
 | 2026-12-07 | File Excel unduhan langsung rapi: lebar kolom menyesuaikan isi, garis di semua sel, judul kolom tebal berwarna, baris belang, teks panjang dilipat, filter di judul; library diganti `xlsx-js-style` 1.2.0 (dasar SheetJS 0.18.5 yang sama) dengan pengecekan integritas file |
+| 2026-12-07 | Excel unduhan: kolom Tanggal ditulis dd/mm/yyyy; Waktu Input dan Waktu Diubah ditulis dd/mm/yyyy, Pukul HH:MM (WIB) |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 

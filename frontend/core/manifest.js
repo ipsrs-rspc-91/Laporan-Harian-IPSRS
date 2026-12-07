@@ -60,7 +60,7 @@ window.IPSRS_MANIFEST = {
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [
-    { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261207-EXCEL3', tag: 'IPSRS_EXCEL_EXPORT' },
+    { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261207-TGL1', tag: 'IPSRS_EXCEL_EXPORT' },
     { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261206-NO-FLICKER1', tag: 'LHI_DRAFT' }
   ],
   // Pustaka grafik untuk Dashboard, dimuat paling akhir.

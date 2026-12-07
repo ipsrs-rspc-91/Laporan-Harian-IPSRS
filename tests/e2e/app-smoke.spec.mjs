@@ -208,6 +208,8 @@ test('Excel export downloads only reports rendered in the current list', async (
   expect(form.data[1][col('Nama Unit/Spare Part')]).toBe('Kapasitor');
   expect(form.data[1][col('Jumlah')]).toBe('2');
   expect(form.data[0]).not.toContain('ID Laporan');
+  expect(form.data[1][col('Tanggal')]).toBe('22/10/2026');
+  expect(result.data[1][result.data[0].indexOf('Tanggal')]).toBe('22/10/2026');
 
   // Batal: tidak ada file yang dibuat.
   await page.evaluate(() => { window.__ipsrsExportTestFile = null; });
