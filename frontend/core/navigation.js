@@ -148,10 +148,10 @@
     const t=Date.parse(value||'');
     if(!Number.isFinite(t)) return 'Belum pernah input LHI';
     const tz={timeZone:'Asia/Jakarta'};
-    // Format dd/mm/yyyy, pukul jj:mm (WIB).
+    // Format dd/mm/yyyy, Pukul jj:mm (WIB).
     const p=new Intl.DateTimeFormat('en-GB',{...tz,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t));
     const g=k=>(p.find(x=>x.type===k)||{}).value||'';
-    return g('day')+'/'+g('month')+'/'+g('year')+', pukul '+g('hour')+':'+g('minute');
+    return g('day')+'/'+g('month')+'/'+g('year')+', Pukul '+g('hour')+':'+g('minute');
   }
 
   async function loadOnlineUsers(){
