@@ -5,7 +5,9 @@
   if (window.__IPSRS_EXCEL_EXPORT_V1) return;
   window.__IPSRS_EXCEL_EXPORT_V1 = true;
 
-  const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  // xlsx-js-style: versi SheetJS 0.18.5 yang bisa menulis gaya sel (garis, warna, tebal, rata, lipat teks).
+  const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
+  const XLSX_SRI = 'sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb';
   let xlsxPromise = null;
 
   // Dua pilihan susunan kolom (permintaan KA IPSRS 07-12-2026):
@@ -128,12 +130,65 @@
     xlsxPromise = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = XLSX_URL;
+      script.integrity = XLSX_SRI;
+      script.crossOrigin = 'anonymous';
       script.async = true;
       script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error('Library Excel tidak tersedia.'));
       script.onerror = () => reject(new Error('Library Excel gagal dimuat.'));
       document.head.appendChild(script);
     });
     return xlsxPromise;
+  }
+
+  // Tata letak otomatis: lebar kolom menyesuaikan isi, garis tipis di semua sel,
+  // judul kolom tebal berwarna, baris belang tipis, teks panjang dilipat.
+  const WIDE_TEXT = ['Masalah/Kegiatan', 'Tindakan', 'Keterangan'];
+  const CENTER_TEXT = ['Tanggal', 'Pukul', 'No LK', 'Status', 'Jumlah', 'Jumlah Unit', 'Jumlah Spare Part/Material', 'Unit atau Spare Part'];
+
+  function columnWidth(data, c) {
+    const title = String(data[0][c] || '');
+    if (WIDE_TEXT.indexOf(title) >= 0) return 45;
+    let longest = title.length;
+    for (let r = 1; r < data.length; r++) {
+      const text = String(data[r][c] == null ? '' : data[r][c]);
+      for (const line of text.split(/\r?\n/)) longest = Math.max(longest, line.length);
+    }
+    return Math.min(32, Math.max(8, longest + 2));
+  }
+
+  function styleSheet(XLSX, sheet, data) {
+    sheet['!cols'] = data[0].map((_, c) => ({ wch: columnWidth(data, c) }));
+    sheet['!rows'] = [{ hpt: 30 }];
+    if (!XLSX.utils || typeof XLSX.utils.encode_cell !== 'function') return;
+    const line = { style: 'thin', color: { rgb: 'A6A6A6' } };
+    const border = { top: line, bottom: line, left: line, right: line };
+    for (let r = 0; r < data.length; r++) {
+      for (let c = 0; c < data[0].length; c++) {
+        const ref = XLSX.utils.encode_cell({ r, c });
+        if (!sheet[ref]) sheet[ref] = { t: 's', v: '' };
+        const title = String(data[0][c] || '');
+        if (r === 0) {
+          sheet[ref].s = {
+            font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 11 },
+            fill: { patternType: 'solid', fgColor: { rgb: '1F4E78' } },
+            alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+            border
+          };
+        } else {
+          const style = {
+            font: { sz: 10 },
+            alignment: {
+              horizontal: CENTER_TEXT.indexOf(title) >= 0 ? 'center' : 'left',
+              vertical: 'top',
+              wrapText: true
+            },
+            border
+          };
+          if (r % 2 === 0) style.fill = { patternType: 'solid', fgColor: { rgb: 'EEF3F8' } };
+          sheet[ref].s = style;
+        }
+      }
+    }
   }
 
   async function exportRows(rows, suffix, columns) {
@@ -151,8 +206,8 @@
         ...rows.map(row => columns.map(col => safeCell(cellValue(row, col))))
       ];
       const sheet = XLSX.utils.aoa_to_sheet(data);
-      sheet['!cols'] = columns.map(col => ({ wch: Math.min(34, Math.max(14, col[0].length + 2)) }));
       sheet['!autofilter'] = { ref: sheet['!ref'] };
+      styleSheet(XLSX, sheet, data);
       const book = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book, sheet, 'Laporan IPSRS');
       XLSX.writeFile(book, baseName + '.xlsx', { compression: true });
