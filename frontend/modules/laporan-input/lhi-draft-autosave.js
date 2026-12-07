@@ -93,7 +93,7 @@
     statusNode.setAttribute('role','status');
     statusNode.setAttribute('aria-live','polite');
     statusNode.style.cssText = [
-      'display:flex','align-items:center','gap:9px','flex-wrap:wrap',
+      'display:grid','grid-template-columns:auto minmax(0,1fr) auto','align-items:center','column-gap:9px',
       'margin:0 0 12px','padding:9px 12px','border:1px solid #bbf7d0',
       'border-radius:10px','background:#f0fdf4','color:#166534',
       'font-size:12px','line-height:1.45'
@@ -101,14 +101,16 @@
     statusNode.innerHTML =
       '<span aria-hidden="true" style="font-size:15px">✓</span>' +
       '<span data-draft-label>Draft otomatis aktif — tersimpan di perangkat ini</span>' +
-      '<span data-draft-time style="margin-left:auto;color:#64748b"></span>';
+      '<span data-draft-time style="color:#64748b;white-space:nowrap"></span>';
     header.insertAdjacentElement('afterend',statusNode);
-    // Di layar HP, waktu simpan selalu menempati baris sendiri yang tingginya tetap,
-    // sehingga muncul/hilangnya waktu tidak menggeser seluruh form naik turun (kedip).
+    // Susunan kotak: centang di kiri, tulisan di tengah, jam simpan di kanan (desktop)
+    // atau di bawah tulisan (HP). Baris jam disembunyikan bila kosong agar kotak tidak terlalu tinggi.
     if(!document.getElementById('lhiDraftAutosaveNoticeStyle')){
       const style = document.createElement('style');
       style.id = 'lhiDraftAutosaveNoticeStyle';
-      style.textContent = '@media (max-width:600px){#lhiDraftAutosaveNotice [data-draft-time]{flex-basis:100%;margin-left:0 !important;min-height:18px;line-height:18px;padding-left:24px}}';
+      // Di HP: centang di kiri, tulisan di sebelahnya, jam simpan tepat di bawah tulisan.
+      style.textContent = '@media (max-width:600px){#lhiDraftAutosaveNotice{grid-template-columns:auto minmax(0,1fr) !important;align-items:start !important}' +
+        '#lhiDraftAutosaveNotice [data-draft-time]{grid-column:2}' + '#lhiDraftAutosaveNotice [data-draft-time]:empty{display:none}}';
       document.head.appendChild(style);
     }
   }

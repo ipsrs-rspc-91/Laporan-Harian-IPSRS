@@ -61,7 +61,7 @@ window.IPSRS_MANIFEST = {
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [
     { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261207-TGL1', tag: 'IPSRS_EXCEL_EXPORT' },
-    { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261208-RUANG2', tag: 'LHI_DRAFT' }
+    { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261208-KOTAK1', tag: 'LHI_DRAFT' }
   ],
   // Pustaka grafik untuk Dashboard, dimuat paling akhir.
   chart: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js'

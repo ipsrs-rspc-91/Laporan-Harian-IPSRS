@@ -809,6 +809,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-07 | File Excel unduhan langsung rapi: lebar kolom menyesuaikan isi, garis di semua sel, judul kolom tebal berwarna, baris belang, teks panjang dilipat, filter di judul; library diganti `xlsx-js-style` 1.2.0 (dasar SheetJS 0.18.5 yang sama) dengan pengecekan integritas file |
 | 2026-12-07 | Excel unduhan: kolom Tanggal ditulis dd/mm/yyyy; Waktu Input dan Waktu Diubah ditulis dd/mm/yyyy, Pukul HH:MM (WIB) |
 | 2026-12-08 | Form Input berkedip saat mengetik di Ruang (dan field teks lain): kotak status draft mengganti tulisan dua kali tiap ketukan sehingga tingginya berubah dan form bergeser 9 sampai 27 px di HP. Tulisan kini hanya berubah sesudah draft tersimpan, dan baris waktu simpan punya tinggi tetap di layar HP; modul `laporan-input/lhi-draft-autosave.js`; uji baru memastikan posisi Ruang tidak bergeser saat mengetik |
+| 2026-12-08 | Kotak status draft di Form Input terlalu tinggi di HP (centang, tulisan, dan baris jam kosong masing-masing satu baris). Kini centang sejajar tulisan, jam simpan di bawah tulisan hanya bila ada; modul `laporan-input/lhi-draft-autosave.js` |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
