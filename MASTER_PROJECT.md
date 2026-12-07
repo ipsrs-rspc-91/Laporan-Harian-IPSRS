@@ -788,6 +788,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Monitoring Petugas: "LHI hari ini" menjadi "Isi LHI hari ini" dan "Hari sudah isi bulan ini" menjadi "Isi LHI bulan ini", keduanya hanya menampilkan "Total N LHI" dengan judul 11 px (permintaan KA IPSRS) |
 | 2026-12-07 | Monitoring Petugas: "Hari belum isi bulan ini" menjadi "Hari sudah / belum isi LHI bulan ini" berisi "Sudah N hari | Belum N hari" dalam satu baris selebar kartu, judul 11 px (permintaan KA IPSRS) |
 | 2026-12-07 | Monitoring Petugas: "Hari tanpa input LHI" menjadi "Input LHI Terakhir" berisi tanggal dan pukul input terakhir (dd/mm/yyyy, Pukul jj:mm) lalu "Hari ke-N/7 (7 hari blokir)" (permintaan KA IPSRS) |
+| 2026-12-07 | Form Input di komputer: setelah Item dipilih atau Status diklik, halaman bergeser sekali sampai tombol Simpan Laporan terlihat, kolom Item tetap di layar; tampilan HP tidak berubah (permintaan KA IPSRS) |
 | 2026-12-07 | Istilah "Bidang" di tampilan diganti "Seksi/Tim" (filter Monitoring Harian dan Daftar Laporan, tabel Rekap Bulanan, kolom Daftar Laporan, Excel, Riwayat Petugas Terblokir); nama data di database tetap `bidang` (permintaan KA IPSRS) |
 | 2026-12-07 | Istilah "Transaksi" diganti "Total LHI" di Monitoring Harian dan Rekap Bulanan; tanda pemisah "&middot;" yang tampil sebagai teks diperbaiki (permintaan KA IPSRS) |
 | 2026-12-07 | Monitoring Petugas: Login terakhir ditulis dd/mm/yyyy, Pukul jj:mm (WIB, tanpa detik) (permintaan KA IPSRS) |

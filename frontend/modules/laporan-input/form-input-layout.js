@@ -333,15 +333,59 @@
     });
     syncSparePartSection();
   }
+  // KOMPUTER (layar lebih dari 768 px): setelah Item dipilih atau Status diklik, halaman digeser
+  // sekali sampai tombol Simpan Laporan terlihat, tanpa membuat kolom Item hilang dari layar.
+  // Tidak memakai saat klik Item karena dropdown bawaan browser dapat tertutup bila halaman bergerak.
+  // Permintaan KA IPSRS 07-12-2026. Tampilan HP tetap memakai geser otomatis di atas keyboard.
+  function isDesktopInput_(){
+    return !!(window.matchMedia && window.matchMedia('(min-width: 769px)').matches);
+  }
+  function scrollDesktopToSave_(){
+    if(!isDesktopInput_()) return;
+    const content = getKeyboardContent();
+    const save = document.getElementById('btnSaveInput');
+    const item = document.getElementById('Item');
+    if(!content || !save || !item) return;
+    const page = document.getElementById('page-input');
+    if(page && page.classList.contains('hidden')) return;
+    const area = content.getBoundingClientRect();
+    const saveRect = save.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    const MARGIN = 16;
+    // Jarak yang perlu digeser agar tombol Simpan terlihat utuh di bawah.
+    let delta = saveRect.bottom - (area.bottom - MARGIN);
+    if(delta <= 0) return;
+    // Batasi agar kolom Item tetap terlihat di bagian atas area isi.
+    const maxDelta = itemRect.top - (area.top + MARGIN);
+    if(maxDelta <= 0) return;
+    delta = Math.min(delta, maxDelta);
+    try{ content.scrollBy({ top: delta, behavior: 'smooth' }); }
+    catch(_e){ content.scrollTop += delta; }
+  }
+  function initDesktopSaveAutoScroll_(){
+    if(document.documentElement.dataset.desktopSaveScrollBound === '1') return;
+    document.documentElement.dataset.desktopSaveScrollBound = '1';
+    document.addEventListener('change', function(event){
+      const t = event.target;
+      if(t && t.id === 'Item' && t.value) setTimeout(scrollDesktopToSave_, 80);
+    });
+    document.addEventListener('click', function(event){
+      const btn = event.target && event.target.closest ? event.target.closest('#page-input [onclick^="selectInputStatus"]') : null;
+      if(btn) setTimeout(scrollDesktopToSave_, 80);
+    });
+  }
+
   // Inisialisasi UI Spare Part/Unit setelah DOM form tersedia.
   if(document.readyState === 'loading'){
     document.addEventListener('DOMContentLoaded', function(){
       initSparePartSection();
       initMasalahKegiatanAutoScroll();
+      initDesktopSaveAutoScroll_();
     });
   }else{
     initSparePartSection();
     initMasalahKegiatanAutoScroll();
+    initDesktopSaveAutoScroll_();
   }
 
   function openTambahKategoriModal(){

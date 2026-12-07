@@ -803,3 +803,31 @@ test('old report reminder lists only unfinished reports aged 25 days or more', a
   await expect(box).not.toContainText('Item Lama Selesai');
   await expect(box).not.toContainText('Item Masih Baru');
 });
+
+test('desktop form input scrolls so Simpan is visible after choosing Item, keeping Item on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 640 });
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.goPage === 'function' && document.getElementById('btnSaveInput') && document.documentElement.dataset.desktopSaveScrollBound === '1', null, { timeout: 15000 });
+  await page.evaluate(() => {
+    const hide = id => { const e = document.getElementById(id); if (e) e.style.setProperty('display', 'none', 'important'); };
+    hide('loginScreen'); hide('authLoading');
+    const sh = document.getElementById('appShell'); sh.classList.remove('hidden'); sh.style.setProperty('display', 'flex', 'important');
+    window.goPage('input');
+  });
+  // goPage mengembalikan posisi gulir ke atas sesaat setelah pindah halaman; tunggu sampai selesai.
+  await page.waitForTimeout(1000);
+  const pos = () => page.evaluate(() => {
+    const c = document.querySelector('.content').getBoundingClientRect();
+    return { top: c.top, bottom: c.bottom, item: document.getElementById('Item').getBoundingClientRect().top, save: document.getElementById('btnSaveInput').getBoundingClientRect().bottom };
+  });
+  const before = await pos();
+  expect(before.save).toBeGreaterThan(before.bottom);
+  await page.evaluate(() => {
+    const s = document.getElementById('Item'); const o = document.createElement('option'); o.value = 'UJI'; o.textContent = 'Item uji'; s.appendChild(o);
+    s.value = 'UJI'; s.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect.poll(async () => { const p = await pos(); return p.save <= p.bottom; }, { timeout: 5000 }).toBe(true);
+  const after = await pos();
+  expect(after.item).toBeGreaterThanOrEqual(after.top);
+});
