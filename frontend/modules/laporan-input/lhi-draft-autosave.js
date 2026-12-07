@@ -108,7 +108,7 @@
     if(!document.getElementById('lhiDraftAutosaveNoticeStyle')){
       const style = document.createElement('style');
       style.id = 'lhiDraftAutosaveNoticeStyle';
-      style.textContent = '@media (max-width:600px){#lhiDraftAutosaveNotice [data-draft-time]{flex-basis:100%;margin-left:0 !important;min-height:1.45em;padding-left:24px}}';
+      style.textContent = '@media (max-width:600px){#lhiDraftAutosaveNotice [data-draft-time]{flex-basis:100%;margin-left:0 !important;min-height:18px;line-height:18px;padding-left:24px}}';
       document.head.appendChild(style);
     }
   }
