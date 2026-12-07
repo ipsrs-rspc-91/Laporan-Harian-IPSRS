@@ -38,8 +38,8 @@
           </select>
         </div>
         <div class="f-item">
-          <label>Bidang</label>
-          <select id="MonFilterBidang" onchange="renderStaffMonitoring()"><option value="">Semua bidang</option></select>
+          <label>Seksi/Tim</label>
+          <select id="MonFilterBidang" onchange="renderStaffMonitoring()"><option value="">Semua seksi/tim</option></select>
         </div>
         <!-- Filter "Shift" dihapus (P1 §3.6): konsep Shift sudah dihapus
              total dari backend, filter ini tidak pernah berfungsi. -->
@@ -85,18 +85,18 @@
       <div class="table-wrap">
         <table class="data-table">
           <thead>
-            <tr><th>Nama</th><th>Jabatan</th><th>Bidang</th><th>Hari Isi</th><th>Hari Belum Isi</th><th>Total LHI</th></tr>
+            <tr><th>Nama</th><th>Jabatan</th><th>Seksi/Tim</th><th>Hari Isi</th><th>Hari Belum Isi</th><th>Total LHI</th></tr>
           </thead>
           <tbody id="rekapStaffBody"></tbody>
         </table>
       </div>
     </div>
     <div class="card">
-      <h3 style="margin:0 0 12px; font-size:var(--fs-md); color:var(--primary-dark);">Rekap per Bidang</h3>
+      <h3 style="margin:0 0 12px; font-size:var(--fs-md); color:var(--primary-dark);">Rekap per Seksi/Tim</h3>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
-            <tr><th>Bidang</th><th>Jumlah Staf</th><th>Hari Isi</th><th>Total LHI</th></tr>
+            <tr><th>Seksi/Tim</th><th>Jumlah Staf</th><th>Hari Isi</th><th>Total LHI</th></tr>
           </thead>
           <tbody id="rekapBidangBody"></tbody>
         </table>
@@ -172,8 +172,8 @@
           <select id="FilterArea" onchange="applyFilters()"><option value="">Semua area</option></select>
         </div>
         <div class="f-item">
-          <label>Bidang</label>
-          <select id="FilterBidang" onchange="applyFilters()"><option value="">Semua bidang</option></select>
+          <label>Seksi/Tim</label>
+          <select id="FilterBidang" onchange="applyFilters()"><option value="">Semua seksi/tim</option></select>
         </div>
         <!-- Filter "Shift" dihapus (P1 §3.6): konsep Shift sudah dihapus total dari backend. -->
       </div>
@@ -225,7 +225,7 @@
             <thead>
               <tr>
                 <th>Tanggal</th><th>Pukul</th><th>Ruang</th><th>No LK</th><th>Masalah/Kegiatan</th>
-                <th>Tindakan</th><th>Keterangan</th><th>Petugas</th><th>Bidang</th><th>Status</th><th>Kategori</th><th>Area Kerja</th><th>Item</th><th>Aksi</th>
+                <th>Tindakan</th><th>Keterangan</th><th>Petugas</th><th>Seksi/Tim</th><th>Status</th><th>Kategori</th><th>Area Kerja</th><th>Item</th><th>Aksi</th>
               </tr>
             </thead>
             <tbody id="reportTableBody"></tbody>

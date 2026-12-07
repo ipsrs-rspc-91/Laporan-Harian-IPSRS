@@ -102,6 +102,7 @@ Aplikasi Laporan Harian IPSRS (LHI) dipakai Instalasi Pemeliharaan Sarana Rumah 
 
 | Istilah | Arti |
 |---|---|
+| Seksi/Tim | Kelompok kerja petugas (ME, Sipil, Workshop, Elektromedik, Kesling, Shift). Di tampilan disebut Seksi/Tim; di database dan kode tetap bernama `bidang` |
 | LHI | Laporan Harian IPSRS; satu laporan kegiatan yang disimpan petugas |
 | LHI sah | LHI yang tersimpan di sistem dan tidak dihapus/dibatalkan |
 | Hari ke-N | Jumlah hari kalender WIB sejak input LHI sah terakhir (definisi resmi di README Form Blok) |
@@ -787,6 +788,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | Monitoring Petugas: "LHI hari ini" menjadi "Isi LHI hari ini" dan "Hari sudah isi bulan ini" menjadi "Isi LHI bulan ini", keduanya hanya menampilkan "Total N LHI" dengan judul 11 px (permintaan KA IPSRS) |
 | 2026-12-07 | Monitoring Petugas: "Hari belum isi bulan ini" menjadi "Hari sudah / belum isi LHI bulan ini" berisi "Sudah N hari | Belum N hari" dalam satu baris selebar kartu, judul 11 px (permintaan KA IPSRS) |
 | 2026-12-07 | Monitoring Petugas: "Hari tanpa input LHI" menjadi "Input LHI Terakhir" berisi tanggal dan pukul input terakhir (dd/mm/yyyy, Pukul jj:mm) lalu "Hari ke-N/7 (7 hari blokir)" (permintaan KA IPSRS) |
+| 2026-12-07 | Istilah "Bidang" di tampilan diganti "Seksi/Tim" (filter Monitoring Harian dan Daftar Laporan, tabel Rekap Bulanan, kolom Daftar Laporan, Excel, Riwayat Petugas Terblokir); nama data di database tetap `bidang` (permintaan KA IPSRS) |
 | 2026-12-07 | Istilah "Transaksi" diganti "Total LHI" di Monitoring Harian dan Rekap Bulanan; tanda pemisah "&middot;" yang tampil sebagai teks diperbaiki (permintaan KA IPSRS) |
 | 2026-12-07 | Monitoring Petugas: Login terakhir ditulis dd/mm/yyyy, Pukul jj:mm (WIB, tanpa detik) (permintaan KA IPSRS) |
 | 2026-12-07 | Pengingat Laporan IPSRS: judul, petunjuk, dan judul kolom tetap; hanya baris laporan yang bergulir (permintaan KA IPSRS) |

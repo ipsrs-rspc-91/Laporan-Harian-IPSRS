@@ -18,7 +18,7 @@
     ['Tindakan', ['Tindakan', 'tindakan']],
     ['Keterangan', ['Keterangan', 'keterangan']],
     ['Petugas', ['Petugas', 'petugas', 'staff_name']],
-    ['Bidang', ['Bidang', 'bidang']],
+    ['Seksi/Tim', ['Bidang', 'bidang']],
     ['Status', ['Status', 'status']],
     ['Kategori', ['Kategori', 'kategori']],
     ['Area Kerja', ['AreaKerja', 'area_kerja', 'Area']],

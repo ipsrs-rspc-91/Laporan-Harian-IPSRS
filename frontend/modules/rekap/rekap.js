@@ -74,7 +74,7 @@
     const bidangBody = document.getElementById('rekapBidangBody');
     const perBidang = json.per_bidang || [];
     if(perBidang.length === 0){
-      bidangBody.innerHTML = '<tr><td colspan="4">' + emptyStateHtml('Belum ada data bidang.') + '</td></tr>';
+      bidangBody.innerHTML = '<tr><td colspan="4">' + emptyStateHtml('Belum ada data seksi/tim.') + '</td></tr>';
     } else {
       bidangBody.innerHTML = perBidang.map(b => `
         <tr>

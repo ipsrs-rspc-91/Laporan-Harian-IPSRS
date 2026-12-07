@@ -38,7 +38,7 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan', src: 'modules/laporan/laporan-list.js?v=20261206-MODUL4' },
     { module: 'laporan', src: 'modules/laporan/laporan-subtab.js?v=20261206-MODUL4' },
     { module: 'monitoring', src: 'modules/monitoring/monitoring.js?v=20261207-LHI1' },
-    { module: 'rekap', src: 'modules/rekap/rekap.js?v=20261206-MODUL4' },
+    { module: 'rekap', src: 'modules/rekap/rekap.js?v=20261207-SEKSI1' },
     { module: 'laporan-input', src: 'modules/laporan-input/riwayat-edit.js?v=20261206-MODUL4' },
     { module: 'hak-akses', src: 'modules/hak-akses/admin-petugas.js?v=20261206-MODUL4' },
     { module: 'dashboard', src: 'modules/dashboard/dashboard.js?v=20261206-MODUL4' },
@@ -47,7 +47,7 @@ window.IPSRS_MANIFEST = {
     { module: 'master-data', src: 'modules/master-data/master-data-management.js?v=20261013-FILTER-LABEL1' },
     { module: 'kategori', src: 'modules/kategori/kategori-modal.js?v=20261013-ITEM-MODAL-ANDROID-FIX8' },
     { module: 'laporan-input', src: 'modules/laporan-input/required-fields-ui.js?v=20261012-FIELD-COLOR-FIX1' },
-    { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261206-FORMBLOK-100-1' },
+    { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261207-SEKSI1' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-policy-ui.js?v=20261206-HOOKS1' },
     { module: 'auth', src: 'modules/auth/login-fast.js?v=20261206-HOOKS1' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/lhi-discipline-notifications.js?v=20261206-HOOKS1' },
@@ -60,7 +60,7 @@ window.IPSRS_MANIFEST = {
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [
-    { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261206-HOOKS1', tag: 'IPSRS_EXCEL_EXPORT' },
+    { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261207-SEKSI1', tag: 'IPSRS_EXCEL_EXPORT' },
     { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261206-NO-FLICKER1', tag: 'LHI_DRAFT' }
   ],
   // Pustaka grafik untuk Dashboard, dimuat paling akhir.

@@ -56,7 +56,7 @@
       const rows=r.data||[],per=r.per_petugas||[],bln=r.per_bulan||[];
       if(!rows.length){el.innerHTML='<div class="access-muted">Belum ada petugas yang pernah terblokir.</div>';return;}
       const tbl='width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 12px';const th='text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;background:#f8fafc';const td='padding:6px;border-bottom:1px solid #f1f5f9;vertical-align:top';
-      let html='<div style="font-weight:700;margin-top:4px">Jumlah blokir per petugas</div><div style="overflow-x:auto"><table style="'+tbl+'"><tr><th style="'+th+'">No</th><th style="'+th+'">Nama</th><th style="'+th+'">Bidang</th><th style="'+th+'">Jumlah</th><th style="'+th+'">Terakhir</th></tr>'
+      let html='<div style="font-weight:700;margin-top:4px">Jumlah blokir per petugas</div><div style="overflow-x:auto"><table style="'+tbl+'"><tr><th style="'+th+'">No</th><th style="'+th+'">Nama</th><th style="'+th+'">Seksi/Tim</th><th style="'+th+'">Jumlah</th><th style="'+th+'">Terakhir</th></tr>'
         +per.map((p,i)=>'<tr><td style="'+td+'">'+(i+1)+'</td><td style="'+td+'">'+esc(p.nama)+'</td><td style="'+td+'">'+esc(p.bidang||'-')+'</td><td style="'+td+'"><b>'+Number(p.jumlah||0)+'</b></td><td style="'+td+'">'+fmtWib(p.terakhir)+'</td></tr>').join('')+'</table></div>';
       html+='<div style="font-weight:700">Rekap per bulan</div><div style="overflow-x:auto"><table style="'+tbl+'"><tr><th style="'+th+'">Bulan</th><th style="'+th+'">Jumlah blokir</th></tr>'
         +bln.map(b=>'<tr><td style="'+td+'">'+fmtBulan(b.bulan)+'</td><td style="'+td+'"><b>'+Number(b.jumlah||0)+'</b></td></tr>').join('')+'</table></div>';
