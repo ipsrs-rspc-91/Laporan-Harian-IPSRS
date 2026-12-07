@@ -261,7 +261,7 @@ jobs:
           # Cloudflare asset propagation can lag slightly behind a successful Worker deploy.
           # Retry the metadata request with a cache-busting query before declaring failure.
           attempt=1
-          max_attempts=10
+          max_attempts=24
           while [ "$attempt" -le "$max_attempts" ]; do
             code="$(curl --silent --show-error --max-time 20 -o /tmp/build-info.json -w '%{http_code}' "${WORKER_URL%/}/build-info.json?verify=$DEPLOY_RUN_ID-$attempt")" || code="000"
             if [ "$code" = "200" ]; then
@@ -277,7 +277,7 @@ jobs:
             else
               echo "⚠️ Metadata endpoint returned HTTP $code on attempt $attempt"
             fi
-            if [ "$attempt" -lt "$max_attempts" ]; then sleep 3; fi
+            if [ "$attempt" -lt "$max_attempts" ]; then sleep 5; fi
             attempt=$((attempt + 1))
           done
           echo "❌ System Info metadata verification failed after $max_attempts attempts; expected commit $EXPECTED_COMMIT"
