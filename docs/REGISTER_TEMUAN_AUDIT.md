@@ -17,7 +17,8 @@ Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
 | 5 | 2.935 sampai 3.934 (nomor sebelum gaya Page_Input dipindah) | Sisa Dashboard, Page_Input (gaya dan isi) | Selesai 08-12-2026 |
 | 6 | 3.164 sampai 4.163 ditambah 136 baris laporan-input.css | Sisa Page_Input, Page_Laporan, Page_Login, Page_Online, awal auth.js | Selesai 08-12-2026 |
 | 7 | 4.059 sampai 5.058 (penomoran baru, total 23.500 baris setelah kode mati dibuang) | Sisa auth.js, login-fast.js, cadangan.js, dashboard-loading-v2.js, dashboard.css, awal dashboard.js | Selesai 08-12-2026 |
-| 8 sampai 24 | sisa | Halaman, modul, skrip, database, uji | Belum |
+| 8 | 5.076 sampai 6.075 | Sisa dashboard.js, modul Hak Akses (4 file), awal kategori-modal.js | Selesai 08-12-2026 |
+| 9 sampai 24 | sisa | Halaman, modul, skrip, database, uji | Belum |
 
 Penomoran baris mengikuti urutan file tetap (server, inti tampilan, halaman, modul, skrip,
 GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
@@ -46,13 +47,16 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 |---|---|---|
 | B2 | Kepatuhan menghitung hari libur sebagai tidak patuh. Keputusan KA 08-12: libur 2 hari per minggu (Senin sampai Minggu), satu aturan di `ipsrs-api/lib/libur.ts` untuk Monitoring, Rekap, Dashboard, dan kartu Monitoring Petugas | SELESAI 08-12 |
 | S2 | Edit bersamaan saling menimpa tanpa peringatan; gagal catat riwayat diabaikan | TERBUKA |
+| S10 | Memilih petugas di Filter Petugas Daftar Laporan ikut memuat Dashboard di belakang layar; layar memuat Dashboard menutupi halaman Laporan dan pilihan petugas Dashboard ikut berubah | SELESAI 08-12 (tes gagal di kode lama, lulus di kode baru) |
 | S9 | Grafik status Dashboard hilang permanen setelah membuka periode tanpa data (kanvas ikut terhapus) sampai halaman dimuat ulang | SELESAI 08-12 (tes gagal di kode lama, lulus di kode baru) |
 | R6 | Bulan bawaan server memakai jam London | TERBUKA |
 | R19 | Gagal memuat Area dan Item saat login didiamkan | TERBUKA |
 
 ## Kelompok 3. Satu sumber data (anti tumpang tindih)
 
-Tahap 7 (08-12): R43 daftar 23 nama login petugas (alias) tertanam di auth.js, terpisah dari tabel staff di database; petugas baru atau ganti nama harus mengubah kode, TERBUKA (menunggu keputusan KA IPSRS).
+Tahap 8 (08-12): R52 kartu laporan milik modul Laporan tetapi ditulis di dashboard.js, SELESAI 08-12 (pindah ke modules/laporan/kartu-laporan.js). R61 gaya panel Hak Akses disuntikkan lewat JS dan tabel riwayat blokir memakai gaya langsung per sel, SELESAI 08-12 (modules/hak-akses/hak-akses.css). R63 gaya jendela kategori (sekitar 256 baris) disuntikkan lewat JS di kategori-modal.js, dikerjakan di Tahap 9 saat file itu selesai dibaca.
+
+Tahap 7 (08-12): R43 daftar 23 nama login petugas (alias) tertanam di auth.js, terpisah dari tabel staff di database, DIBIARKAN atas keputusan KA IPSRS 08-12 (pilihan 1B). Alasan: daftar dipakai sebelum login; memindahkannya ke database berarti membuka pintu tanpa login yang bisa dipakai menebak nama login. Petugas baru tidak perlu didaftarkan bila akunnya dibuat dengan email kode-petugas@auth.ipsrs.local. Cara mengubahnya dicatat di atas daftar itu dalam auth.js.
 
 | No | Temuan | Status |
 |---|---|---|
@@ -79,6 +83,8 @@ Tahap 7 (08-12): R43 daftar 23 nama login petugas (alias) tertanam di auth.js, t
 
 ## Kelompok 4. Kode mati
 
+Tahap 8 (08-12): R54 access-visibility-fix.js bukan urusan Hak Akses dan menggandakan dua hal: tab awal Laporan (sudah diatur laporan-subtab.js) dan penyaring Monitoring petugas aktif (sudah dilakukan server; dicek di database 08-12: 21 Aktif, 19 Nonaktif, 0 status blokir lama), SELESAI 08-12 (file dihapus). R55 pembacaan kebijakan Administrasi di access-policy-ui.js berjalan 1 detik setelah halaman dibuka, sebelum login, dan hasilnya tidak dipakai, SELESAI 08-12. R62 fungsi renderAdminStaffGrid tidak dipanggil, SELESAI 08-12.
+
 Tahap 7 (08-12): R48 empat variabel tidak terpakai di dashboard-loading-v2.js, SELESAI 08-12. R51 tiga deklarasi gaya kalah di dashboard.css, SELESAI 08-12.
 
 Tahap 6 (08-12): R37 gaya pemberitahuan pemeliharaan di layar login tidak dipakai lagi, SELESAI 08-12 (dihapus). R38 tombol dan jendela Tambah Kategori tidak berfungsi (kategori baku dikunci server), SELESAI 08-12 atas keputusan KA IPSRS (dihapus dari tampilan; penolakan di server tetap).
@@ -90,6 +96,8 @@ Tahap 6 (08-12): R37 gaya pemberitahuan pemeliharaan di layar login tidak dipaka
 | R1 | Kolom jabatan tidak diambil untuk monitoring Dashboard | SELESAI 08-12 (ikut perubahan B2) |
 
 ## Kelompok 5. Tampilan dan pesan
+
+Tahap 8 (08-12): R53 jam kejadian di kartu laporan ditulis dua cabang yang isinya sama, SELESAI 08-12. R56 panel Izin Edit Khusus menyebut petugas yang DIBERI izin sebagai "Pemberi izin", SELESAI 08-12 (menjadi "Petugas yang diberi izin" dan "Boleh mengedit laporan milik"). R57 keterangan sakelar Administrasi Izin Edit menyebutnya hanya untuk kompatibilitas padahal server memakainya, SELESAI 08-12. R58 KA IPSRS muncul di pilihan izin edit padahal laporan KA tidak dapat diberi izin, SELESAI 08-12. R59 tombol Hak Akses tertinggal setelah KA keluar lalu petugas lain masuk, dan tombolnya membuka panel tanpa cek peran, SELESAI 08-12. R60 simpan izin dan ubah pengaturan tanpa penanganan gangguan jaringan, SELESAI 08-12. R64 kartu Kepatuhan Hari Ini menulis "Master staf belum tersedia" bila petugas yang dipilih di Dashboard tidak aktif, TERBUKA. R65 kartu Belum Selesai di Dashboard hanya bisa ditekan, tidak bisa dipilih lewat papan ketik, TERBUKA.
 
 Tahap 7 (08-12): R44 catatan Ingat Saya di auth.js bertentangan dengan cara kerja sebenarnya (password terenkripsi di IndexedDB), SELESAI 08-12. R45 catatan yang masih menyebut app.js sebagai pemilik login, SELESAI 08-12 untuk modul auth (34 sebutan sejarah "dipecah dari app.js" dibiarkan). R46 penanda pengingat cadangan menumpuk satu per hari di perangkat, SELESAI 08-12. R47 pengingat cadangan bisa tampil ke pengguna lain bila KA keluar saat pengingat menunggu, SELESAI 08-12. R49 format jumlah Unit Baru ditentukan dengan membandingkan teks pesan kosong, SELESAI 08-12. R50 keterangan grafik status ditulis dua kali, SELESAI 08-12.
 

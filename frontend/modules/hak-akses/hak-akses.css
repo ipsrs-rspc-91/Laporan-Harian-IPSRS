@@ -1,0 +1,40 @@
+/* Gaya modul HAK AKSES (panel Pengaturan Hak Akses, khusus KA IPSRS).
+   Dipindah 08-12-2026 dari teks gaya yang dulu disuntikkan oleh access-control.js, isi tidak diubah. */
+#accessBtn{display:block;width:100%;margin-top:8px;text-align:left}
+#accessBg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:9000;align-items:center;justify-content:center;padding:18px}
+#accessBg.show{display:flex}
+.access-modal{background:#fff;border-radius:20px;width:min(920px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.25);padding:24px}
+.access-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.access-head h2{margin:0 0 5px}
+.access-muted{color:#64748b;font-size:13px}
+.access-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.access-card{border:1px solid #e2e8f0;border-radius:14px;padding:16px}
+.access-card h3{margin:0 0 6px;font-size:15px}
+.access-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.access-switch{width:48px;height:26px;border-radius:20px;border:0;background:#cbd5e1;position:relative;cursor:pointer}
+.access-switch.on{background:#16a34a}
+.access-switch:after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:4px;transition:.15s}
+.access-switch.on:after{left:24px}
+.access-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:14px}
+.access-form label{font-size:12px;font-weight:700;color:#475569}
+.access-form select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+.access-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+.access-table th,.access-table td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}
+.access-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.access-btn-secondary{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
+.access-btn-primary{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+@media(max-width:700px){.access-grid,.access-form{grid-template-columns:1fr}
+.access-modal{padding:18px}
+.access-table{font-size:12px;display:block;overflow:auto;white-space:nowrap}
+}
+
+/* Tabel Riwayat Petugas Terblokir (dulu ditulis langsung per sel di access-control.js). */
+#accessBg #lhiBlockHistory{margin-top:10px}
+#accessBg .access-card > .access-btn-secondary{margin-top:8px}
+#accessBg .access-history-title{font-weight:700}
+#accessBg .access-history-title:first-child{margin-top:4px}
+#accessBg .access-history-wrap{overflow-x:auto}
+#accessBg .access-history{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 12px}
+#accessBg .access-history th{text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+#accessBg .access-history td{padding:6px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+#accessBg .access-history-invalid{color:#94a3b8}

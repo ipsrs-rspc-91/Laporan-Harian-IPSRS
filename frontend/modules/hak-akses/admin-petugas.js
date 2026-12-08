@@ -111,14 +111,6 @@
     updateAdminResetPasswordButton_();
   }
 
-  // Dipertahankan untuk kompatibilitas struktur lama; panel Daftar Laporan
-  // sekarang menggunakan dropdown agar ringkas di HP.
-  function renderAdminStaffGrid(){
-    const grid = document.getElementById('adminStaffGrid');
-    if(!grid) return;
-    grid.innerHTML = '';
-  }
-
   function isDashboardStaffForFilter_(st){
     // Dashboard mengikuti aturan hak & wewenang yang berlaku:
     // hanya akun KA IPSRS yang tidak ditampilkan sebagai pilihan petugas.
@@ -245,10 +237,10 @@
     }
     renderAdminStaffSelect();
     updateAdminResetPasswordButton_();
-    const dashSel = document.getElementById('DashStaff');
-    if(dashSel) dashSel.value = staffId;
+    // Temuan S10 (08-12-2026): filter ini milik Daftar Laporan saja. Dulu juga mengubah pilihan
+    // petugas Dashboard dan memuat Dashboard di belakang layar, sehingga layar memuat Dashboard
+    // menutupi halaman Laporan. Dashboard memuat datanya sendiri saat dibuka.
     applyFilters();
-    loadDashboard();
   }
 
 })();

@@ -77,7 +77,7 @@ test('IPSRS critical frontend assets are reachable', async ({ request }) => {
   const critical = [
     'core/app-core.js','core/navigation.js','core/init.js','modules/laporan-input/laporan-input.js','modules/dashboard/dashboard.js','core/config.js','modules/laporan/laporan-fast-v2.js','modules/auth/login-fast.js',
     'modules/dashboard/dashboard-loading-v2.js','modules/hak-akses/access-policy-ui.js','modules/master-data/static-data.js',
-    'modules/laporan-input/required-fields-ui.js','modules/hak-akses/access-control.js','modules/hak-akses/access-visibility-fix.js',
+    'modules/laporan-input/required-fields-ui.js','modules/hak-akses/access-control.js','modules/laporan/kartu-laporan.js',
     'modules/laporan/laporan-loading-state.js','modules/laporan-input/lhi-draft-autosave.js','modules/kategori/kategori-modal.js',
     'modules/laporan/export-laporan-excel.js'
   ];
@@ -104,14 +104,15 @@ test('core hooks: modules extend core functions through official extension point
   const described = await page.evaluate(() => window.IPSRS.hooks.describe());
   expect(described.extensions.performLogin).toEqual(['auth']);
   expect(described.extensions.goPage).toEqual(['monitoring-petugas', 'dashboard']);
-  expect(described.extensions.authRun).toEqual(['hak-akses']);
+  // 08-12-2026: penyaring Monitoring di tampilan dibuang; server sudah hanya mengirim petugas aktif.
+  expect(described.extensions.authRun || []).toEqual([]);
   expect(described.extensions.canEditReport).toEqual(['hak-akses']);
   expect(described.extensions.applyFilters).toEqual(['laporan']);
   expect(described.extensions.renderReportTable).toEqual(['laporan']);
   expect(described.extensions.loadReportsBySelectedMonth).toEqual(['laporan', 'laporan']);
   expect(described.extensions.loadStaffMonitoring).toEqual(['laporan']);
   expect(described.extensions.loadMonthlyRecap).toEqual(['laporan']);
-  expect(described.events['login:success']).toEqual(['lhi-disiplin', 'laporan', 'cadangan']);
+  expect(described.events['login:success']).toEqual(['hak-akses', 'lhi-disiplin', 'laporan', 'cadangan']);
 });
 
 test('Excel export module and Daftar Laporan button load without login', async ({ page }) => {
@@ -1067,4 +1068,39 @@ test('Dashboard status chart returns after an empty period (S9)', async ({ page 
   expect(state.canvasBack).toBe(true);
   expect(state.emptyGone).toBe(true);
   expect(state.legend).toContain('Selesai');
+});
+
+test('Filter Petugas Daftar Laporan does not load Dashboard behind Laporan (S10)', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.selectAdminStaff === 'function' && document.getElementById('adminStaffSelect'), null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji' });
+    window.__calls = [];
+    window.authRun = async (fn) => { window.__calls.push(fn); return { ok: true, data: [] }; };
+    const dashSel = document.getElementById('DashStaff');
+    const before = dashSel ? dashSel.value : '';
+    window.selectAdminStaff('STAF-UJI');
+    await new Promise(r => setTimeout(r, 300));
+    const overlay = document.getElementById('dashboardLoadingOverlay');
+    return {
+      dashboardCalls: window.__calls.filter(f => f === 'apiDashboardStats').length,
+      overlayShown: !!(overlay && overlay.classList.contains('show')),
+      dashUnchanged: (dashSel ? dashSel.value : '') === before
+    };
+  });
+  expect(result).toEqual({ dashboardCalls: 0, overlayShown: false, dashUnchanged: true });
+});
+
+test('Hak Akses button follows the logged-in account', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsOpenAccessPanel === 'function', null, { timeout: 20000 });
+  await page.evaluate(() => { window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' }); });
+  await expect(page.locator('#accessBtn')).toHaveCount(1, { timeout: 5000 });
+  await expect(page.locator('#accessBtn')).not.toHaveAttribute('hidden', '', { timeout: 5000 });
+  await page.evaluate(() => { window.getSession = () => ({ role: 'STAF', staff_id: 'STAF-UJI', nama: 'Uji', token: 't2' }); });
+  await expect(page.locator('#accessBtn')).toHaveAttribute('hidden', '', { timeout: 5000 });
+  const opened = await page.evaluate(() => { window.__ipsrsOpenAccessPanel(); return document.getElementById('accessBg').classList.contains('show'); });
+  expect(opened).toBe(false);
 });

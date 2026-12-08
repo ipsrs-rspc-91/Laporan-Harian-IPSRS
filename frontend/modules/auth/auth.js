@@ -255,10 +255,20 @@
     }catch(e){ clearRememberedCredentials(); }
   }
 
-  // Login username -> Supabase Auth email.
-  // Beberapa akun lama memakai username/email-localpart yang berbeda dari
-  // staff_id, sementara petugas biasanya memasukkan nama singkat (mis. "Rusdi").
-  // Mapping ini menjaga akun/password lama tetap berlaku tanpa mereset password.
+  // DAFTAR NAMA LOGIN (alias). Keputusan KA IPSRS 08-12-2026 (register temuan R43): DIBIARKAN di sini.
+  // Kegunaan: menerjemahkan yang diketik petugas di kolom login (nama singkat, nama lengkap, atau kode
+  // petugas) menjadi akun Supabase Auth. Beberapa akun lama memakai nama akun yang berbeda dari kode
+  // petugas, dan daftar ini menjaga password lama tetap berlaku tanpa reset.
+  // Alasan tidak dipindah ke database: daftar ini dipakai SEBELUM login, jadi bila disimpan di database
+  // server harus membuka pintu tanpa login untuk menjawab "nama ini akunnya apa", dan pintu itu bisa
+  // dicoba-coba untuk menebak nama login yang ada.
+  // Kapan perlu diubah (lewat GitHub, satu baris per nama):
+  //   1. Petugas baru TIDAK perlu didaftarkan bila akunnya dibuat dengan email
+  //      <kode petugas huruf kecil>@auth.ipsrs.local; ia login dengan kode petugasnya.
+  //   2. Tambahkan baris hanya bila petugas ingin login dengan nama panggilan atau nama lengkap,
+  //      atau bila akunnya memakai nama akun yang berbeda dari kode petugas.
+  //   3. Bila petugas ganti nama atau berhenti, ubah atau hapus barisnya.
+  // Kunci ditulis huruf kecil; nilai adalah bagian depan email akun (sebelum @auth.ipsrs.local).
   const IPSRS_AUTH_LOGIN_ALIASES = Object.freeze({
     'herry':'herry',
     'herry hidayat':'herry',
