@@ -16,7 +16,8 @@ Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
 | 4 | 3.064 sampai 4.063 (setelah penataan: sampai 2.934) | style.css, index.html, manifest, service worker, awal Dashboard | Selesai 08-12-2026 |
 | 5 | 2.935 sampai 3.934 (nomor sebelum gaya Page_Input dipindah) | Sisa Dashboard, Page_Input (gaya dan isi) | Selesai 08-12-2026 |
 | 6 | 3.164 sampai 4.163 ditambah 136 baris laporan-input.css | Sisa Page_Input, Page_Laporan, Page_Login, Page_Online, awal auth.js | Selesai 08-12-2026 |
-| 7 sampai 24 | sisa | Halaman, modul, skrip, database, uji | Belum |
+| 7 | 4.059 sampai 5.058 (penomoran baru, total 23.500 baris setelah kode mati dibuang) | Sisa auth.js, login-fast.js, cadangan.js, dashboard-loading-v2.js, dashboard.css, awal dashboard.js | Selesai 08-12-2026 |
+| 8 sampai 24 | sisa | Halaman, modul, skrip, database, uji | Belum |
 
 Penomoran baris mengikuti urutan file tetap (server, inti tampilan, halaman, modul, skrip,
 GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
@@ -45,10 +46,13 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 |---|---|---|
 | B2 | Kepatuhan menghitung hari libur sebagai tidak patuh. Keputusan KA 08-12: libur 2 hari per minggu (Senin sampai Minggu), satu aturan di `ipsrs-api/lib/libur.ts` untuk Monitoring, Rekap, Dashboard, dan kartu Monitoring Petugas | SELESAI 08-12 |
 | S2 | Edit bersamaan saling menimpa tanpa peringatan; gagal catat riwayat diabaikan | TERBUKA |
+| S9 | Grafik status Dashboard hilang permanen setelah membuka periode tanpa data (kanvas ikut terhapus) sampai halaman dimuat ulang | SELESAI 08-12 (tes gagal di kode lama, lulus di kode baru) |
 | R6 | Bulan bawaan server memakai jam London | TERBUKA |
 | R19 | Gagal memuat Area dan Item saat login didiamkan | TERBUKA |
 
 ## Kelompok 3. Satu sumber data (anti tumpang tindih)
+
+Tahap 7 (08-12): R43 daftar 23 nama login petugas (alias) tertanam di auth.js, terpisah dari tabel staff di database; petugas baru atau ganti nama harus mengubah kode, TERBUKA (menunggu keputusan KA IPSRS).
 
 | No | Temuan | Status |
 |---|---|---|
@@ -75,6 +79,8 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 
 ## Kelompok 4. Kode mati
 
+Tahap 7 (08-12): R48 empat variabel tidak terpakai di dashboard-loading-v2.js, SELESAI 08-12. R51 tiga deklarasi gaya kalah di dashboard.css, SELESAI 08-12.
+
 Tahap 6 (08-12): R37 gaya pemberitahuan pemeliharaan di layar login tidak dipakai lagi, SELESAI 08-12 (dihapus). R38 tombol dan jendela Tambah Kategori tidak berfungsi (kategori baku dikunci server), SELESAI 08-12 atas keputusan KA IPSRS (dihapus dari tampilan; penolakan di server tetap).
 
 | No | Temuan | Status |
@@ -84,6 +90,8 @@ Tahap 6 (08-12): R37 gaya pemberitahuan pemeliharaan di layar login tidak dipaka
 | R1 | Kolom jabatan tidak diambil untuk monitoring Dashboard | SELESAI 08-12 (ikut perubahan B2) |
 
 ## Kelompok 5. Tampilan dan pesan
+
+Tahap 7 (08-12): R44 catatan Ingat Saya di auth.js bertentangan dengan cara kerja sebenarnya (password terenkripsi di IndexedDB), SELESAI 08-12. R45 catatan yang masih menyebut app.js sebagai pemilik login, SELESAI 08-12 untuk modul auth (34 sebutan sejarah "dipecah dari app.js" dibiarkan). R46 penanda pengingat cadangan menumpuk satu per hari di perangkat, SELESAI 08-12. R47 pengingat cadangan bisa tampil ke pengguna lain bila KA keluar saat pengingat menunggu, SELESAI 08-12. R49 format jumlah Unit Baru ditentukan dengan membandingkan teks pesan kosong, SELESAI 08-12. R50 keterangan grafik status ditulis dua kali, SELESAI 08-12.
 
 Tahap 6 (08-12): R39 filter Status Monitoring Harian tidak punya pilihan Jatah libur dan masih memuat pilihan lama Tidak wajib, SELESAI 08-12. R40 tulisan "Semua peran bisa melihat seluruh laporan" di Daftar Laporan tidak sesuai aturan hak lihat, SELESAI 08-12. R41 pilihan sumber Unit/Spare Part ditulis dua kali (HTML dan form-input-ui.js), SELESAI 08-12 (satu daftar SUMBER_SPMU_; pemeriksa GitHub ikut disesuaikan dan tetap menolak bila satu pilihan hilang). R42 gaya langsung (style=) di halaman: Page_Input 13 buah SELESAI 08-12; sisa 69 (Laporan 32, Dashboard 36, Online 1) dirapikan saat tahap halaman itu.
 

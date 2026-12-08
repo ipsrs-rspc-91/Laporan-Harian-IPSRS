@@ -201,15 +201,15 @@
 
   // ===== Ingat Saya dan nama login (dipindah dari core/app-core.js 08-12-2026, isi tidak diubah) =====
   // "Ingat saya": preferensi + username disimpan di localStorage.
-  // Password disimpan hanya melalui Password Manager browser/perangkat.
+  // Password tidak pernah disimpan polos: login-fast.js menyimpan salinan terenkripsi (AES-GCM, kunci
+  // tidak dapat diekspor) di IndexedDB perangkat, ditambah Password Manager browser bila tersedia.
   // Supabase session TIDAK dipersistenkan oleh fitur "Ingat Saya".
   // Pengguna tetap harus menekan tombol MASUK setelah halaman login tampil.
   const REMEMBER_KEY = 'ipsrs_remember_v2';
   const REMEMBER_LEGACY_KEY = 'ipsrs_remember_v1';
 
   // ============================================================
-  // ============================================================
-  // "INGAT SAYA" -- username + password via Password Manager browser
+  // "INGAT SAYA"
   // ============================================================
   function isRememberMeEnabled_(){
     try{

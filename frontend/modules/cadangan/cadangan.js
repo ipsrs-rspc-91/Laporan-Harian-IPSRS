@@ -163,7 +163,13 @@
       tries++;
       if(otherNoticeOpen()&&tries<120)return;
       clearInterval(timer);
-      try{localStorage.setItem(key,'1');}catch(_e){}
+      // Temuan R47: pengguna bisa sudah keluar atau berganti selama menunggu.
+      if(!isKa())return;
+      try{
+        // Temuan R46: penanda harian lama dibuang agar tidak menumpuk di perangkat.
+        Object.keys(localStorage).forEach(k=>{if(k.indexOf('ipsrs_backup_reminder_')===0&&k!==key)localStorage.removeItem(k);});
+        localStorage.setItem(key,'1');
+      }catch(_e){}
       showNotice(st);
     },1000);
   }

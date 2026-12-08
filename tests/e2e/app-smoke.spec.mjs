@@ -1016,7 +1016,7 @@ test('Logout without Ingat Saya clears the password field (S8)', async ({ page }
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.doLogout === 'function' && document.getElementById('loginPassword'), null, { timeout: 15000 });
   const cleared = await page.evaluate(() => {
-    try { localStorage.removeItem('IPSRS_REMEMBER_ME'); } catch (_e) {}
+    try { localStorage.removeItem('ipsrs_remember_v2'); localStorage.removeItem('ipsrs_remember_v1'); } catch (_e) {}
     const remember = document.getElementById('rememberMe');
     if (remember) remember.checked = false;
     document.getElementById('loginPassword').value = 'rahasia-uji';
@@ -1035,4 +1035,36 @@ test('Tambah Kategori is not offered because kategori baku is locked', async ({ 
     fn: typeof window.simpanKategoriBaru + typeof window.openTambahKategoriModal
   }));
   expect(leftovers).toEqual({ modal: false, button: false, fn: 'undefinedundefined' });
+});
+
+test('Dashboard status chart returns after an empty period (S9)', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadDashboard === 'function' && document.getElementById('statusChart') && document.getElementById('DashBulan'), null, { timeout: 20000 });
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji' });
+    const stats = (selesai, belum) => ({ ok: true, data: { total: selesai + belum, selesai, belum, kategori: [], area: [], staff: [], recent: [], monitoring_today: { data: [] } } });
+    window.authRun = async (fn, bulan) => fn === 'apiDashboardStats' ? (bulan === '2026-01' ? stats(0, 0) : stats(3, 1)) : { ok: true };
+    const sel = document.getElementById('DashBulan');
+    ['2026-01', '2026-02'].forEach(v => { if (![...sel.options].some(o => o.value === v)) sel.add(new Option(v, v)); });
+  });
+  const state = await page.evaluate(async () => {
+    const sel = document.getElementById('DashBulan');
+    sel.value = '2026-01';
+    await window.loadDashboard();
+    const emptyShown = !!document.querySelector('.chart-wrap .chart-empty') && document.getElementById('statusChart').style.display === 'none';
+    sel.value = '2026-02';
+    await window.loadDashboard();
+    const canvas = document.getElementById('statusChart');
+    return {
+      emptyShown,
+      canvasBack: !!canvas && canvas.style.display !== 'none',
+      emptyGone: !document.querySelector('.chart-wrap .chart-empty'),
+      legend: document.getElementById('statusLegend').textContent.replace(/\s+/g, ' ').trim()
+    };
+  });
+  expect(state.emptyShown).toBe(true);
+  expect(state.canvasBack).toBe(true);
+  expect(state.emptyGone).toBe(true);
+  expect(state.legend).toContain('Selesai');
 });

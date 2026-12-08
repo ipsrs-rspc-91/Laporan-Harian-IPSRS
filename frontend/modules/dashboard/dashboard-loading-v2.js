@@ -1,6 +1,5 @@
 /*
- * Dashboard Loading v2 - FASTFINISH1
- * PATCH ONLY.
+ * Modul DASHBOARD: layar memuat Dashboard (overlay dan penghitung waktu).
  * Menjamin Page_Dashboard siap lalu langsung meneruskan navigasi.
  * Chart.js dimuat paralel oleh index.html sehingga tidak lagi menjadi
  * gerbang sebelum request Dashboard dimulai.
@@ -9,10 +8,6 @@
 (function(){
   'use strict';
 
-  let loadingActive = false;
-  let pendingRequests = 0;
-  let requestStarted = false;
-  let requestFailed = false;
   let hideTimer = null;
   let navigationBusy = false;
   let activeLoadSeq = 0;
@@ -64,7 +59,6 @@
   }
 
   function showLoading(text, seq){
-    loadingActive = true;
     navigationBusy = true;
     activeLoadSeq = seq == null ? activeLoadSeq : seq;
     if(hideTimer) clearTimeout(hideTimer);
@@ -75,7 +69,6 @@
 
   function hideLoading(){
     stopDashboardTimer_();
-    loadingActive = false;
     navigationBusy = false;
     if(hideTimer) clearTimeout(hideTimer);
     const overlay = document.getElementById('dashboardLoadingOverlay');
@@ -85,7 +78,6 @@
   function showDashboardError_(text, seq){
     if(seq != null && seq !== activeLoadSeq) return;
     stopDashboardTimer_();
-    loadingActive = false;
     navigationBusy = false;
     if(hideTimer) clearTimeout(hideTimer);
     setText(text || 'Gagal memuat Dashboard.');

@@ -26,7 +26,7 @@ window.IPSRS_MANIFEST = {
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261206-MODUL4' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
     { module: 'core', src: 'core/app-core.js?v=20261208-RAPI7' },
-    { module: 'auth', src: 'modules/auth/auth.js?v=20261208-S8' },
+    { module: 'auth', src: 'modules/auth/auth.js?v=20261208-T7' },
     { module: 'core', src: 'core/navigation.js?v=20261208-MODUL5' },
     { module: 'monitoring-petugas', src: 'modules/monitoring-petugas/monitoring-petugas.js?v=20261208-MODUL1' },
     { module: 'core', src: 'core/periode.js?v=20261208-MODUL5' },
@@ -42,7 +42,7 @@ window.IPSRS_MANIFEST = {
     { module: 'rekap', src: 'modules/rekap/rekap.js?v=20261208-LIBUR1' },
     { module: 'laporan-input', src: 'modules/laporan-input/riwayat-edit.js?v=20261206-MODUL4' },
     { module: 'hak-akses', src: 'modules/hak-akses/admin-petugas.js?v=20261206-MODUL4' },
-    { module: 'dashboard', src: 'modules/dashboard/dashboard.js?v=20261208-MODUL5' },
+    { module: 'dashboard', src: 'modules/dashboard/dashboard.js?v=20261208-T7' },
     { module: 'sistem-info', src: 'modules/sistem-info/system-info.js?v=20261208-MODUL5' },
     { module: 'core', src: 'core/init.js?v=20261206-SPLIT1' },
     { module: 'master-data', src: 'modules/master-data/master-item-review.js?v=20261013-MASTER-ITEM-REVIEW2' },
@@ -51,14 +51,14 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan-input', src: 'modules/laporan-input/required-fields-ui.js?v=20261012-FIELD-COLOR-FIX1' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261207-SEKSI1' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-policy-ui.js?v=20261206-HOOKS1' },
-    { module: 'auth', src: 'modules/auth/login-fast.js?v=20261206-HOOKS1' },
+    { module: 'auth', src: 'modules/auth/login-fast.js?v=20261208-T7' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/lhi-discipline-notifications.js?v=20261206-HOOKS1' },
     { module: 'laporan', src: 'modules/laporan/old-report-reminder.js?v=20261207-SCROLL1' },
-    { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20261206-HOOKS1' },
+    { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20261208-T7' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-visibility-fix.js?v=20261206-HOOKS1' },
     { module: 'laporan', src: 'modules/laporan/laporan-fast-v2.js?v=20261206-HOOKS1' },
     { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261206-MODUL4' },
-    { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261206-CADANGAN1' }
+    { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261208-T7' }
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [

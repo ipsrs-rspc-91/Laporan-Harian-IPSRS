@@ -1,4 +1,4 @@
-/* Login progress UI. Authentication itself is owned by app.js/Supabase. */
+/* Modul AUTH: tampilan proses login dan Ingat Saya (password terenkripsi). Autentikasi ada di auth.js dan Supabase. */
 (function(){
   if(!window.IPSRS||!IPSRS.hooks||typeof window.performLogin!=='function') return;
   if(!document.getElementById('ipsrsLoginProgressStyle')){
@@ -171,7 +171,7 @@
     if(b){b.disabled=true;b.innerHTML='⟳ Memproses...';b.setAttribute('aria-busy','true');}
     setProgress(msgEl,'Memeriksa akun Supabase...');
     try{
-      // Penyimpanan kredensial dilakukan di app.js setelah autentikasi berhasil.
+      // Penyimpanan kredensial dilakukan di auth.js (performLogin) setelah autentikasi berhasil.
       return await next(username,password,remember,msgEl,autoMode);
     }finally{clearProgress(msgEl);if(b){b.disabled=disabled;b.innerHTML=old;b.removeAttribute('aria-busy');}}
   }, 'auth');
