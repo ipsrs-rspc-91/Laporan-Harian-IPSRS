@@ -140,9 +140,13 @@
     }catch(e){ clearRememberedCredentials(); }
   }
 
+  // Audit Tahap 2 temuan S5 (08-12-2026): tanda kutip ikut diamankan, karena fungsi ini juga
+  // dipakai di dalam atribut (contoh title="..." pada grafik Dashboard). Tanpa ini, teks laporan
+  // berisi tanda kutip dapat menyisipkan kode ke halaman orang lain, termasuk KA IPSRS.
   function escapeHtml(str){
     return (str===undefined||str===null?'':String(str))
-      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
   // Empty state seragam -- dipakai di semua tabel/kartu yang datanya kosong,
   // supaya tampilannya konsisten di seluruh halaman (bukan teks polos beda-beda).

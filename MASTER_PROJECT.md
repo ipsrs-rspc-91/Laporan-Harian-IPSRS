@@ -816,6 +816,8 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-08 | Kartu Monitoring Petugas: keterangan di bawah nama cukup peran ditambah Seksi/Tim bila memberi info baru (contoh Petugas Shift, Staf ME, Kasie Kesling, KA IPSRS); ID login tidak ditampilkan; modul `core/navigation.js` |
 | 2026-12-08 | Audit Tahap 1 temuan K1 (kritis): fungsi `ipsrs-auth-bridge` dinonaktifkan. Fungsi migrasi lama ini terbuka tanpa login dan mengganti password petugas setelah memeriksa ke alamat skrip yang dikirim pemanggil, sehingga akun mana pun termasuk KA IPSRS bisa diambil alih. Kini wajib token dan selalu menjawab 410 |
 | 2026-12-08 | Audit Tahap 1 temuan S1: penautan otomatis akun login ke data petugas (`ipsrs-api/lib/sesi.ts`) hanya untuk email resmi @auth.ipsrs.local dan hanya bila petugas belum tertaut; tautan lama tidak lagi ditimpa |
+| 2026-12-08 | Audit Tahap 2 temuan S5: `escapeHtml` (core/app-core.js) kini mengamankan tanda kutip; sebelumnya teks laporan berisi tanda kutip dapat menyisipkan kode lewat atribut title grafik Dashboard; uji baru |
+| 2026-12-08 | Audit Tahap 2 temuan S6: fungsi `ipsrs-link-account` dinonaktifkan (selalu 410). ID petugas yang ditautkan tidak dicocokkan dengan nama login pemanggil; tidak dipakai aplikasi dan semua 40 petugas sudah tertaut |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 

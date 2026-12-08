@@ -967,3 +967,17 @@ test('Opening Unit/Spare Part does not jump the form behind the dialog', async (
   const seq = await recordScroll_(page, () => choice.click());
   expect(reversals_(seq), 'scroll positions after tapping Unit: ' + seq.join(' > ')).toBe(0);
 });
+
+test('escapeHtml also escapes quotes so text cannot break out of HTML attributes', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.escapeHtml === 'function' || typeof escapeHtml === 'function', null, { timeout: 15000 });
+  const out = await page.evaluate(() => (window.escapeHtml || escapeHtml)('a"b\'c<d>&e'));
+  expect(out).toBe('a&quot;b&#39;c&lt;d&gt;&amp;e');
+  const injected = await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.innerHTML = '<span title="' + (window.escapeHtml || escapeHtml)('x" onmouseover="window.__xss=1') + '">t</span>';
+    return { attrs: box.firstChild.getAttributeNames(), title: box.firstChild.getAttribute('title') };
+  });
+  expect(injected.attrs).toEqual(['title']);
+  expect(injected.title).toBe('x" onmouseover="window.__xss=1');
+});
