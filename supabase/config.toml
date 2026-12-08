@@ -9,7 +9,8 @@ verify_jwt = false
 verify_jwt = true
 
 [functions.ipsrs-auth-bridge]
-verify_jwt = false
+# Dinonaktifkan 08-12-2026: wajib token login, dan kodenya hanya menjawab 410.
+verify_jwt = true
 
 [functions.ipsrs-bulk-provision-once]
 verify_jwt = true

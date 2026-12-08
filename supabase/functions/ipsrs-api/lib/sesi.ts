@@ -16,13 +16,24 @@ export async function staff(ctx:any,req?:Request){
  let {data,error}=await ctx.supabaseAdmin.from("staff").select("staff_id,nama,jabatan,role,bidang,status,auth_user_id,last_login_at,last_seen_at,last_login_device,lhi_manual_unblock_until,lhi_access_blocked_at,lhi_access_block_reason").eq("auth_user_id",uid).maybeSingle();
  if(error)throw error;
  if(!data){
-   const email=String(ctx.userClaims?.email||"").toLowerCase();
-   const local=email.split("@")[0];
-   const staffId=local==="kaipsrs"?"KAIPSRS":local;
-   const r=await ctx.supabaseAdmin.from("staff").select("staff_id,nama,jabatan,role,bidang,status,auth_user_id,last_login_at,last_seen_at,last_login_device,lhi_manual_unblock_until,lhi_access_blocked_at,lhi_access_block_reason").eq("staff_id",staffId).maybeSingle();
-   if(r.error)throw r.error;
-   data=r.data;
-   if(data)await ctx.supabaseAdmin.from("staff").update({auth_user_id:uid}).eq("staff_id",data.staff_id);
+   // Penautan otomatis akun login ke data petugas (dipakai saat migrasi akun).
+   // Audit Tahap 1 temuan S1 (08-12-2026): hanya untuk email resmi @auth.ipsrs.local dan hanya
+   // bila petugas belum tertaut ke akun lain. Dulu email apa pun (misal kaipsrs@domain-lain)
+   // ditautkan berdasarkan nama di depan @ dan tautan lama ditimpa.
+   const OFFICIAL_DOMAIN="@auth.ipsrs.local";
+   if(email.endsWith(OFFICIAL_DOMAIN)){
+    const local=email.slice(0,-OFFICIAL_DOMAIN.length);
+    const staffId=local==="kaipsrs"?"KAIPSRS":local.toUpperCase();
+    const r=await ctx.supabaseAdmin.from("staff").select("staff_id,nama,jabatan,role,bidang,status,auth_user_id,last_login_at,last_seen_at,last_login_device,lhi_manual_unblock_until,lhi_access_blocked_at,lhi_access_block_reason").eq("staff_id",staffId).maybeSingle();
+    if(r.error)throw r.error;
+    if(r.data&&(!r.data.auth_user_id||r.data.auth_user_id===uid)){
+     data=r.data;
+     if(!r.data.auth_user_id){
+      const {error:linkError}=await ctx.supabaseAdmin.from("staff").update({auth_user_id:uid}).eq("staff_id",r.data.staff_id).is("auth_user_id",null);
+      if(linkError)throw linkError;
+     }
+    }
+   }
  }
  if(!data)throw Error("Akun Supabase belum terhubung ke data petugas.");
 

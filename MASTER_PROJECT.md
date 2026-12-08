@@ -814,6 +814,8 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-08 | Kedip saat membuka jendela Unit/Spare Part di HP: geser papan ketik ikut bekerja untuk kolom di dalam jendela dan meloncatkan halaman ke atas. Kolom di dalam jendela kini dikecualikan; modul `laporan-input/form-input-ui.js`; uji baru |
 | 2026-12-08 | Pemeriksaan kedip menyeluruh (rekam posisi tiap gambar layar setelah 30 aksi utama di HP dan PC: menu, sub-tab Laporan, semua kolom Form Input, tanggal, Pelapor/LK, Kategori, Area Kerja, Unit, status, Simpan, OK, pilihan Excel). Sisa temuan setelah perbaikan: tidak ada. Belum teruji: memilih Item (mesin uji belum punya daftar item) |
 | 2026-12-08 | Kartu Monitoring Petugas: keterangan di bawah nama cukup peran ditambah Seksi/Tim bila memberi info baru (contoh Petugas Shift, Staf ME, Kasie Kesling, KA IPSRS); ID login tidak ditampilkan; modul `core/navigation.js` |
+| 2026-12-08 | Audit Tahap 1 temuan K1 (kritis): fungsi `ipsrs-auth-bridge` dinonaktifkan. Fungsi migrasi lama ini terbuka tanpa login dan mengganti password petugas setelah memeriksa ke alamat skrip yang dikirim pemanggil, sehingga akun mana pun termasuk KA IPSRS bisa diambil alih. Kini wajib token dan selalu menjawab 410 |
+| 2026-12-08 | Audit Tahap 1 temuan S1: penautan otomatis akun login ke data petugas (`ipsrs-api/lib/sesi.ts`) hanya untuk email resmi @auth.ipsrs.local dan hanya bila petugas belum tertaut; tautan lama tidak lagi ditimpa |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
