@@ -212,3 +212,10 @@
     .stat-grid{ grid-template-columns:1fr 1fr; gap:var(--sp-2); }
     .topbar-brand-text{ display:none; }
   }
+
+  /* R28 (08-12-2026, keputusan KA IPSRS): perbesaran layar dua jari diaktifkan lagi.
+     iPhone dan iPad otomatis memperbesar layar saat kolom isian berhuruf di bawah 16 piksel
+     disentuh. Khusus perangkat itu, huruf kolom isian dibuat 16 piksel. Android dan komputer tidak berubah. */
+  @supports (-webkit-touch-callout: none){
+    input, select, textarea{ font-size:16px; }
+  }

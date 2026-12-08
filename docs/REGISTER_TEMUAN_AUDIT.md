@@ -76,7 +76,7 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 | R22 | Inisial kartu Monitoring salah ("K" seharusnya "KW") | TERBUKA |
 | R23 | Pilihan bulan: bulan yang belum terjadi tampil; lebih dari 12 bulan tidak bisa dibuka | TERBUKA |
 | R27 | Penanda versi style.css tertinggal | SELESAI 08-12 (ikut penataan) |
-| R28 | Perbesaran layar dimatikan | MENUNGGU KA |
+| R28 | Perbesaran layar dimatikan | SELESAI 08-12 (keputusan KA: diaktifkan; huruf kolom isian 16 piksel khusus iPhone/iPad) |
 | R29 | Label Dashboard berbahasa Inggris "Compliance Hari Ini" | TERBUKA |
 | R4 | Pesan galat database mentah tampil ke pengguna | TERBUKA |
 | R5 | Jumlah bukan angka menghasilkan galat mentah | TERBUKA |
