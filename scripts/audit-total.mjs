@@ -276,7 +276,10 @@ const inputAppPath=manifestPath;
 const inputRequiredPath=path.join(root,'frontend','modules','laporan-input','required-fields-ui.js');
 const inputApiPath=path.join(root,'supabase','functions','ipsrs-api','index.ts');
 if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsSync(inputRequiredPath) && fs.existsSync(inputApiPath)){
-  const page=fs.readFileSync(inputContractPath,'utf8');
+  // Gaya Form Input dipindah dari Page_Input.html ke modules/laporan-input/laporan-input.css (08-12-2026);
+  // kontrak tampilan memeriksa keduanya.
+  const inputCssPath=path.join(root,'frontend','modules','laporan-input','laporan-input.css');
+  const page=fs.readFileSync(inputContractPath,'utf8')+'\n'+(fs.existsSync(inputCssPath)?fs.readFileSync(inputCssPath,'utf8'):'');
   const app=appSource();
   const req=fs.readFileSync(inputRequiredPath,'utf8');
   const api=apiSource();

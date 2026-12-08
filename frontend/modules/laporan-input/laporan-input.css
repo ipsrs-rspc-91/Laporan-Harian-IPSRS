@@ -61,6 +61,886 @@
     border-color:var(--accent-dark);
   }
 
+/* ===== Gaya Form Input yang dulu ditulis di dalam pages/Page_Input.html (dipindah 08-12-2026, isi tidak diubah, urutan tetap) ===== */
+/* ---- Blok gaya 1 dari Page_Input.html ---- */
+  .required-fields-modal-bg{
+    position:fixed; inset:0; z-index:10050;
+    display:none; align-items:center; justify-content:center;
+    padding:18px; background:rgba(15,23,42,.46);
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  .required-fields-modal-bg.show{display:flex;}
+  .required-fields-modal{
+    width:min(430px,100%); background:#fff; border:1px solid rgba(148,163,184,.22);
+    border-radius:20px; overflow:hidden; box-shadow:0 24px 70px rgba(15,23,42,.24);
+    animation:requiredModalIn .18s ease-out;
+  }
+  .required-fields-modal-head{display:flex;align-items:center;gap:13px;padding:20px 20px 14px;}
+  .required-fields-modal-icon{
+    width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;
+  }
+  .required-fields-modal-icon svg{width:22px;height:22px;}
+  .required-fields-modal-title{font-size:18px;font-weight:800;color:#0f172a;}
+  .required-fields-modal-subtitle{font-size:12px;color:#64748b;margin-top:3px;}
+  .required-fields-modal-body{padding:0 20px 18px;}
+  .required-fields-modal-list{margin:0;padding:12px 14px;list-style:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;}
+  .required-fields-modal-list li{display:flex;align-items:center;gap:9px;padding:6px 0;color:#334155;font-size:14px;}
+  .required-fields-modal-list li strong{color:#b45309;font-weight:700;}
+  .required-modal-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#d97706;}
+  .required-fields-modal-footer{padding:0 20px 20px;display:flex;justify-content:flex-end;}
+  .required-fields-modal-btn{
+    min-width:112px;height:42px;border:0;border-radius:11px;padding:0 18px;cursor:pointer;
+    background:#1d4ed8;color:#fff;font:inherit;font-weight:750;box-shadow:0 5px 14px rgba(29,78,216,.18);
+  }
+  .required-fields-modal-btn:hover{background:#1e40af;}
+  .required-fields-modal-btn:active{transform:translateY(1px);}
+  @keyframes requiredModalIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+  /* STATUS HEIGHT CONTRACT: target visual height on the Android screenshot is ~80 physical px.
+     The browser viewport is density-scaled, so 46 CSS px renders at about 80 physical px
+     on the supplied device. Do not use 80 CSS px here; that is the source of the oversized box. */
+  /* KATEGORI — custom dropdown picker, konsisten dengan Area Kerja */
+  #page-input .kategori-modal-trigger{position:relative;z-index:60;box-sizing:border-box;width:100%;min-height:42px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;color:var(--text);padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:inherit;font-size:14px;text-align:left;cursor:pointer;touch-action:manipulation;}
+  #page-input .kategori-modal-trigger:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+  #page-input #Kategori{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;}
+  #page-input .kategori-modal-trigger .kategori-modal-chevron{font-size:18px;line-height:1;color:#64748b;flex:0 0 auto;}
+  #page-input .kategori-picker-wrap{position:relative;width:100%;z-index:45;}
+  #page-input .kategori-picker-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;}
+  #page-input .kategori-picker-trigger{box-sizing:border-box;width:100%;min-height:42px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;color:var(--text);padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:inherit;font-size:14px;text-align:left;cursor:pointer;}
+  #page-input .kategori-picker-trigger:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+  #page-input .kategori-picker-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #page-input .kategori-picker-chevron{font-size:18px;line-height:1;color:#64748b;flex:0 0 auto;}
+  #page-input .kategori-picker-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(58vh,430px);overflow:auto;background:#fff;border:1px solid #d7dee3;border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.16);padding:5px;z-index:100;}
+  #page-input .kategori-picker-panel[hidden]{display:none;}
+  #page-input .kategori-picker-group{border-bottom:1px solid #eef2f5;}
+  #page-input .kategori-picker-group:last-of-type{border-bottom:0;}
+  #page-input .kategori-picker-group-head{width:100%;min-height:40px;border:0;background:#fff;color:#334155;padding:8px 9px;display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:13px;font-weight:800;text-align:left;cursor:pointer;}
+  #page-input .kategori-picker-group-head:hover{background:#f8fafc;border-radius:8px;}
+  #page-input .kategori-picker-plus{width:24px;height:24px;border:1px solid #cbd5e1;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:#475569;flex:0 0 24px;}
+  #page-input .kategori-picker-group-body{padding:0 4px 5px;}
+  #page-input .kategori-picker-group-body[hidden]{display:none;}
+  #page-input .kategori-picker-option,#page-input .kategori-picker-add{width:100%;min-height:38px;border:0;border-radius:8px;background:#fff;color:#334155;padding:7px 10px;font:inherit;font-size:13px;text-align:left;cursor:pointer;}
+  #page-input .kategori-picker-option:hover,#page-input .kategori-picker-add:hover{background:#f1f5f9;}
+  #page-input .kategori-picker-option.is-selected{font-weight:750;background:#eff6ff;color:#1d4ed8;}
+  #page-input .kategori-picker-add{margin-top:5px;border-top:1px solid #eef2f5;color:#1d4ed8;font-weight:750;}
+  #page-input .kategori-picker-native.ipsrs-required-field + *{border-color:#df9490!important;}
+
+  /* AREA KERJA — professional grouped accordion picker */
+  #page-input .area-picker-wrap{position:relative;width:100%;z-index:40;}
+  /* Indikator wajib harus mengikuti sudut tombol Area Kerja, bukan membingkai wrapper dengan sudut siku. */
+  #page-input .area-picker-wrap.ipsrs-required-field{border:0!important;border-radius:var(--radius-sm);}
+  #page-input .area-picker-wrap.ipsrs-required-field .area-picker-trigger{border-color:#df9490!important;border-radius:var(--radius-sm);}
+  #page-input .area-picker-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;}
+  #page-input .area-picker-trigger{box-sizing:border-box;width:100%;min-height:42px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;color:var(--text);padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:inherit;font-size:14px;text-align:left;cursor:pointer;}
+  #page-input .area-picker-trigger:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+  #page-input .area-picker-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #page-input .area-picker-chevron{font-size:18px;line-height:1;color:#64748b;flex:0 0 auto;}
+  #page-input .area-picker-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(58vh,430px);overflow:auto;background:#fff;border:1px solid #d7dee3;border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.16);padding:5px;z-index:100;}
+  #page-input .area-picker-panel[hidden]{display:none;}
+  #page-input .area-picker-group{border-bottom:1px solid #eef2f5;}
+  #page-input .area-picker-group:last-of-type{border-bottom:0;}
+  #page-input .area-picker-group-head{width:100%;min-height:40px;border:0;background:#fff;color:#334155;padding:8px 9px;display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:13px;font-weight:800;text-align:left;cursor:pointer;}
+  #page-input .area-picker-group-head:hover{background:#f8fafc;border-radius:8px;}
+  #page-input .area-picker-plus{width:24px;height:24px;border:1px solid #cbd5e1;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:#475569;flex:0 0 24px;}
+  #page-input .area-picker-group-body{padding:0 4px 5px;}
+  #page-input .area-picker-group-body[hidden]{display:none;}
+  #page-input .area-picker-option,#page-input .area-picker-add{width:100%;min-height:38px;border:0;border-radius:8px;background:#fff;color:#334155;padding:7px 10px;font:inherit;font-size:13px;text-align:left;cursor:pointer;}
+  #page-input .area-picker-option:hover,#page-input .area-picker-add:hover{background:#f1f5f9;}
+  #page-input .area-picker-option.is-selected{font-weight:750;background:#eff6ff;color:#1d4ed8;}
+  #page-input .area-picker-add{margin-top:5px;border-top:1px solid #eef2f5;color:#1d4ed8;font-weight:750;}
+
+  /* Mode edit harus tampak berbeda agar pengguna sadar sedang mengubah data lama. */
+  #page-input .edit-caution-banner{
+    display:flex;align-items:flex-start;gap:12px;
+    margin:0 0 16px;padding:14px 15px;
+    border:2px solid #d97706;border-left-width:6px;border-radius:12px;
+    background:#fff8db;color:#92400e;
+  }
+  #page-input .edit-caution-banner.hidden{display:none!important;}
+  #page-input .edit-caution-icon{
+    display:flex;align-items:center;justify-content:center;flex:0 0 28px;
+    width:28px;height:28px;border-radius:50%;
+    background:#c2410c;color:#fff;font-weight:900;font-size:19px;
+  }
+  #page-input .edit-caution-title{font-size:14px;font-weight:900;letter-spacing:.02em;line-height:1.35;}
+  #page-input .edit-caution-text{margin-top:5px;font-size:13px;font-weight:600;line-height:1.5;}
+  /* Seluruh permukaan form EDIT bernuansa kuning muda; field berwarna mint tetap dipertahankan. */
+  #page-input.edit-mode .card{
+    background:#fff8db!important;
+  }
+  #page-input.edit-mode .card input:not([type="hidden"]):not(.ipsrs-field-filled),
+  #page-input.edit-mode .card select:not(.ipsrs-field-filled),
+  #page-input.edit-mode .card textarea:not(.ipsrs-field-filled),
+  #page-input.edit-mode .card .area-picker-trigger:not(.ipsrs-field-filled),
+  #page-input.edit-mode .card .kategori-modal-trigger:not(.ipsrs-field-filled),
+  #page-input.edit-mode .card .spmu-choice:not(.ipsrs-field-filled),
+  #page-input.edit-mode .card .datetime-combined-input:not(.ipsrs-field-filled){
+    background-color:#fffdf0;
+  }
+  /* Simpan Perubahan tetap hijau toska, sama seperti tombol simpan form baru. */
+  #page-input.edit-mode #btnSaveInput{
+    background:#007f73!important;border-color:#00695f!important;
+    color:#fff!important;box-shadow:0 3px 0 #00695f!important;
+  }
+  #page-input.edit-mode #btnSaveInput:active{transform:translateY(1px);}
+  /* Tombol hapus merah dan hanya ditampilkan oleh logika role KA_IPSRS di app.js. */
+  #page-input.edit-mode #btnDeleteReport:not(.hidden){
+    background:#dc2626!important;border:1px solid #b91c1c!important;
+    color:#fff!important;box-shadow:0 3px 0 #991b1b!important;
+  }
+  
+  #page-input .status-choice-group{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin-top:6px;
+    height:46px;
+  }
+  #page-input .status-choice{
+    appearance:none;
+    box-sizing:border-box !important;
+    width:100% !important;
+    min-height:46px !important;
+    height:46px !important;
+    max-height:46px !important;
+    overflow:hidden !important;
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    background:#fff;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    padding:0 10px !important;
+    font:inherit;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease;
+  }
+  #page-input .status-choice:hover{
+    border-color:var(--text-muted);
+  }
+  #page-input .status-choice-icon{
+    font-size:20px;
+    line-height:1;
+  }
+  #page-input .status-choice-belum.is-selected{
+    background:#fff1f2;
+    border-color:#fca5a5;
+    color:#b91c1c;
+    box-shadow:0 0 0 1px rgba(185,28,28,.05);
+  }
+  #page-input .status-choice-selesai.is-selected{
+    background:#DDFCE7;
+    border-color:#34D399;
+    color:#064E3B;
+    box-shadow:0 0 0 1px rgba(22,101,52,.05);
+  }
+  #page-input .status-choice:disabled{
+    cursor:not-allowed;
+    opacity:.65;
+  }
+
+  #page-input .spare-part-section{margin-top:12px;margin-bottom:var(--sp-3);}
+  #page-input .spmu-choice-group{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    width:100%;
+    border:1px solid #cbd3d7;
+    border-radius:12px;
+    overflow:hidden;
+    background:#fff;
+  }
+  /* Sama dengan field wajib lainnya: kategori penggantian membuat SPMU
+     wajib, sehingga border tetap merah sebelum DAN sesudah data diisi. */
+  #page-input .spmu-choice-group.spmu-category-spare,
+  #page-input .spmu-choice-group.spmu-category-spare.spmu-required-missing,
+  #page-input .spmu-choice-group.ipsrs-required-field{
+    border:1px solid #df9490 !important;
+    box-shadow:none !important;
+  }
+  #page-input .spmu-choice-group.spmu-category-spare.spmu-required-missing{
+    border:1px solid #df9490 !important;
+    box-shadow:none !important;
+  }
+  #page-input .spmu-choice .spmu-choice-chevron{display:none !important;}
+  /* SPMU sizing is defined once by the FINAL UI CONTRACT below. */
+  #page-input .spmu-action-menu-wrap.spmu-action-compact .spmu-action-menu-trigger{
+    width:30px;
+    height:30px;
+    border-radius:8px;
+  }
+  #page-input .spmu-action-menu-wrap.spmu-action-compact .spmu-action-menu-trigger svg{
+    width:16px;
+    height:16px;
+  }
+  #page-input .spmu-choice-wrap{
+    position:relative;
+    width:100%;
+  }
+  /* Dropdown SPMU harus berada di atas field Kategori dan Area Kerja. */
+  #page-input .spmu-choice-wrap:has(#spmuActionMenu:not([hidden])){z-index:500;}
+  #page-input .spmu-choice-group:has(#spmuActionMenu:not([hidden])){z-index:501;}
+  #page-input #spmuActionMenu{z-index:1000;}
+  #page-input .spmu-choice-group.has-value{grid-template-columns:1fr;}
+  #page-input .spmu-choice-group.has-value .spmu-choice.is-empty-option{display:none;}
+  #page-input .spmu-choice-group.has-value .spmu-choice.has-value{
+    grid-column:1 / -1;
+    border-right:0;
+    width:100%;
+    padding-right:62px;
+  }
+  #page-input .spmu-choice-group.has-both-value .spmu-choice#spmuSpareChoice{display:none;}
+  #page-input .spmu-action-menu-wrap{
+    position:absolute;
+    right:7px;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:30;
+  }
+  #page-input .spmu-action-menu-wrap[hidden]{display:none;}
+  #page-input .spmu-action-menu-trigger{
+    width:38px;
+    height:38px;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    background:#f8fafc;
+    color:#475569;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    cursor:pointer;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+    box-shadow:0 1px 3px rgba(15,23,42,.08);
+  }
+  #page-input .spmu-action-menu-trigger svg{pointer-events:none;}
+  #page-input .spmu-action-menu-trigger:hover{background:#f1f5f9;}
+  #page-input .spmu-action-menu-trigger:active{transform:scale(.96);}
+  #page-input .spmu-action-menu-trigger:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+  #page-input .spmu-action-menu{
+    position:absolute;
+    top:calc(100% + 7px);
+    right:0;
+    min-width:235px;
+    padding:5px;
+    background:#fff;
+    border:1px solid #d7dee3;
+    border-radius:11px;
+    box-shadow:0 12px 30px rgba(15,23,42,.16);
+    z-index:100;
+  }
+  #page-input .spmu-action-menu[hidden]{display:none;}
+  #page-input .spmu-action-menu button{
+    width:100%;
+    min-height:42px;
+    padding:8px 11px;
+    border:0;
+    border-radius:8px;
+    background:#fff;
+    color:var(--text);
+    text-align:left;
+    font:inherit;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  #page-input .spmu-action-menu button:hover{background:#f8fafc;}
+  #page-input .spmu-action-menu button:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
+  #page-input .spmu-choice-group.has-value{position:relative;}
+
+  #page-input .spmu-choice{
+    position:relative;
+    border:0;
+    border-right:1px solid #cbd3d7;
+    background:#fff;
+    color:var(--text);
+    text-align:center;
+    cursor:pointer;
+    font:inherit;
+    transition:background .15s ease,border-color .15s ease,box-shadow .15s ease;
+  }
+  #page-input .spmu-choice:last-child{border-right:0;}
+  #page-input .spmu-choice:hover{background:#f8fafc;}
+  #page-input .spmu-choice:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
+  #page-input .spmu-choice.has-value{
+    background:#fff;
+    color:var(--text);
+    cursor:default;
+    box-shadow:none;
+  }
+  #page-input .spmu-choice.has-value:hover{background:#fff;}
+  #page-input .spmu-choice.has-value .spmu-choice-chevron{display:none!important;}
+  #page-input .spmu-choice.is-selected{
+    background:#eff6ff;
+    color:#1d4ed8;
+    box-shadow:inset 0 0 0 2px rgba(37,99,235,.18);
+  }
+  #page-input .spmu-choice.is-empty-option{
+    background:#fff;
+    color:var(--text);
+  }
+  #page-input .spmu-choice-head{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    min-width:0;
+  }
+  #page-input .spmu-choice-title{display:block;font-size:14px;font-weight:800;line-height:1.25;}
+  #page-input .spmu-choice-chevron{
+    display:none;
+    position:absolute;
+    right:9px;
+    top:50%;
+    transform:translateY(-50%);
+    width:22px;
+    height:22px;
+    align-items:center;
+    justify-content:center;
+    color:#64748b;
+    font-size:19px;
+    line-height:1;
+    font-weight:800;
+    pointer-events:none;
+  }
+  #page-input .spmu-choice.has-value .spmu-choice-chevron,
+  #page-input .spmu-choice.is-empty-option .spmu-choice-chevron{
+    display:flex;
+  }
+  #page-input .spmu-choice.is-selected .spmu-choice-chevron{color:#2563eb;}
+  /* SPMU FINAL UI CONTRACT
+     Keep both empty selectors genuinely compact in every category.
+     This block is intentionally last in the SPMU CSS so older 64px rules
+     cannot override the requested compact size. */
+  #page-input .spmu-choice-group .spmu-choice{
+    box-sizing:border-box !important;
+    min-height:38px !important;
+    height:38px !important;
+    padding:3px 34px 3px 12px !important;
+    overflow:hidden !important;
+  }
+  #page-input .spmu-choice-group .spmu-choice-title{
+    display:block !important;
+    width:100% !important;
+    font-size:12px !important;
+    line-height:1.15 !important;
+    text-align:center !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+  #page-input .spmu-choice-group .spmu-choice-summary{
+    display:block !important;
+    width:100% !important;
+    margin-top:2px !important;
+    font-size:10px !important;
+    line-height:1.15 !important;
+    text-align:center !important;
+    overflow-wrap:anywhere !important;
+    word-break:break-word !important;
+  }
+  #page-input .spmu-choice-group .spmu-choice.has-value{
+    height:auto !important;
+    min-height:38px !important;
+    padding:5px 62px 5px 12px !important;
+    overflow:visible !important;
+  }
+  /* Filled SPMU field must contain DATA ONLY. The UNIT/SPARE title is hidden
+     by CSS as a hard UI contract, independent of JavaScript render timing. */
+  #page-input .spmu-choice-group .spmu-choice.has-value .spmu-choice-title{
+    display:none !important;
+  }
+  #page-input .spmu-choice-group .spmu-choice.has-value .spmu-choice-summary{
+    white-space:normal !important;
+    overflow:visible !important;
+  }
+  #page-input .spmu-choice-summary{
+    display:block;
+    margin-top:5px;
+    font-size:11px;
+    color:var(--text-muted);
+    font-weight:700;
+    line-height:1.35;
+  }
+  #page-input .spmu-choice.is-selected .spmu-choice-summary{color:#2563eb;}
+  #page-input .spmu-choice.is-empty-option .spmu-choice-summary{
+    color:#64748b;
+    font-weight:700;
+  }
+  #page-input .spmu-modal-bg{
+    position:fixed;inset:0;z-index:10040;display:flex;align-items:center;justify-content:center;
+    padding:18px;background:rgba(15,23,42,.48);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  }
+  #page-input .spmu-modal-bg[hidden]{display:none;}
+  #page-input .spmu-modal{
+    width:min(430px,100%);max-height:min(88vh,720px);overflow:auto;
+    background:#fff;border-radius:18px;box-shadow:0 24px 70px rgba(15,23,42,.28);
+  }
+  #page-input .spmu-modal-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    padding:18px 18px 12px;border-bottom:1px solid #e5e7eb;
+  }
+  #page-input .spmu-modal-title{font-size:18px;font-weight:800;color:#0f172a;}
+  #page-input .spmu-modal-subtitle{margin-top:3px;font-size:12px;color:#64748b;}
+  #page-input .spmu-modal-close{
+    width:38px;height:38px;border:0;border-radius:10px;background:transparent;
+    color:#475569;font-size:28px;line-height:1;cursor:pointer;flex:none;
+  }
+  #page-input .spmu-modal-close:hover{background:#f1f5f9;}
+  #page-input .spmu-modal-body{padding:16px 18px 6px;}
+  #page-input .spmu-modal-field{margin-bottom:13px;}
+  #page-input .spmu-modal-field label{display:block;margin-bottom:6px;font-size:13px;font-weight:800;color:#64748b;}
+  #page-input .spmu-modal-field input,
+  #page-input .spmu-modal-field select{
+    width:100%;min-height:48px;box-sizing:border-box;border:1px solid #d6a3a3;
+    border-radius:10px;background:#fff;padding:0 13px;font:inherit;font-size:15px;color:var(--text);
+  }
+  #page-input .spmu-modal-field input:focus,
+  #page-input .spmu-modal-field select:focus{
+    outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.08);
+  }
+  #page-input .spmu-modal-footer{
+    display:flex;justify-content:flex-end;padding:8px 18px 18px;
+  }
+  @media(max-width:480px){
+    #page-input .spmu-choice{min-height:60px;padding:9px 30px 9px 7px;}
+    #page-input .spmu-choice-title{font-size:13px;}
+    #page-input .spmu-choice-chevron{right:7px;width:20px;height:20px;font-size:18px;}
+    #page-input .spmu-choice-summary{font-size:11px;line-height:1.35;min-height:30px;}
+    #page-input .spmu-modal-bg{padding:12px;align-items:flex-start;}
+    #page-input .spmu-modal{max-height:calc(100dvh - 24px);border-radius:18px;margin-top:12px;}
+  }
+
+
+/* Border field non-wajib: dibuat sekitar 20% lebih tegas agar lebih mudah terlihat. */
+#page-input input:not([type="hidden"]),
+#page-input select,
+#page-input textarea,
+#page-input .datetime-combined-input{
+  border-color:#cbd3d7;
+}
+  #page-input .spare-part-toggle{
+    width:100%; min-height:52px; padding:9px 12px;
+    border:1px solid #c5cdd2; border-radius:var(--radius-sm);
+    background:#fff; color:var(--text); cursor:pointer;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    text-align:left; font:inherit;
+  }
+  #page-input .spare-part-toggle:hover{border-color:var(--text-muted);}
+  #page-input .spare-part-toggle[aria-expanded="true"]{
+    border-color:var(--primary);
+    border-bottom-left-radius:0; border-bottom-right-radius:0;
+  }
+  #page-input .spare-part-toggle-main{display:flex;flex-direction:column;min-width:0;gap:2px;}
+  #page-input .spare-part-toggle-title{font-weight:700;font-size:15px;}
+  #page-input .spare-part-toggle-status{font-size:12px;color:var(--text-muted);font-weight:500;}
+  #page-input .spare-part-toggle-icon{font-size:23px;line-height:1;flex:none;color:var(--text-muted);}
+  #page-input .spare-part-fields{
+    padding:12px; border:1px solid var(--primary); border-top:0;
+    border-bottom-left-radius:var(--radius-sm); border-bottom-right-radius:var(--radius-sm);
+    background:#fff;
+  }
+  @media(max-width:480px){
+    #page-input .spare-part-toggle{min-height:50px;padding:8px 11px;}
+    #page-input .spare-part-fields{padding:10px;}
+  }
+
+  /* Dropdown Input: ukuran teks dan tinggi baris dibuat proporsional untuk HP. */
+  #page-input #Kategori,
+  #page-input #AreaKerja,
+  #page-input #Item{
+    width:100%;
+    min-height:48px;
+    height:48px;
+    box-sizing:border-box;
+    padding:0 40px 0 14px;
+    font-size:15px;
+    line-height:1.35;
+    font-weight:500;
+    border-radius:10px;
+    vertical-align:middle;
+  }
+  #page-input #Kategori option,
+  #page-input #AreaKerja option,
+  #page-input #Item option{
+    font-size:15px;
+    line-height:1.35;
+  }
+  @media (max-width:480px){
+    #page-input #Kategori,
+    #page-input #AreaKerja,
+    #page-input #Item{
+      min-height:46px;
+      height:46px;
+      font-size:15px;
+      padding-left:13px;
+      padding-right:38px;
+    }
+  }
+  @media (max-width:480px){
+    /* Keep mobile status box at 46 CSS px, approximately 80 physical px on the supplied Android screen. */
+    #page-input .status-choice{box-sizing:border-box !important;min-height:46px !important;height:46px !important;max-height:46px !important;padding:0 8px !important;}
+  }
+  /* SPMU: approved compact layout — one size for ALL categories/states. */
+  #page-input .spmu-choice-group .spmu-choice{
+    box-sizing:border-box !important;
+    min-height:38px !important;
+    height:38px !important;
+    padding:3px 12px !important;
+    overflow:hidden !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    text-align:center !important;
+  }
+  #page-input .spmu-choice-group .spmu-choice-title{
+    display:block !important;
+    width:100% !important;
+    font-size:12px !important;
+    line-height:1.15 !important;
+    text-align:center !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+  /* Saat data sudah dipilih, tinggi mengikuti isi nama/data dan teks tetap terpusat. */
+  #page-input .spmu-choice-group .spmu-choice.has-value{
+    height:auto !important;
+    min-height:38px !important;
+    padding:6px 62px 6px 12px !important;
+    overflow:visible !important;
+  }
+  #page-input .spmu-choice-group .spmu-choice.has-value .spmu-choice-title{
+    white-space:normal !important;
+    overflow:visible !important;
+    text-overflow:clip !important;
+    overflow-wrap:anywhere !important;
+    word-break:break-word !important;
+  }
+  #page-input .spmu-choice-group .spmu-choice-summary{
+    display:block !important;
+    font-size:10px !important;
+    line-height:1.15 !important;
+    min-height:0 !important;
+    margin-top:2px !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+  #page-input .spmu-choice-group{
+    border-radius:12px;
+  }
+  /* SPMU: data lengkap tetap terlihat pada field yang sudah terisi. */
+  #page-input .spmu-choice-group .spmu-choice.has-value .spmu-choice-summary{
+    display:block !important;
+    width:100% !important;
+    margin-top:3px !important;
+    font-size:11px !important;
+    line-height:1.25 !important;
+    text-align:center !important;
+    white-space:normal !important;
+    overflow:visible !important;
+    text-overflow:clip !important;
+    overflow-wrap:anywhere !important;
+    word-break:break-word !important;
+    min-height:0 !important;
+  }
+
+/* ---- Blok gaya 2 dari Page_Input.html ---- */
+#page-input .datetime-combined-input{min-height:48px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;cursor:pointer;color:var(--text-muted);transition:border-color .15s ease,box-shadow .15s ease}
+#page-input .datetime-combined-input:hover,#page-input .datetime-combined-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.08);outline:none}
+#page-input .datetime-combined-input.has-value{color:var(--text);font-weight:600}
+#page-input .datetime-calendar-icon{font-size:21px;color:var(--primary);flex:none}
+.datetime-picker-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.datetime-picker-modal{width:min(760px,100%);background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,.28);overflow:hidden}
+.datetime-picker-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);font-weight:800;font-size:18px}
+.datetime-picker-body{display:grid;grid-template-columns:1.25fr 1fr;min-height:320px}
+.datetime-calendar-pane,.datetime-time-pane{padding:20px}
+.datetime-calendar-pane{border-right:1px solid var(--border)}
+.datetime-pane-title{font-weight:800;margin-bottom:14px}
+.datetime-pane-hidden{display:none !important}
+.datetime-footer-hidden{display:none !important}
+.datetime-selection-message{margin-top:14px;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:700}
+.datetime-selection-warning{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.datetime-selection-ok{background:#f0fdf4;color:#166534;border:1px solid #86efac}.datetime-selection-hour-ok{color:#166534;font-weight:800}.datetime-selection-minute-warning{color:#c2410c;font-weight:800}
+.datetime-month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.datetime-month-nav button,.datetime-picker-close{border:0;background:transparent;cursor:pointer;font-size:22px;padding:6px 10px;border-radius:8px}
+.datetime-month-nav button:hover,.datetime-picker-close:hover{background:#f1f5f9}
+.datetime-month-title{font-weight:800}
+.datetime-week,.datetime-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.datetime-week{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.datetime-day{border:0;background:transparent;border-radius:50%;width:36px;height:36px;justify-self:center;cursor:pointer;color:var(--text);font:inherit}
+.datetime-day:hover{background:#eff6ff}
+.datetime-day.other-month{color:#cbd5e1}
+.datetime-day.selected{background:#dcfce7;color:#166534;font-weight:800;box-shadow:inset 0 0 0 1px #86efac}
+.datetime-time-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.datetime-time-label{font-size:14px;color:var(--text-muted);margin-bottom:9px;font-weight:700;text-align:center;display:block;width:100%}
+.datetime-time-select{width:100%;height:auto;border:1px solid var(--border);border-radius:12px;padding:10px;background:#fff;box-sizing:border-box}
+.datetime-time-list{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-auto-rows:40px;
+  gap:6px;
+  overflow:visible;
+  align-content:start;
+}
+.datetime-time-list#datetimeMinute{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+.datetime-time-option{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:40px;
+  min-height:40px;
+  margin:0;
+  padding:0;
+  border:1px solid #e5e7eb;
+  border-radius:9px;
+  background:#f8fafc;
+  color:#111827;
+  font:inherit;
+  font-size:18px;
+  line-height:1;
+  font-weight:700;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  box-sizing:border-box;
+}
+.datetime-time-option:hover{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+.datetime-time-option:active{transform:scale(.97)}
+.datetime-time-option.datetime-minute-common{
+  border-width:2px;
+  border-color:#93c5fd;
+  background:#eff6ff;
+  color:#1d4ed8;
+  font-weight:800;
+  box-shadow:0 1px 2px rgba(30,64,175,.08);
+}
+
+/* Mobile: menit umum cukup ditandai dari warna angka, tanpa blok biru. */
+@media (max-width: 768px){
+  .datetime-time-option.datetime-minute-common{
+    border-color:transparent;
+    background:transparent;
+    color:#2563eb;
+    font-size:16px;
+    font-weight:800;
+    box-shadow:none;
+  }
+  .datetime-time-option.datetime-minute-common.selected{
+    border-color:#86efac !important;
+    background:#dcfce7 !important;
+    color:#166534 !important;
+    box-shadow:inset 0 0 0 1px #86efac !important;
+  }
+}
+/* Explicit selected-state colors: keep Android Chrome focus/tap styling
+   from tinting the selected hour/minute block yellow. */
+.datetime-time-option.selected,
+.datetime-time-option.datetime-minute-common.selected,
+.datetime-time-option.selected:hover,
+.datetime-time-option.selected:active,
+.datetime-time-option.selected:focus,
+.datetime-time-option.selected:focus-visible{
+  -webkit-appearance:none !important;
+  appearance:none !important;
+  background:#dcfce7 !important;
+  background-color:#dcfce7 !important;
+  color:#166534 !important;
+  border-color:#86efac !important;
+  font-weight:800 !important;
+  box-shadow:inset 0 0 0 1px #86efac !important;
+  -webkit-tap-highlight-color:transparent !important;
+}
+.datetime-time-option:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media(max-width:600px){
+  .datetime-picker-backdrop{align-items:center;justify-content:center;padding:20px 28px}
+  .datetime-picker-modal{width:100%;height:82vh;max-height:82vh;border-radius:28px;display:flex;flex-direction:column}
+  /* Mode TANGGAL: lebih ringkas dan proporsional; mode PUKUL tetap memakai layout tinggi penuh. */
+  .datetime-picker-modal:not(.datetime-time-mode){height:auto;max-height:72vh}
+  .datetime-picker-modal.datetime-time-mode{height:min(82vh,calc(100dvh - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;border-radius:28px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  .datetime-picker-modal:not(.datetime-time-mode) .datetime-picker-body{display:block;flex:none}
+  .datetime-picker-modal:not(.datetime-time-mode) .datetime-calendar-pane{padding:14px 18px 10px}
+  .datetime-picker-modal:not(.datetime-time-mode) .datetime-picker-footer{margin-top:0;flex-shrink:0}
+  .datetime-picker-head.datetime-time-mode{padding:8px 20px;border-bottom:0;min-height:0}
+  .datetime-picker-head.datetime-time-mode #datetimePickerTitle{display:none}
+  .datetime-picker-head.datetime-time-mode .datetime-picker-close{display:none}
+  .datetime-picker-modal.datetime-time-mode .datetime-time-pane{flex:1;min-height:0;box-sizing:border-box}
+  .datetime-picker-modal.datetime-time-mode .datetime-time-wrap{flex:1;min-height:0}
+  .datetime-picker-modal.datetime-time-mode .datetime-picker-footer{margin-top:auto;flex-shrink:0}
+  .datetime-picker-body{display:flex;flex:1;min-height:0;height:auto}
+  .datetime-calendar-pane,.datetime-time-pane{border-right:0;padding:16px 18px}
+  .datetime-day{width:34px;height:34px}
+  .datetime-time-pane{display:flex;flex-direction:column;min-height:0}
+  .datetime-time-wrap{grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0;align-items:stretch}
+  .datetime-time-wrap > div{display:flex;flex-direction:column;min-height:0}
+  .datetime-time-select{height:auto;padding:10px;flex:1;min-height:0}
+  .datetime-time-list{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:6px;overflow:visible;height:100%;min-height:0}
+  .datetime-time-list#datetimeMinute{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .datetime-time-option{height:auto;min-height:0;font-size:18px;border-radius:9px}
+  .datetime-selection-message{font-size:14px;margin-top:12px;padding:11px 12px}
+}
+.datetime-picker-footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--border)}
+.datetime-picker-footer button{min-width:110px}
+/* Footer layout only; mobile time-picker sizing is defined in the main mobile block above. */
+.datetime-picker-footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--border)}
+.datetime-picker-footer button{min-width:110px}
+
+  /* Desktop: modal waktu dibatasi tinggi viewport dan dapat di-scroll
+     agar footer Batal/OK selalu dapat dijangkau pada layar pendek. */
+  @media (min-width: 769px){
+    .datetime-picker-modal.datetime-time-mode{
+      height:auto;
+      max-height:calc(100dvh - 32px);
+      overflow-y:auto;
+      overflow-x:hidden;
+      touch-action:pan-y;
+      -webkit-overflow-scrolling:touch;
+    }
+    .datetime-picker-modal.datetime-time-mode .datetime-time-pane{
+      padding:12px 18px;
+    }
+    .datetime-picker-modal.datetime-time-mode .datetime-time-wrap{
+      gap:12px;
+    }
+    .datetime-picker-modal.datetime-time-mode .datetime-time-list{
+      grid-auto-rows:34px;
+      gap:5px;
+    }
+    .datetime-picker-modal.datetime-time-mode .datetime-time-option{
+      height:34px;
+      min-height:34px;
+      font-size:16px;
+      border-radius:8px;
+    }
+    .datetime-picker-modal.datetime-time-mode .datetime-selection-message{
+      margin-top:8px;
+      padding:8px 10px;
+      font-size:13px;
+    }
+    .datetime-picker-modal.datetime-time-mode .datetime-picker-footer{
+      padding:10px 18px;
+    }
+  }
+
+/* ---- Blok gaya 3 dari Page_Input.html (SPMU-DATA-ONLY-LAST-GUARD-20261004) ---- */
+/* FINAL SPMU CONTRACT: if the selected box contains data, the type label
+   and the old in-box chevron are forbidden. This is deliberately the LAST
+   SPMU rule in this fragment so later responsive rules cannot undo it. */
+#page-input .spmu-choice:has(.spmu-choice-summary:not(:empty)) .spmu-choice-title{
+  display:none !important;
+}
+#page-input .spmu-choice:has(.spmu-choice-summary:not(:empty)) .spmu-choice-chevron{
+  display:none !important;
+}
+
+/* ---- Blok gaya 4 dari Page_Input.html id ipsrs-field-state-colors ---- */
+  /* Field aktif: kuning mint sebagai tanda sedang diisi. */
+  #page-input input:not([type="hidden"]):focus,
+  #page-input textarea:focus,
+  #page-input select:focus,
+  #page-input .ipsrs-field-focused:not(.status-choice):not(#btnSaveInput),
+  #page-input .kategori-modal-trigger.ipsrs-field-focused,
+  #page-input .area-picker-trigger.ipsrs-field-focused,
+  #page-input .datetime-combined-input.ipsrs-field-focused,
+  #page-input .spmu-choice-group.ipsrs-field-focused{
+    background-color:#FFF9C4!important;
+    transition:background-color .16s ease,border-color .16s ease;
+  }
+  /* Field sudah diisi dan fokus berpindah: hijau mint. */
+  #page-input input.ipsrs-field-filled:not(:focus),
+  #page-input textarea.ipsrs-field-filled:not(:focus),
+  #page-input select.ipsrs-field-filled:not(:focus),
+  #page-input .ipsrs-field-filled:not(:focus):not(.status-choice):not(.status-choice-group),
+  #page-input .kategori-modal-trigger.ipsrs-field-filled,
+  #page-input .area-picker-trigger.ipsrs-field-filled,
+  #page-input .datetime-combined-input.ipsrs-field-filled,
+  #page-input .spmu-choice-group.ipsrs-field-filled{
+    background-color:#D1FAE5!important;
+    transition:background-color .16s ease,border-color .16s ease;
+  }
+  #page-input .kategori-modal-trigger.ipsrs-field-focused,
+  #page-input .area-picker-trigger.ipsrs-field-focused,
+  #page-input .datetime-combined-input.ipsrs-field-focused{
+    background-color:#FFF9C4!important;
+  }
+  #page-input .kategori-modal-trigger.ipsrs-field-filled,
+  #page-input .area-picker-trigger.ipsrs-field-filled,
+  #page-input .datetime-combined-input.ipsrs-field-filled{
+    background-color:#D1FAE5!important;
+  }
+  /* STATUS FIX: wrapper tidak boleh mewarisi warna field terisi/wajib.
+     Gunakan putih eksplisit agar celah di belakang tombol tidak tampak mint. */
+  #page-input .status-choice-group,
+  #page-input .status-choice-group.ipsrs-field-filled,
+  #page-input .status-choice-group.ipsrs-field-focused,
+  #page-input .status-choice-group.ipsrs-required-field,
+  #page-input .status-choice-group.ipsrs-field-filled.ipsrs-required-field {
+    background: #fff !important;
+    background-color: #fff !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+  }
+  #page-input .status-choice-group > .status-choice-belum {
+    background-color: #fff !important;
+  }
+  #page-input .status-choice-group > .status-choice-belum.is-selected {
+    background-color: #fff1f2 !important;
+  }
+  #page-input .status-choice-group > .status-choice-selesai {
+    background-color: #fff !important;
+  }
+  #page-input .status-choice-group > .status-choice-selesai.is-selected {
+    background-color: #DDFCE7 !important;
+  }
+
+/* ---- Blok gaya 5 dari Page_Input.html id ipsrs-entry-font-size-18 ---- */
+  /* Font isi untuk empat field utama: Ruang, Masalah/Kegiatan, Tindakan, Keterangan. */
+  #page-input #Ruang,
+  #page-input #MasalahKegiatan,
+  #page-input #Tindakan,
+  #page-input #Keterangan {
+    font-size: 18px !important;
+  }
+
+/* ---- Blok gaya 6 dari Page_Input.html ---- */
+/* SPMU-DATA-ONLY-FINAL-GUARD-20261004 */
+/* Final UI guard: when the selected SPMU field already contains data,
+   the title UNIT / SPARE PART / MATERIAL must never be rendered inside it.
+   This is intentionally based on actual summary content, so it remains
+   correct even if an older JS bundle leaves the title text behind. */
+#page-input .spmu-choice:has(.spmu-choice-summary:not(:empty)) .spmu-choice-title{
+  display:none !important;
+}
+
+/* ---- Blok gaya 7 dari Page_Input.html (SPMU-FINAL-VISIBILITY-CONTRACT-20261004) ---- */
+/* FINAL SPMU VISIBILITY CONTRACT
+   Empty UNIT/SPARE choice must disappear once the group has any complete data.
+   This rule intentionally uses !important because the compact-layout rule
+   above also uses !important on .spmu-choice display:flex. */
+#page-input .spmu-choice-group.has-value .spmu-choice.is-empty-option{
+  display:none !important;
+}
+
+/* If both sides are genuinely complete, keep both data rows visible.
+   They stack vertically inside the same SPMU group. */
+#page-input .spmu-choice-group.has-both-value .spmu-choice{
+  display:flex !important;
+  width:100% !important;
+  grid-column:1 / -1 !important;
+}
+
 /* ---- Aturan asli laporan-input.css ---- */
 /* Gaya tambahan Form Input (penanda field wajib). Dipindah dari index.html. */
 /* Required-field indicator: red border only. */

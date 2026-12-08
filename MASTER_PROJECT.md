@@ -358,6 +358,7 @@ Penataan kode per modul (08-12-2026). Kode milik satu modul tidak boleh berada d
 - `core/periode.js` hanya berisi tanggal dan pilihan bulan umum. Kartu bulan Laporan pindah ke `modules/laporan/laporan-list.js`.
 - `css/style.css` hanya berisi gaya dasar bersama (warna, huruf, tombol, kartu angka, jendela, kerangka). Gaya per halaman ada di `modules/auth/auth.css`, `modules/dashboard/dashboard.css`, `modules/monitoring/monitoring.css`, `modules/laporan-input/laporan-input.css`, `modules/laporan/laporan.css`. `auth.css` dimuat di bagian atas halaman agar gaya layar login tetap sama.
 - Info Sistem dimuat lewat `core/manifest.js`, tidak lagi langsung dari `index.html`.
+- Halaman HTML hanya berisi susunan halaman. Gaya Form Input (7 blok, dulu di `pages/Page_Input.html`) ada di `modules/laporan-input/laporan-input.css`; kontrak tampilan SPMU di audit GitHub memeriksa file itu.
 - Server: `lib/laporan-akses.ts` hanya hak lihat dan edit; isi laporan di `lib/laporan-data.ts`; aturan kategori di `lib/kategori.ts`; jejak audit di `lib/audit.ts`.
 - Bukti tidak ada perubahan tampilan: 64 potret layar (16 keadaan, ukuran HP dan komputer) identik piksel demi piksel sebelum dan sesudah penataan.
 
@@ -835,6 +836,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-08 | Temuan B2, keputusan KA IPSRS: setiap petugas berhak libur 2 hari per minggu (Senin sampai Minggu). Hari wajib dikurangi jatah libur per minggu; belum isi hari ini yang masih dalam jatah libur berstatus BELUM_ISI_JATAH_LIBUR dan tidak menurunkan kepatuhan. Satu aturan `ipsrs-api/lib/libur.ts` dipakai Monitoring Harian, Rekap Bulanan, Dashboard, dan kartu Monitoring Petugas. Data 1 sampai 8 Desember (21 petugas): kepatuhan 63,1 persen cara lama, 84,5 persen cara baru; uji baru |
 | 2026-12-08 | Penataan kode per modul pada baris 1 sampai 4.063 (permintaan KA IPSRS): kode milik modul dipindah keluar dari file inti (app-core 572 menjadi 364 baris, navigation 434 menjadi 295, periode 154 menjadi 99, style.css 961 menjadi 214), modul baru `monitoring-petugas`, 5 file gaya modul, server dipisah ke `laporan-data.ts` dan `audit.ts`, kategori tidak lagi saling memanggil dengan hak akses, kode mati mode perawatan dan 11 class tak terpakai dihapus. 64 potret layar identik sebelum dan sesudah; uji jalur resmi diperbarui |
 | 2026-12-08 | Temuan R28, keputusan KA IPSRS: perbesaran layar dua jari diaktifkan lagi (batas maximum-scale dicabut dari index.html). Huruf kolom isian 16 piksel khusus iPhone/iPad agar layar tidak membesar sendiri saat mengetik; Android dan komputer tidak berubah (64 potret identik) |
+| 2026-12-08 | Audit Tahap 5 dan penataan: 7 blok gaya di `pages/Page_Input.html` (sekitar 880 baris) dipindah ke `modules/laporan-input/laporan-input.css` dengan urutan tetap; Page_Input dari 1.159 menjadi 278 baris. Kontrak SPMU di `scripts/audit-total.mjs` kini membaca halaman dan file gaya (diuji: menolak saat aturan dirusak). 64 potret identik |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 

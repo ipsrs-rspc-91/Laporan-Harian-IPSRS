@@ -13,8 +13,9 @@ Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
 | 1 | 1 sampai 970 | Server ipsrs-api, fungsi login lama | Selesai 08-12-2026 |
 | 2 | 971 sampai 1.982 | Fungsi pemulihan KA, inti tampilan (app-core, config, hooks) | Selesai 08-12-2026 |
 | 3 | 1.983 sampai 3.063 | Navigasi, Monitoring Petugas, periode, PWA | Selesai 08-12-2026 |
-| 4 | 3.064 sampai 4.063 | style.css, index.html, manifest, service worker, awal Dashboard | Selesai 08-12-2026 |
-| 5 sampai 24 | 4.064 sampai akhir | Halaman, modul, skrip, database, uji | Belum |
+| 4 | 3.064 sampai 4.063 (setelah penataan: sampai 2.934) | style.css, index.html, manifest, service worker, awal Dashboard | Selesai 08-12-2026 |
+| 5 | 2.935 sampai 3.934 (nomor sebelum gaya Page_Input dipindah) | Sisa Dashboard, Page_Input (gaya dan isi) | Selesai 08-12-2026 |
+| 6 sampai 24 | sisa | Halaman, modul, skrip, database, uji | Belum |
 
 Penomoran baris mengikuti urutan file tetap (server, inti tampilan, halaman, modul, skrip,
 GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
@@ -54,6 +55,14 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 | R16 | Daftar 64 nama login di kode tampilan | TERBUKA |
 | R7 | Batas nomor data 695, 700, 707 ditulis mati | TERBUKA |
 | X1 | 8 salinan fungsi pengaman teks berbeda di 8 file | TERBUKA |
+| X3 | Sekitar 880 baris gaya Form Input ditulis di dalam Page_Input.html | SELESAI 08-12 (pindah ke laporan-input.css) |
+| X4 | 12 file modul menyuntikkan gaya tampilan lewat kode program | TERBUKA |
+| R31 | Gaya ditempel langsung di elemen halaman Dashboard (judul bagian berulang) | TERBUKA |
+| R32 | Gaya pilihan Unit/Spare Part ditulis tiga lapis; 20 aturan saling menimpa; 158 aturan dipaksa menang (!important) | TERBUKA |
+| R33 | Aturan tombol pemilih tanggal ditulis dua kali persis sama | TERBUKA |
+| R34 | 11 class gaya Form Input tak terpakai (pemilih model lama) | TERBUKA |
+| R35 | Bagian Pelapor/No LK memakai nama class milik Spare Part | TERBUKA |
+| R36 | Dashboard: judul kolom "Type" berbahasa Inggris, penulisan huruf tidak seragam | TERBUKA |
 | X2 | Kode milik modul berada di file inti (app-core, navigation, periode, style.css, index.html, lib server) | SELESAI 08-12 untuk baris 1 sampai 4.063 |
 | R24 | Tabel Dashboard diatur tiga kali dengan isi berlawanan | TERBUKA (kini dalam satu file dashboard.css) |
 | R25 | Kartu Belum Selesai ditulis dua kali | TERBUKA |

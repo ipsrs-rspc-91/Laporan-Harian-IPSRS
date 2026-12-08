@@ -9,7 +9,7 @@ window.IPSRS_MANIFEST = {
   pages: {
     initial: {
       loginScreen: 'pages/Page_Login.html',
-      'page-input': 'pages/Page_Input.html?v=20261010-EDIT-COLORS1'
+      'page-input': 'pages/Page_Input.html?v=20261208-CSS2'
     },
     deferred: {
       'page-dashboard': 'pages/Page_Dashboard.html',
