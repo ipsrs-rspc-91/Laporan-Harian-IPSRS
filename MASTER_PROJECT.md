@@ -819,6 +819,9 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-08 | Audit Tahap 2 temuan S5: `escapeHtml` (core/app-core.js) kini mengamankan tanda kutip; sebelumnya teks laporan berisi tanda kutip dapat menyisipkan kode lewat atribut title grafik Dashboard; uji baru |
 | 2026-12-08 | Audit Tahap 2 temuan S6: fungsi `ipsrs-link-account` dinonaktifkan (selalu 410). ID petugas yang ditautkan tidak dicocokkan dengan nama login pemanggil; tidak dipakai aplikasi dan semua 40 petugas sudah tertaut |
 | 2026-12-08 | Data petugas: Mardiyono (STAF-PENDAMPING-01) menjadi Petugas Shift, Seksi/Tim Shift; Yosep Kurniawan Galang Narpathie (STAF-PENDAMPING-02) menjadi Staf Workshop. Tidak ada lagi petugas aktif di Seksi/Tim Helper. Migrasi `20261208040000_ubah_seksi_helper_20261208.sql`, diuji dulu dengan blok uji yang dibatalkan |
+| 2026-12-08 | Register temuan audit gabungan dibuat di `docs/REGISTER_TEMUAN_AUDIT.md` (laporan 7-12 dan audit per baris jadi satu daftar, satu nomor per temuan) |
+| 2026-12-08 | Kelompok 1 temuan B1: jalur tulis langsung ke database ditutup. 8 aturan tulis dihapus (reports, access_settings, edit_permissions) dan hak tambah, ubah, hapus, kosongkan (TRUNCATE) dicabut dari pengguna login di 7 tabel. Hak baca tetap. Migrasi `20261208050000_tutup_jalur_tulis_langsung_20261208.sql`, diuji dulu dengan blok uji yang dibatalkan |
+| 2026-12-08 | Kelompok 1 temuan R3: jejak audit untuk ubah pengaturan akses, ubah izin edit, tambah area kerja dari Form Input, ganti password sendiri (`ipsrs-api` actions hak-akses, master-data, sesi) |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 

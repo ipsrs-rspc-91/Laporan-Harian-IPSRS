@@ -1,0 +1,108 @@
+# Register Temuan Audit Kode LHI
+
+Satu-satunya daftar resmi temuan audit. Menggabungkan laporan audit 7 Desember 2026 (nomor B)
+dan audit per baris mulai 8 Desember 2026 (nomor K, S, R). Setiap laporan audit berikutnya
+cukup memperbarui file ini. Satu temuan hanya punya satu nomor.
+
+Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
+
+## Progres audit per baris
+
+| Tahap | Baris | Isi | Status |
+|---|---|---|---|
+| 1 | 1 sampai 970 | Server ipsrs-api, fungsi login lama | Selesai 08-12-2026 |
+| 2 | 971 sampai 1.982 | Fungsi pemulihan KA, inti tampilan (app-core, config, hooks) | Selesai 08-12-2026 |
+| 3 | 1.983 sampai 2.982 | Navigasi, Monitoring Petugas, periode, PWA | Selesai 08-12-2026 |
+| 4 sampai 24 | 2.983 sampai akhir | Gaya tampilan, modul, database, uji | Belum |
+
+Penomoran baris mengikuti urutan file tetap (server, inti tampilan, halaman, modul, skrip,
+GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
+
+## Koreksi atas laporan 7 Desember 2026
+
+- Bagian C "Tidak ada teks laporan yang ditampilkan tanpa pengamanan" keliru. Lihat S5.
+- Bagian C "Fungsi LHI memeriksa asal aplikasi" diperlemah. Lihat R12.
+
+## Kelompok 1. Keamanan dan jejak perubahan
+
+| No | Temuan | Status |
+|---|---|---|
+| K1 | ipsrs-auth-bridge terbuka tanpa login, bisa mengambil alih akun mana pun | SELESAI 08-12 (dinonaktifkan) |
+| S1 | Penautan akun otomatis berdasarkan nama di depan email | SELESAI 08-12 |
+| S5 | escapeHtml tidak mengamankan tanda kutip (sisip kode lewat grafik Dashboard) | SELESAI 08-12 |
+| S6 | ipsrs-link-account bisa menautkan akun ke petugas lain | SELESAI 08-12 (dinonaktifkan) |
+| B1 | Tulis langsung ke database tanpa server (8 aturan tulis, hak tulis dan TRUNCATE di 7 tabel) | SELESAI 08-12 |
+| R3 | Ubah pengaturan akses, izin edit, tambah area, ganti password tidak tercatat di jejak audit | SELESAI 08-12 |
+
+## Kelompok 2. Kebenaran data
+
+| No | Temuan | Status |
+|---|---|---|
+| B2 | Kepatuhan menghitung hari libur sebagai tidak patuh. Keputusan KA 08-12: libur 2 hari per minggu | SEDANG DIKERJAKAN |
+| S2 | Edit bersamaan saling menimpa tanpa peringatan; gagal catat riwayat diabaikan | TERBUKA |
+| R6 | Bulan bawaan server memakai jam London | TERBUKA |
+| R19 | Gagal memuat Area dan Item saat login didiamkan | TERBUKA |
+
+## Kelompok 3. Satu sumber data (anti tumpang tindih)
+
+| No | Temuan | Status |
+|---|---|---|
+| S3 | Info Sistem ditulis mati di kode | TERBUKA |
+| S4 | Daftar Seksi/Tim ditulis mati di kode tampilan (dampak Helper hilang setelah data petugas diubah 08-12) | TERBUKA |
+| R21 | Dua cara menampilkan peran (kartu Monitoring baru, sidebar dan Form Input lama) | TERBUKA |
+| R16 | Daftar 64 nama login di kode tampilan | TERBUKA |
+| R7 | Batas nomor data 695, 700, 707 ditulis mati | TERBUKA |
+| X1 | 8 salinan fungsi pengaman teks berbeda di 8 file | TERBUKA |
+| B4 | Schema private belum ada di potret GitHub | TERBUKA |
+
+## Kelompok 4. Kode mati
+
+| No | Temuan | Status |
+|---|---|---|
+| B5 | apiGetAuditLog, apiGetStaffReports, apiGetStaffPerformance (gabungan dengan R18, R14, R1) | TERBUKA |
+
+## Kelompok 5. Tampilan dan pesan
+
+| No | Temuan | Status |
+|---|---|---|
+| R22 | Inisial kartu Monitoring salah ("K" seharusnya "KW") | TERBUKA |
+| R23 | Pilihan bulan: bulan yang belum terjadi tampil; lebih dari 12 bulan tidak bisa dibuka | TERBUKA |
+| R4 | Pesan galat database mentah tampil ke pengguna | TERBUKA |
+| R5 | Jumlah bukan angka menghasilkan galat mentah | TERBUKA |
+| R15 | Teks kosong tabel tidak diamankan | TERBUKA |
+
+## Kelompok 6. Pengamanan tambahan
+
+| No | Temuan | Status |
+|---|---|---|
+| R20 | Pustaka Supabase dan grafik tanpa pemeriksaan keaslian file | TERBUKA |
+| R12 | Daftar alamat situs yang diizinkan kosong berarti semua situs lolos | TERBUKA |
+| R13 | Kode Reset disimpan tanpa garam | TERBUKA |
+| R8 | Hak lihat diperiksa satu per satu (lambat) | TERBUKA |
+| R9 | Daftar pemeriksaan item dibatasi 300 baris tanpa pemberitahuan | TERBUKA |
+| R10 | Nonaktifkan area dan isinya tidak sekaligus | TERBUKA |
+| R11 | Tanggal mulai notifikasi ditulis mati | TERBUKA |
+| R2 | Nilai bawaan Laporan Tim berbeda antara tampilan dan penegakan | TERBUKA |
+
+## Kelompok 7. Dokumen
+
+| No | Temuan | Status |
+|---|---|---|
+| B6 | REGRESSION_MATRIX dan LOCK_REGISTER belum memuat uji dan modul baru | TERBUKA |
+| B7 | 10 catatan tipe lama di ipsrs-api | TERBUKA |
+
+## Menunggu keputusan atau tindakan KA IPSRS
+
+| No | Yang dibutuhkan | Status |
+|---|---|---|
+| B3 | Aktifkan perlindungan kata sandi bocor di Supabase | MENUNGGU KA |
+| B8 | Tinjau 18 tabel dan 2 schema cadangan pada 13-12-2026 | MENUNGGU KA |
+| B9 | Setujui penghapusan 148 branch lama (daftar ditunjukkan dulu) | MENUNGGU KA |
+| B10 | Buat aturan proteksi branch main di GitHub | MENUNGGU KA |
+
+## Aturan kerja
+
+1. Kelompok dikerjakan berurutan. Kelompok 2 sampai 6 dikerjakan setelah area kodenya selesai
+   diaudit, supaya file yang sama tidak diubah dua kali.
+2. Temuan kritis langsung dilaporkan dan ditutup hari itu dengan izin KA IPSRS.
+3. Setiap perbaikan: uji otomatis, audit GitHub, riwayat di MASTER_PROJECT.md, dan status di file ini.
