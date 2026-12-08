@@ -63,8 +63,12 @@ let _monData;
 
     const totalStaf = _monData.filter(s => s.status === 'Aktif').length;
     const sudah = _monData.filter(s => s.status_hari_ini === 'SUDAH_ISI').length;
+    // B2 (08-12-2026): petugas berhak libur 2 hari per minggu. Yang belum isi tetapi jatah
+    // liburnya minggu ini belum habis tidak dihitung "belum isi" dan tidak menurunkan kepatuhan.
     const belum = _monData.filter(s => s.status_hari_ini === 'BELUM_ISI').length;
-    const persen = totalStaf > 0 ? Math.round((sudah / totalStaf) * 100) : 0;
+    const jatahLibur = _monData.filter(s => s.status_hari_ini === 'BELUM_ISI_JATAH_LIBUR').length;
+    const wajibHariIni = sudah + belum;
+    const persen = wajibHariIni > 0 ? Math.round((sudah / wajibHariIni) * 100) : 100;
 
     const grid = document.getElementById('monSummaryGrid');
     grid.innerHTML = `
@@ -117,6 +121,7 @@ let _monData;
       const dotClass = s.status_hari_ini === 'SUDAH_ISI' ? 'sudah' : (s.status_hari_ini === 'BELUM_ISI' ? 'belum' : 'libur');
       const statusLabel = s.status_hari_ini === 'SUDAH_ISI' ? 'Sudah Isi'
         : (s.status_hari_ini === 'BELUM_ISI' ? 'Belum Isi'
+        : s.status_hari_ini === 'BELUM_ISI_JATAH_LIBUR' ? 'Jatah Libur'
         : (s.status_hari_ini === 'BELUM_TERJADI' ? 'Belum Terjadi' : 'Tidak Wajib'));
       // Kartu Monitoring (P1 §3.6): konsep Shift sudah dihapus dari backend,
       // jadi ini sekarang murni menampilkan Bidang.
@@ -146,7 +151,8 @@ let _monData;
     });
 
     setMsg('monMsg', 'Menampilkan ' + view.length + ' dari ' + _monData.length + ' staf' +
-      (_monSummary.hari_wajib_terhitung ? ' · ' + _monSummary.hari_wajib_terhitung + ' hari wajib terhitung bulan ini' : ''));
+      (jatahLibur ? ' · ' + jatahLibur + ' belum isi hari ini masih dalam jatah libur' : '') +
+      (_monSummary.hari_wajib_terhitung ? ' · ' + _monSummary.hari_wajib_terhitung + ' hari wajib terhitung bulan ini (sudah dikurangi libur 2 hari per minggu)' : ''));
   }
 
   // ============================================================

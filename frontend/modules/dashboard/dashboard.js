@@ -341,15 +341,20 @@
           : [];
         const total = monData.length;
         const sudah = monData.filter(s => s.status_hari_ini === 'SUDAH_ISI').length;
+        // B2 (08-12-2026): belum isi yang masih dalam jatah libur 2 hari per minggu tidak
+        // dihitung tidak patuh. Kepatuhan hari ini dihitung dari petugas yang wajib isi hari ini.
         const belum = monData.filter(s => s.status_hari_ini === 'BELUM_ISI').length;
-        const persen = total > 0 ? Math.round((sudah/total)*100) : 0;
+        const jatahLibur = monData.filter(s => s.status_hari_ini === 'BELUM_ISI_JATAH_LIBUR').length;
+        const wajibHariIni = sudah + belum;
+        const persen = wajibHariIni > 0 ? Math.round((sudah/wajibHariIni)*100) : 100;
         document.getElementById('statPetugasAktif').innerText = total;
         document.getElementById('statSudahIsiHariIni').innerText = sudah;
         document.getElementById('statBelumIsiHariIni').innerText = belum;
         document.getElementById('statComplianceHariIni').innerText = persen + '%';
-        document.getElementById('dashComplianceNote').innerText = belum > 0
-          ? belum + ' petugas belum mengisi laporan hari ini -- lihat halaman Laporan > Monitoring Harian untuk daftarnya.'
-          : (total > 0 ? 'Semua petugas aktif sudah mengisi laporan hari ini.' : 'Master staf belum tersedia.');
+        const catatanLibur = jatahLibur > 0 ? ' ' + jatahLibur + ' petugas belum isi tetapi masih dalam jatah libur 2 hari per minggu.' : '';
+        document.getElementById('dashComplianceNote').innerText = (belum > 0
+          ? belum + ' petugas belum mengisi laporan hari ini dan jatah liburnya minggu ini sudah habis. Daftarnya ada di Laporan, Monitoring Harian.'
+          : (total > 0 ? 'Semua petugas yang wajib isi hari ini sudah mengisi laporan.' : 'Master staf belum tersedia.')) + catatanLibur;
       }
 
       if(!statsJson || !statsJson.ok){

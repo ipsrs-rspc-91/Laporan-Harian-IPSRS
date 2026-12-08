@@ -981,3 +981,20 @@ test('escapeHtml also escapes quotes so text cannot break out of HTML attributes
   expect(injected.attrs).toEqual(['title']);
   expect(injected.title).toBe('x" onmouseover="window.__xss=1');
 });
+
+test('monitoring harian does not count staff still within the 2-day weekly leave quota as unfilled', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadStaffMonitoring === 'function' && document.getElementById('monStaffGrid'), null, { timeout: 15000 });
+  const staff = (nama, st) => ({ staff_id: nama, nama, jabatan: 'Teknisi', role_label: 'Staf', bidang: 'ME', status: 'Aktif', status_hari_ini: st, laporan_hari_ini: st === 'SUDAH_ISI' ? 1 : 0, sudah_isi_hari_bulan_ini: 3, belum_isi_hari_bulan_ini: 0, total_transaksi_bulan_ini: 3 });
+  await mockAuthRun(page, {
+    apiGetStaffMonitoring: { ok: true, data: [staff('Petugas Uji A', 'SUDAH_ISI'), staff('Petugas Uji Libur', 'BELUM_ISI_JATAH_LIBUR')], hari_wajib_terhitung: 4, tanggal: '2026-12-08', bulan: '2026-12' }
+  });
+  const ok = await page.evaluate(() => window.loadStaffMonitoring());
+  expect(ok).toBe(true);
+  await expect(page.locator('#monStaffGrid')).toContainText('Jatah Libur');
+  const summary = page.locator('#monSummaryGrid');
+  await expect(summary).toContainText('100%');
+  await expect(summary.locator('.stat-card', { hasText: 'Belum Isi Hari Ini' }).locator('.s-value')).toHaveText('0');
+  await expect(page.locator('#monMsg')).toContainText('jatah libur');
+});

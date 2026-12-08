@@ -38,7 +38,7 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 
 | No | Temuan | Status |
 |---|---|---|
-| B2 | Kepatuhan menghitung hari libur sebagai tidak patuh. Keputusan KA 08-12: libur 2 hari per minggu | SEDANG DIKERJAKAN |
+| B2 | Kepatuhan menghitung hari libur sebagai tidak patuh. Keputusan KA 08-12: libur 2 hari per minggu (Senin sampai Minggu), satu aturan di `ipsrs-api/lib/libur.ts` untuk Monitoring, Rekap, Dashboard, dan kartu Monitoring Petugas | SELESAI 08-12 |
 | S2 | Edit bersamaan saling menimpa tanpa peringatan; gagal catat riwayat diabaikan | TERBUKA |
 | R6 | Bulan bawaan server memakai jam London | TERBUKA |
 | R19 | Gagal memuat Area dan Item saat login didiamkan | TERBUKA |
@@ -59,7 +59,8 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 
 | No | Temuan | Status |
 |---|---|---|
-| B5 | apiGetAuditLog, apiGetStaffReports, apiGetStaffPerformance (gabungan dengan R18, R14, R1) | TERBUKA |
+| B5 | apiGetAuditLog, apiGetStaffReports, apiGetStaffPerformance (gabungan dengan R18, R14) | TERBUKA |
+| R1 | Kolom jabatan tidak diambil untuk monitoring Dashboard | SELESAI 08-12 (ikut perubahan B2) |
 
 ## Kelompok 5. Tampilan dan pesan
 

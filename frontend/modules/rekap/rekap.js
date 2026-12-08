@@ -52,6 +52,7 @@
         <div class="s-value">${r.persentase_kepatuhan||0}%</div>
         <div class="s-label">Persentase Kepatuhan</div>
       </div>
+      <div class="smallnote" style="grid-column:1/-1">Hari wajib sudah dikurangi jatah libur 2 hari per minggu (Senin sampai Minggu).</div>
     `;
 
     const staffBody = document.getElementById('rekapStaffBody');

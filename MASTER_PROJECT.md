@@ -822,6 +822,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-08 | Register temuan audit gabungan dibuat di `docs/REGISTER_TEMUAN_AUDIT.md` (laporan 7-12 dan audit per baris jadi satu daftar, satu nomor per temuan) |
 | 2026-12-08 | Kelompok 1 temuan B1: jalur tulis langsung ke database ditutup. 8 aturan tulis dihapus (reports, access_settings, edit_permissions) dan hak tambah, ubah, hapus, kosongkan (TRUNCATE) dicabut dari pengguna login di 7 tabel. Hak baca tetap. Migrasi `20261208050000_tutup_jalur_tulis_langsung_20261208.sql`, diuji dulu dengan blok uji yang dibatalkan |
 | 2026-12-08 | Kelompok 1 temuan R3: jejak audit untuk ubah pengaturan akses, ubah izin edit, tambah area kerja dari Form Input, ganti password sendiri (`ipsrs-api` actions hak-akses, master-data, sesi) |
+| 2026-12-08 | Temuan B2, keputusan KA IPSRS: setiap petugas berhak libur 2 hari per minggu (Senin sampai Minggu). Hari wajib dikurangi jatah libur per minggu; belum isi hari ini yang masih dalam jatah libur berstatus BELUM_ISI_JATAH_LIBUR dan tidak menurunkan kepatuhan. Satu aturan `ipsrs-api/lib/libur.ts` dipakai Monitoring Harian, Rekap Bulanan, Dashboard, dan kartu Monitoring Petugas. Data 1 sampai 8 Desember (21 petugas): kepatuhan 63,1 persen cara lama, 84,5 persen cara baru; uji baru |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
