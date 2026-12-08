@@ -274,4 +274,44 @@
 
 </section>
 
+<!-- Jendela milik Form Input (dipindah dari Page_Laporan.html 08-12-2026, temuan S7): halaman Laporan
+     dimuat belakangan, sehingga jendela "berhasil disimpan" bisa belum ada saat laporan disimpan. -->
+<!-- ===================== MODAL: TAMBAH KATEGORI ===================== -->
+  <div id="kategoriModalBg" class="modal-bg">
+    <div class="modal" style="max-width:420px;">
+      <h3>Tambah Kategori Baru</h3>
+      <div class="modal-sub">Kategori baru langsung tersimpan &amp; muncul di dropdown semua petugas.</div>
+      <label for="kategoriBaruInput">Nama kategori</label>
+      <input id="kategoriBaruInput" placeholder="Contoh: PEMASANGAN CCTV BARU">
+      <div id="kategoriBaruMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeTambahKategoriModal()">Batal</button>
+        <button class="btn primary" onclick="simpanKategoriBaru()">Simpan</button>
+      </div>
+    </div>
+  </div>
 
+<!-- ===================== MODAL: TAMBAH AREA KERJA ===================== -->
+  <div id="areaModalBg" class="modal-bg">
+    <div class="modal" style="max-width:420px;">
+      <h3>Tambah Area Kerja Baru</h3>
+      <div class="modal-sub">Area kerja baru langsung tersimpan &amp; muncul di dropdown semua petugas.</div>
+      <label for="areaBaruInput">Nama area kerja</label>
+      <input id="areaBaruInput" placeholder="Contoh: M.E. ( Instalasi Listrik )">
+      <div id="areaBaruMsg"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeTambahAreaModal()">Batal</button>
+        <button class="btn primary" onclick="simpanAreaBaru()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+<!-- ===================== MODAL: KONFIRMASI SIMPAN ===================== -->
+  <div id="saveSuccessModalBg" class="modal-bg">
+    <div class="modal" style="max-width:380px; text-align:center;">
+      <h3>Laporan berhasil disimpan</h3>
+      <div class="modal-actions" style="justify-content:center;">
+        <button class="btn primary" onclick="closeSaveSuccessModal()">OK</button>
+      </div>
+    </div>
+  </div>

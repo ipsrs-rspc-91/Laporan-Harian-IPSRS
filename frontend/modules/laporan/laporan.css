@@ -532,6 +532,13 @@
 #subtab-daftar{display:block !important;width:100%;max-width:100%;box-sizing:border-box;}
 #subtab-daftar > *{width:100%;max-width:100%;box-sizing:border-box;}
 
+/* Tombol CARI Daftar Laporan (dipindah dari blok gaya di pages/Page_Laporan.html 08-12-2026) */
+  .ipsrs-search-button{flex:0 0 auto;height:44px;padding:0 14px;border:1px solid #6b46c1;border-radius:10px;background:#6b46c1;color:#fff;font-size:var(--fs-sm);font-weight:800;letter-spacing:.04em;white-space:nowrap;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+  .ipsrs-search-button:hover{background:#4c1d95;border-color:#4c1d95;box-shadow:0 4px 12px rgba(76,29,149,.35);transform:translateY(-1px)}
+  .ipsrs-search-button:focus-visible{outline:3px solid rgba(107,70,193,.32);outline-offset:2px;background:#4c1d95}
+  .ipsrs-search-button:active{background:#3b0764;border-color:#3b0764;box-shadow:0 1px 4px rgba(76,29,149,.28);transform:translateY(1px)}
+  @media(prefers-reduced-motion:reduce){.ipsrs-search-button{transition:none}}
+
 /* ---- Aturan asli laporan.css ---- */
 /* Modul LAPORAN: baris info "Data tampil" dan tombol Download Excel / Refresh. */
 .laporan-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-2,8px);align-items:center;margin-bottom:var(--sp-2,8px)}

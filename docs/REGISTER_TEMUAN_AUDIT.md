@@ -15,7 +15,8 @@ Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
 | 3 | 1.983 sampai 3.063 | Navigasi, Monitoring Petugas, periode, PWA | Selesai 08-12-2026 |
 | 4 | 3.064 sampai 4.063 (setelah penataan: sampai 2.934) | style.css, index.html, manifest, service worker, awal Dashboard | Selesai 08-12-2026 |
 | 5 | 2.935 sampai 3.934 (nomor sebelum gaya Page_Input dipindah) | Sisa Dashboard, Page_Input (gaya dan isi) | Selesai 08-12-2026 |
-| 6 sampai 24 | sisa | Halaman, modul, skrip, database, uji | Belum |
+| 6 | 3.164 sampai 4.163 ditambah 136 baris laporan-input.css | Sisa Page_Input, Page_Laporan, Page_Login, Page_Online, awal auth.js | Selesai 08-12-2026 |
+| 7 sampai 24 | sisa | Halaman, modul, skrip, database, uji | Belum |
 
 Penomoran baris mengikuti urutan file tetap (server, inti tampilan, halaman, modul, skrip,
 GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
@@ -35,6 +36,8 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 | S6 | ipsrs-link-account bisa menautkan akun ke petugas lain | SELESAI 08-12 (dinonaktifkan) |
 | B1 | Tulis langsung ke database tanpa server (8 aturan tulis, hak tulis dan TRUNCATE di 7 tabel) | SELESAI 08-12 |
 | R3 | Ubah pengaturan akses, izin edit, tambah area, ganti password tidak tercatat di jejak audit | SELESAI 08-12 |
+| S7 | Jendela milik Form Input (berhasil disimpan, Area, Kategori) berada di halaman Laporan yang dimuat belakangan; simpan sebelum Laporan siap bisa gagal dan menyimpan dua kali | SELESAI 08-12 (dipindah ke Page_Input) |
+| S8 | Setelah keluar tanpa Ingat Saya, password tetap tertinggal di kolom login (perangkat dipakai bergantian) | SELESAI 08-12 |
 
 ## Kelompok 2. Kebenaran data
 
@@ -72,6 +75,8 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 
 ## Kelompok 4. Kode mati
 
+Tahap 6 (08-12): R37 gaya pemberitahuan pemeliharaan di layar login tidak dipakai lagi, SELESAI 08-12 (dihapus). R38 jendela Tambah Kategori di Page_Input selalu ditolak server, masih terbuka.
+
 | No | Temuan | Status |
 |---|---|---|
 | B5 | apiGetAuditLog, apiGetStaffReports, apiGetStaffPerformance (gabungan dengan R18) | TERBUKA |
@@ -79,6 +84,8 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 | R1 | Kolom jabatan tidak diambil untuk monitoring Dashboard | SELESAI 08-12 (ikut perubahan B2) |
 
 ## Kelompok 5. Tampilan dan pesan
+
+Tahap 6 (08-12): R39 filter Status Monitoring Harian tidak punya pilihan Jatah libur dan masih memuat pilihan lama Tidak wajib, SELESAI 08-12. R40 tulisan "Semua peran bisa melihat seluruh laporan" di Daftar Laporan tidak sesuai aturan hak lihat, masih terbuka. R41 pilihan sumber Unit/Spare Part ditulis dua kali (HTML dan form-input-ui.js), masih terbuka. R42 gaya langsung (style=) pada tombol hapus dan beberapa elemen Laporan, masih terbuka.
 
 | No | Temuan | Status |
 |---|---|---|

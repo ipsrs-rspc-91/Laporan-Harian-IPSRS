@@ -91,7 +91,7 @@
       Promise.resolve().then(()=>authRun('apiRecordLogin')).catch(()=>{});
 
       if(msgEl) msgEl.innerText='';
-      // Password dipertahankan di field login agar tetap terisi setelah logout.
+      // Password dipertahankan di field login hanya bila Ingat Saya aktif (lihat doLogout).
       applyIdentityToUI();
       if(whoJson.lhi_recovery_mode){
         hideLoginScreen();
@@ -158,6 +158,12 @@
     resetLaporanUnfinishedState();
     closeUserMenu();
     showLoginScreen('Anda sudah keluar. Silakan login kembali.');
+    // Temuan S8 (08-12-2026): tanpa Ingat Saya, password tidak boleh tertinggal di layar login
+    // setelah keluar, karena perangkat bisa dipakai bergantian.
+    if(!isRememberMeEnabled_()){
+      const passwordEl=document.getElementById('loginPassword');
+      if(passwordEl) passwordEl.value='';
+    }
     // Logout hanya mengakhiri sesi. Password manager browser tidak dipanggil
     // untuk login otomatis.
     client.auth.signOut({scope:'local'}).catch(function(){}).finally(function(){

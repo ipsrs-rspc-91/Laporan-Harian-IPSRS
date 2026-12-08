@@ -9,7 +9,7 @@ window.IPSRS_MANIFEST = {
   pages: {
     initial: {
       loginScreen: 'pages/Page_Login.html',
-      'page-input': 'pages/Page_Input.html?v=20261208-CSS2'
+      'page-input': 'pages/Page_Input.html?v=20261208-CSS3'
     },
     deferred: {
       'page-dashboard': 'pages/Page_Dashboard.html',
@@ -26,7 +26,7 @@ window.IPSRS_MANIFEST = {
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261206-MODUL4' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
     { module: 'core', src: 'core/app-core.js?v=20261208-MODUL5' },
-    { module: 'auth', src: 'modules/auth/auth.js?v=20261208-MODUL5' },
+    { module: 'auth', src: 'modules/auth/auth.js?v=20261208-S8' },
     { module: 'core', src: 'core/navigation.js?v=20261208-MODUL5' },
     { module: 'monitoring-petugas', src: 'modules/monitoring-petugas/monitoring-petugas.js?v=20261208-MODUL1' },
     { module: 'core', src: 'core/periode.js?v=20261208-MODUL5' },

@@ -998,3 +998,30 @@ test('monitoring harian does not count staff still within the 2-day weekly leave
   await expect(summary.locator('.stat-card', { hasText: 'Belum Isi Hari Ini' }).locator('.s-value')).toHaveText('0');
   await expect(page.locator('#monMsg')).toContainText('jatah libur');
 });
+
+test('Form Input dialogs exist before the Laporan page is mounted (S7)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.getElementById('page-input') && document.getElementById('page-input').children.length > 0, null, { timeout: 15000 });
+  const found = await page.evaluate(() => ['saveSuccessModalBg', 'areaModalBg', 'kategoriModalBg'].map(id => {
+    const el = document.getElementById(id);
+    return el ? document.querySelectorAll('#' + id).length : 0;
+  }));
+  expect(found).toEqual([1, 1, 1]);
+  await page.waitForFunction(() => document.getElementById('page-laporan') && document.getElementById('page-laporan').children.length > 0, null, { timeout: 15000 });
+  const afterLaporan = await page.evaluate(() => ['saveSuccessModalBg', 'areaModalBg', 'kategoriModalBg'].map(id => document.querySelectorAll('#' + id).length));
+  expect(afterLaporan).toEqual([1, 1, 1]);
+});
+
+test('Logout without Ingat Saya clears the password field (S8)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.doLogout === 'function' && document.getElementById('loginPassword'), null, { timeout: 15000 });
+  const cleared = await page.evaluate(() => {
+    try { localStorage.removeItem('IPSRS_REMEMBER_ME'); } catch (_e) {}
+    const remember = document.getElementById('rememberMe');
+    if (remember) remember.checked = false;
+    document.getElementById('loginPassword').value = 'rahasia-uji';
+    window.doLogout();
+    return document.getElementById('loginPassword').value;
+  });
+  expect(cleared).toBe('');
+});

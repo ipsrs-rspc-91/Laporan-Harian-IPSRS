@@ -34,7 +34,7 @@
             <option value="SUDAH_ISI">Sudah isi</option>
             <option value="BELUM_ISI">Belum isi</option>
             <option value="BELUM_TERJADI">Belum terjadi</option>
-            <option value="TIDAK_WAJIB">Tidak wajib</option>
+            <option value="BELUM_ISI_JATAH_LIBUR">Jatah libur</option>
           </select>
         </div>
         <div class="f-item">
@@ -180,13 +180,6 @@
     </details>
 
     <div style="display:flex; align-items:center; width:100%; min-height:54px; box-sizing:border-box; margin-top:10px; margin-bottom:var(--sp-2); padding:4px 6px; border:1px solid #d8c9ef; border-radius:14px; background:#f5f0ff; box-shadow:0 2px 6px rgba(90,60,130,.07);">
-      <style>
-        .ipsrs-search-button{flex:0 0 auto;height:44px;padding:0 14px;border:1px solid #6b46c1;border-radius:10px;background:#6b46c1;color:#fff;font-size:var(--fs-sm);font-weight:800;letter-spacing:.04em;white-space:nowrap;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
-        .ipsrs-search-button:hover{background:#4c1d95;border-color:#4c1d95;box-shadow:0 4px 12px rgba(76,29,149,.35);transform:translateY(-1px)}
-        .ipsrs-search-button:focus-visible{outline:3px solid rgba(107,70,193,.32);outline-offset:2px;background:#4c1d95}
-        .ipsrs-search-button:active{background:#3b0764;border-color:#3b0764;box-shadow:0 1px 4px rgba(76,29,149,.28);transform:translateY(1px)}
-        @media(prefers-reduced-motion:reduce){.ipsrs-search-button{transition:none}}
-      </style>
       <button type="button" class="ipsrs-search-button" onclick="applyFilters()" aria-label="Cari laporan" title="Jalankan pencarian">CARI</button>
       <div style="flex:1; min-width:0; margin-left:8px;">
         <input id="FilterCari" style="display:block; width:100%; height:44px; box-sizing:border-box; padding:0 14px; border:1px solid #d8c9ef; border-radius:10px; background:#fff; color:var(--text,#17343d); font-size:var(--fs-sm); outline:none;" placeholder="Cari ruang, masalah, item..." oninput="applyFilters()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyFilters();}">
@@ -280,43 +273,3 @@
 </div>
 
       </section>
-
-<!-- ===================== MODAL: TAMBAH KATEGORI ===================== -->
-  <div id="kategoriModalBg" class="modal-bg">
-    <div class="modal" style="max-width:420px;">
-      <h3>Tambah Kategori Baru</h3>
-      <div class="modal-sub">Kategori baru langsung tersimpan &amp; muncul di dropdown semua petugas.</div>
-      <label for="kategoriBaruInput">Nama kategori</label>
-      <input id="kategoriBaruInput" placeholder="Contoh: PEMASANGAN CCTV BARU">
-      <div id="kategoriBaruMsg"></div>
-      <div class="modal-actions">
-        <button class="btn" onclick="closeTambahKategoriModal()">Batal</button>
-        <button class="btn primary" onclick="simpanKategoriBaru()">Simpan</button>
-      </div>
-    </div>
-  </div>
-
-<!-- ===================== MODAL: TAMBAH AREA KERJA ===================== -->
-  <div id="areaModalBg" class="modal-bg">
-    <div class="modal" style="max-width:420px;">
-      <h3>Tambah Area Kerja Baru</h3>
-      <div class="modal-sub">Area kerja baru langsung tersimpan &amp; muncul di dropdown semua petugas.</div>
-      <label for="areaBaruInput">Nama area kerja</label>
-      <input id="areaBaruInput" placeholder="Contoh: M.E. ( Instalasi Listrik )">
-      <div id="areaBaruMsg"></div>
-      <div class="modal-actions">
-        <button class="btn" onclick="closeTambahAreaModal()">Batal</button>
-        <button class="btn primary" onclick="simpanAreaBaru()">Simpan</button>
-      </div>
-    </div>
-  </div>
-
-<!-- ===================== MODAL: KONFIRMASI SIMPAN ===================== -->
-  <div id="saveSuccessModalBg" class="modal-bg">
-    <div class="modal" style="max-width:380px; text-align:center;">
-      <h3>Laporan berhasil disimpan</h3>
-      <div class="modal-actions" style="justify-content:center;">
-        <button class="btn primary" onclick="closeSaveSuccessModal()">OK</button>
-      </div>
-    </div>
-  </div>
