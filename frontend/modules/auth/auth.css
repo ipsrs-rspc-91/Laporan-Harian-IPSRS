@@ -1,0 +1,31 @@
+/* Gaya tampilan modul AUTH (layar login). Dipindah dari css/style.css 08-12-2026 (kode per modul), isi aturan tidak diubah.
+   Urutan aturan dipertahankan; versi HP ikut dipindah bersama aturan dasarnya. */
+  /* ===================== LOGIN SCREEN ===================== */
+  #loginScreen{
+    height:100%; overflow-y:auto; display:flex; align-items:center; justify-content:center; padding:var(--sp-4);
+    background:
+      radial-gradient(circle at 15% 15%, rgba(255,255,255,0.10) 0, transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(255,255,255,0.08) 0, transparent 45%),
+      linear-gradient(135deg, var(--primary-dark), var(--primary) 55%, var(--accent-dark));
+  }
+  .login-card{
+    width:100%; max-width:380px; background:#fff; border-radius:20px; padding:18px 30px;
+    box-shadow:var(--shadow-lg); text-align:center;
+  }
+  .login-logo{
+    width:100px; height:100px; border-radius:16px; background:var(--primary-light); color:var(--primary);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 16px;
+  }
+  .login-card h1{ font-size:var(--fs-lg); margin:0 0 2px; color:var(--primary-dark); word-spacing:3px; }
+  .login-card .sub{ font-size:var(--fs-base); color:var(--muted); margin-bottom:var(--sp-5); }
+  .login-card label{ text-align:left; }
+  .remember-row{
+    display:flex; align-items:center; gap:var(--sp-2); margin-top:var(--sp-4); cursor:pointer;
+    font-size:var(--fs-base); color:var(--text); text-align:left !important;
+  }
+  .remember-row input[type="checkbox"]{ width:16px; height:16px; margin:0; cursor:pointer; accent-color:var(--primary); }
+  #loginMsg{ min-height:20px; font-size:var(--fs-base); color:var(--danger); font-weight:700; margin-top:var(--sp-3); }
+
+@media (max-width: 480px){
+  .login-card{ padding:28px 20px; }
+}

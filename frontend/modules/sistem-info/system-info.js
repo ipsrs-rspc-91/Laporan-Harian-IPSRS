@@ -92,7 +92,9 @@
   }
   window.__ipsrsOpenSystemInfo=openSystemInfo;
   window.__ipsrsCloseSystemInfo=closeSystemInfo;
-  window.addEventListener('DOMContentLoaded',function(){
+  // Dimuat lewat core/manifest.js sejak 08-12-2026 (sebelumnya langsung dari index.html), sehingga
+  // halaman bisa sudah selesai dibaca saat file ini berjalan. Pasang tombol sekarang bila begitu.
+  function initLogoMenu_(){
     const b=document.getElementById('rsLogoButton'), close=document.getElementById('systemInfoClose'), bg=document.getElementById('systemInfoModalBg');
     const chooser=document.getElementById('logoChoiceModalBg'), chooserClose=document.getElementById('logoChoiceClose');
     const systemChoice=document.getElementById('logoChoiceSystemInfo'), managementChoice=document.getElementById('logoChoiceManagement'), accessChoice=document.getElementById('logoChoiceAccessControl');
@@ -106,5 +108,7 @@
     if(bg)bg.addEventListener('click',e=>{if(e.target===bg)closeSystemInfo();});
     const managePanel=document.getElementById('masterDataManagementPanel');
     if(managePanel)managePanel.querySelectorAll('[data-master-management]').forEach(btn=>btn.addEventListener('click',()=>{const kind=btn.dataset.masterManagement;if(kind==='review'&&typeof window.__ipsrsOpenMasterItemReview==='function'){window.__ipsrsOpenMasterItemReview();return;}if(typeof window.__ipsrsOpenMasterDataManager==='function'){window.__ipsrsOpenMasterDataManager(kind);return;}const message=document.getElementById('masterDataManagementMessage');if(message)message.textContent='Modul manajemen belum selesai dimuat. Silakan muat ulang aplikasi.';}));
-  });
+  }
+  if(document.readyState==='loading') window.addEventListener('DOMContentLoaded',initLogoMenu_);
+  else initLogoMenu_();
 })();

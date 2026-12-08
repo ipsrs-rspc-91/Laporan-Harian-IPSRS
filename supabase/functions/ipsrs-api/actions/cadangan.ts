@@ -3,7 +3,7 @@
 // Masa simpan resmi data 10 tahun (keputusan KA IPSRS 06-12-2026). Cadangan diunduh KA IPSRS
 // lalu disimpan di hardisk eksternal atau Google Drive.
 import { fetchAllPages } from "../lib/util.ts";
-import { audit } from "../lib/sesi.ts";
+import { audit } from "../lib/audit.ts";
 import { NOT_HANDLED } from "../lib/dispatch.ts";
 
 // Tabel yang ikut dicadangkan dan kolom urutannya (agar pembacaan per halaman stabil).

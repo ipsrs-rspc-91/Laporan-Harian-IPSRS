@@ -103,7 +103,7 @@ test('core hooks: modules extend core functions through official extension point
   }, null, { timeout: 15000 });
   const described = await page.evaluate(() => window.IPSRS.hooks.describe());
   expect(described.extensions.performLogin).toEqual(['auth']);
-  expect(described.extensions.goPage).toEqual(['dashboard']);
+  expect(described.extensions.goPage).toEqual(['monitoring-petugas', 'dashboard']);
   expect(described.extensions.authRun).toEqual(['hak-akses']);
   expect(described.extensions.canEditReport).toEqual(['hak-akses']);
   expect(described.extensions.applyFilters).toEqual(['laporan']);

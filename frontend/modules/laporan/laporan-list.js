@@ -6,6 +6,8 @@
  */
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
+  window.buildLaporanCardMonthOptions_ = buildLaporanCardMonthOptions_;
+  window.selectLaporanCardMonth = selectLaporanCardMonth;
   // Fungsi yang dipakai file lain atau halaman HTML.
   window.getActiveLaporanMode_ = getActiveLaporanMode_;
   window.loadReportsBySelectedMonth = loadReportsBySelectedMonth;
@@ -341,4 +343,62 @@
     requestAnimationFrame(syncReportHorizontalScrollbar_);
   }
 
+
+  // Kartu pilihan bulan Laporan (dipindah dari core/periode.js 08-12-2026, isi tidak diubah).
+  function buildLaporanCardMonthOptions_(){
+    const sel = document.getElementById('lapBulanPicker');
+    if(!sel) return;
+
+    const now = new Date();
+    const year = now.getFullYear();
+    const shortMonths = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const currentMonth = now.getMonth() + 1;
+
+    sel.innerHTML = '';
+    for(let month=1; month<=12; month++){
+      const value = year + '-' + String(month).padStart(2,'0');
+      const option = document.createElement('option');
+      option.value = value;
+      option.innerText = shortMonths[month-1] + ' ' + year;
+      sel.appendChild(option);
+    }
+
+    // Setiap kali menu Laporan dibuka, card selalu kembali ke bulan berjalan.
+    // Pilihan bulan sebelumnya tidak dipertahankan saat berpindah menu.
+    const currentValue = year + '-' + String(currentMonth).padStart(2,'0');
+    const filter = document.getElementById('FilterBulan');
+    if(filter) filter.value = currentValue;
+    sel.value = currentValue;
+    renderLaporanCardMonthDisplay_(sel.value);
+  }
+
+  function renderLaporanCardMonthDisplay_(value){
+    const display = document.getElementById('lapBulanPickerDisplay');
+    if(!display) return;
+    const val = String(value || '').trim();
+    const match = val.match(/^(\d{4})-(\d{2})$/);
+    if(!match) return;
+    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const monthIndex = Number(match[2]) - 1;
+    if(monthIndex < 0 || monthIndex > 11) return;
+    const monthEl = display.querySelector('.lap-bulan-picker-month');
+    const yearEl = display.querySelector('.lap-bulan-picker-year');
+    if(monthEl) monthEl.innerText = months[monthIndex];
+    if(yearEl) yearEl.innerText = match[1];
+  }
+
+  function selectLaporanCardMonth(value){
+    const val = String(value || '').trim();
+    if(!/^\d{4}-\d{2}$/.test(val)) return;
+    renderLaporanCardMonthDisplay_(val);
+
+    const filter = document.getElementById('FilterBulan');
+    if(filter) filter.value = val;
+
+    // Kartu bulan dan FilterBulan memakai sumber nilai yang sama.
+    // Muat ulang daftar sesuai bulan yang dipilih tanpa mengubah filter lain.
+    if(typeof window.loadReportsBySelectedMonth === 'function'){
+      window.loadReportsBySelectedMonth(false);
+    }
+  }
 })();

@@ -2,7 +2,8 @@
 // Aksi: apiGetStaffMonitoring, apiGetStaffDailyStatus, apiGetStaffReports, apiGetStaffPerformance
 import { label, range } from "../lib/util.ts";
 import { cacheGet, cacheSet } from "../lib/cache.ts";
-import { canEditReport, canViewReport, map } from "../lib/laporan-akses.ts";
+import { canEditReport, canViewReport } from "../lib/laporan-akses.ts";
+import { map } from "../lib/laporan-data.ts";
 import { fetchAllPages } from "../lib/util.ts";
 import { NOT_HANDLED } from "../lib/dispatch.ts";
 import { hitungKepatuhan, seninMinggu, statusHari as statusHariLibur } from "../lib/libur.ts";

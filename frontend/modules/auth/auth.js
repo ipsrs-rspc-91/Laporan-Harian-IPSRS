@@ -8,6 +8,8 @@
 (function(){
   // Fungsi yang dipakai file lain atau halaman HTML.
   window.showLoginScreen = showLoginScreen;
+  window.isRememberMeEnabled_ = isRememberMeEnabled_;
+  window.loadRememberedCredentials = loadRememberedCredentials;
   window.performLogin = performLogin;
   window.doLogin = doLogin;
   window.doLogout = doLogout;
@@ -75,15 +77,6 @@
         return false;
       }
       if(resetAuthMode){try{sessionStorage.removeItem('IPSRS_LHI_RESET_AUTH_MODE');}catch(_e){}}
-      // Maintenance gate: hanya role KA_IPSRS yang boleh masuk ke aplikasi.
-      // Pemeriksaan dilakukan terhadap identitas Supabase yang sudah terverifikasi,
-      // bukan terhadap backend GAS lama.
-      if(IPSRS_MAINTENANCE_MODE && String(whoJson.role||'')!==IPSRS_MAINTENANCE_TEST_ROLE){
-        await client.auth.signOut().catch(()=>{});
-        if(msgEl) msgEl.innerText='Sistem sedang maintenance.';
-        if(autoMode) clearRememberedCredentials();
-        return false;
-      }
       setSession(Object.assign({},whoJson,{token:session.access_token,refresh_token:session.refresh_token}));
       // Simpan preferensi Remember Me hanya setelah password benar dan identitas
       // berhasil diverifikasi. Kredensial disimpan oleh modul login sebagai ciphertext
@@ -160,7 +153,7 @@
     const client=getSupabaseClient_();
     try{ gsRun('apiLogout').catch(function(){}); }catch(_e){}
     stopIpsrsHeartbeat_();
-    if(IPSRS_ONLINE_REFRESH_TIMER){ clearInterval(IPSRS_ONLINE_REFRESH_TIMER); IPSRS_ONLINE_REFRESH_TIMER=null; }
+    if(typeof window.__ipsrsStopOnlineRefresh==='function') window.__ipsrsStopOnlineRefresh();
     clearSession();
     resetLaporanUnfinishedState();
     closeUserMenu();
@@ -199,4 +192,137 @@
     }catch(err){ setMsg('pwMsg', 'Error: ' + (err && err.message ? err.message : err), true); }
   }
 
+
+  // ===== Ingat Saya dan nama login (dipindah dari core/app-core.js 08-12-2026, isi tidak diubah) =====
+  // "Ingat saya": preferensi + username disimpan di localStorage.
+  // Password disimpan hanya melalui Password Manager browser/perangkat.
+  // Supabase session TIDAK dipersistenkan oleh fitur "Ingat Saya".
+  // Pengguna tetap harus menekan tombol MASUK setelah halaman login tampil.
+  const REMEMBER_KEY = 'ipsrs_remember_v2';
+  const REMEMBER_LEGACY_KEY = 'ipsrs_remember_v1';
+
+  // ============================================================
+  // ============================================================
+  // "INGAT SAYA" -- username + password via Password Manager browser
+  // ============================================================
+  function isRememberMeEnabled_(){
+    try{
+      const raw=localStorage.getItem(REMEMBER_KEY) || localStorage.getItem(REMEMBER_LEGACY_KEY);
+      if(!raw) return false;
+      const payload=JSON.parse(raw);
+      // Kompatibilitas: username lama dianggap Remember Me aktif.
+      return payload && payload.enabled !== false;
+    }catch(e){ return false; }
+  }
+  function saveRememberedCredentials(username){
+    try{
+      localStorage.setItem(REMEMBER_KEY, JSON.stringify({
+        u:btoa(unescape(encodeURIComponent(String(username||'')))),
+        enabled:true
+      }));
+    }catch(e){}
+  }
+  function clearRememberedCredentials(){
+    try{
+      localStorage.removeItem(REMEMBER_KEY);
+      localStorage.removeItem(REMEMBER_LEGACY_KEY);
+    }catch(e){}
+    // Hapus juga password tersimpan lokal yang dienkripsi oleh modul login.
+    try{
+      if(typeof window.clearRememberedPassword_==='function') window.clearRememberedPassword_();
+    }catch(e){}
+  }
+  function loadRememberedCredentials(){
+    try{
+      let raw=localStorage.getItem(REMEMBER_KEY);
+      if(!raw){
+        raw=localStorage.getItem(REMEMBER_LEGACY_KEY);
+        if(raw) localStorage.setItem(REMEMBER_KEY,raw);
+      }
+      if(!raw) return;
+      const payload=JSON.parse(raw);
+      const username=decodeURIComponent(escape(atob(payload.u||'')));
+      const uEl=document.getElementById('loginUsername');
+      const rEl=document.getElementById('loginRemember');
+      if(uEl) uEl.value=username;
+      if(rEl) rEl.checked=(payload.enabled!==false);
+    }catch(e){ clearRememberedCredentials(); }
+  }
+
+  // Login username -> Supabase Auth email.
+  // Beberapa akun lama memakai username/email-localpart yang berbeda dari
+  // staff_id, sementara petugas biasanya memasukkan nama singkat (mis. "Rusdi").
+  // Mapping ini menjaga akun/password lama tetap berlaku tanpa mereset password.
+  const IPSRS_AUTH_LOGIN_ALIASES = Object.freeze({
+    'herry':'herry',
+    'herry hidayat':'herry',
+    'kaipsrs':'herry',
+    'rohim':'rohim',
+    'abdul rohim':'rohim',
+    'staf-workshop-01':'rohim',
+    'agung':'agung',
+    'agung prayitno':'agung',
+    'kasie-elektromedik':'agung',
+    'heri':'heri',
+    'heri septiawan':'heri',
+    'staf-workshop-02':'heri',
+    'kabul':'kabul',
+    'kabul wardoyo':'kabul',
+    'shift-02':'kabul',
+    'mardiyono':'mardiyono',
+    'staf-pendamping-01':'mardiyono',
+    'raihan':'raihan',
+    'muhammad raihan rasyid':'raihan',
+    'staf-kesling-01':'raihan',
+    'sobur':'sobur',
+    'muhammad sobur':'sobur',
+    'staf-sipil-02':'sobur',
+    'lamid':'lamid',
+    'pantiarso':'lamid',
+    'kasie-me':'lamid',
+    'kartolo':'kartolo',
+    'rahmat kartolo':'kartolo',
+    'shift-01':'kartolo',
+    'riko':'riko',
+    'riko ferdyan':'riko',
+    'adm01':'riko',
+    'kasie_kesling':'kasie_kesling',
+    'rusdi':'kasie_kesling',
+    'kasie-kesling':'kasie_kesling',
+    'samsuri':'samsuri',
+    'shift-04':'samsuri',
+    'selo':'selo',
+    'selo setiyawan':'selo',
+    'shift-08':'selo',
+    'setu':'setu',
+    'shift-03':'setu',
+    'sule':'sule',
+    'sulaiman':'sule',
+    'staf-me-01':'sule',
+    'sunandar':'sunandar',
+    'shift-05':'sunandar',
+    'surono':'surono',
+    'shift-06':'surono',
+    'yadi':'yadi',
+    'suryadih':'yadi',
+    'staf-sipil-01':'yadi',
+    'suro':'suro',
+    'suryanto':'suro',
+    'staf-workshop-03':'suro',
+    'teguh':'teguh',
+    'teguh iman wahyudi':'teguh',
+    'staf-elektromedik-01':'teguh',
+    'wawan':'wawan',
+    'wawan marwan':'wawan',
+    'shift-07':'wawan',
+    'yosep':'yosep',
+    'yosep kurniawan galang narpathie':'yosep',
+    'staf-pendamping-02':'yosep'
+  });
+
+  function staffAuthEmail_(staffId){
+    const raw=String(staffId||'').trim().toLowerCase();
+    const authUser=IPSRS_AUTH_LOGIN_ALIASES[raw] || raw;
+    return authUser.replace(/[^a-z0-9._-]/g,'-') + (window.IPSRS_SUPABASE_EMAIL_DOMAIN || '@auth.ipsrs.local');
+  }
 })();

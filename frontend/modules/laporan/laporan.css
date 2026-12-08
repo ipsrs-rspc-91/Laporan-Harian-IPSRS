@@ -1,3 +1,538 @@
+/* Gaya tampilan modul LAPORAN. Dipindah dari css/style.css 08-12-2026 (kode per modul), isi aturan tidak diubah.
+   Urutan aturan dipertahankan; versi HP ikut dipindah bersama aturan dasarnya. */
+  /* ===================== SUB-TABS (halaman Laporan) ===================== */
+  .sub-tabs{ display:flex; gap:var(--sp-1); margin-bottom:var(--sp-4); border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .sub-tab{ background:transparent; border:none; border-bottom:2.5px solid transparent; color:var(--muted); padding:10px 4px; margin-right:var(--sp-4); font-size:var(--fs-base); font-weight:700; border-radius:0; }
+  .sub-tab:hover{ color:var(--primary-dark); }
+  .sub-tab.active{ color:var(--primary); border-bottom-color:var(--primary); }
+  .sub-tab-panel.hidden{ display:none; }
+  /* ===================== LAPORAN / TABLE ===================== */
+  /* ===================== COLLAPSIBLE LAPORAN FILTERS ===================== */
+  .laporan-filter-details{ width:100%; }
+  .laporan-filter-details > summary{
+    list-style:none;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    width:100%;
+    box-sizing:border-box;
+    padding:11px 14px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#f7fbfc;
+    color:var(--primary-dark);
+    font-size:var(--fs-sm);
+    font-weight:800;
+    cursor:pointer;
+    user-select:none;
+  }
+  .laporan-filter-details > summary::-webkit-details-marker{ display:none; }
+  .laporan-filter-details > summary:hover{ border-color:var(--accent); background:#f2fafb; }
+  .laporan-filter-details[open] > summary{ border-radius:12px 12px 0 0; margin-bottom:12px; }
+  .filter-summary-icon{ font-size:16px; line-height:1; }
+  .filter-summary-arrow{ margin-left:auto; font-size:16px; transition:transform .15s ease; }
+  .laporan-filter-details[open] .filter-summary-arrow{ transform:rotate(180deg); }
+  .laporan-filter-details .filters-bar{ margin:0 0 2px; padding:0 2px 2px; }
+
+  .filters-bar{ display:flex; gap:var(--sp-2); flex-wrap:wrap; align-items:flex-end; margin-bottom:var(--sp-4); }
+  .filters-bar .f-item{ min-width:140px; }
+  .filters-bar label{ margin:0 0 5px; }
+
+  .admin-staff-select-wrap{
+  margin-top:var(--sp-3);
+}
+.admin-staff-select-wrap label{
+  display:block;
+  margin-bottom:6px;
+  font-size:var(--fs-sm);
+  font-weight:700;
+  color:var(--text);
+}
+.admin-staff-select-wrap select{
+  width:100%;
+  min-height:46px;
+  padding:10px 12px;
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  background:#fff;
+  color:var(--text);
+  font-size:var(--fs-sm);
+  font-weight:700;
+  box-sizing:border-box;
+}
+.admin-staff-select-wrap select:focus{
+  border-color:var(--primary);
+  outline:2px solid rgba(0,123,140,.12);
+}
+.admin-staff-panel{ margin-bottom:var(--sp-4); }
+
+  .table-wrap{ overflow-x:auto; border-radius:var(--radius); border:1px solid var(--border); }
+  table.data-table{ width:100%; border-collapse:collapse; font-size:var(--fs-sm); min-width:1100px; }
+
+  /* Scroll horizontal Daftar Laporan tetap terlihat saat user scroll vertikal. */
+  .report-horizontal-scroll{
+    position:sticky;
+    bottom:10px;
+    z-index:20;
+    width:100%;
+    height:14px;
+    margin:8px 0 2px;
+    padding:0 1px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    border-radius:999px;
+    background:rgba(227,233,236,.92);
+    box-shadow:0 2px 8px rgba(16,40,55,.10);
+    scrollbar-width:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .report-horizontal-scroll-inner{
+    height:1px;
+    min-width:100%;
+  }
+  .report-horizontal-scroll::-webkit-scrollbar{
+    height:12px;
+  }
+  .report-horizontal-scroll::-webkit-scrollbar-track{
+    background:#e3e9ec;
+    border-radius:999px;
+  }
+  .report-horizontal-scroll::-webkit-scrollbar-thumb{
+    background:#8ea1a8;
+    border-radius:999px;
+    border:2px solid #e3e9ec;
+  }
+  .report-horizontal-scroll:hover::-webkit-scrollbar-thumb{
+    background:#6f858e;
+  }
+  .report-horizontal-scroll.is-hidden{
+    display:none !important;
+  }
+
+  /* Floating horizontal scrollbar hanya untuk desktop.
+     Pada HP, tabel/card mengikuti kontrol responsif yang sudah ada. */
+  @media (max-width: 768px){
+    .report-horizontal-scroll{
+      display:none !important;
+    }
+  }
+  table.data-table thead th{ text-align:left; background:var(--primary-light); color:var(--primary-dark); padding:11px 12px; font-weight:800; white-space:nowrap; position:sticky; top:0; }
+  table.data-table tbody td{ padding:10px 12px; border-top:1px solid var(--border); vertical-align:top; }
+  table.data-table tbody tr{ cursor:pointer; }
+  table.data-table tbody tr:hover{ background:#f7fafb; }
+  .laporan-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px;}
+  .laporan-summary .stat-card.status-selesai{background:#f0fdf4;border-color:#86efac;}
+  .laporan-summary .stat-card.status-selesai .s-value,.laporan-summary .stat-card.status-selesai .s-label{color:#166534;}
+  .laporan-summary .stat-card.status-belum{background:#fff1f2;border-color:#fca5a5;}
+  .laporan-summary .stat-card.status-belum .s-value,.laporan-summary .stat-card.status-belum .s-label{color:#b91c1c;}
+  /* Kartu Belum pada Laporan Saya & Daftar Laporan: angka dan label rata tengah, aksi tetap di kanan atas. */
+  .laporan-summary .stat-card.status-belum{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .laporan-summary .stat-card.status-belum .s-value{font-size:39px;line-height:1.05;font-weight:800;}
+  /* Dashboard: warna kartu status sesuai kesepakatan. */
+  .stat-grid .stat-card.status-selesai{background:#f0fdf4;border-color:#86efac;}
+  .stat-grid .stat-card.status-selesai .s-value,.stat-grid .stat-card.status-selesai .s-label{color:#166534;}
+  .stat-grid .stat-card.status-belum{background:#fff1f2;border-color:#fca5a5;}
+  .stat-grid .stat-card.status-belum{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .stat-grid .stat-card.status-belum .s-value{font-size:39px;line-height:1.05;font-weight:800;color:#b91c1c;}
+  .stat-grid .stat-card.status-belum .s-value,.stat-grid .stat-card.status-belum .s-label{color:#b91c1c;}
+  .report-action{white-space:nowrap;}
+  /* Aksi mengikuti scroll horizontal normal: Edit hanya terlihat saat tabel digeser ke kanan. */
+  .report-action .btn{padding:6px 9px;font-size:12px;}
+  .report-row-selesai td:first-child{border-left:4px solid #22c55e;}
+  .report-row-belum td:first-child{border-left:4px solid #ef4444;}
+  .report-row-proses td:first-child{border-left:4px solid #f59e0b;}
+  /* Status laporan: badge Selesai/Belum tetap fixed dan tidak mengikuti tinggi teks. */
+  .report-table-view td .pill{ flex:0 0 auto; width:auto; min-width:0; height:auto; min-height:0; box-sizing:border-box; justify-content:center; align-items:center; white-space:nowrap; }
+  @media(max-width:760px){.laporan-summary{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Laporan: cegah panel Daftar Laporan terpecah menjadi dua kolom di layar sempit. */
+#subtab-daftar > #adminStaffPanel,
+#subtab-daftar > .card{
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  grid-column:1 / -1;
+}
+#subtab-daftar > #adminStaffPanel{
+  display:block;
+}
+
+
+
+  /* ===================== MOBILE VIEW TOGGLE (TABEL / CARD) ===================== */
+  .report-view-area{ min-width:0; }
+  .report-view-label,
+  .report-view-area > input[type="radio"],
+  .report-view-area > .report-view-btn{ display:none; }
+  .report-view-content{ min-width:0; }
+  .report-table-view{ display:block; }
+  .report-card-view{ display:none; }
+  .report-view-btn{
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:34px;
+    padding:7px 12px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#fff;
+    color:var(--primary-dark);
+    font-size:var(--fs-sm);
+    font-weight:700;
+    cursor:pointer;
+    user-select:none;
+    transition:background .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .report-view-btn:hover{ border-color:var(--accent); }
+  .report-view-area > input[type="radio"]:focus-visible + .report-view-btn{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+  .report-view-area > input[type="radio"]:checked + .report-view-btn{
+    background:var(--primary);
+    border-color:var(--primary);
+    color:#fff;
+  }
+  .report-view-btn .view-icon{
+    width:16px;
+    height:16px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:15px;
+    line-height:1;
+  }
+
+
+@media (max-width: 980px){
+    /* Mobile: user may choose Tabel or Card. Default = Tabel. */
+    .report-view-label{
+      display:inline-flex;
+      align-items:center;
+      margin-right:4px;
+      color:var(--muted);
+      font-size:var(--fs-sm);
+      font-weight:600;
+    }
+    .report-view-area > input[type="radio"]{
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+    .report-view-area > .report-view-btn{ display:inline-flex; }
+    .report-view-content .table-wrap{
+      max-width:100%;
+      overflow-x:auto;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+    .report-view-content table.data-table{ display:table; min-width:1100px; }
+    .report-view-area > #reportViewCard:checked ~ .report-view-content .report-table-view{ display:none; }
+    .report-view-area > #reportViewCard:checked ~ .report-view-content .report-card-view{ display:flex; }
+    .report-view-area > #reportViewTable:checked ~ .report-view-content .report-table-view{ display:block; }
+    .report-view-area > #reportViewTable:checked ~ .report-view-content .report-card-view{ display:none; }
+}
+
+/* =========================================================
+   REPORT CARD - FINAL
+   Mobile only
+   Desktop tetap menggunakan tabel
+   ========================================================= */
+
+.card-list {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.report-card-shared .rcard, .report-card-view .rcard {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0;
+  background: #ffffff;
+  border: 2px solid #37474f;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.report-card-shared .rcard:hover, .report-card-view .rcard:hover {
+  border-color: #263238;
+}
+
+/* Warna border kartu mengikuti status laporan.
+   Selesai = hijau, Belum = merah lebih tebal. */
+.report-card-shared .rcard.rc-status-selesai,
+.report-card-view .rcard.rc-status-selesai{
+  border: 2px solid var(--success);
+}
+
+.report-card-shared .rcard.rc-status-selesai:hover,
+.report-card-view .rcard.rc-status-selesai:hover{
+  border-color: var(--success);
+}
+
+.report-card-shared .rcard.rc-status-belum,
+.report-card-view .rcard.rc-status-belum{
+  border: 3px solid var(--danger);
+}
+
+.report-card-shared .rcard.rc-status-belum:hover,
+.report-card-view .rcard.rc-status-belum:hover{
+  border-color: var(--danger);
+}
+
+.report-card-shared .rcard:active, .report-card-view .rcard:active {
+  transform: scale(0.995);
+}
+
+.report-card-shared .rcard .rc-top, .report-card-view .rcard .rc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  gap: 12px;
+  padding: 13px 15px 11px;
+  margin: 0;
+  background: #f3faf9;
+  border-bottom: 2px solid #dce2e6;
+  border-radius: 12px 12px 0 0;
+}
+
+.report-card-shared .rcard .rc-title, .report-card-view .rcard .rc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #17232d;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.rc-date {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rc-time{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  font-size:13px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.rc-clock-icon{
+  width:12px;
+  height:12px;
+  flex:0 0 12px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.rc-separator {
+  width: 2px;
+  height: 20px;
+  background: #16a085;
+  border-radius: 2px;
+  flex: 0 0 2px;
+}
+
+.rc-room {
+  font-size: 14.5px;
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.report-card-shared .rcard .rc-top .pill, .report-card-view .rcard .rc-top .pill {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  box-sizing: border-box;
+  align-self: center;
+  justify-content: center;
+  align-items: center;
+  margin-left: auto;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  padding: 4px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: 7px;
+  text-align: center;
+}
+
+.report-card-shared .rcard .rc-line, .report-card-view .rcard .rc-line {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0 15px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #37474f;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.report-card-shared .rcard .rc-line:first-of-type, .report-card-view .rcard .rc-line:first-of-type {
+  padding-top: 12px;
+}
+
+.report-card-shared .rcard .rc-line:last-of-type, .report-card-view .rcard .rc-line:last-of-type {
+  padding-bottom: 14px;
+}
+
+.report-card-shared .rcard .rc-label, .report-card-view .rcard .rc-label {
+  font-weight: 700;
+  color: #17232d;
+}
+
+.report-card-shared .rcard .rc-petugas,
+.report-card-view .rcard .rc-petugas{
+  font-size:13px;
+  line-height:1.4;
+  color:#1565c0;
+}
+
+.report-card-shared .rcard .rc-petugas .rc-label,
+.report-card-view .rcard .rc-petugas .rc-label{
+  font-size:13px;
+  color:#1565c0;
+}
+
+.rc-input-meta{
+  margin:0;
+  padding:0 15px 13px;
+  font-size:12px;
+  line-height:1.35;
+  color:#1565c0;
+}
+
+.rc-input-meta strong{
+  font-weight:700;
+  color:#1565c0;
+}
+
+.rc-input-clock-icon{
+  width:13px;
+  height:13px;
+  margin:0 3px;
+  flex:0 0 13px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vertical-align:-2px;
+}
+
+.report-card-shared .rcard .pill.success, .report-card-view .rcard .pill.success,
+.report-card-shared .rcard .pill.warning, .report-card-view .rcard .pill.warning {
+  white-space: nowrap !important;
+}
+
+/* Riwayat laporan pada Detail Staf: status juga fixed. */
+#staffDetailReports .rc-top > .pill{
+  flex:0 0 auto;
+  width:auto;
+  min-width:0;
+  height:auto;
+  min-height:0;
+  box-sizing:border-box;
+  align-self:center;
+  justify-content:center;
+  align-items:center;
+  white-space:nowrap !important;
+}
+
+@media (max-width: 768px) {
+  .report-card-view {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    gap: 14px;
+  }
+
+  .report-card-shared .rcard, .report-card-view .rcard {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .report-view-content {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (min-width: 769px) {
+  /* Desktop: tabel tetap menjadi tampilan utama dan toggle Card tidak ditampilkan. */
+  .report-view-area .report-view-label,
+  .report-view-area > .report-view-btn {
+    display: none !important;
+  }
+
+  .report-card-view {
+    display: none !important;
+  }
+}
+
+
+/* =========================================================
+   SHARED REPORT CARD
+   Dashboard "Laporan Terbaru" memakai komponen kartu yang sama
+   dengan Daftar Laporan.
+   ========================================================= */
+.report-card-shared{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.report-card-shared .rcard{
+  flex:0 0 auto;
+  align-self:stretch;
+  width:100%;
+  max-width:none;
+  margin:0;
+  text-align:left;
+}
+
+/* FINAL MOBILE SAFETY: Daftar Laporan must remain one vertical column. */
+#subtab-daftar{display:block !important;width:100%;max-width:100%;box-sizing:border-box;}
+#subtab-daftar > *{width:100%;max-width:100%;box-sizing:border-box;}
+
+/* ---- Aturan asli laporan.css ---- */
 /* Modul LAPORAN: baris info "Data tampil" dan tombol Download Excel / Refresh. */
 .laporan-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-2,8px);align-items:center;margin-bottom:var(--sp-2,8px)}
 .laporan-toolbar-info{box-sizing:border-box;width:100%;min-height:44px;padding:10px 14px;display:flex;align-items:center;border:1px solid var(--border,#d9e2e5);border-radius:12px;background:var(--surface-soft,#f7fbfc);font-size:var(--fs-sm);color:var(--muted);font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

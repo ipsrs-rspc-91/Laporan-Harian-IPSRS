@@ -8,17 +8,7 @@
   // SESSION (token disimpan di sessionStorage HANYA untuk menjaga
   // login antar aksi di tab yang sama -- data tetap 100% di server)
   // ============================================================
-  // MODE MAINTENANCE SEMENTARA: seluruh akses login dinonaktifkan.
-  // Ubah ke false setelah maintenance selesai.
-  const IPSRS_MAINTENANCE_MODE = false;
-  const IPSRS_MAINTENANCE_TEST_ROLE = 'KA_IPSRS';
   const SESSION_KEY = 'ipsrs_session_v1';
-  // "Ingat saya": preferensi + username disimpan di localStorage.
-  // Password disimpan hanya melalui Password Manager browser/perangkat.
-  // Supabase session TIDAK dipersistenkan oleh fitur "Ingat Saya".
-  // Pengguna tetap harus menekan tombol MASUK setelah halaman login tampil.
-  const REMEMBER_KEY = 'ipsrs_remember_v2';
-  const REMEMBER_LEGACY_KEY = 'ipsrs_remember_v1';
   const BIDANG_LIST = ['ME', 'Sipil', 'Workshop', 'Elektromedik', 'Kesling', 'Shift'];
   // CATATAN (P1 §3.6): SHIFT_LIST dihapus. Konsep "Shift" sudah dihapus total
   // dari backend (lihat komentar "TAHAP 2: Tidak ada lagi shiftFilter" di
@@ -33,15 +23,8 @@
     STAF: 'Staf',
     PETUGAS_SHIFT: 'Petugas Shift'
   };
-  function isTrialSessionAllowed_(session){ return !!session && !!session.staff_id; }
-  function showTrialMaintenance_(msgEl){ if(msgEl){} }
   let CURRENT_SESSION = null;
   let IPSRS_HEARTBEAT_TIMER = null;
-  let IPSRS_ONLINE_REFRESH_TIMER = null;
-  // Petugas Online: simpan snapshot terakhir agar refresh berkala tidak merender ulang
-  // DOM bila data yang terlihat belum berubah. Ini mencegah flicker dan mengurangi kerja browser.
-  let IPSRS_ONLINE_LAST_SNAPSHOT = '';
-  let IPSRS_ONLINE_REQUEST_ACTIVE = false;
   let ADMIN_STAFF_LIST = [];
   let adminSelectedStaffId = '';
   let _adminStaffListLoaded = false;
@@ -92,53 +75,6 @@
     try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
   }
 
-  // ============================================================
-  // ============================================================
-  // "INGAT SAYA" -- username + password via Password Manager browser
-  // ============================================================
-  function isRememberMeEnabled_(){
-    try{
-      const raw=localStorage.getItem(REMEMBER_KEY) || localStorage.getItem(REMEMBER_LEGACY_KEY);
-      if(!raw) return false;
-      const payload=JSON.parse(raw);
-      // Kompatibilitas: username lama dianggap Remember Me aktif.
-      return payload && payload.enabled !== false;
-    }catch(e){ return false; }
-  }
-  function saveRememberedCredentials(username){
-    try{
-      localStorage.setItem(REMEMBER_KEY, JSON.stringify({
-        u:btoa(unescape(encodeURIComponent(String(username||'')))),
-        enabled:true
-      }));
-    }catch(e){}
-  }
-  function clearRememberedCredentials(){
-    try{
-      localStorage.removeItem(REMEMBER_KEY);
-      localStorage.removeItem(REMEMBER_LEGACY_KEY);
-    }catch(e){}
-    // Hapus juga password tersimpan lokal yang dienkripsi oleh modul login.
-    try{
-      if(typeof window.clearRememberedPassword_==='function') window.clearRememberedPassword_();
-    }catch(e){}
-  }
-  function loadRememberedCredentials(){
-    try{
-      let raw=localStorage.getItem(REMEMBER_KEY);
-      if(!raw){
-        raw=localStorage.getItem(REMEMBER_LEGACY_KEY);
-        if(raw) localStorage.setItem(REMEMBER_KEY,raw);
-      }
-      if(!raw) return;
-      const payload=JSON.parse(raw);
-      const username=decodeURIComponent(escape(atob(payload.u||'')));
-      const uEl=document.getElementById('loginUsername');
-      const rEl=document.getElementById('loginRemember');
-      if(uEl) uEl.value=username;
-      if(rEl) rEl.checked=(payload.enabled!==false);
-    }catch(e){ clearRememberedCredentials(); }
-  }
 
   // Audit Tahap 2 temuan S5 (08-12-2026): tanda kutip ikut diamankan, karena fungsi ini juga
   // dipakai di dalam atribut (contoh title="..." pada grafik Dashboard). Tanpa ini, teks laporan
@@ -164,69 +100,6 @@
     el.className = text ? (isErr ? 'msg-err' : 'msg-ok') : '';
   }
 
-  // Modal konfirmasi "Data telah disimpan" -- dipakai supaya klik tombol
-  // Simpan Laporan selalu memberi reaksi yang jelas (bukan cuma teks kecil
-  // di bawah tombol yang gampang tak disadari, terutama di HP).
-  // Menyimpan konteks aksi yang memunculkan modal. State EDIT akan di-reset
-  // setelah update berhasil, jadi closeSaveSuccessModal() tidak boleh menebak
-  // status EDIT dari _reportFormMode/_editingReportId.
-  let _saveSuccessWasEdit = false;
-
-  function openSaveSuccessModal(msg){
-    const sub = document.getElementById('saveSuccessModalSub');
-    if(sub) sub.innerText = msg || 'Laporan berhasil disimpan.';
-    document.getElementById('saveSuccessModalBg').classList.add('show');
-  }
-  function closeSaveSuccessModal(){
-    const bg = document.getElementById('saveSuccessModalBg');
-    if(bg) bg.classList.remove('show');
-    document.body.classList.remove('modal-open');
-
-    // Jika modal muncul setelah EDIT, kembali ke Daftar Laporan agar
-    // pengguna dapat langsung memeriksa data hasil perubahan di daftar.
-    // Untuk CREATE tetap kembali ke Form Input baru seperti sebelumnya.
-    const wasEdit = _saveSuccessWasEdit === true;
-    _saveSuccessWasEdit = false;
-
-    if(wasEdit){
-      startCreateReportForm(true);
-
-      // Tandai tujuan internal sebelum goPage('laporan'). Dengan begitu
-      // resetLaporanSubTabCache() langsung membuka Daftar Laporan dan hanya
-      // menjalankan satu loader, tanpa sempat memuat Laporan Saya terlebih dulu.
-      window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = 'daftar';
-      goPage('laporan');
-      return;
-    }
-
-    // CREATE: setelah penyimpanan berhasil, kembali ke Form Input baru di posisi paling atas.
-    // goPage('input') sudah mengosongkan form (startCreateReportForm) dan menggulir ke atas,
-    // jadi di sini tidak ada geser layar tambahan. Dulu ada geser ke kartu form pada 180 ms
-    // yang bertabrakan dengan geser ke atas dari goPage (80 dan 250 ms), sehingga layar
-    // naik, turun, lalu naik lagi (kedip) setelah OK ditekan.
-    try{
-      if(window.__IPSRS_LHI_DRAFT_V1 && typeof window.__IPSRS_LHI_DRAFT_V1.clear === 'function'){
-        window.__IPSRS_LHI_DRAFT_V1.clear();
-      }
-    }catch(draftClearError){
-      console.warn('[LHI_DRAFT] Gagal memastikan draft bersih setelah konfirmasi OK:',draftClearError);
-    }
-    try{ if(document.activeElement) document.activeElement.blur(); }catch(e){}
-    goPage('input');
-
-    // Pengaman terakhir setelah halaman aktif: urutan fokus/blur di HP tidak boleh
-    // menyisakan isi laporan sebelumnya. Hanya mengosongkan nilai; tidak menggeser layar.
-    window.setTimeout(function(){
-      try{
-        resetInputFieldsAfterCreate();
-        if(window.__IPSRS_LHI_DRAFT_V1 && typeof window.__IPSRS_LHI_DRAFT_V1.clear === 'function'){
-          window.__IPSRS_LHI_DRAFT_V1.clear();
-        }
-      }catch(resetError){
-        console.error('[LHI_CREATE_RESET] Final reset after OK failed:',resetError);
-      }
-    },80);
-  }
 
   // ============================================================
   // SUPABASE API WRAPPER
@@ -332,82 +205,6 @@
   }
 
   function getApiUrl(){ return window.IPSRS_SUPABASE_API_URL || ''; }
-  // Login username -> Supabase Auth email.
-  // Beberapa akun lama memakai username/email-localpart yang berbeda dari
-  // staff_id, sementara petugas biasanya memasukkan nama singkat (mis. "Rusdi").
-  // Mapping ini menjaga akun/password lama tetap berlaku tanpa mereset password.
-  const IPSRS_AUTH_LOGIN_ALIASES = Object.freeze({
-    'herry':'herry',
-    'herry hidayat':'herry',
-    'kaipsrs':'herry',
-    'rohim':'rohim',
-    'abdul rohim':'rohim',
-    'staf-workshop-01':'rohim',
-    'agung':'agung',
-    'agung prayitno':'agung',
-    'kasie-elektromedik':'agung',
-    'heri':'heri',
-    'heri septiawan':'heri',
-    'staf-workshop-02':'heri',
-    'kabul':'kabul',
-    'kabul wardoyo':'kabul',
-    'shift-02':'kabul',
-    'mardiyono':'mardiyono',
-    'staf-pendamping-01':'mardiyono',
-    'raihan':'raihan',
-    'muhammad raihan rasyid':'raihan',
-    'staf-kesling-01':'raihan',
-    'sobur':'sobur',
-    'muhammad sobur':'sobur',
-    'staf-sipil-02':'sobur',
-    'lamid':'lamid',
-    'pantiarso':'lamid',
-    'kasie-me':'lamid',
-    'kartolo':'kartolo',
-    'rahmat kartolo':'kartolo',
-    'shift-01':'kartolo',
-    'riko':'riko',
-    'riko ferdyan':'riko',
-    'adm01':'riko',
-    'kasie_kesling':'kasie_kesling',
-    'rusdi':'kasie_kesling',
-    'kasie-kesling':'kasie_kesling',
-    'samsuri':'samsuri',
-    'shift-04':'samsuri',
-    'selo':'selo',
-    'selo setiyawan':'selo',
-    'shift-08':'selo',
-    'setu':'setu',
-    'shift-03':'setu',
-    'sule':'sule',
-    'sulaiman':'sule',
-    'staf-me-01':'sule',
-    'sunandar':'sunandar',
-    'shift-05':'sunandar',
-    'surono':'surono',
-    'shift-06':'surono',
-    'yadi':'yadi',
-    'suryadih':'yadi',
-    'staf-sipil-01':'yadi',
-    'suro':'suro',
-    'suryanto':'suro',
-    'staf-workshop-03':'suro',
-    'teguh':'teguh',
-    'teguh iman wahyudi':'teguh',
-    'staf-elektromedik-01':'teguh',
-    'wawan':'wawan',
-    'wawan marwan':'wawan',
-    'shift-07':'wawan',
-    'yosep':'yosep',
-    'yosep kurniawan galang narpathie':'yosep',
-    'staf-pendamping-02':'yosep'
-  });
-
-  function staffAuthEmail_(staffId){
-    const raw=String(staffId||'').trim().toLowerCase();
-    const authUser=IPSRS_AUTH_LOGIN_ALIASES[raw] || raw;
-    return authUser.replace(/[^a-z0-9._-]/g,'-') + (window.IPSRS_SUPABASE_EMAIL_DOMAIN || '@auth.ipsrs.local');
-  }
 
   async function gsRun(fnName,...args){
     let token=await getFreshSupabaseAccessToken_();
@@ -526,17 +323,12 @@
   // Expose transport for the post-login warning module.
   window.gsRun = gsRun;
 
-  function resetLaporanUnfinishedState(){
-    // Kembali ke keadaan normal: semua laporan, tanpa filter drill-down.
-    clearDashboardCategoryTarget_();
-    window.__IPSRS_DASHBOARD_UNFINISHED_DRILLDOWN = false;
-    window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = '';
-    window.__IPSRS_DAFTAR_UNFINISHED_DRILLDOWN = false;
-    window.__IPSRS_SAYA_UNFINISHED_DRILLDOWN = false;
-    const statusEl = document.getElementById('FilterStatus');
-    if(statusEl) statusEl.value = '';
-  }
 
+  // Dipindah ke modul masing-masing (08-12-2026, kode per modul):
+  //   Ingat Saya dan nama login: modules/auth/auth.js
+  //   Jendela "Laporan berhasil disimpan": modules/laporan-input/laporan-input.js
+  //   resetLaporanUnfinishedState: modules/laporan/laporan-subtab.js
+  //   Monitoring Petugas: modules/monitoring-petugas/monitoring-petugas.js
   // Mode Pemulihan KA IPSRS: frontend/modules/lhi-disiplin/form-blok.js (showLhiRecoveryMode_)
 
 

@@ -320,7 +320,7 @@ Berdasarkan kode `ipsrs-api` per 06-12-2026 (fungsi `reportPolicyBatch`, `canVie
 | LAPORAN | Daftar laporan, Laporan Saya, pengingat laporan lama | `pages/Page_Laporan.html`, `modules/laporan/` (`laporan-fast-v2.js`, `laporan-loading-state.js`, `export-laporan-excel.js`, `old-report-reminder.js`) | Visibilitas ditentukan server |
 | REKAP | Rekap bulanan | `modules/rekap/rekap.js` (ditampilkan di `pages/Page_Laporan.html`) | Periode mengikuti WIB |
 | DASH | Dashboard | `pages/Page_Dashboard.html`, `modules/dashboard/dashboard-loading-v2.js` | KPI, drill-down Belum Selesai, tabel spare part/unit, tampilan mobile tanpa geser samping |
-| MONITORING | Monitoring petugas | `pages/Page_Online.html`, `modules/monitoring/monitoring.js`, Petugas Online di `core/navigation.js` | Hanya petugas aktif; menampilkan hari ke-N LHI |
+| MONITORING | Monitoring Harian (sub-tab Laporan) dan Monitoring Petugas | Monitoring Harian: `modules/monitoring/monitoring.js`, `monitoring.css`. Monitoring Petugas: `pages/Page_Online.html`, `modules/monitoring-petugas/monitoring-petugas.js` (dipindah dari `core/navigation.js` 08-12-2026) | Hanya petugas aktif; menampilkan hari ke-N LHI |
 | LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `modules/lhi-disiplin/` (`form-blok.js`: layar Form Blok, Reset, Mode Pemulihan KA; `lhi-discipline-notifications.js`: notifikasi disiplin), penjadwal database, fungsi `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
 | AUDIT_LOG | Riwayat dan jejak | tabel `audit_log`, `report_history` | Jejak tidak dihapus saat laporan dihapus |
 | SISTEM_INFO | Menu logo: informasi sistem dan manajemen data | `modules/sistem-info/system-info.js` | Khusus KA IPSRS |
@@ -341,7 +341,8 @@ Kontrak menjelaskan apa yang dipakai setiap modul dan lewat jalur mana ia terhub
 | `laporan-input` | tidak ada | `apiCreateReport`, `apiUpdateReport`, `apiDeleteReport`, `apiGetReportById`, `apiGetReportHistory`, `apiGetMasterData`, `apiGet*Kustom` | Form Input (8 uji), draf otomatis, tombol hapus |
 | `laporan` | memperluas `applyFilters`, `renderReportTable`, `loadReportsBySelectedMonth`, `loadStaffMonitoring`, `loadMonthlyRecap` (penanda muat); mendengar `login:success` | `apiGetReports` | ekspor Excel (3 uji) |
 | `rekap` | tidak ada | `apiGetMonthlyRecap` | belum ada |
-| `monitoring` | tidak ada | `apiGetStaffMonitoring`, `apiGetStaffDailyStatus` | belum ada |
+| `monitoring` | tidak ada | `apiGetStaffMonitoring`, `apiGetStaffDailyStatus` | Monitoring Harian (2 uji) |
+| `monitoring-petugas` | memperluas `goPage` (muat halaman Monitoring Petugas dan segarkan tiap 30 detik) | `apiGetOnlineUsers`, `apiGetStaffMonitoring`, `apiAdminUnblockLhi` | jalur resmi |
 | `dashboard` | memperluas `goPage` | `apiDashboardStats`, `apiGetStaffMonitoring` | Dashboard (4 uji) |
 | `master-data` | tidak ada | `apiManageMasterData`, `apiListMasterItemReviews`, `apiReviewMasterItem`, `apiTambahAreaKerja`, `apiTambahItem` | picker area dan item baru |
 | `kategori` | tidak ada | tidak ada (kategori baku) | picker area |
@@ -350,6 +351,15 @@ Kontrak menjelaskan apa yang dipakai setiap modul dan lewat jalur mana ia terhub
 | `cadangan` | mendengar `login:success` | `apiGetBackupStatus`, `apiExportBackupTable`, `apiRecordBackupDone` | peringatan dan unduh cadangan |
 
 Fungsi inti yang boleh dipakai semua modul: pemanggil API dan sesi (`core/app-core.js`), navigasi dan `goPage` (`core/navigation.js`), periode WIB (`core/periode.js`).
+
+Penataan kode per modul (08-12-2026). Kode milik satu modul tidak boleh berada di file inti:
+- `core/app-core.js` hanya berisi sesi, pemanggil API, pengaman teks, dan data bersama. Ingat Saya dan nama login pindah ke `modules/auth/auth.js`; jendela "Laporan berhasil disimpan" ke `modules/laporan-input/laporan-input.js`; `resetLaporanUnfinishedState` ke `modules/laporan/laporan-subtab.js`.
+- `core/navigation.js` hanya berisi identitas, menu, heartbeat, dan `goPage`. Monitoring Petugas pindah ke modul `monitoring-petugas`; drill-down Belum Selesai ke `modules/dashboard/dashboard.js`.
+- `core/periode.js` hanya berisi tanggal dan pilihan bulan umum. Kartu bulan Laporan pindah ke `modules/laporan/laporan-list.js`.
+- `css/style.css` hanya berisi gaya dasar bersama (warna, huruf, tombol, kartu angka, jendela, kerangka). Gaya per halaman ada di `modules/auth/auth.css`, `modules/dashboard/dashboard.css`, `modules/monitoring/monitoring.css`, `modules/laporan-input/laporan-input.css`, `modules/laporan/laporan.css`. `auth.css` dimuat di bagian atas halaman agar gaya layar login tetap sama.
+- Info Sistem dimuat lewat `core/manifest.js`, tidak lagi langsung dari `index.html`.
+- Server: `lib/laporan-akses.ts` hanya hak lihat dan edit; isi laporan di `lib/laporan-data.ts`; aturan kategori di `lib/kategori.ts`; jejak audit di `lib/audit.ts`.
+- Bukti tidak ada perubahan tampilan: 64 potret layar (16 keadaan, ukuran HP dan komputer) identik piksel demi piksel sebelum dan sesudah penataan.
 
 ---
 
@@ -360,7 +370,7 @@ Semua kode ada di `supabase/functions/`, pengaturan `verify_jwt` di `supabase/co
 Susunan `ipsrs-api` (dipecah per modul 06-12-2026, perilaku tidak berubah):
 - `index.ts`: pintu utama. Memeriksa sesi dan mode pemulihan, lalu meneruskan aksi ke modulnya.
 - `actions/<modul>.ts`: aksi per modul, yaitu `sesi`, `sistem-info`, `lhi-disiplin`, `laporan`, `monitoring`, `rekap`, `dashboard`, `master-data`, `hak-akses`, `cadangan`. Aksi baru ditulis di file modulnya.
-- `lib/`: fungsi bantu bersama, yaitu `http` (jawaban dan CORS), `util` (periode, label peran, baca semua halaman data), `cache`, `kategori`, `laporan-akses` (aturan lihat dan edit laporan), `sesi` (pengenalan petugas dan jejak audit), `dispatch`.
+- `lib/`: fungsi bantu bersama, yaitu `http` (jawaban dan CORS), `util` (periode, label peran, baca semua halaman data), `cache`, `kategori`, `laporan-akses` (aturan lihat dan edit laporan), `laporan-data` (bentuk dan pemeriksaan isi laporan), `audit` (jejak audit), `libur` (jatah libur 2 hari per minggu), `sesi` (pengenalan petugas dan jejak audit), `dispatch`.
 - Setelah dipasang, GitHub memeriksa bahwa `ipsrs-api` benar-benar berjalan di produksi.
 
 | Fungsi | Tugas | verify_jwt |
@@ -823,6 +833,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-08 | Kelompok 1 temuan B1: jalur tulis langsung ke database ditutup. 8 aturan tulis dihapus (reports, access_settings, edit_permissions) dan hak tambah, ubah, hapus, kosongkan (TRUNCATE) dicabut dari pengguna login di 7 tabel. Hak baca tetap. Migrasi `20261208050000_tutup_jalur_tulis_langsung_20261208.sql`, diuji dulu dengan blok uji yang dibatalkan |
 | 2026-12-08 | Kelompok 1 temuan R3: jejak audit untuk ubah pengaturan akses, ubah izin edit, tambah area kerja dari Form Input, ganti password sendiri (`ipsrs-api` actions hak-akses, master-data, sesi) |
 | 2026-12-08 | Temuan B2, keputusan KA IPSRS: setiap petugas berhak libur 2 hari per minggu (Senin sampai Minggu). Hari wajib dikurangi jatah libur per minggu; belum isi hari ini yang masih dalam jatah libur berstatus BELUM_ISI_JATAH_LIBUR dan tidak menurunkan kepatuhan. Satu aturan `ipsrs-api/lib/libur.ts` dipakai Monitoring Harian, Rekap Bulanan, Dashboard, dan kartu Monitoring Petugas. Data 1 sampai 8 Desember (21 petugas): kepatuhan 63,1 persen cara lama, 84,5 persen cara baru; uji baru |
+| 2026-12-08 | Penataan kode per modul pada baris 1 sampai 4.063 (permintaan KA IPSRS): kode milik modul dipindah keluar dari file inti (app-core 572 menjadi 364 baris, navigation 434 menjadi 295, periode 154 menjadi 99, style.css 961 menjadi 214), modul baru `monitoring-petugas`, 5 file gaya modul, server dipisah ke `laporan-data.ts` dan `audit.ts`, kategori tidak lagi saling memanggil dengan hak akses, kode mati mode perawatan dan 11 class tak terpakai dihapus. 64 potret layar identik sebelum dan sesudah; uji jalur resmi diperbarui |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 

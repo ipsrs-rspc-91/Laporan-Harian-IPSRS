@@ -6,6 +6,7 @@
  */
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
+  window.openDashboardUnfinishedReports = openDashboardUnfinishedReports;
   // Fungsi yang dipakai file lain atau halaman HTML.
   window.reportCardMarkup_ = reportCardMarkup_;
   window.loadDashboard = loadDashboard;
@@ -401,4 +402,14 @@
     }
   }
 
+
+  // Dipindah dari core/navigation.js 08-12-2026 (isi tidak diubah).
+  function openDashboardUnfinishedReports(){
+    // Dashboard -> Laporan -> Daftar Laporan:
+    // tampilkan seluruh laporan dalam scope hak akses user, lalu filter
+    // status "Belum Selesai". Laporan Saya tetap khusus laporan user login.
+    window.__IPSRS_DASHBOARD_UNFINISHED_DRILLDOWN = true;
+    window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = 'daftar';
+    goPage('laporan');
+  }
 })();

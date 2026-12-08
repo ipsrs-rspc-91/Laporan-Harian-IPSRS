@@ -12,6 +12,7 @@ let _laporanPageInitialized;
 let _laporanNeedsRefresh;
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
+  window.resetLaporanUnfinishedState = resetLaporanUnfinishedState;
   // Fungsi yang dipakai file lain atau halaman HTML.
   window.resetLaporanFilterControls_ = resetLaporanFilterControls_;
   window.goLaporanSubTab = goLaporanSubTab;
@@ -229,4 +230,16 @@ let _laporanNeedsRefresh;
     window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = '';
   }
 
+
+  // Dipindah dari core/app-core.js 08-12-2026 (isi tidak diubah).
+  function resetLaporanUnfinishedState(){
+    // Kembali ke keadaan normal: semua laporan, tanpa filter drill-down.
+    clearDashboardCategoryTarget_();
+    window.__IPSRS_DASHBOARD_UNFINISHED_DRILLDOWN = false;
+    window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = '';
+    window.__IPSRS_DAFTAR_UNFINISHED_DRILLDOWN = false;
+    window.__IPSRS_SAYA_UNFINISHED_DRILLDOWN = false;
+    const statusEl = document.getElementById('FilterStatus');
+    if(statusEl) statusEl.value = '';
+  }
 })();

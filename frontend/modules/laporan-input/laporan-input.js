@@ -12,6 +12,8 @@
   window.closeRequiredFieldsModal = closeRequiredFieldsModal;
   window.validateInputPayload = validateInputPayload;
   window.saveData = saveData;
+  window.openSaveSuccessModal = openSaveSuccessModal;
+  window.closeSaveSuccessModal = closeSaveSuccessModal;
   window.resetInputFieldsAfterCreate = resetInputFieldsAfterCreate;
   window.startCreateReportForm = startCreateReportForm;
   window.setInputSelectValue = setInputSelectValue;
@@ -955,4 +957,69 @@
     await openEditModalForReport(report);
   };
 
+
+  // ===== Jendela "Laporan berhasil disimpan" (dipindah dari core/app-core.js 08-12-2026, isi tidak diubah) =====
+  // Modal konfirmasi "Data telah disimpan" -- dipakai supaya klik tombol
+  // Simpan Laporan selalu memberi reaksi yang jelas (bukan cuma teks kecil
+  // di bawah tombol yang gampang tak disadari, terutama di HP).
+  // Menyimpan konteks aksi yang memunculkan modal. State EDIT akan di-reset
+  // setelah update berhasil, jadi closeSaveSuccessModal() tidak boleh menebak
+  // status EDIT dari _reportFormMode/_editingReportId.
+  let _saveSuccessWasEdit = false;
+
+  function openSaveSuccessModal(msg){
+    const sub = document.getElementById('saveSuccessModalSub');
+    if(sub) sub.innerText = msg || 'Laporan berhasil disimpan.';
+    document.getElementById('saveSuccessModalBg').classList.add('show');
+  }
+  function closeSaveSuccessModal(){
+    const bg = document.getElementById('saveSuccessModalBg');
+    if(bg) bg.classList.remove('show');
+    document.body.classList.remove('modal-open');
+
+    // Jika modal muncul setelah EDIT, kembali ke Daftar Laporan agar
+    // pengguna dapat langsung memeriksa data hasil perubahan di daftar.
+    // Untuk CREATE tetap kembali ke Form Input baru seperti sebelumnya.
+    const wasEdit = _saveSuccessWasEdit === true;
+    _saveSuccessWasEdit = false;
+
+    if(wasEdit){
+      startCreateReportForm(true);
+
+      // Tandai tujuan internal sebelum goPage('laporan'). Dengan begitu
+      // resetLaporanSubTabCache() langsung membuka Daftar Laporan dan hanya
+      // menjalankan satu loader, tanpa sempat memuat Laporan Saya terlebih dulu.
+      window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = 'daftar';
+      goPage('laporan');
+      return;
+    }
+
+    // CREATE: setelah penyimpanan berhasil, kembali ke Form Input baru di posisi paling atas.
+    // goPage('input') sudah mengosongkan form (startCreateReportForm) dan menggulir ke atas,
+    // jadi di sini tidak ada geser layar tambahan. Dulu ada geser ke kartu form pada 180 ms
+    // yang bertabrakan dengan geser ke atas dari goPage (80 dan 250 ms), sehingga layar
+    // naik, turun, lalu naik lagi (kedip) setelah OK ditekan.
+    try{
+      if(window.__IPSRS_LHI_DRAFT_V1 && typeof window.__IPSRS_LHI_DRAFT_V1.clear === 'function'){
+        window.__IPSRS_LHI_DRAFT_V1.clear();
+      }
+    }catch(draftClearError){
+      console.warn('[LHI_DRAFT] Gagal memastikan draft bersih setelah konfirmasi OK:',draftClearError);
+    }
+    try{ if(document.activeElement) document.activeElement.blur(); }catch(e){}
+    goPage('input');
+
+    // Pengaman terakhir setelah halaman aktif: urutan fokus/blur di HP tidak boleh
+    // menyisakan isi laporan sebelumnya. Hanya mengosongkan nilai; tidak menggeser layar.
+    window.setTimeout(function(){
+      try{
+        resetInputFieldsAfterCreate();
+        if(window.__IPSRS_LHI_DRAFT_V1 && typeof window.__IPSRS_LHI_DRAFT_V1.clear === 'function'){
+          window.__IPSRS_LHI_DRAFT_V1.clear();
+        }
+      }catch(resetError){
+        console.error('[LHI_CREATE_RESET] Final reset after OK failed:',resetError);
+      }
+    },80);
+  }
 })();

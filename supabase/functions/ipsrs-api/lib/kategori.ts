@@ -1,5 +1,4 @@
 // Bagian dari fungsi server ipsrs-api. Dipecah per modul 06-12-2026 tanpa mengubah perilaku.
-import { categoryKind } from "./laporan-akses.ts";
 
 export const SPARE_PART_NEW_CATEGORIES=new Set(["PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART BARU","PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART BARU","PERBAIKAN DENGAN PENGGANTIAN SPARE PART BARU"]);
 export const UNIT_NEW_CATEGORIES=new Set(["PENGGANTIAN ATAU PEMASANGAN UNIT /ALAT BARU (PERBAIKAN ATAU PASANG BARU)"]);
@@ -33,3 +32,5 @@ export function isNewCategory(v:any){
  const k=categoryKind(n);
  return MATERIAL_UNIT_REQUIRED_CATEGORIES.has(n)||k.spare||k.unit;
 }
+// Jenis barang baru menurut kategori lama (dipindah dari laporan-akses.ts 08-12-2026).
+export function categoryKind(v:any){const n=normalizeCategory(v);return{spare:SPARE_PART_NEW_CATEGORIES.has(n),unit:UNIT_NEW_CATEGORIES.has(n)}}

@@ -1,0 +1,27 @@
+/* Gaya tampilan modul MONITORING HARIAN. Dipindah dari css/style.css 08-12-2026 (kode per modul), isi aturan tidak diubah.
+   Urutan aturan dipertahankan; versi HP ikut dipindah bersama aturan dasarnya. */
+  /* ===================== MONITORING HARIAN ===================== */
+  .staff-monitor-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:var(--sp-3); }
+  .staff-monitor-card{ border:1.5px solid var(--border); border-radius:var(--radius); padding:14px 16px; cursor:pointer; transition:all .15s; background:#fff; }
+  .staff-monitor-card:hover{ border-color:var(--accent); box-shadow:var(--shadow); }
+  .smc-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:var(--sp-2); margin-bottom:var(--sp-1); }
+  .smc-name{ font-weight:800; font-size:var(--fs-base); }
+  .smc-jabatan{ font-size:var(--fs-xs); color:var(--muted); margin-top:var(--sp-1); }
+  .smc-meta{ font-size:var(--fs-xs); color:var(--muted); margin:8px 0; }
+  .smc-stats{ display:flex; gap:var(--sp-3); margin-top:var(--sp-2); padding-top:var(--sp-2); border-top:1px solid var(--border); }
+  .smc-stat{ text-align:center; flex:1; }
+  .smc-stat .v{ font-size:var(--fs-md); font-weight:800; color:var(--primary-dark); }
+  .smc-stat .l{ font-size:var(--fs-xs); color:var(--muted); text-transform:uppercase; letter-spacing:.02em; }
+  .status-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:var(--sp-1); }
+  .status-dot.sudah{ background:var(--success); }
+  .status-dot.belum{ background:var(--danger); }
+  .status-dot.libur{ background:var(--muted); }
+
+  /* ===================== KALENDER STAF (modal detail) ===================== */
+  .staff-calendar{ display:grid; grid-template-columns:repeat(7, 1fr); gap:var(--sp-1); margin-top:var(--sp-2); }
+  .cal-day{ aspect-ratio:1; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:var(--fs-xs); font-weight:700; color:#fff; }
+  .cal-day.sudah{ background:var(--success); }
+  .cal-day.belum{ background:var(--danger); }
+  .cal-day.libur{ background:var(--muted); }
+  .cal-day.depan{ background:#eef1f2; color:var(--muted); }
+  .cal-day .n{ font-size:var(--fs-xs); }

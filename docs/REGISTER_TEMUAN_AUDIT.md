@@ -12,8 +12,9 @@ Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
 |---|---|---|---|
 | 1 | 1 sampai 970 | Server ipsrs-api, fungsi login lama | Selesai 08-12-2026 |
 | 2 | 971 sampai 1.982 | Fungsi pemulihan KA, inti tampilan (app-core, config, hooks) | Selesai 08-12-2026 |
-| 3 | 1.983 sampai 2.982 | Navigasi, Monitoring Petugas, periode, PWA | Selesai 08-12-2026 |
-| 4 sampai 24 | 2.983 sampai akhir | Gaya tampilan, modul, database, uji | Belum |
+| 3 | 1.983 sampai 3.063 | Navigasi, Monitoring Petugas, periode, PWA | Selesai 08-12-2026 |
+| 4 | 3.064 sampai 4.063 | style.css, index.html, manifest, service worker, awal Dashboard | Selesai 08-12-2026 |
+| 5 sampai 24 | 4.064 sampai akhir | Halaman, modul, skrip, database, uji | Belum |
 
 Penomoran baris mengikuti urutan file tetap (server, inti tampilan, halaman, modul, skrip,
 GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
@@ -53,13 +54,19 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 | R16 | Daftar 64 nama login di kode tampilan | TERBUKA |
 | R7 | Batas nomor data 695, 700, 707 ditulis mati | TERBUKA |
 | X1 | 8 salinan fungsi pengaman teks berbeda di 8 file | TERBUKA |
+| X2 | Kode milik modul berada di file inti (app-core, navigation, periode, style.css, index.html, lib server) | SELESAI 08-12 untuk baris 1 sampai 4.063 |
+| R24 | Tabel Dashboard diatur tiga kali dengan isi berlawanan | TERBUKA (kini dalam satu file dashboard.css) |
+| R25 | Kartu Belum Selesai ditulis dua kali | TERBUKA |
+| R26 | 11 class gaya tak terpakai | SELESAI 08-12 |
+| R30 | Info Sistem dimuat di luar daftar resmi modul | SELESAI 08-12 |
 | B4 | Schema private belum ada di potret GitHub | TERBUKA |
 
 ## Kelompok 4. Kode mati
 
 | No | Temuan | Status |
 |---|---|---|
-| B5 | apiGetAuditLog, apiGetStaffReports, apiGetStaffPerformance (gabungan dengan R18, R14) | TERBUKA |
+| B5 | apiGetAuditLog, apiGetStaffReports, apiGetStaffPerformance (gabungan dengan R18) | TERBUKA |
+| R14 | Sisa kode mode perawatan dan masa uji | SELESAI 08-12 |
 | R1 | Kolom jabatan tidak diambil untuk monitoring Dashboard | SELESAI 08-12 (ikut perubahan B2) |
 
 ## Kelompok 5. Tampilan dan pesan
@@ -68,6 +75,9 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 |---|---|---|
 | R22 | Inisial kartu Monitoring salah ("K" seharusnya "KW") | TERBUKA |
 | R23 | Pilihan bulan: bulan yang belum terjadi tampil; lebih dari 12 bulan tidak bisa dibuka | TERBUKA |
+| R27 | Penanda versi style.css tertinggal | SELESAI 08-12 (ikut penataan) |
+| R28 | Perbesaran layar dimatikan | MENUNGGU KA |
+| R29 | Label Dashboard berbahasa Inggris "Compliance Hari Ini" | TERBUKA |
 | R4 | Pesan galat database mentah tampil ke pengguna | TERBUKA |
 | R5 | Jumlah bukan angka menghasilkan galat mentah | TERBUKA |
 | R15 | Teks kosong tabel tidak diamankan | TERBUKA |

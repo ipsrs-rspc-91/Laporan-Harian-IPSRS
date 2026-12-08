@@ -1,3 +1,67 @@
+/* Gaya tampilan modul FORM INPUT. Dipindah dari css/style.css 08-12-2026 (kode per modul), isi aturan tidak diubah.
+   Urutan aturan dipertahankan; versi HP ikut dipindah bersama aturan dasarnya. */
+  /* ===================== FORM INPUT ===================== */
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 28px; }
+
+@media (max-width: 980px){
+  .form-grid{ grid-template-columns:1fr; }
+}
+  /* Mode EDIT:
+     - SELURUH field/komponen input dibuat amber agar jelas berbeda
+       dari Form Input baru.
+     - card, judul, dan tombol simpan tidak ikut menjadi amber.
+     - Petugas tetap readonly, tetapi background tetap amber sebagai
+       penanda bahwa halaman sedang dalam mode EDIT.
+     - Status choice juga mengikuti background amber. */
+  #page-input.edit-mode > .card{
+    background:transparent;
+    border-color:transparent;
+    box-shadow:none;
+  }
+  #page-input.edit-mode #inputPageTitle{
+    color:var(--primary-dark);
+  }
+  #page-input.edit-mode #inputPageDesc{
+    color:var(--muted);
+  }
+
+  /* Semua field form yang terlihat */
+  #page-input.edit-mode input:not([type="hidden"]),
+  #page-input.edit-mode select,
+  #page-input.edit-mode textarea,
+  #page-input.edit-mode .datetime-combined-input{
+    background:#fff8e7;
+    border-color:#e7c76a;
+  }
+
+  /* Petugas mengikuti tampilan existing Form Input:
+     tetap readonly/abu-abu, tidak ikut amber pada mode EDIT. */
+  #page-input.edit-mode .readonlyPetugas{
+    background:#f1f4f5 !important;
+    border-color:var(--border) !important;
+    color:var(--muted) !important;
+    cursor:not-allowed;
+  }
+
+  #page-input.edit-mode input:not([type="hidden"]):focus,
+  #page-input.edit-mode select:focus,
+  #page-input.edit-mode textarea:focus,
+  #page-input.edit-mode .datetime-combined-input:focus,
+  #page-input.edit-mode .datetime-combined-input:hover{
+    border-color:var(--accent);
+  }
+
+  #page-input.edit-mode #btnSaveInput{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+  #page-input.edit-mode #btnSaveInput:hover{
+    background:var(--accent-dark);
+    border-color:var(--accent-dark);
+  }
+
+/* ---- Aturan asli laporan-input.css ---- */
 /* Gaya tambahan Form Input (penanda field wajib). Dipindah dari index.html. */
 /* Required-field indicator: red border only. */
 /* Required-field indicator: red border ~30% lebih tegas, tanpa mengubah validasi. */

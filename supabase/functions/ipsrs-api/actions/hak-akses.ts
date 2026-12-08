@@ -1,7 +1,7 @@
 // Bagian dari fungsi server ipsrs-api. Dipecah per modul 06-12-2026 tanpa mengubah perilaku.
 // Aksi: apiGetAccessControl, apiListEditPermissions, apiSetAccessSetting, apiSetEditPermission, apiAdminResetPassword, apiListStaff
 import { label } from "../lib/util.ts";
-import { audit } from "../lib/sesi.ts";
+import { audit } from "../lib/audit.ts";
 import { NOT_HANDLED } from "../lib/dispatch.ts";
 
 export async function handleHakAkses(a:string,d:any,s:any,db:any,ctx:any,req?:Request):Promise<any>{
