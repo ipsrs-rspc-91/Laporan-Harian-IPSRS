@@ -44,13 +44,10 @@
         ['API Status',x.api_status||'-'],
         ['Database Status',x.database_status||'-'],
         ['Build Metadata Generated (UTC)',BUILD_INFO.last_deployment],
-        ['Rollback Baseline','checkpoint-2026-10-11-0423'], 
-        ['Rollback Commit','3805c05ac3e0b4c7420bc9a52e222360fccb258e'], 
-        ['Rollback Branch','checkpoint-2026-10-11-0423'], 
-        ['Latest Checkpoint','2026-10-11 04:23 WIB'], 
-        ['Checkpoint Commit','05ff467449080e1c287a827a58b1c67da8b084d5'], 
-        ['Checkpoint Branch','checkpoint-2026-10-11-0423'], 
-        ['Rollback Reminder','Jika update berikutnya rusak, minta: rollback ke checkpoint-2026-10-11-0423 (baseline kode 3805c05ac3e0b4c7420bc9a52e222360fccb258e)'], 
+        // 08-12-2026: titik rollback lama (cabang checkpoint Oktober) dihapus dari sini karena sudah usang;
+        // kembali ke kode itu sekarang justru merusak aplikasi yang sudah ditata per modul.
+        ['Cara Rollback','Batalkan (revert) commit terakhir di cabang main lewat GitHub. GitHub memeriksa ulang lalu memasang versi sebelumnya secara otomatis. Riwayat versi juga tersimpan di Cloudflare.'],
+        ['Arsip Cabang Lama','arsip-cabang-lama-LHI-20261208.bundle (148 cabang lama sebelum dirapikan, disimpan KA IPSRS)'],
         ['Data Saat Rollback','DATA LAPORAN SUPABASE TETAP ADA. Rollback aplikasi tidak menghapus data. Rollback database hanya jika diminta secara eksplisit.']
       ];
       content.innerHTML=rows.map(([k,v])=>'<div class="system-info-row"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('');
