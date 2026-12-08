@@ -308,11 +308,23 @@ if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsS
     ['DARI UNIT / RUANGAN LAIN','SPARE PART / MATERIAL DARI UNIT / RUANGAN LAIN'],
     ['LAINNYA','SPARE PART / MATERIAL LAINNYA']
   ];
+  // Sejak 08-12-2026 pilihan SUMBER dibuat dari satu daftar (SUMBER_SPMU_) di form-input-ui.js.
+  // Pasangan nilai dan label dihitung ulang dari daftar itu persis seperti kode membuatnya.
+  const generatedPairs=new Set();
+  const listMatch=app.match(/const SUMBER_SPMU_ = \[([^\]]*)\];/);
+  const labelRule=/new Option\(\(isUnit \? 'UNIT ' : 'SPARE PART \/ MATERIAL '\) \+ value, value\)/.test(app);
+  if(listMatch && labelRule){
+    const values=[...listMatch[1].matchAll(/'([^']*)'/g)].map(m=>m[1]);
+    for(const value of values){
+      generatedPairs.add(value+'|UNIT '+value);
+      generatedPairs.add(value+'|SPARE PART / MATERIAL '+value);
+    }
+  }
   const checkPairs=(pairs)=>{
     const missing=[];
     for(const [value,label] of pairs){
       const exact='<option value="'+value+'">'+label+'</option>';
-      if(!page.includes(exact) && !app.includes(exact)) missing.push(value+' -> '+label);
+      if(!page.includes(exact) && !app.includes(exact) && !generatedPairs.has(value+'|'+label)) missing.push(value+' -> '+label);
     }
     return missing;
   };

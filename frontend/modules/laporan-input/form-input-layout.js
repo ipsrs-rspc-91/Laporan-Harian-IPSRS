@@ -7,9 +7,6 @@
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
   // Fungsi yang dipakai file lain atau halaman HTML.
-  window.openTambahKategoriModal = openTambahKategoriModal;
-  window.closeTambahKategoriModal = closeTambahKategoriModal;
-  window.simpanKategoriBaru = simpanKategoriBaru;
   // ============================================================
   // POSISI SELECT BAWAH FORM
   // Area Kerja + Item tetap memakai target tombol Simpan.
@@ -388,36 +385,7 @@
     initDesktopSaveAutoScroll_();
   }
 
-  function openTambahKategoriModal(){
-    setMsg('kategoriBaruMsg', 'Kategori baku sudah dikunci. Penambahan kategori baru tidak diizinkan.', true);
-    return false;
-  }
-  function closeTambahKategoriModal(){
-    document.getElementById('kategoriModalBg').classList.remove('show');
-    // Batal -> pastikan select tetap/kembali ke kosong (sesuai spesifikasi).
-    const sel = document.getElementById('Kategori');
-    if(sel.value === ADD_NEW_VALUE) sel.value = '';
-  }
-  async function simpanKategoriBaru(){
-    const nama = document.getElementById('kategoriBaruInput').value.trim();
-    if(!nama){ setMsg('kategoriBaruMsg', 'Nama kategori wajib diisi.', true); return; }
-    setMsg('kategoriBaruMsg', 'Menyimpan...');
-    try{
-      const json = await authRun('apiTambahKategori', nama, MASTER_KATEGORI);
-      if(json && json.ok){
-        if(!MASTER_KATEGORI.some(x => String(x).trim().toLowerCase() === String(json.kategori).trim().toLowerCase())){
-          MASTER_KATEGORI.push(json.kategori);
-        }
-        appendKategoriOption(json.kategori);
-        document.getElementById('Kategori').value = json.kategori;
-        closeTambahKategoriModal();
-        setMsg('msgInput', 'Kategori "' + json.kategori + '" ditambahkan & dipilih.');
-      } else {
-        setMsg('kategoriBaruMsg', (json && json.msg) ? json.msg : 'Gagal menambah kategori.', true);
-      }
-    }catch(err){
-      setMsg('kategoriBaruMsg', 'Error: ' + (err && err.message ? err.message : err), true);
-    }
-  }
+  // Tambah Kategori dihapus 08-12-2026 (keputusan KA IPSRS): kategori baku dikunci di server,
+  // jadi tidak ada tombol, jendela, maupun fungsi simpan kategori baru di tampilan.
 
 })();

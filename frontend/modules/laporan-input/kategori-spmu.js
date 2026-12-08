@@ -24,16 +24,10 @@ let SPMU_STATE;
  * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
   // ============================================================
-  // TAMBAH KATEGORI BARU (dipicu memilih "+ Tambah Kategori Baru" di select Kategori)
+  // PERUBAHAN KATEGORI (kategori baku dikunci; tidak ada pilihan tambah kategori baru)
   // ============================================================
   function handleKategoriChange(){
     const sel = document.getElementById('Kategori');
-    if(sel.value === ADD_NEW_VALUE){
-      sel.value = ''; // select dikembalikan ke kosong SEBELUM modal dibuka
-      syncSparePartSection();
-      openTambahKategoriModal();
-      return;
-    }
     syncSparePartSection();
 
     // Posisi tombol Simpan ditangani terpusat oleh event change/focusin

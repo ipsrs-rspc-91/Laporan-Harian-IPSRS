@@ -262,8 +262,6 @@
         payload.token=token; payload.staffId=args[0]||''; payload.bulan=args[1]||''; break;
       case 'apiGetStaffPerformance':
         payload.token=token; payload.staffId=args[0]||''; payload.bulan=args[1]||''; break;
-      case 'apiTambahKategori':
-        payload.token=token; payload.nama=args[0]||''; payload.staticList=Array.isArray(args[1])?args[1]:[]; break;
       case 'apiTambahAreaKerja':
         payload.token=token; payload.nama=args[0]||''; payload.staticList=Array.isArray(args[1])?args[1]:[]; break;
       case 'apiGetItemKustom':

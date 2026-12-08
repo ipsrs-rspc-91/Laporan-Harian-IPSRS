@@ -48,14 +48,14 @@
       <div class="edit-caution-text">Anda sedang mengubah laporan yang sudah tersimpan. Periksa kembali tanggal, ruang, masalah, tindakan, SPMU, kategori, area kerja, item, keterangan, dan status. Perubahan akan menggantikan data lama setelah Anda konfirmasi.</div>
     </div>
   </div>
-  <div id="inputPermissionNote" class="smallnote hidden" style="color:var(--danger); font-weight:700; margin-bottom:var(--sp-3);"></div>
+  <div id="inputPermissionNote" class="smallnote hidden"></div>
 
-  <div id="inputHistoryPanel" class="hidden" style="background:var(--primary-light); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:var(--sp-3);">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <b style="font-size:var(--fs-sm); color:var(--primary-dark);">Riwayat Perubahan (khusus KA IPSRS &amp; Administrasi)</b>
-      <button class="btn" style="padding:4px 10px; font-size:var(--fs-xs);" onclick="toggleHistoryList()">Tampilkan/Sembunyikan</button>
+  <div id="inputHistoryPanel" class="hidden">
+    <div class="riwayat-kepala">
+      <b class="riwayat-judul">Riwayat Perubahan (khusus KA IPSRS &amp; Administrasi)</b>
+      <button class="riwayat-tombol btn" onclick="toggleHistoryList()">Tampilkan/Sembunyikan</button>
     </div>
-    <div id="historyList" class="hidden" style="margin-top:var(--sp-2); max-height:220px; overflow-y:auto;"></div>
+    <div id="historyList" class="hidden"></div>
   </div>
 
   <div class="form-grid">
@@ -84,20 +84,20 @@
       <input type="hidden" id="Pukul">
       <div class="smallnote">Klik sekali untuk memilih tanggal, jam, dan menit.</div>
 
-      <div id="pelaporLkSection" class="spare-part-section">
-        <button type="button" id="pelaporLkToggle" class="spare-part-toggle" aria-expanded="false" aria-controls="pelaporLkFields" onclick="togglePelaporLkSection()">
-          <span class="spare-part-toggle-main">
-            <span class="spare-part-toggle-title">Pelapor / No LK</span>
-            <span id="pelaporLkToggleStatus" class="spare-part-toggle-status">Belum diisi</span>
+      <div id="pelaporLkSection" class="form-lipat">
+        <button type="button" id="pelaporLkToggle" class="form-lipat-tombol" aria-expanded="false" aria-controls="pelaporLkFields" onclick="togglePelaporLkSection()">
+          <span class="form-lipat-isi">
+            <span class="form-lipat-judul">Pelapor / No LK</span>
+            <span id="pelaporLkToggleStatus" class="form-lipat-status">Belum diisi</span>
           </span>
-          <span id="pelaporLkToggleIcon" class="spare-part-toggle-icon" aria-hidden="true">＋</span>
+          <span id="pelaporLkToggleIcon" class="form-lipat-ikon" aria-hidden="true">＋</span>
         </button>
-        <div id="pelaporLkFields" class="spare-part-fields" hidden>
-          <div class="spare-part-field">
+        <div id="pelaporLkFields" class="form-lipat-kolom" hidden>
+          <div>
             <label for="Pelapor">Pelapor</label>
             <input id="Pelapor" placeholder="Nama yang melapor" oninput="updatePelaporLkStatus_()">
           </div>
-          <div class="spare-part-field">
+          <div>
             <label for="NoLK">No LK</label>
             <input id="NoLK" oninput="updatePelaporLkStatus_()">
           </div>
@@ -161,11 +161,8 @@
             <div class="spmu-modal-field">
               <label for="SparePartUnitStatus">SUMBER</label>
               <select id="SparePartUnitStatus" required>
-                <option value="">Pilih sumber...</option>
-                <option value="BARU">SPARE PART / MATERIAL BARU</option>
-                <option value="KANIBAL">SPARE PART / MATERIAL KANIBAL</option>
-                <option value="DARI UNIT / RUANGAN LAIN">SPARE PART / MATERIAL DARI UNIT / RUANGAN LAIN</option>
-                <option value="LAINNYA">SPARE PART / MATERIAL LAINNYA</option>
+                <option value="">Pilih kondisi / sumber...</option>
+                <!-- Pilihan sumber diisi oleh modules/laporan-input/form-input-ui.js (satu daftar) -->
               </select>
             </div>
             <div class="spmu-modal-field">
@@ -246,9 +243,9 @@
   </div>
 </div>
 
-  <button id="btnSaveInput" class="btn accent lg block" style="margin-top:var(--sp-4);" onclick="saveData()">Simpan Laporan</button>
-  <button id="btnDeleteReport" class="btn lg block hidden" style="margin-top:10px; border:1px solid var(--danger); color:var(--danger); background:transparent;" onclick="deleteCurrentReport()">Hapus Laporan</button>
-  <div id="msgInput" style="margin-top:var(--sp-2); font-size:var(--fs-base); font-weight:700;"></div>
+  <button id="btnSaveInput" class="btn accent lg block" onclick="saveData()">Simpan Laporan</button>
+  <button id="btnDeleteReport" class="btn lg block hidden" onclick="deleteCurrentReport()">Hapus Laporan</button>
+  <div id="msgInput"></div>
 </div>
 
       
@@ -258,7 +255,7 @@
 
 <!-- ===================== MODAL: TAMBAH ITEM ===================== -->
   <div id="itemModalBg" class="modal-bg">
-    <div class="modal" style="max-width:420px;">
+    <div class="modal">
       <h3>Tambah Item Baru</h3>
       <div class="modal-sub">Item baru untuk Area Kerja: <b id="itemBaruAreaLabel">-</b>. Langsung tersimpan &amp; muncul untuk semua petugas yang memilih Area Kerja ini.</div>
       <label for="itemBaruInput">Nama item</label>
@@ -276,24 +273,10 @@
 
 <!-- Jendela milik Form Input (dipindah dari Page_Laporan.html 08-12-2026, temuan S7): halaman Laporan
      dimuat belakangan, sehingga jendela "berhasil disimpan" bisa belum ada saat laporan disimpan. -->
-<!-- ===================== MODAL: TAMBAH KATEGORI ===================== -->
-  <div id="kategoriModalBg" class="modal-bg">
-    <div class="modal" style="max-width:420px;">
-      <h3>Tambah Kategori Baru</h3>
-      <div class="modal-sub">Kategori baru langsung tersimpan &amp; muncul di dropdown semua petugas.</div>
-      <label for="kategoriBaruInput">Nama kategori</label>
-      <input id="kategoriBaruInput" placeholder="Contoh: PEMASANGAN CCTV BARU">
-      <div id="kategoriBaruMsg"></div>
-      <div class="modal-actions">
-        <button class="btn" onclick="closeTambahKategoriModal()">Batal</button>
-        <button class="btn primary" onclick="simpanKategoriBaru()">Simpan</button>
-      </div>
-    </div>
-  </div>
 
 <!-- ===================== MODAL: TAMBAH AREA KERJA ===================== -->
   <div id="areaModalBg" class="modal-bg">
-    <div class="modal" style="max-width:420px;">
+    <div class="modal">
       <h3>Tambah Area Kerja Baru</h3>
       <div class="modal-sub">Area kerja baru langsung tersimpan &amp; muncul di dropdown semua petugas.</div>
       <label for="areaBaruInput">Nama area kerja</label>
@@ -308,9 +291,9 @@
 
 <!-- ===================== MODAL: KONFIRMASI SIMPAN ===================== -->
   <div id="saveSuccessModalBg" class="modal-bg">
-    <div class="modal" style="max-width:380px; text-align:center;">
+    <div class="modal">
       <h3>Laporan berhasil disimpan</h3>
-      <div class="modal-actions" style="justify-content:center;">
+      <div class="modal-actions">
         <button class="btn primary" onclick="closeSaveSuccessModal()">OK</button>
       </div>
     </div>

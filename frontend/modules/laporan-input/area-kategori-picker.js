@@ -9,7 +9,6 @@
   window.loadMasterDataFromSupabase = loadMasterDataFromSupabase;
   window.loadItemKustomAll = loadItemKustomAll;
   window.appendAddNewOption = appendAddNewOption;
-  window.appendKategoriOption = appendKategoriOption;
   window.appendAreaKerjaOption = appendAreaKerjaOption;
 /*
  * Modul FORM INPUT: pemilih Area Kerja dan Kategori, pemuatan master data dari Supabase.
@@ -632,23 +631,6 @@
       if(values.length) addGroup(group.title,values,values.some(([,value])=>value===previous));
     });
 
-    const addNew=Array.from(sel.options).find(o=>o.value===ADD_NEW_VALUE);
-    if(addNew){
-      const add=document.createElement('button');
-      add.type='button';
-      add.className='kategori-picker-add';
-      add.textContent=addNew.textContent || '+ Tambah Kategori Baru';
-      add.addEventListener('click',()=>{
-        sel.value=ADD_NEW_VALUE;
-        sel.dispatchEvent(new Event('change',{bubbles:true}));
-        syncKategoriPicker_();
-        panel.hidden=true;
-        trigger.setAttribute('aria-expanded','false');
-        document.body.classList.remove('kategori-picker-open');
-      });
-      panel.appendChild(add);
-    }
-
     trigger.addEventListener('click',()=>{
       const next=panel.hidden;
       panel.hidden=!next;
@@ -979,9 +961,6 @@
     sel.appendChild(opt);
   }
 
-  function appendKategoriOption(nama){
-    ['Kategori','FilterKategori'].forEach(id => insertOptionBeforeAddNew(document.getElementById(id), nama, nama));
-  }
   function appendAreaKerjaOption(nama){
     ['AreaKerja','FilterArea'].forEach(id => insertOptionBeforeAddNew(document.getElementById(id), nama, nama));
   }

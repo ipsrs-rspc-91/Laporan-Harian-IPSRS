@@ -1002,14 +1002,14 @@ test('monitoring harian does not count staff still within the 2-day weekly leave
 test('Form Input dialogs exist before the Laporan page is mounted (S7)', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.getElementById('page-input') && document.getElementById('page-input').children.length > 0, null, { timeout: 15000 });
-  const found = await page.evaluate(() => ['saveSuccessModalBg', 'areaModalBg', 'kategoriModalBg'].map(id => {
+  const found = await page.evaluate(() => ['saveSuccessModalBg', 'areaModalBg'].map(id => {
     const el = document.getElementById(id);
     return el ? document.querySelectorAll('#' + id).length : 0;
   }));
-  expect(found).toEqual([1, 1, 1]);
+  expect(found).toEqual([1, 1]);
   await page.waitForFunction(() => document.getElementById('page-laporan') && document.getElementById('page-laporan').children.length > 0, null, { timeout: 15000 });
-  const afterLaporan = await page.evaluate(() => ['saveSuccessModalBg', 'areaModalBg', 'kategoriModalBg'].map(id => document.querySelectorAll('#' + id).length));
-  expect(afterLaporan).toEqual([1, 1, 1]);
+  const afterLaporan = await page.evaluate(() => ['saveSuccessModalBg', 'areaModalBg'].map(id => document.querySelectorAll('#' + id).length));
+  expect(afterLaporan).toEqual([1, 1]);
 });
 
 test('Logout without Ingat Saya clears the password field (S8)', async ({ page }) => {
@@ -1024,4 +1024,15 @@ test('Logout without Ingat Saya clears the password field (S8)', async ({ page }
     return document.getElementById('loginPassword').value;
   });
   expect(cleared).toBe('');
+});
+
+test('Tambah Kategori is not offered because kategori baku is locked', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.getElementById('page-input') && document.getElementById('page-input').children.length > 0, null, { timeout: 15000 });
+  const leftovers = await page.evaluate(() => ({
+    modal: !!document.getElementById('kategoriModalBg'),
+    button: !!document.querySelector('[data-kat-add-new], .kategori-picker-add'),
+    fn: typeof window.simpanKategoriBaru + typeof window.openTambahKategoriModal
+  }));
+  expect(leftovers).toEqual({ modal: false, button: false, fn: 'undefinedundefined' });
 });

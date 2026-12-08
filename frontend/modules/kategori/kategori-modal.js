@@ -229,13 +229,6 @@
         }
         #ipsrsKategoriModal1 .ipsrs-kat-choice-title{font-size:13px}
       }
-      #ipsrsKategoriModalRoot .ipsrs-kat-add{
-        width:100%;min-height:48px;margin-top:2px;padding:11px 14px;
-        border:1px dashed #2563eb;border-radius:12px;background:#eff6ff;
-        color:#1d4ed8;text-align:center;font:inherit;font-weight:800;
-        cursor:pointer;transition:.15s ease;
-      }
-      #ipsrsKategoriModalRoot .ipsrs-kat-add:hover{background:#dbeafe;border-color:#1d4ed8}
       .ipsrs-kat-choice{
         width:100%; min-height:47px; margin:0 0 10px; padding:6px 14px;
         border:1px solid #cbd5e1; border-radius:12px; background:#fff;
@@ -320,13 +313,6 @@
     document.body.appendChild(bg);
   }
 
-  function canManageMasterData(){
-    try{
-      const session = JSON.parse(sessionStorage.getItem('ipsrs_session_v1') || 'null');
-      return !!session && String(session.role || '') === 'KA_IPSRS';
-    }catch(e){ return false; }
-  }
-
   function buildModals(){
     injectStyles();
     injectModal(
@@ -347,7 +333,6 @@
           <button type="button" class="ipsrs-kat-choice" data-kat-root="PELATIHAN"><span class="ipsrs-kat-choice-title">PELATIHAN</span></button>
           <button type="button" class="ipsrs-kat-choice" data-kat-root="PROYEK / RENOVASI"><span class="ipsrs-kat-choice-title">PROYEK / RENOVASI</span></button>
           <button type="button" class="ipsrs-kat-choice" data-kat-root="LAINNYA"><span class="ipsrs-kat-choice-title">LAINNYA</span></button>
-          ${canManageMasterData() ? '<button type="button" class="ipsrs-kat-add" data-kat-add-new>＋ TAMBAH KATEGORI</button>' : ''}
         </div>`,
       ''
     );
@@ -409,25 +394,6 @@
         </button>`,
       ''
     );
-
-    const addKategoriBtn = document.querySelector('[data-kat-add-new]');
-    if(addKategoriBtn && !addKategoriBtn.__ipsrsBound){
-      addKategoriBtn.addEventListener('click', function(){
-        const root = document.getElementById('ipsrsKategoriModalRoot');
-        if(root) root.classList.remove('show');
-        const sel = document.getElementById('Kategori');
-        const addNewOption = sel && Array.from(sel.options).find(o => o.value === '__ADD_NEW__' || o.value === '__TAMBAH_KATEGORI_BARU__' || /Tambah Kategori Baru/i.test(o.textContent || ''));
-        if(addNewOption){
-          sel.value = addNewOption.value;
-          sel.dispatchEvent(new Event('change',{bubbles:true}));
-        } else if(typeof window.__ipsrsOpenTambahKategoriModal === 'function'){
-          window.__ipsrsOpenTambahKategoriModal();
-        } else {
-          window.alert('Fitur tambah kategori belum tersedia pada halaman ini.');
-        }
-      });
-      addKategoriBtn.__ipsrsBound = true;
-    }
 
     document.querySelectorAll('[data-kat-root]').forEach(btn => {
       btn.addEventListener('click', function(){

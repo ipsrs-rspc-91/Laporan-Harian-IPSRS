@@ -61,10 +61,10 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 | X3 | Sekitar 880 baris gaya Form Input ditulis di dalam Page_Input.html | SELESAI 08-12 (pindah ke laporan-input.css) |
 | X4 | 12 file modul menyuntikkan gaya tampilan lewat kode program | TERBUKA |
 | R31 | Gaya ditempel langsung di elemen halaman Dashboard (judul bagian berulang) | TERBUKA |
-| R32 | Gaya pilihan Unit/Spare Part ditulis tiga lapis; 20 aturan saling menimpa; 158 aturan dipaksa menang (!important) | TERBUKA |
-| R33 | Aturan tombol pemilih tanggal ditulis dua kali persis sama | TERBUKA |
-| R34 | 11 class gaya Form Input tak terpakai (pemilih model lama) | TERBUKA |
-| R35 | Bagian Pelapor/No LK memakai nama class milik Spare Part | TERBUKA |
+| R32 | Gaya pilihan Unit/Spare Part ditulis tiga lapis; 20 aturan saling menimpa; 158 aturan dipaksa menang (!important) | SELESAI 08-12 (39 deklarasi yang pasti kalah dibuang, 10 aturan kosong hilang, !important 170 menjadi 136; alat periksa /tmp/cssdead.py: 0 sisa) |
+| R33 | Aturan tombol pemilih tanggal ditulis dua kali persis sama | SELESAI 08-12 (0 aturan kembar tersisa) |
+| R34 | 11 class gaya Form Input tak terpakai (pemilih model lama) | SELESAI 08-12 (20 aturan dibuang) |
+| R35 | Bagian Pelapor/No LK memakai nama class milik Spare Part | SELESAI 08-12 (nama umum form-lipat) |
 | R36 | Dashboard: judul kolom "Type" berbahasa Inggris, penulisan huruf tidak seragam | TERBUKA |
 | X2 | Kode milik modul berada di file inti (app-core, navigation, periode, style.css, index.html, lib server) | SELESAI 08-12 untuk baris 1 sampai 4.063 |
 | R24 | Tabel Dashboard diatur tiga kali dengan isi berlawanan | TERBUKA (kini dalam satu file dashboard.css) |
@@ -75,7 +75,7 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 
 ## Kelompok 4. Kode mati
 
-Tahap 6 (08-12): R37 gaya pemberitahuan pemeliharaan di layar login tidak dipakai lagi, SELESAI 08-12 (dihapus). R38 jendela Tambah Kategori di Page_Input selalu ditolak server, masih terbuka.
+Tahap 6 (08-12): R37 gaya pemberitahuan pemeliharaan di layar login tidak dipakai lagi, SELESAI 08-12 (dihapus). R38 tombol dan jendela Tambah Kategori tidak berfungsi (kategori baku dikunci server), SELESAI 08-12 atas keputusan KA IPSRS (dihapus dari tampilan; penolakan di server tetap).
 
 | No | Temuan | Status |
 |---|---|---|
@@ -85,7 +85,7 @@ Tahap 6 (08-12): R37 gaya pemberitahuan pemeliharaan di layar login tidak dipaka
 
 ## Kelompok 5. Tampilan dan pesan
 
-Tahap 6 (08-12): R39 filter Status Monitoring Harian tidak punya pilihan Jatah libur dan masih memuat pilihan lama Tidak wajib, SELESAI 08-12. R40 tulisan "Semua peran bisa melihat seluruh laporan" di Daftar Laporan tidak sesuai aturan hak lihat, masih terbuka. R41 pilihan sumber Unit/Spare Part ditulis dua kali (HTML dan form-input-ui.js), masih terbuka. R42 gaya langsung (style=) pada tombol hapus dan beberapa elemen Laporan, masih terbuka.
+Tahap 6 (08-12): R39 filter Status Monitoring Harian tidak punya pilihan Jatah libur dan masih memuat pilihan lama Tidak wajib, SELESAI 08-12. R40 tulisan "Semua peran bisa melihat seluruh laporan" di Daftar Laporan tidak sesuai aturan hak lihat, SELESAI 08-12. R41 pilihan sumber Unit/Spare Part ditulis dua kali (HTML dan form-input-ui.js), SELESAI 08-12 (satu daftar SUMBER_SPMU_; pemeriksa GitHub ikut disesuaikan dan tetap menolak bila satu pilihan hilang). R42 gaya langsung (style=) di halaman: Page_Input 13 buah SELESAI 08-12; sisa 69 (Laporan 32, Dashboard 36, Online 1) dirapikan saat tahap halaman itu.
 
 | No | Temuan | Status |
 |---|---|---|
