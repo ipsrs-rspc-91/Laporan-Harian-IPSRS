@@ -1104,3 +1104,82 @@ test('Hak Akses button follows the logged-in account', async ({ page }) => {
   const opened = await page.evaluate(() => { window.__ipsrsOpenAccessPanel(); return document.getElementById('accessBg').classList.contains('show'); });
   expect(opened).toBe(false);
 });
+
+function fakeJwt_(sub){
+  const enc = o => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+  return enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub, aud: 'authenticated', role: 'authenticated', email: 'uji@auth.ipsrs.local', exp: Math.floor(Date.now() / 1000) + 3600 }) + '.c2lnbmF0dXJl';
+}
+
+test('Login goes through ipsrs-login and shows its uniform failure message', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  const sent = [];
+  let oldTokenCalls = 0;
+  await page.route('**/auth/v1/token**', route => { oldTokenCalls += 1; return route.fulfill({ status: 400, contentType: 'application/json', body: '{}' }); });
+  await page.route('**/functions/v1/ipsrs-login', route => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ ok: false, msg: 'Username atau password salah.' }) });
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.performLogin === 'function', null, { timeout: 20000 });
+  const msg = await page.evaluate(async () => {
+    const el = document.createElement('div');
+    await window.performLogin('  Rusdi ', 'salah', false, el, false);
+    return el.innerText;
+  });
+  expect(msg).toBe('Username atau password salah.');
+  expect(sent).toEqual([{ username: '  Rusdi ', password: 'salah' }]);
+  expect(oldTokenCalls).toBe(0);
+  const leftovers = await page.evaluate(() => ({ aliases: typeof window.IPSRS_AUTH_LOGIN_ALIASES, url: window.IPSRS_LOGIN_URL }));
+  expect(leftovers.aliases).toBe('undefined');
+  expect(leftovers.url).toMatch(/\/functions\/v1\/ipsrs-login$/);
+});
+
+test('Successful server login stores the session from ipsrs-login', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  const access = fakeJwt_('00000000-0000-4000-8000-000000000001');
+  await page.route('**/functions/v1/ipsrs-login', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ ok: true, access_token: access, refresh_token: 'refresh-uji', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer' })
+  }));
+  await page.route('**/auth/v1/user**', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'uji@auth.ipsrs.local' })
+  }));
+  await page.route('**/functions/v1/ipsrs-api', route => {
+    const body = route.request().postDataJSON() || {};
+    if (body.action === 'apiWhoAmI') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, username: 'KASIE-KESLING', staff_id: 'KASIE-KESLING', nama: 'Uji Kesling', role: 'KASIE', bidang: 'Kesling', status: 'Aktif', role_label: 'Kasie' }) });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: [] }) });
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.performLogin === 'function' && window.supabase, null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    const el = document.createElement('div');
+    const ok = await window.performLogin('rusdi', 'benar', false, el, false);
+    const s = window.getSession ? window.getSession() : null;
+    return { ok, msg: el.innerText, staff: s && s.staff_id, hasToken: !!(s && s.token) };
+  });
+  expect(result).toEqual({ ok: true, msg: '', staff: 'KASIE-KESLING', hasToken: true });
+});
+
+test('Login still works when Laporan, Dashboard and Online pages load slowly (S11)', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  const access = fakeJwt_('00000000-0000-4000-8000-000000000002');
+  await page.route(/pages\/Page_(Laporan|Dashboard|Online)\.html/, async route => { await new Promise(r => setTimeout(r, 3000)); return route.continue(); });
+  await page.route('**/functions/v1/ipsrs-login', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, access_token: access, refresh_token: 'refresh-uji', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer' }) }));
+  await page.route('**/auth/v1/user**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: '00000000-0000-4000-8000-000000000002', aud: 'authenticated', role: 'authenticated' }) }));
+  await page.route('**/functions/v1/ipsrs-api', route => {
+    const body = route.request().postDataJSON() || {};
+    const reply = body.action === 'apiWhoAmI' ? { ok: true, username: 'SHIFT-01', staff_id: 'SHIFT-01', nama: 'Uji Shift', role: 'PETUGAS_SHIFT', status: 'Aktif' } : { ok: true, data: [] };
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply) });
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.performLogin === 'function' && window.supabase, null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    const el = document.createElement('div');
+    const ok = await window.performLogin('kartolo', 'benar', false, el, false);
+    return { ok, msg: el.innerText, panelShown: !document.getElementById('adminStaffPanel').classList.contains('hidden') };
+  });
+  expect(result).toEqual({ ok: true, msg: '', panelShown: true });
+});

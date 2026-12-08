@@ -7,6 +7,10 @@
   // INIT
   // ============================================================
   async function afterAuthReady(){
+    // Temuan S11 (09-12-2026): langkah di bawah mengisi elemen di halaman Laporan, Dashboard, dan Online
+    // yang dimuat belakangan. Tunggu halaman-halaman itu siap, agar login di sinyal lambat atau
+    // login otomatis Ingat Saya tidak gagal. Halaman yang gagal dimuat tidak menahan login.
+    if(window.__ipsrsPageReady) await Promise.allSettled(Object.values(window.__ipsrsPageReady));
     applyIdentityToUI();
     buildMonthOptions();
     populateStaticSelects();

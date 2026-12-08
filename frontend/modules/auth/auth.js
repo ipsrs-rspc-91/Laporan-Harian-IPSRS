@@ -55,11 +55,23 @@
     resetSupabaseClient_();
 
     const client=getSupabaseClient_();
-    const email=staffAuthEmail_(username);
     try{
-      const signIn=await client.auth.signInWithPassword({email,password});
-      if(signIn.error) throw signIn.error;
-      const session=signIn.data.session;
+      // Login lewat server (09-12-2026): nama login dicari di database oleh fungsi ipsrs-login,
+      // bukan lagi dari daftar di kode tampilan. Pesan gagal dari server sudah seragam.
+      const loginRes=await fetch(window.IPSRS_LOGIN_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':window.IPSRS_SUPABASE_PUBLISHABLE_KEY},
+        body:JSON.stringify({username,password})
+      });
+      const loginJson=await loginRes.json().catch(()=>null);
+      if(!loginRes.ok || !loginJson || !loginJson.ok){
+        const loginErr=new Error((loginJson&&loginJson.msg)||'Login gagal. Silakan coba lagi.');
+        loginErr.__ipsrsLoginMessage=true;
+        throw loginErr;
+      }
+      const setRes=await client.auth.setSession({access_token:loginJson.access_token,refresh_token:loginJson.refresh_token});
+      if(setRes.error) throw setRes.error;
+      const session=setRes.data.session;
       if(!session) throw new Error('Sesi Supabase tidak terbentuk.');
       const who=await fetch(window.IPSRS_SUPABASE_API_URL,{
         method:'POST',
@@ -111,7 +123,9 @@
       try{ resetSupabaseClient_(); }catch(_resetError){}
       const rawMsg=String(err&&err.message?err.message:err);
       if(msgEl){
-        msgEl.innerText=/MODE FORM BLOK APLIKASI AKTIF|tidak dapat login|blokir aplikasi/i.test(rawMsg)
+        msgEl.innerText=(err&&err.__ipsrsLoginMessage)
+          ? rawMsg
+          : /MODE FORM BLOK APLIKASI AKTIF|tidak dapat login|blokir aplikasi/i.test(rawMsg)
           ? 'FORM BLOK APLIKASI AKTIF. Login sementara ditutup oleh KA IPSRS.'
           : (/Hak akses aplikasi Anda diblokir/i.test(rawMsg)
               ? rawMsg
@@ -255,90 +269,6 @@
     }catch(e){ clearRememberedCredentials(); }
   }
 
-  // DAFTAR NAMA LOGIN (alias). Keputusan KA IPSRS 08-12-2026 (register temuan R43): DIBIARKAN di sini.
-  // Kegunaan: menerjemahkan yang diketik petugas di kolom login (nama singkat, nama lengkap, atau kode
-  // petugas) menjadi akun Supabase Auth. Beberapa akun lama memakai nama akun yang berbeda dari kode
-  // petugas, dan daftar ini menjaga password lama tetap berlaku tanpa reset.
-  // Alasan tidak dipindah ke database: daftar ini dipakai SEBELUM login, jadi bila disimpan di database
-  // server harus membuka pintu tanpa login untuk menjawab "nama ini akunnya apa", dan pintu itu bisa
-  // dicoba-coba untuk menebak nama login yang ada.
-  // Kapan perlu diubah (lewat GitHub, satu baris per nama):
-  //   1. Petugas baru TIDAK perlu didaftarkan bila akunnya dibuat dengan email
-  //      <kode petugas huruf kecil>@auth.ipsrs.local; ia login dengan kode petugasnya.
-  //   2. Tambahkan baris hanya bila petugas ingin login dengan nama panggilan atau nama lengkap,
-  //      atau bila akunnya memakai nama akun yang berbeda dari kode petugas.
-  //   3. Bila petugas ganti nama atau berhenti, ubah atau hapus barisnya.
-  // Kunci ditulis huruf kecil; nilai adalah bagian depan email akun (sebelum @auth.ipsrs.local).
-  const IPSRS_AUTH_LOGIN_ALIASES = Object.freeze({
-    'herry':'herry',
-    'herry hidayat':'herry',
-    'kaipsrs':'herry',
-    'rohim':'rohim',
-    'abdul rohim':'rohim',
-    'staf-workshop-01':'rohim',
-    'agung':'agung',
-    'agung prayitno':'agung',
-    'kasie-elektromedik':'agung',
-    'heri':'heri',
-    'heri septiawan':'heri',
-    'staf-workshop-02':'heri',
-    'kabul':'kabul',
-    'kabul wardoyo':'kabul',
-    'shift-02':'kabul',
-    'mardiyono':'mardiyono',
-    'staf-pendamping-01':'mardiyono',
-    'raihan':'raihan',
-    'muhammad raihan rasyid':'raihan',
-    'staf-kesling-01':'raihan',
-    'sobur':'sobur',
-    'muhammad sobur':'sobur',
-    'staf-sipil-02':'sobur',
-    'lamid':'lamid',
-    'pantiarso':'lamid',
-    'kasie-me':'lamid',
-    'kartolo':'kartolo',
-    'rahmat kartolo':'kartolo',
-    'shift-01':'kartolo',
-    'riko':'riko',
-    'riko ferdyan':'riko',
-    'adm01':'riko',
-    'kasie_kesling':'kasie_kesling',
-    'rusdi':'kasie_kesling',
-    'kasie-kesling':'kasie_kesling',
-    'samsuri':'samsuri',
-    'shift-04':'samsuri',
-    'selo':'selo',
-    'selo setiyawan':'selo',
-    'shift-08':'selo',
-    'setu':'setu',
-    'shift-03':'setu',
-    'sule':'sule',
-    'sulaiman':'sule',
-    'staf-me-01':'sule',
-    'sunandar':'sunandar',
-    'shift-05':'sunandar',
-    'surono':'surono',
-    'shift-06':'surono',
-    'yadi':'yadi',
-    'suryadih':'yadi',
-    'staf-sipil-01':'yadi',
-    'suro':'suro',
-    'suryanto':'suro',
-    'staf-workshop-03':'suro',
-    'teguh':'teguh',
-    'teguh iman wahyudi':'teguh',
-    'staf-elektromedik-01':'teguh',
-    'wawan':'wawan',
-    'wawan marwan':'wawan',
-    'shift-07':'wawan',
-    'yosep':'yosep',
-    'yosep kurniawan galang narpathie':'yosep',
-    'staf-pendamping-02':'yosep'
-  });
-
-  function staffAuthEmail_(staffId){
-    const raw=String(staffId||'').trim().toLowerCase();
-    const authUser=IPSRS_AUTH_LOGIN_ALIASES[raw] || raw;
-    return authUser.replace(/[^a-z0-9._-]/g,'-') + (window.IPSRS_SUPABASE_EMAIL_DOMAIN || '@auth.ipsrs.local');
-  }
+  // Nama login petugas (nama panggilan, nama lengkap, kode petugas) sejak 09-12-2026 disimpan di database
+  // (tabel staff_login_alias) dan dicari oleh fungsi server ipsrs-login. Tidak ada lagi daftar di kode tampilan.
 })();

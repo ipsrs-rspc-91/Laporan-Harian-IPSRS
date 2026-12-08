@@ -47,6 +47,7 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 |---|---|---|
 | B2 | Kepatuhan menghitung hari libur sebagai tidak patuh. Keputusan KA 08-12: libur 2 hari per minggu (Senin sampai Minggu), satu aturan di `ipsrs-api/lib/libur.ts` untuk Monitoring, Rekap, Dashboard, dan kartu Monitoring Petugas | SELESAI 08-12 |
 | S2 | Edit bersamaan saling menimpa tanpa peringatan; gagal catat riwayat diabaikan | TERBUKA |
+| S11 | Login gagal ("Cannot read properties of null") bila petugas masuk sebelum halaman Laporan, Dashboard, dan Online selesai dimuat, misalnya di sinyal lambat atau saat Ingat Saya login otomatis begitu aplikasi dibuka | SELESAI 09-12 (langkah setelah login menunggu halaman siap; tes dengan halaman diperlambat 3 detik) |
 | S10 | Memilih petugas di Filter Petugas Daftar Laporan ikut memuat Dashboard di belakang layar; layar memuat Dashboard menutupi halaman Laporan dan pilihan petugas Dashboard ikut berubah | SELESAI 08-12 (tes gagal di kode lama, lulus di kode baru) |
 | S9 | Grafik status Dashboard hilang permanen setelah membuka periode tanpa data (kanvas ikut terhapus) sampai halaman dimuat ulang | SELESAI 08-12 (tes gagal di kode lama, lulus di kode baru) |
 | R6 | Bulan bawaan server memakai jam London | TERBUKA |
@@ -56,7 +57,7 @@ GitHub, uji, migrasi) dan dihitung ulang bila perbaikan mengubah jumlah baris.
 
 Tahap 8 (08-12): R52 kartu laporan milik modul Laporan tetapi ditulis di dashboard.js, SELESAI 08-12 (pindah ke modules/laporan/kartu-laporan.js). R61 gaya panel Hak Akses disuntikkan lewat JS dan tabel riwayat blokir memakai gaya langsung per sel, SELESAI 08-12 (modules/hak-akses/hak-akses.css). R63 gaya jendela kategori (sekitar 256 baris) disuntikkan lewat JS di kategori-modal.js, dikerjakan di Tahap 9 saat file itu selesai dibaca.
 
-Tahap 7 (08-12): R43 daftar 23 nama login petugas (alias) tertanam di auth.js, terpisah dari tabel staff di database, DIBIARKAN atas keputusan KA IPSRS 08-12 (pilihan 1B). Alasan: daftar dipakai sebelum login; memindahkannya ke database berarti membuka pintu tanpa login yang bisa dipakai menebak nama login. Petugas baru tidak perlu didaftarkan bila akunnya dibuat dengan email kode-petugas@auth.ipsrs.local. Cara mengubahnya dicatat di atas daftar itu dalam auth.js.
+Tahap 7 (08-12): R43 daftar 64 nama login petugas (alias) tertanam di auth.js, terpisah dari data petugas di database, SELESAI 09-12 dengan penyelesaian profesional atas arahan KA IPSRS (keputusan 1B dibatalkan): nama panggilan di tabel staff_login_alias (41 baris; kode petugas dikenali otomatis), login lewat fungsi server ipsrs-login dengan pesan gagal seragam, waktu jawab gagal seragam, dan batas 8 gagal per nama serta 30 gagal per alamat dalam 15 menit. Ke-64 nama lama terbukti menunjuk akun yang sama (diuji sebelum dan sesudah pemasangan). Daftar di auth.js dihapus.
 
 | No | Temuan | Status |
 |---|---|---|

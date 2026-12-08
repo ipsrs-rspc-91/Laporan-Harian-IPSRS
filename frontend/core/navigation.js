@@ -17,30 +17,40 @@
     return roleLabel;
   }
 
+  // Temuan S11 (09-12-2026): elemen panel petugas ada di halaman Laporan, Dashboard, dan Online yang
+  // dimuat belakangan. Dulu bila login terjadi sebelum halaman itu siap (sinyal lambat, atau Ingat Saya
+  // login otomatis saat aplikasi baru dibuka), fungsi ini error dan LOGIN GAGAL. Sekarang elemen yang
+  // belum ada dilewati, lalu identitas dipasang ulang setelah halaman-halaman itu selesai dimuat.
   function applyIdentityToUI(){
     if(!CURRENT_SESSION) return;
+    // Default Daftar Laporan = semua petugas. Pengguna tetap dapat memilih petugas tertentu.
+    adminSelectedStaffId = '';
+    if(renderIdentityToUI_()) return;
+    const ready = window.__ipsrsPageReady ? Object.values(window.__ipsrsPageReady) : [];
+    Promise.allSettled(ready).then(() => { if(CURRENT_SESSION) renderIdentityToUI_(); });
+  }
+
+  // Mengisi tampilan identitas; mengembalikan true bila semua elemen sudah ada.
+  function renderIdentityToUI_(){
     const nama = CURRENT_SESSION.nama || CURRENT_SESSION.username;
     const meta = (CURRENT_SESSION.staff_id||'-') + ' \u2022 ' + roleContextLabel(CURRENT_SESSION);
-    document.getElementById('sbIdentityNama').innerText = nama;
-    document.getElementById('sbIdentityNamaMenu').innerText = nama;
-    document.getElementById('sbIdentityMeta').innerText = meta;
-    document.getElementById('mobileIdentityChip').innerText = CURRENT_SESSION.staff_id || nama;
-    document.getElementById('inputIdentityPill').innerText = nama + ' \u00b7 ' + roleContextLabel(CURRENT_SESSION);
+    let lengkap = true;
+    const setText = (id, value) => { const el = document.getElementById(id); if(el) el.innerText = value; else lengkap = false; };
+    const show = (id) => { const el = document.getElementById(id); if(el) el.classList.remove('hidden'); else lengkap = false; };
+    setText('sbIdentityNama', nama);
+    setText('sbIdentityNamaMenu', nama);
+    setText('sbIdentityMeta', meta);
+    setText('mobileIdentityChip', CURRENT_SESSION.staff_id || nama);
+    setText('inputIdentityPill', nama + ' \u00b7 ' + roleContextLabel(CURRENT_SESSION));
     document.querySelectorAll('.readonlyPetugas').forEach(el => { el.value = nama; });
 
     // Prinsip baru: SEMUA peran bisa melihat semua laporan & panel filter petugas.
-    document.getElementById('adminStaffPanel').classList.remove('hidden');
-    document.getElementById('dashStaffFilterWrap').classList.remove('hidden');
-    document.getElementById('dashStaffCard').classList.remove('hidden');
-
-    // Default Daftar Laporan = semua petugas.
-    // Pengguna tetap dapat memilih petugas tertentu melalui dropdown.
-    adminSelectedStaffId = '';
-    const pill = document.getElementById('adminStaffActivePill');
-    if(pill) pill.innerText = 'Menampilkan: Semua Petugas';
-
-    const onlineNav=document.getElementById('nav-online-users');
-    if(onlineNav) onlineNav.classList.remove('hidden');
+    show('adminStaffPanel');
+    show('dashStaffFilterWrap');
+    show('dashStaffCard');
+    setText('adminStaffActivePill', 'Menampilkan: Semua Petugas');
+    show('nav-online-users');
+    return lengkap;
   }
 
   function canEditReport(){ return IPSRS.hooks.invoke('canEditReport', canEditReport__core, this, arguments); }
