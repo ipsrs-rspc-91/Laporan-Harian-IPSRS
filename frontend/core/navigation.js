@@ -144,6 +144,16 @@
   };
 
   // Keterangan kapan petugas terakhir menginput LHI (dasar hitungan hari ke-N, README Form Blok 2.2).
+  // Keterangan di bawah nama pada kartu Monitoring Petugas: cukup peran, ditambah Seksi/Tim
+  // bila memberi info baru. Contoh: "Petugas Shift" (bukan "SHIFT-02 · Petugas Shift · Shift"),
+  // "Staf ME", "Kasie Kesling", "KA IPSRS". Permintaan KA IPSRS 08-12-2026.
+  function staffRoleLine_(x){
+    const role=String((x&&(x.role_label||x.role))||'').trim();
+    const bidang=String((x&&x.bidang)||'').trim();
+    if(!bidang||bidang.toLowerCase()==='semua'||role.toLowerCase().indexOf(bidang.toLowerCase())>=0)return role;
+    return (role+' '+bidang).trim();
+  }
+
   function lastLhiInputText_(value){
     const t=Date.parse(value||'');
     if(!Number.isFinite(t)) return 'Belum pernah input LHI';
@@ -193,7 +203,7 @@
         const unblockUntilBadge=(l.buka_blokir_sampai&&accountStatus!=='DIBLOKIR_LHI_7_HARI')?'<span style="display:inline-flex;align-items:center;margin-left:8px;padding:5px 11px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:800;white-space:nowrap">WAJIB INPUT LHI s.d. '+escapeHtml(new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(l.buka_blokir_sampai)))+' WIB</span>':'';
         const cardColor=effectiveStreak>7?'lhi-streak-over-7':(effectiveStreak>=4?'lhi-streak-4-7':(effectiveStreak>=1?'lhi-streak-1-3':'lhi-streak-0'));
         return '<article class="online-user-card '+cardColor+'">'
-          +'<div class="online-user-main"><div title="'+(x.online?'ONLINE':'OFFLINE')+'" style="width:58px;height:58px;flex:0 0 58px;border-radius:18px;background:'+(x.online?'#DCFCE7':'#F1F5F9')+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box"><span style="font-size:9px;line-height:12px;font-weight:800;letter-spacing:.25px;color:'+(x.online?'#15803D':'#64748B')+'">'+(x.online?'ONLINE':'OFFLINE')+'</span><span style="font-size:25px;line-height:28px;font-weight:800;color:'+(x.online?'#15803D':'#475569')+'">'+escapeHtml(initials)+'</span></div><div class="online-identity"><div class="online-name">'+escapeHtml(x.nama)+'</div><div class="online-meta">'+escapeHtml(x.staff_id)+' · '+escapeHtml(x.role_label||x.role)+(x.bidang?' · '+escapeHtml(x.bidang):'')+'</div></div></div>'
+          +'<div class="online-user-main"><div title="'+(x.online?'ONLINE':'OFFLINE')+'" style="width:58px;height:58px;flex:0 0 58px;border-radius:18px;background:'+(x.online?'#DCFCE7':'#F1F5F9')+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box"><span style="font-size:9px;line-height:12px;font-weight:800;letter-spacing:.25px;color:'+(x.online?'#15803D':'#64748B')+'">'+(x.online?'ONLINE':'OFFLINE')+'</span><span style="font-size:25px;line-height:28px;font-weight:800;color:'+(x.online?'#15803D':'#475569')+'">'+escapeHtml(initials)+'</span></div><div class="online-identity"><div class="online-name">'+escapeHtml(x.nama)+'</div><div class="online-meta">'+escapeHtml(staffRoleLine_(x))+'</div></div></div>'
           +'<div class="online-badges'+((unblockLhiButton||unblockUntilBadge)?' has-action':'')+'" style="display:flex;align-items:center;justify-content:flex-end;flex-shrink:0;padding-top:7px">'
           +loginAccessBadge+unblockLhiButton+unblockUntilBadge
           +'</div>'

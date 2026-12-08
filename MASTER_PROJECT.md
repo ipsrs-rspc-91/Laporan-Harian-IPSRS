@@ -813,6 +813,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-08 | Kedip setelah Simpan lalu OK: goPage menggulir ke atas (0, 80, 250 ms) sementara closeSaveSuccessModal menggulir ke kartu form (180 ms), dan form direset empat kali. Kini satu geser ke atas dan reset berlebih dihapus; modul `core/app-core.js`; uji baru HP dan PC memastikan gulir tidak bolak-balik |
 | 2026-12-08 | Kedip saat membuka jendela Unit/Spare Part di HP: geser papan ketik ikut bekerja untuk kolom di dalam jendela dan meloncatkan halaman ke atas. Kolom di dalam jendela kini dikecualikan; modul `laporan-input/form-input-ui.js`; uji baru |
 | 2026-12-08 | Pemeriksaan kedip menyeluruh (rekam posisi tiap gambar layar setelah 30 aksi utama di HP dan PC: menu, sub-tab Laporan, semua kolom Form Input, tanggal, Pelapor/LK, Kategori, Area Kerja, Unit, status, Simpan, OK, pilihan Excel). Sisa temuan setelah perbaikan: tidak ada. Belum teruji: memilih Item (mesin uji belum punya daftar item) |
+| 2026-12-08 | Kartu Monitoring Petugas: keterangan di bawah nama cukup peran ditambah Seksi/Tim bila memberi info baru (contoh Petugas Shift, Staf ME, Kasie Kesling, KA IPSRS); ID login tidak ditampilkan; modul `core/navigation.js` |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
