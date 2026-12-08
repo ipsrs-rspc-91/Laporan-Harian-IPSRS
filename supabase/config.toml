@@ -5,6 +5,11 @@ project_id = "tcrmlhfsroyhaxdfwyll"
 # Sama dengan produksi (v114: verify_jwt=false). Autentikasi dilakukan di dalam fungsi (staff()).
 verify_jwt = false
 
+[functions.ipsrs-login]
+# Login petugas (09-12-2026). Dipanggil sebelum ada sesi, jadi tanpa token; pengaman ada di dalam fungsi
+# (pesan gagal seragam, batas percobaan, asal permintaan dibatasi LHI_ALLOWED_ORIGINS).
+verify_jwt = false
+
 [functions.ipsrs-link-account]
 verify_jwt = true
 

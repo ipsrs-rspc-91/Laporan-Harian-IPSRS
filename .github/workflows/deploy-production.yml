@@ -193,6 +193,24 @@ jobs:
             exit 1
           fi
           echo "✅ ipsrs-api berjalan di produksi"
+      - name: Verify ipsrs-login starts
+        run: |
+          set -euo pipefail
+          # Login dengan nama yang tidak ada wajib dijawab 401 "Username atau password salah.".
+          # Ini membuktikan fungsi termuat, alamat aplikasi diizinkan (CORS), dan tabel serta fungsi
+          # database login sudah terpasang. 5xx atau 403 berarti login petugas akan gagal.
+          LOGIN_URL="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/ipsrs-login"
+          body="$(mktemp)"
+          code="$(curl --silent --output "$body" --write-out '%{http_code}' --request POST "$LOGIN_URL" \
+            --header 'Origin: https://laporan-harian-ipsrs.rspc.workers.dev' \
+            --header 'Content-Type: application/json' \
+            --data '{"username":"uji-pemasangan-github","password":"bukan-password"}')"
+          echo "HTTP $code"; cat "$body"; echo
+          if [ "$code" != "401" ] || ! grep -q 'Username atau password salah' "$body"; then
+            echo "❌ ipsrs-login belum siap di produksi (HTTP $code)"
+            exit 1
+          fi
+          echo "✅ ipsrs-login berjalan di produksi"
 
   deploy-cloudflare:
     name: Deploy Cloudflare Worker
