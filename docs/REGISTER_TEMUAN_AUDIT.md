@@ -19,7 +19,7 @@ Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
 | 7 | 4.059 sampai 5.058 (penomoran baru, total 23.500 baris setelah kode mati dibuang) | Sisa auth.js, login-fast.js, cadangan.js, dashboard-loading-v2.js, dashboard.css, awal dashboard.js | Selesai 08-12-2026 |
 | 8 | 5.076 sampai 6.075 | Sisa dashboard.js, modul Hak Akses (4 file), awal kategori-modal.js | Selesai 08-12-2026 |
 | 9 | 5.787 sampai 6.786 (penomoran 09-12, total 23.611 baris) | Sisa kategori-modal.js, area-kategori-picker.js baris 1 sampai 622 | Selesai 09-12-2026 |
-| 10 | 6.525 sampai 7.524 (penomoran 09-12, total 23.396 baris) | Sisa area-kategori-picker.js, form-input-ui.js, form-input-layout.js, awal tambah-master.js | Selesai 09-12-2026 |
+| 10 | 6.525 sampai 7.524 (penomoran 09-12, total 23.396 baris) | Sisa area-kategori-picker.js (baris 623 sampai 736), form-input-ui.js (768 baris), form-input-layout.js baris 1 sampai 118; sisa form-input-layout.js ikut dibereskan karena file itu dipecah dan dihapus | Selesai 09-12-2026 |
 | 11 sampai 24 | sisa | Halaman, modul, skrip, database, uji | Belum |
 
 Penomoran baris mengikuti urutan file tetap (server, inti tampilan, halaman, modul, skrip,
