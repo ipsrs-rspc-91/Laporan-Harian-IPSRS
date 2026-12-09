@@ -20,10 +20,8 @@
   window.openEditModalForReport = openEditModalForReport;
   window.deleteCurrentReport = deleteCurrentReport;
 /*
- * Modul FORM INPUT: status, pemilih tanggal-waktu, validasi, simpan, edit, hapus laporan.
- * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
- * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
+ * Modul FORM INPUT: status, pemilih tanggal-waktu, validasi, simpan, edit, hapus laporan,
+ * dan jendela "Laporan berhasil disimpan". Dimuat berurutan oleh core/manifest.js.
  */
   // ============================================================
   // INPUT LAPORAN
@@ -59,80 +57,23 @@
 
   function pad2_(n){ return String(n).padStart(2,'0'); }
 
+  // Mengubah nilai tanggal laporan menjadi Date lokal (jam 00:00). Menerima YYYY-MM-DD, atau tanggal-waktu
+  // ISO (misalnya 2026-09-19T17:00:00.000Z) yang dibaca sebagai tanggal di zona Asia/Jakarta.
   function parseDateOnly_(value){
-
     const s=String(value||'').trim();
-
     if(!s) return null;
-
-    // ISO date-time dari Google Apps Script / Google Sheets.
-    // Contoh:
-    // 2026-09-19T17:00:00.000Z
-    // dikonversi ke tanggal lokal Asia/Jakarta.
-    const isoDateTime =
-      s.match(
-        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/
-      );
-
-    if(isoDateTime){
-
+    if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/.test(s)){
       const parsed=new Date(s);
-
-      if(Number.isNaN(parsed.getTime())){
-        return null;
-      }
-
-      const parts =
-        new Intl.DateTimeFormat(
-          'en-GB',
-          {
-            timeZone:'Asia/Jakarta',
-            year:'numeric',
-            month:'2-digit',
-            day:'2-digit'
-          }
-        ).formatToParts(parsed);
-
-      const get =
-        type =>
-          parts.find(
-            p => p.type === type
-          )?.value || '';
-
-      const year=Number(get('year'));
-      const month=Number(get('month'));
-      const day=Number(get('day'));
-      const d =
-        new Date(
-          year,
-          month-1,
-          day
-        );
-
-      return Number.isNaN(d.getTime())
-        ? null
-        : d;
+      if(Number.isNaN(parsed.getTime())) return null;
+      const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(parsed);
+      const get=type=>Number(parts.find(p=>p.type===type)?.value||'');
+      const d=new Date(get('year'),get('month')-1,get('day'));
+      return Number.isNaN(d.getTime()) ? null : d;
     }
-
-    // Format date-only normal:
-    // YYYY-MM-DD
-    const m =
-      s.match(
-        /^(\d{4})-(\d{2})-(\d{2})$/
-      );
-
+    const m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if(!m) return null;
-
-    const d =
-      new Date(
-        Number(m[1]),
-        Number(m[2])-1,
-        Number(m[3])
-      );
-
-    return Number.isNaN(d.getTime())
-      ? null
-      : d;
+    const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+    return Number.isNaN(d.getTime()) ? null : d;
   }
 
   function renderDateTimePickerCalendar_(){
@@ -225,11 +166,7 @@
       btn.classList.toggle('selected',selected);
       btn.setAttribute('aria-selected',selected?'true':'false');
     });
-    const selected=el.querySelector('.datetime-time-option.selected');
-    if(selected){
-      const top=selected.offsetTop - Math.max(0,(el.clientHeight-selected.offsetHeight)/2);
-      el.scrollTop=Math.max(0,Math.min(el.scrollHeight-el.clientHeight,top));
-    }
+    centerDateTimeSelectOption_(el);
   }
 
   function populateDateTimePickerOptions_(){
@@ -348,9 +285,8 @@
       return;
     }
 
-    // Tampilkan mode waktu tanpa menimpa nilai waktu yang sudah ada.
-    // populateDateTimePickerOptions_() sudah menetapkan default 12:30 untuk
-    // laporan baru; laporan yang memiliki waktu tetap mempertahankan waktunya.
+    // Tampilkan mode waktu tanpa menimpa nilai waktu yang sudah ada. Laporan baru tidak punya
+    // jam bawaan (jam dan menit wajib dipilih); laporan yang diedit tetap memakai waktunya.
     setDateTimePickerMode_('TIME');
     requestAnimationFrame(()=>{
       centerDateTimeDefaults_();
@@ -467,7 +403,7 @@
     if(!bg || !list) return;
     list.innerHTML = fields.map(function(field){
       return '<li><span class="required-modal-dot"></span><span>' +
-        String(field).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') +
+        escapeHtml(field) +
         ' <strong>wajib diisi</strong>.</span></li>';
     }).join('');
     bg.classList.add('show');
@@ -483,9 +419,8 @@
   function validateInputPayload(p){
     const missing = getMissingRequiredFields(p);
     if(missing.length) return missing[0] + ' wajib diisi.';
-    // Jaga-jaga di frontend (validasi sesungguhnya tetap di backend, lihat
-    // Reports.gs: validateReportPayload_): placeholder "+ Tambah ... Baru"
-    // tidak pernah boleh lolos sebagai nilai laporan.
+    // Jaga-jaga di tampilan (validasi sesungguhnya tetap di server ipsrs-api): pilihan
+    // "+ Tambah ... Baru" tidak boleh lolos sebagai nilai laporan.
     if(p.Kategori === ADD_NEW_VALUE || p.AreaKerja === ADD_NEW_VALUE || p.Item === ADD_NEW_VALUE){
       return 'Pilihan tidak valid, silakan pilih ulang dari dropdown.';
     }
@@ -534,11 +469,9 @@
         : await authRun('apiCreateReport', payload);
 
       if(json && json.ok){
-        // FIX: Laporan baru/edit membuat status "sudah isi hari ini" berubah
-        // di server, tapi cache read 30 detik di browser (laporan-edit-
-        // direction-fix.js) tidak tahu itu. Tanpa ini, tab Monitoring Harian
-        // / Rekap / Daftar bisa menampilkan status "Belum Isi" yang sudah
-        // basi selama sampai 30 detik setelah laporan tersimpan.
+        // Laporan baru atau hasil edit mengubah status "sudah isi hari ini" di server. Simpanan
+        // sementara data Laporan (laporan-fast-v2.js) dan Dashboard dikosongkan agar Monitoring
+        // Harian, Rekap, dan Daftar tidak menampilkan status lama.
         if(typeof window.__ipsrsClearLaporanApiCache === 'function'){
           window.__ipsrsClearLaporanApiCache();
         }
@@ -575,40 +508,15 @@
   }
 
   function resetInputFieldsAfterCreate(){
-    // Scope lookups to the visible Input page. Deferred pages can contain
-    // duplicate IDs; global lookup could clear a hidden copy instead.
-    const inputRoot = document.getElementById('page-input');
-    const field = id => inputRoot ? inputRoot.querySelector('#' + id) : document.getElementById(id);
-    ['Tanggal','Pelapor','Pukul','NoLK','Ruang','MasalahKegiatan','Tindakan','SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah','Keterangan'].forEach(id => {
-      const el = field(id);
+    // Semua kolom ini hanya ada sekali, di pages/Page_Input.html.
+    ['Tanggal','Pelapor','Pukul','NoLK','Ruang','MasalahKegiatan','Tindakan','SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah','Keterangan','Kategori','AreaKerja'].forEach(id => {
+      const el = document.getElementById(id);
       if(el) el.value = '';
     });
     resetSpmuState_();
-    const host = document.getElementById('sparePartUnitModalHost'); if(host) host.innerHTML='';
-    const kategori = document.getElementById('Kategori');
-    const area = document.getElementById('AreaKerja');
-    if(kategori) kategori.value = '';
-    if(area) area.value = '';
-    // Kategori memakai trigger custom terpisah dari <select> native.
-    // Reset nilai <select> saja tidak menghapus teks yang terlihat.
-    // Sinkronkan kedua picker dan lakukan fallback langsung ke elemen UI
-    // yang benar agar setelah Simpan + OK tidak ada nilai lama tersisa.
+    // Kategori dan Area Kerja memakai tombol pemilih terpisah dari <select> aslinya; teksnya ikut disamakan.
     if(typeof window.__ipsrsSyncKategoriModalTrigger === 'function') window.__ipsrsSyncKategoriModalTrigger();
     syncAreaKerjaPicker_();
-
-    const kategoriTriggerText = document.getElementById('KategoriModalTriggerText');
-    if(kategoriTriggerText) kategoriTriggerText.textContent = 'Pilih kategori…';
-
-    const kategoriTrigger = document.getElementById('KategoriModalTrigger');
-    if(kategoriTrigger){
-      kategoriTrigger.setAttribute('aria-expanded','false');
-    }
-
-    const areaPicker = document.getElementById('areaKerjaPicker');
-    const areaPickerValue = areaPicker
-      ? areaPicker.querySelector('.area-picker-value')
-      : null;
-    if(areaPickerValue) areaPickerValue.textContent = 'Pilih area kerja…';
     refreshItemOptions();
     setStatusValue('');
     syncDateTimeDisplay_();
@@ -656,11 +564,6 @@
     }
 
     resetInputFieldsAfterCreate();
-    const tanggal = document.getElementById('Tanggal');
-    if(tanggal) tanggal.value = '';
-    const pukul = document.getElementById('Pukul');
-    if(pukul) pukul.value = '';
-    syncDateTimeDisplay_();
     setMsg('msgInput','');
   }
 
@@ -852,7 +755,6 @@
       window.__IPSRS_SPMU_STATE['SPARE PART / MATERIAL']={status:String(editData.SparePartUnitStatus||'').trim().toUpperCase(),name:String(editData.SparePartUnit||'').trim(),type:String(editData.Type||'').trim(),qty:String(editData.Jumlah??'').trim()};
     }
     const kindEl=document.getElementById('SparePartUnitKind'); if(kindEl) kindEl.value='';
-    updateSparePartToggleStatus();
     setStatusValue(editData.Status || '');
 
     setInputSelectValue('Kategori', editData.Kategori || '');
@@ -931,11 +833,6 @@
     }
   }
 
-  function closeEditModal(){
-    // Kompatibilitas dengan pemanggilan lama; Edit sekarang tidak memakai modal.
-    startCreateReportForm(true);
-  }
-
   // Aksi EDIT dari modal Pengingat Laporan Lama.
   // UI memakai CanEdit dari backend; endpoint apiGetReportById/apiUpdateReport tetap memvalidasi ulang.
   window.__ipsrsOpenReportEditFromReminder = async function(report){
@@ -947,11 +844,8 @@
   };
 
 
-  // ===== Jendela "Laporan berhasil disimpan" (dipindah dari core/app-core.js 08-12-2026, isi tidak diubah) =====
-  // Modal konfirmasi "Data telah disimpan" -- dipakai supaya klik tombol
-  // Simpan Laporan selalu memberi reaksi yang jelas (bukan cuma teks kecil
-  // di bawah tombol yang gampang tak disadari, terutama di HP).
-  // Menyimpan konteks aksi yang memunculkan modal. State EDIT akan di-reset
+  // ===== Jendela "Laporan berhasil disimpan" =====
+  // Memberi reaksi yang jelas setelah Simpan, terutama di HP. Menyimpan konteks aksi yang memunculkan jendela. State EDIT akan di-reset
   // setelah update berhasil, jadi closeSaveSuccessModal() tidak boleh menebak
   // status EDIT dari _reportFormMode/_editingReportId.
   let _saveSuccessWasEdit = false;

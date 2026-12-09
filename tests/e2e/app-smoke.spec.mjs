@@ -1341,3 +1341,33 @@ test('Restoring a draft renders SPMU with the same rules as the form (S14)', asy
   expect(result.unit.terisi).toBe(true);
   expect(result.unit.ringkasan).toContain('Pompa');
 });
+
+test('Status wrapper follows the card colour in Edit, and reset clears Kategori and Area labels', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.resetInputFieldsAfterCreate === 'function' && typeof window.__ipsrsSyncKategoriModalTrigger === 'function' && document.querySelector('#page-input .status-choice-group'), null, { timeout: 20000 });
+  const result = await page.evaluate(() => {
+    const input = document.getElementById('page-input');
+    input.classList.add('edit-mode');
+    window.setStatusValue('Selesai');
+    const group = document.querySelector('#page-input .status-choice-group');
+    group.classList.add('ipsrs-field-filled', 'ipsrs-required-field');
+    const bg = getComputedStyle(group).backgroundColor;
+    const border = getComputedStyle(group).borderTopWidth;
+    input.classList.remove('edit-mode');
+    const kat = document.getElementById('Kategori');
+    const area = document.getElementById('AreaKerja');
+    kat.add(new Option('PERBAIKAN', 'PERBAIKAN')); kat.value = 'PERBAIKAN';
+    area.add(new Option('Gedung A', 'Gedung A')); area.value = 'Gedung A';
+    window.buildAreaKerjaPicker_();
+    window.__ipsrsSyncKategoriModalTrigger(); window.syncAreaKerjaPicker_();
+    const before = [document.getElementById('KategoriModalTriggerText').textContent, document.querySelector('#areaKerjaPicker .area-picker-value').textContent];
+    window.resetInputFieldsAfterCreate();
+    return { bg, border, before,
+      after: [document.getElementById('KategoriModalTriggerText').textContent, document.querySelector('#areaKerjaPicker .area-picker-value').textContent, kat.value, area.value, document.getElementById('Status').value] };
+  });
+  expect(result.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(result.border).toBe('0px');
+  expect(result.before).toEqual(['PERBAIKAN', 'Gedung A']);
+  expect(result.after).toEqual(['Pilih kategori…', 'Pilih area kerja…', '', '', '']);
+});

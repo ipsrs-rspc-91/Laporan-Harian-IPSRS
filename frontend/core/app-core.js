@@ -1,5 +1,5 @@
 /*
- * Inti aplikasi: sesi, ingat saya, helper umum (escapeHtml, setMsg, modal sukses), pembungkus API Supabase (gsRun, authRun).
+ * Inti aplikasi: sesi, ingat saya, helper umum (escapeHtml, setMsg), pembungkus API Supabase (gsRun, authRun).
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
  * Semua bagian berbagi lingkup global yang sama dan dimuat berurutan oleh core/manifest.js.
  */

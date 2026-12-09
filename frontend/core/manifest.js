@@ -25,7 +25,7 @@ window.IPSRS_MANIFEST = {
     { module: 'core', src: 'core/hooks.js?v=20261206-MODUL4' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261206-MODUL4' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
-    { module: 'core', src: 'core/app-core.js?v=20261209-T10' },
+    { module: 'core', src: 'core/app-core.js?v=20261209-T12' },
     { module: 'auth', src: 'modules/auth/auth.js?v=20261209-LOGIN2' },
     { module: 'core', src: 'core/navigation.js?v=20261209-T9' },
     { module: 'monitoring-petugas', src: 'modules/monitoring-petugas/monitoring-petugas.js?v=20261208-MODUL1' },
@@ -35,7 +35,7 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan-input', src: 'modules/laporan-input/form-input-ui.js?v=20261209-T11' },
     { module: 'laporan-input', src: 'modules/laporan-input/keyboard-scroll.js?v=20261209-T10' },
     { module: 'master-data', src: 'modules/master-data/tambah-master.js?v=20261209-T10' },
-    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261209-T11' },
+    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261209-T12' },
     { module: 'laporan', src: 'modules/laporan/kartu-laporan.js?v=20261208-T8' },
     { module: 'laporan', src: 'modules/laporan/laporan-list.js?v=20261208-MODUL5' },
     { module: 'laporan', src: 'modules/laporan/laporan-subtab.js?v=20261208-MODUL5' },

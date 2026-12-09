@@ -696,41 +696,18 @@
     background-color:#D1FAE5!important;
     transition:background-color .16s ease,border-color .16s ease;
   }
-  #page-input .kategori-modal-trigger.ipsrs-field-focused,
-  #page-input .area-picker-trigger.ipsrs-field-focused,
-  #page-input .datetime-combined-input.ipsrs-field-focused{
-    background-color:#FFF9C4!important;
-  }
-  #page-input .kategori-modal-trigger.ipsrs-field-filled,
-  #page-input .area-picker-trigger.ipsrs-field-filled,
-  #page-input .datetime-combined-input.ipsrs-field-filled{
-    background-color:#D1FAE5!important;
-  }
-  /* STATUS FIX: wrapper tidak boleh mewarisi warna field terisi/wajib.
-     Gunakan putih eksplisit agar celah di belakang tombol tidak tampak mint. */
+  /* Pembungkus dua tombol Status tidak ikut warna terisi, fokus, atau wajib: tembus pandang tanpa garis,
+     sehingga celah antartombol selalu sewarna kartu (putih di form baru, kuning muda di form Edit).
+     Tanda wajib Status ada pada kedua tombolnya, bukan pada pembungkus. */
   #page-input .status-choice-group,
   #page-input .status-choice-group.ipsrs-field-filled,
   #page-input .status-choice-group.ipsrs-field-focused,
   #page-input .status-choice-group.ipsrs-required-field,
   #page-input .status-choice-group.ipsrs-field-filled.ipsrs-required-field {
-    background: #fff !important;
-    background-color: #fff !important;
-    background-image: none !important;
-    border-color: transparent !important;
+    background: transparent !important;
+    border: 0 !important;
     box-shadow: none !important;
     outline: 0 !important;
-  }
-  #page-input .status-choice-group > .status-choice-belum {
-    background-color: #fff !important;
-  }
-  #page-input .status-choice-group > .status-choice-belum.is-selected {
-    background-color: #fff1f2 !important;
-  }
-  #page-input .status-choice-group > .status-choice-selesai {
-    background-color: #fff !important;
-  }
-  #page-input .status-choice-group > .status-choice-selesai.is-selected {
-    background-color: #DDFCE7 !important;
   }
 
 /* ---- Blok gaya 5 dari Page_Input.html id ipsrs-entry-font-size-18 ---- */
@@ -742,21 +719,8 @@
     font-size: 18px !important;
   }
 
-/* ---- Blok gaya 6 dari Page_Input.html ---- */
-/* SPMU-DATA-ONLY-FINAL-GUARD-20261004 */
-/* Final UI guard: when the selected SPMU field already contains data,
-   the title UNIT / SPARE PART / MATERIAL must never be rendered inside it.
-   This is intentionally based on actual summary content, so it remains
-   correct even if an older JS bundle leaves the title text behind. */
-#page-input .spmu-choice:has(.spmu-choice-summary:not(:empty)) .spmu-choice-title{
-  display:none !important;
-}
-
-/* ---- Blok gaya 7 dari Page_Input.html (SPMU-FINAL-VISIBILITY-CONTRACT-20261004) ---- */
-/* FINAL SPMU VISIBILITY CONTRACT
-   Empty UNIT/SPARE choice must disappear once the group has any complete data.
-   This rule intentionally uses !important because the compact-layout rule
-   above also uses !important on .spmu-choice display:flex. */
+/* ---- Kotak SPMU: pilihan kosong hilang begitu salah satu sisi berisi data lengkap.
+   Memakai !important karena aturan ukuran ringkas di atas juga memakai !important pada display:flex. */
 #page-input .spmu-choice-group.has-value .spmu-choice.is-empty-option{
   display:none !important;
 }
@@ -770,9 +734,7 @@
 }
 
 /* ---- Aturan asli laporan-input.css ---- */
-/* Gaya tambahan Form Input (penanda field wajib). Dipindah dari index.html. */
-/* Required-field indicator: red border only. */
-/* Required-field indicator: red border ~30% lebih tegas, tanpa mengubah validasi. */
+/* Penanda field wajib: garis merah saja, tanpa mengubah validasi. */
 #page-input .ipsrs-required-field {
   border: 1px solid #df9490 !important;
 }
@@ -781,15 +743,6 @@
   box-shadow: none !important;
 }
 
-/* STATUS: the required-field marker belongs to the two status buttons,
-   not to their wrapper. Prevent the red wrapper border from overlapping
-   the button fields. */
-#page-input .status-choice-group.ipsrs-required-field {
-  border: 0 !important;
-  box-shadow: none !important;
-  outline: 0 !important;
-  background: transparent !important;
-}
 #page-input .ipsrs-required-label::after {
   content: " *";
   color: #d07a76;
@@ -846,27 +799,20 @@
 .area-item-picker-plus{display:inline-flex;width:25px;height:25px;flex:0 0 25px;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:7px;color:#475569;font-size:18px;font-weight:600;line-height:1}
 .area-item-picker-group-body{padding:5px 0 0 8px}
 .area-item-picker-group-body[hidden]{display:none!important}
-.area-item-picker-add{flex:0 0 auto}
 .area-item-picker-side:first-child{background:#f8fafc;border-right:1px solid #e2e8f0}
-/* Label kolom tetap terlihat dan berada di tengah saat daftar di-scroll. */
 .area-item-picker-area,.area-item-picker-item{display:flex;width:100%;align-items:center;text-align:left;gap:8px;border-radius:10px;padding:11px 10px;margin:0 0 5px;color:#334155;font-size:13px;line-height:1.35;cursor:pointer}
 .area-item-picker-area{border:1.5px solid #cbd5e1;background:#fff;justify-content:space-between;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .area-item-picker-area-name{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 .area-item-picker-area-detail{font-weight:500}
 .area-item-picker-area.is-active .area-item-picker-area-detail{color:inherit}
-.area-item-picker-add{display:flex;width:100%;align-items:center;text-align:left;gap:8px;border-radius:10px;padding:11px 10px;margin:8px 0 0;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06)}
-.area-item-picker-add:hover{box-shadow:0 0 0 2px rgba(37,99,235,.16)}
-.area-item-picker-add-item:hover{box-shadow:0 0 0 2px rgba(37,99,235,.16)}
 .area-item-picker-area:hover,.area-item-picker-item:hover{background:#eff6ff}
 .area-item-picker-area.is-active{background:#dbeafe;border-color:#3b82f6;color:#1d4ed8;font-weight:700;box-shadow:0 0 0 1px rgba(59,130,246,.18)}
 .area-item-picker-area .area-item-picker-count{margin-left:auto;flex:0 0 auto;color:#64748b;font-size:11px;font-weight:600}
 .area-item-picker-item{border:1.5px solid #cbd5e1;background:#fff;justify-content:space-between;box-shadow:0 1px 2px rgba(15,23,42,.05);font-size:16px}
 .area-item-picker-item:hover{border-color:#93c5fd}
 .area-item-picker-empty{padding:18px 10px;text-align:center;color:#64748b;font-size:13px;line-height:1.5}
-/* Tombol tambah harus sama dengan state area kerja terpilih (M.E. Umum). */
-.area-item-picker-add{margin-top:8px;border:1px solid #93c5fd;color:#1d4ed8;background:#dbeafe}
-.area-item-picker-add:hover{border-color:#60a5fa;color:#1d4ed8;background:#bfdbfe}
-.area-item-picker-add-item{border-color:#93c5fd;color:#1d4ed8;background:#dbeafe}
-.area-item-picker-add-item:hover{border-color:#60a5fa;color:#1d4ed8;background:#bfdbfe}
+/* Tombol tambah (Area Baru dan Item Baru) sama dengan keadaan area kerja terpilih. */
+.area-item-picker-add{display:flex;flex:0 0 auto;width:100%;align-items:center;text-align:left;gap:8px;border-radius:10px;padding:11px 10px;margin:8px 0 0;border:1px solid #93c5fd;color:#1d4ed8;background:#dbeafe;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.area-item-picker-add:hover{border-color:#60a5fa;color:#1d4ed8;background:#bfdbfe;box-shadow:0 0 0 2px rgba(37,99,235,.16)}
 @media(max-width:560px){.area-item-picker-bg{padding:8px}.area-item-picker-modal{max-height:86vh;border-radius:14px}.area-item-picker-head{padding:13px 14px}.area-item-picker-columns{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);min-height:300px}.area-item-picker-side{padding:8px}.area-item-picker-area,.area-item-picker-item,.area-item-picker-add{padding:10px 8px;font-size:13px}}
 .area-item-picker-empty-error{color:#b91c1c;font-weight:700}
