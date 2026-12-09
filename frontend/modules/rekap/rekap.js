@@ -1,8 +1,5 @@
 /*
- * Modul REKAP: rekap bulanan per petugas.
- * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
- * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
+ * Modul REKAP: Rekap Bulanan (subtab Laporan) per petugas dan per seksi/tim.
  */
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){

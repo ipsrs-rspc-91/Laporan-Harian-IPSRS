@@ -1,7 +1,7 @@
 /*
  * Modul MONITORING PETUGAS (halaman "Monitoring Petugas" / page-online): status login,
  * aktivitas terakhir, pengisian LHI per petugas, dan tombol buka blokir untuk KA IPSRS.
- * Dipindah dari core/navigation.js dan core/app-core.js 08-12-2026 (kode per modul), isi tidak diubah.
+ * Gaya kartu ada di monitoring-petugas.css.
  * Penyegaran otomatis tiap 30 detik dipasang lewat IPSRS.hooks.extend('goPage').
  */
 (function(){
@@ -15,14 +15,18 @@
   let IPSRS_ONLINE_LAST_SNAPSHOT = '';
   let IPSRS_ONLINE_REQUEST_ACTIVE = false;
 
-  function formatLoginDateTime_(value){
-    if(!value) return 'Belum pernah login';
-    const d=new Date(value);
-    if(Number.isNaN(d.getTime())) return '-';
-    // Format dd/mm/yyyy, Pukul jj:mm (WIB).
-    const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);
+  // Tanggal dan jam WIB dalam format dd/mm/yyyy, Pukul jj:mm. Teks kosong bila nilai tidak terbaca.
+  function formatWib_(value){
+    const t=Date.parse(value||'');
+    if(!Number.isFinite(t)) return '';
+    const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t));
     const g=k=>(p.find(x=>x.type===k)||{}).value||'';
     return g('day')+'/'+g('month')+'/'+g('year')+', Pukul '+g('hour')+':'+g('minute');
+  }
+
+  function formatLoginDateTime_(value){
+    if(!value) return 'Belum pernah login';
+    return formatWib_(value) || '-';
   }
 
   function formatLastSeen_(value){
@@ -75,13 +79,7 @@
   }
 
   function lastLhiInputText_(value){
-    const t=Date.parse(value||'');
-    if(!Number.isFinite(t)) return 'Belum pernah input LHI';
-    const tz={timeZone:'Asia/Jakarta'};
-    // Format dd/mm/yyyy, Pukul jj:mm (WIB).
-    const p=new Intl.DateTimeFormat('en-GB',{...tz,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t));
-    const g=k=>(p.find(x=>x.type===k)||{}).value||'';
-    return g('day')+'/'+g('month')+'/'+g('year')+', Pukul '+g('hour')+':'+g('minute');
+    return formatWib_(value) || 'Belum pernah input LHI';
   }
 
   async function loadOnlineUsers(){
@@ -101,7 +99,7 @@
       const doneEl=document.getElementById('lhiTodaySummary'),missingEl=document.getElementById('lhiMissingSummary');
       if(doneEl)doneEl.innerText=done+' / '+lhiRows.length+' petugas';
       if(missingEl)missingEl.innerText=missing+' petugas';
-      const snapshot=JSON.stringify(rows.map(x=>{const l=lhiByStaff.get(String(x.staff_id||''))||{};return [x.staff_id,x.nama,x.role,x.bidang,!!x.online,x.last_login_at,x.last_seen_at,x.last_login_device,l.status,l.status_hari_ini,l.laporan_hari_ini,l.total_transaksi_bulan_ini,l.sudah_isi_hari_bulan_ini,l.belum_isi_hari_bulan_ini,l.hari_tidak_isi_berturut_turut,l.ambang_blokir_7_hari,l.hari_ke,l.input_lhi_terakhir,l.belum_selesai,l.belum_selesai_hari]}));
+      const snapshot=JSON.stringify(rows.map(x=>{const l=lhiByStaff.get(String(x.staff_id||''))||{};return [x.staff_id,x.nama,x.role,x.bidang,!!x.online,x.last_login_at,x.last_seen_at,x.last_login_device,l.status,l.status_hari_ini,l.laporan_hari_ini,l.total_transaksi_bulan_ini,l.sudah_isi_hari_bulan_ini,l.belum_isi_hari_bulan_ini,l.hari_tidak_isi_berturut_turut,l.ambang_blokir_7_hari,l.hari_ke,l.input_lhi_terakhir,l.belum_selesai,l.belum_selesai_hari,x.status,l.buka_blokir_sampai,l.akses_diblokir]}));
       if(snapshot===IPSRS_ONLINE_LAST_SNAPSHOT)return;
       IPSRS_ONLINE_LAST_SNAPSHOT=snapshot;
       if(!rows.length){box.innerHTML=emptyStateHtml('Belum ada petugas terpantau.');return;}
@@ -109,22 +107,24 @@
         const l=lhiByStaff.get(String(x.staff_id||''))||{},status=x.online?'ONLINE':'OFFLINE',device=x.last_login_device?escapeHtml(x.last_login_device):'-';
         const accountStatus=String(x.status||l.status||'').trim().toUpperCase();
         const loginAccessBadge=accountStatus==='DIBLOKIR_LHI_7_HARI'
-          ? '<span style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:12px;font-weight:800;white-space:nowrap">AKUN DIBLOKIR</span>'
+          ? '<span class="online-lencana online-lencana-blokir">AKUN DIBLOKIR</span>'
           : (accountStatus==='AKTIF'
-            ? '<span style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#DCFCE7;color:#15803D;font-size:12px;font-weight:800;white-space:nowrap">AKUN AKTIF</span>'
+            ? '<span class="online-lencana online-lencana-aktif">AKUN AKTIF</span>'
             : '');
-        const initials=String(x.nama||x.staff_id||'?').trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase();
+        // Temuan 09-12-2026: dulu pola pemisah ditulis /\\s+/ (garis miring ganda), sehingga nama tidak pernah
+        // terpisah dan inisial hanya 1 huruf. Sekarang 2 huruf dari 2 kata pertama, sesuai maksud kode.
+        const initials=String(x.nama||x.staff_id||'?').trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase();
         const todayCount=Number(l.laporan_hari_ini||0),todayStatus=l.status_hari_ini==='SUDAH_ISI'?'<span class="lhi-done">Total '+todayCount+' LHI</span>':(l.status_hari_ini==='BELUM_TERJADI'?'BELUM TERJADI':(l.status_hari_ini==='BELUM_ISI_JATAH_LIBUR'?'<span>Total 0 LHI</span><small class="online-lhi-note">Masih dalam jatah libur</small>':'<span class="lhi-missing">Total 0 LHI</span>'));
         const streak=Number(l.hari_tidak_isi_berturut_turut||0);
         const effectiveStreak=(l.hari_ke!==undefined&&l.hari_ke!==null)?Number(l.hari_ke||0):streak+(l.status_hari_ini==='BELUM_ISI'?1:0);
         const blocked=String(l.status||'').toUpperCase()==='DIBLOKIR_LHI_7_HARI'||!!l.akses_diblokir||effectiveStreak>7;
         const canUnblockLhi=accountStatus==='DIBLOKIR_LHI_7_HARI'&&CURRENT_SESSION&&String(CURRENT_SESSION.role||'').toUpperCase()==='KA_IPSRS'&&String(CURRENT_SESSION.staff_id||'')!==String(x.staff_id||'');
-        const unblockLhiButton=canUnblockLhi?'<button type="button" data-lhi-unblock="'+escapeHtml(x.staff_id)+'" data-lhi-nama="'+escapeHtml(x.nama)+'" onclick="window.ipsrsUnblockLhi24h&&window.ipsrsUnblockLhi24h(this)" style="margin-left:8px;padding:5px 11px;border-radius:999px;border:1px solid #B91C1C;background:#fff;color:#B91C1C;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">Buka blokir 24 jam</button>':'';
-        const unblockUntilBadge=(l.buka_blokir_sampai&&accountStatus!=='DIBLOKIR_LHI_7_HARI')?'<span style="display:inline-flex;align-items:center;margin-left:8px;padding:5px 11px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:800;white-space:nowrap">WAJIB INPUT LHI s.d. '+escapeHtml(new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(l.buka_blokir_sampai)))+' WIB</span>':'';
+        const unblockLhiButton=canUnblockLhi?'<button type="button" data-lhi-unblock="'+escapeHtml(x.staff_id)+'" data-lhi-nama="'+escapeHtml(x.nama)+'" onclick="window.ipsrsUnblockLhi24h&&window.ipsrsUnblockLhi24h(this)" class="online-lencana online-buka-blokir">Buka blokir 24 jam</button>':'';
+        const unblockUntilBadge=(l.buka_blokir_sampai&&accountStatus!=='DIBLOKIR_LHI_7_HARI')?'<span class="online-lencana online-lencana-wajib">WAJIB INPUT LHI s.d. '+escapeHtml(new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(l.buka_blokir_sampai)))+' WIB</span>':'';
         const cardColor=effectiveStreak>7?'lhi-streak-over-7':(effectiveStreak>=4?'lhi-streak-4-7':(effectiveStreak>=1?'lhi-streak-1-3':'lhi-streak-0'));
         return '<article class="online-user-card '+cardColor+'">'
-          +'<div class="online-user-main"><div title="'+(x.online?'ONLINE':'OFFLINE')+'" style="width:58px;height:58px;flex:0 0 58px;border-radius:18px;background:'+(x.online?'#DCFCE7':'#F1F5F9')+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box"><span style="font-size:9px;line-height:12px;font-weight:800;letter-spacing:.25px;color:'+(x.online?'#15803D':'#64748B')+'">'+(x.online?'ONLINE':'OFFLINE')+'</span><span style="font-size:25px;line-height:28px;font-weight:800;color:'+(x.online?'#15803D':'#475569')+'">'+escapeHtml(initials)+'</span></div><div class="online-identity"><div class="online-name">'+escapeHtml(x.nama)+'</div><div class="online-meta">'+escapeHtml(staffRoleLine_(x))+'</div></div></div>'
-          +'<div class="online-badges'+((unblockLhiButton||unblockUntilBadge)?' has-action':'')+'" style="display:flex;align-items:center;justify-content:flex-end;flex-shrink:0;padding-top:7px">'
+          +'<div class="online-user-main"><div class="online-avatar'+(x.online?' is-online':'')+'" title="'+status+'"><span class="online-avatar-status">'+status+'</span><span class="online-avatar-inisial">'+escapeHtml(initials)+'</span></div><div class="online-identity"><div class="online-name">'+escapeHtml(x.nama)+'</div><div class="online-meta">'+escapeHtml(staffRoleLine_(x))+'</div></div></div>'
+          +'<div class="online-badges'+((unblockLhiButton||unblockUntilBadge)?' has-action':'')+'">'
           +loginAccessBadge+unblockLhiButton+unblockUntilBadge
           +'</div>'
           +'<div class="online-lhi"><div class="online-lhi-title">MONITORING PENGISIAN LHI · '+escapeHtml(monthLabel)+'</div><div class="online-lhi-grid">'

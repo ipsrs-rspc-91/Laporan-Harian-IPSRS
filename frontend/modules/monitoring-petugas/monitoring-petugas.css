@@ -1,5 +1,4 @@
-/* Gaya tampilan modul MONITORING PETUGAS (halaman page-online). Dipindah dari blok gaya di
-   pages/Page_Online.html 08-12-2026, isi tidak diubah. */
+/* Gaya tampilan modul MONITORING PETUGAS (halaman page-online, monitoring-petugas.js). */
 #page-online .online-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
 #page-online .online-title h1{margin:0 0 5px;font-size:22px;letter-spacing:-.35px}
 #page-online .online-title .desc{color:#64748b;font-size:13px;line-height:1.55;max-width:760px}
@@ -15,15 +14,23 @@
 #page-online .online-user-card.lhi-streak-4-7{--online-card-accent:#eab308;border-color:#eab308;box-shadow:0 5px 16px rgba(234,179,8,.16)}
 #page-online .online-user-card.lhi-streak-over-7{--online-card-accent:#dc2626;border-color:#dc2626;box-shadow:0 5px 16px rgba(220,38,38,.13)}
 #page-online .online-user-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#cbd5e1}
-#page-online .online-user-card:has(.online-dot.is-online):before{background:#16a34a}
 #page-online .online-user-main{display:flex;align-items:center;gap:12px;min-width:0}
-#page-online .online-avatar{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;flex:none;background:#eef2f7;color:#475569;font-size:14px;font-weight:850;letter-spacing:.3px}
-#page-online .online-avatar.is-online{background:#dcfce7;color:#15803d}
+/* Kotak avatar: tulisan ONLINE atau OFFLINE dan inisial 2 huruf (dulu gaya langsung di kode, 09-12-2026). */
+#page-online .online-avatar{width:58px;height:58px;flex:0 0 58px;border-radius:18px;background:#F1F5F9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box}
+#page-online .online-avatar.is-online{background:#DCFCE7}
+#page-online .online-avatar-status{font-size:9px;line-height:12px;font-weight:800;letter-spacing:.25px;color:#64748B}
+#page-online .online-avatar-inisial{font-size:25px;line-height:28px;font-weight:800;color:#475569}
+#page-online .online-avatar.is-online .online-avatar-status,#page-online .online-avatar.is-online .online-avatar-inisial{color:#15803D}
+/* Lencana status akun, batas wajib input, dan tombol Buka blokir. */
+#page-online .online-badges{display:flex;align-items:center;justify-content:flex-end;flex-shrink:0;padding-top:7px}
+#page-online .online-lencana{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+#page-online .online-lencana-blokir{background:#FEE2E2;color:#B91C1C}
+#page-online .online-lencana-aktif{background:#DCFCE7;color:#15803D}
+#page-online .online-lencana-wajib{margin-left:8px;background:#FEF3C7;color:#92400E}
+#page-online .online-buka-blokir{display:inline-block;margin-left:8px;border:1px solid #B91C1C;background:#fff;color:#B91C1C;cursor:pointer}
 #page-online .online-identity{min-width:0}
 #page-online .online-name{font-size:16px;line-height:1.25;font-weight:850;color:#1e293b;overflow-wrap:anywhere}
 #page-online .online-meta{font-size:11px;color:#64748b;margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
-#page-online .online-status{font-size:10px;font-weight:850;color:#64748b;align-self:start;padding:6px 9px;border-radius:999px;background:#f1f5f9;letter-spacing:.35px}
-#page-online .online-status.is-online{color:#15803d;background:#dcfce7}
 #page-online .online-details{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #page-online .online-lhi{grid-column:1/-1;padding:12px;border:1px solid #dbeafe;border-radius:12px;background:#f0f9ff}
 #page-online .online-lhi-title{font-size:11px;font-weight:900;color:#075985;margin-bottom:8px}
@@ -51,7 +58,6 @@
   #page-online .online-title .desc{font-size:12px}
   #page-online .online-refresh{padding:9px 10px;font-size:12px}
   #page-online .online-user-card{padding:14px 12px 13px;gap:11px 8px;border-width:2px;border-radius:15px;box-shadow:0 5px 15px rgba(15,23,42,.09)}
-  #page-online .online-avatar{width:39px;height:39px;border-radius:12px;font-size:13px}
   #page-online .online-name{font-size:15px}
   #page-online .online-meta{font-size:10px}
   #page-online .online-details{gap:7px}

@@ -43,3 +43,21 @@
 #masterItemReviewBg .croscek-catatan{margin-top:6px}
 #masterItemReviewBg .croscek-aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #masterItemReviewBg .croscek-diperiksa{margin-top:8px}
+
+/* Panel saran item sama atau mirip di jendela Tambah Item (tambah-master.js). Dulu gaya langsung dan efek arah
+   kursor lewat onmouseover di kode, dipindah 09-12-2026. */
+#itemSimilarityCandidates{margin-top:10px;padding:10px;border:1px solid #f59e0b;border-radius:10px;background:#fffbeb;color:#78350f;font-size:13px}
+#itemSimilarityCandidates[hidden]{display:none}
+#itemSimilarityCandidates .mirip-judul{font-weight:700;margin-bottom:6px}
+#itemSimilarityCandidates .mirip-judul-ringan{font-weight:600}
+#itemSimilarityCandidates .mirip-daftar{display:grid;gap:6px}
+#itemSimilarityCandidates .mirip-kartu{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px;background:#fff;border:1px solid #fde68a;border-radius:7px}
+#itemSimilarityCandidates .mirip-kartu-pilih{cursor:pointer;transition:background .12s,border-color .12s}
+#itemSimilarityCandidates .mirip-kartu-pilih:hover{background:#d1fae5;border-color:#6ee7b7}
+#itemSimilarityCandidates .mirip-skor{color:#64748b}
+#itemSimilarityCandidates .btn.mirip-pilih{padding:5px 9px;flex-shrink:0;background:transparent;border-color:#fde68a;color:#064e3b}
+#itemSimilarityCandidates .mirip-kartu-pilih:hover .btn.mirip-pilih{background:#a7f3d0}
+#itemSimilarityCandidates .btn.mirip-gunakan{padding:5px 9px}
+#itemSimilarityCandidates .mirip-catatan-kecil{margin-top:7px;font-size:12px}
+#itemSimilarityCandidates .mirip-catatan{margin-top:8px}
+#itemSimilarityCandidates .btn.mirip-lanjut{margin-top:8px;width:100%}

@@ -1,7 +1,6 @@
-/* Menu logo: Informasi Sistem dan Manajemen Data (khusus KA IPSRS). Dipindah dari index.html. */
+/* Modul SISTEM INFO: menu logo RS (khusus KA IPSRS): Info Sistem, Manajemen Data, dan Hak Akses. Gaya di sistem-info.css. */
 (function(){
-  const VERSION='auto-build';
-  let BUILD_INFO={system_version:'METADATA BELUM TERSEDIA',frontend_build:'METADATA BELUM TERSEDIA',api_version:'Dibaca dari API backend',database_migration:'Dibaca dari API backend',environment:'PRODUCTION',git_commit:'METADATA BELUM TERSEDIA',service_worker:'Dibaca dari browser',last_deployment:'METADATA BELUM TERSEDIA',deployment_run:'-'};
+  let BUILD_INFO={system_version:'METADATA BELUM TERSEDIA',frontend_build:'METADATA BELUM TERSEDIA',environment:'PRODUCTION',git_commit:'METADATA BELUM TERSEDIA',last_deployment:'METADATA BELUM TERSEDIA'};
   async function refreshBuildInfo(){
     try{
       const response=await fetch('./build-info.json?refresh='+Date.now(),{cache:'no-store',credentials:'same-origin'});
@@ -13,7 +12,7 @@
       BUILD_INFO={...BUILD_INFO,system_version:'METADATA BUILD TIDAK TERSEDIA',frontend_build:'METADATA BUILD TIDAK TERSEDIA',git_commit:'Tidak dapat membaca commit deployment',last_deployment:'Tidak dapat memverifikasi waktu deployment'};
     }
   }
-  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  const esc=escapeHtml;
   async function openSystemInfo(){
     const session=typeof getSession==='function'?getSession():null;
     if(!session||session.role!=='KA_IPSRS')return;
@@ -87,10 +86,8 @@
       if(bg){bg.classList.add('show');bg.setAttribute('aria-hidden','false');}
     }else openSystemInfo();
   }
-  window.__ipsrsOpenSystemInfo=openSystemInfo;
-  window.__ipsrsCloseSystemInfo=closeSystemInfo;
-  // Dimuat lewat core/manifest.js sejak 08-12-2026 (sebelumnya langsung dari index.html), sehingga
-  // halaman bisa sudah selesai dibaca saat file ini berjalan. Pasang tombol sekarang bila begitu.
+  // Dimuat lewat core/manifest.js, sehingga halaman bisa sudah selesai dibaca saat file ini berjalan.
+  // Pasang tombol sekarang bila begitu.
   function initLogoMenu_(){
     const b=document.getElementById('rsLogoButton'), close=document.getElementById('systemInfoClose'), bg=document.getElementById('systemInfoModalBg');
     const chooser=document.getElementById('logoChoiceModalBg'), chooserClose=document.getElementById('logoChoiceClose');

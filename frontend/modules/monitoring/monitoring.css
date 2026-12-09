@@ -1,5 +1,4 @@
-/* Gaya tampilan modul MONITORING HARIAN. Dipindah dari css/style.css 08-12-2026 (kode per modul), isi aturan tidak diubah.
-   Urutan aturan dipertahankan; versi HP ikut dipindah bersama aturan dasarnya. */
+/* Gaya tampilan modul MONITORING HARIAN dan detail staf (monitoring.js). */
   /* ===================== MONITORING HARIAN ===================== */
   .staff-monitor-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:var(--sp-3); }
   .staff-monitor-card{ border:1.5px solid var(--border); border-radius:var(--radius); padding:14px 16px; cursor:pointer; transition:all .15s; background:#fff; }
@@ -25,3 +24,6 @@
   .cal-day.libur{ background:var(--muted); }
   .cal-day.depan{ background:#eef1f2; color:var(--muted); }
   .cal-day .n{ font-size:var(--fs-xs); }
+  .smc-sdm{ margin-left:6px; }
+  /* Kartu laporan di detail staf (bisa diklik untuk membuka laporan). */
+  #staffDetailReports .rcard{ margin-bottom:8px; }

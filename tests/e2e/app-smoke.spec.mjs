@@ -1543,3 +1543,28 @@ test('Master data: kategori is view-only, review badge hides at zero, static-dat
   expect(result.badgeDisplay).toBe('none');
   expect(result.staticLoaded).toBe(false);
 });
+
+test('Monitoring Petugas: two-letter initials, and a status-only change is re-rendered', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadOnlineUsers === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.online, null, { timeout: 20000 });
+  await page.evaluate(() => window.__ipsrsPageReady.online);
+  const result = await page.evaluate(async () => {
+    CURRENT_SESSION = { staff_id: 'K1', role: 'KA_IPSRS', nama: 'KA' };
+    let status = 'AKTIF';
+    window.authRun = async (fn) => fn === 'apiGetOnlineUsers'
+      ? { ok: true, data: [{ staff_id: 'A1', nama: 'Budi Santoso', role: 'Staf', online: true, status }] }
+      : { ok: true, data: [{ staff_id: 'A1', status_hari_ini: 'SUDAH_ISI', hari_ke: 0 }] };
+    await window.loadOnlineUsers();
+    const card = () => document.querySelector('#onlineUsersList .online-user-card');
+    const initials = card().querySelector('.online-avatar-inisial').textContent;
+    const before = card().querySelector('.online-badges').textContent;
+    status = 'DIBLOKIR_LHI_7_HARI';
+    await window.loadOnlineUsers();
+    return { initials, before, after: card().querySelector('.online-badges').textContent, inline: document.querySelectorAll('#onlineUsersList [style]').length };
+  });
+  expect(result.initials).toBe('BS');
+  expect(result.before).toContain('AKUN AKTIF');
+  expect(result.after).toContain('AKUN DIBLOKIR');
+  expect(result.inline).toBe(0);
+});

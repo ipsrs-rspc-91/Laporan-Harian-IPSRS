@@ -1,8 +1,5 @@
 /*
- * Modul MONITORING: monitoring harian petugas dan detail staf (kalender bulanan).
- * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
- * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
+ * Modul MONITORING: Monitoring Harian (subtab Laporan) dan detail staf (kalender bulanan dan laporannya).
  */
 // Data bersama modul ini (dipakai file lain), tetap di lingkup global.
 let _monData;
@@ -22,12 +19,7 @@ let _monData;
   async function loadStaffMonitoring__core(){
     const bulan = document.getElementById('MonBulan').value;
     const tanggal = document.getElementById('MonTanggal').value;
-    // FIX: samakan perilaku dengan loadDashboard() -- Monitoring Harian
-    // harus selalu membaca status terbaru, bukan hasil cache read 30 detik
-    // yang bisa tertinggal dari laporan yang baru saja masuk.
-    if(typeof window.__ipsrsClearLaporanApiCache === 'function'){
-      window.__ipsrsClearLaporanApiCache('apiGetStaffMonitoring', [bulan, tanggal]);
-    }
+    // Monitoring Harian selalu meminta data terbaru ke server (tidak ada simpanan sementara untuk data ini).
     setMsg('monMsg', 'Memuat data monitoring...');
     try{
       const json = await authRun('apiGetStaffMonitoring', bulan, tanggal);
@@ -50,14 +42,12 @@ let _monData;
   function renderStaffMonitoring(){
     const status = document.getElementById('MonFilterStatus').value;
     const bidang = document.getElementById('MonFilterBidang').value;
-    // Filter "Shift" dihapus (P1 §3.6) -- elemen #MonFilterShift tidak ada
-    // lagi di HTML, dan backend tidak pernah memproses parameter shift.
     const cari = document.getElementById('MonFilterCari').value.trim().toLowerCase();
 
     const view = _monData.filter(s => {
       if(status && s.status_hari_ini !== status) return false;
       if(bidang && s.bidang !== bidang) return false;
-      if(cari && s.nama.toLowerCase().indexOf(cari) === -1) return false;
+      if(cari && String(s.nama || '').toLowerCase().indexOf(cari) === -1) return false;
       return true;
     });
 
@@ -123,11 +113,9 @@ let _monData;
         : (s.status_hari_ini === 'BELUM_ISI' ? 'Belum Isi'
         : s.status_hari_ini === 'BELUM_ISI_JATAH_LIBUR' ? 'Jatah Libur'
         : (s.status_hari_ini === 'BELUM_TERJADI' ? 'Belum Terjadi' : 'Tidak Wajib'));
-      // Kartu Monitoring (P1 §3.6): konsep Shift sudah dihapus dari backend,
-      // jadi ini sekarang murni menampilkan Bidang.
       const bidang = s.bidang || '-';
       const sdmBadge = s.status !== 'Aktif'
-        ? `<span class="pill muted" style="margin-left:6px;">${escapeHtml(s.status)}</span>` : '';
+        ? `<span class="pill muted smc-sdm">${escapeHtml(s.status)}</span>` : '';
       card.innerHTML = `
         <div class="smc-top">
           <div>
@@ -161,7 +149,6 @@ let _monData;
   async function openStaffDetailModal(staff){
     document.getElementById('staffDetailName').innerText = staff.nama;
     document.getElementById('staffDetailMeta').innerText =
-      // (P1 §3.6) staff.shift tidak pernah ada di backend -- tampilkan Bidang saja.
       (staff.jabatan || staff.role_label) + ' \u00b7 ' + (staff.bidang || '-') + ' \u00b7 staff_id: ' + staff.staff_id;
     document.getElementById('staffDetailCalendar').innerHTML = '<div class="smallnote">Memuat kalender...</div>';
     document.getElementById('staffDetailReports').innerHTML = '';
@@ -211,7 +198,6 @@ let _monData;
           ? 'rc-status-selesai'
           : (row.Status === 'Belum' ? 'rc-status-belum' : 'rc-status-proses')
       );
-      card.style.marginBottom = '8px';
       card.innerHTML = `
         <div class="rc-top">
           <div class="rc-title">${escapeHtml(row.Ruang)} &middot; ${escapeHtml(formatTanggalDisplay(row.Tanggal))} ${escapeHtml(row.Pukul||'')}</div>

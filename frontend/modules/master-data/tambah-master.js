@@ -1,8 +1,6 @@
 /*
- * Modul MASTER DATA: tambah Area Kerja baru dan Item baru dari Form Input, saran item mirip.
- * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
- * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
+ * Modul MASTER DATA: tambah Area Kerja baru dan Item baru dari Form Input, dan saran item yang sama atau mirip
+ * (pemeriksaan akhir tetap di server). Gaya panel saran ada di master-data.css (#itemSimilarityCandidates).
  */
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
@@ -112,16 +110,12 @@
 
     // Posisi tombol Simpan ditangani terpusat oleh event change/focusin.
   }
-  // Page_Input.html uses onchange="handleItemChange(event)" and automated
-  // regression checks invoke the same public entry point.
-  window.handleItemChange = handleItemChange;
 
   function openTambahItemModal(){
     const area = document.getElementById('AreaKerja').value;
     const input = document.getElementById('itemBaruInput');
     document.getElementById('itemBaruAreaLabel').innerText = area || '-';
     input.value = '';
-    _liveSelectedExistingItem_ = '';
     hideItemSimilarityPanel_();
     setMsg('itemBaruMsg', '');
     document.getElementById('itemModalBg').classList.add('show');
@@ -138,20 +132,19 @@
     if(sel.value === ADD_NEW_VALUE) sel.value = '';
   }
   let _itemSimilarityCandidates = [];
-  let _liveSelectedExistingItem_ = '';
+  const esc = escapeHtml;
   function itemSimilarityPanel_(){
     const input=document.getElementById('itemBaruInput');
     if(!input)return null;
     let panel=document.getElementById('itemSimilarityCandidates');
     if(!panel){
-      panel=document.createElement('div');panel.id='itemSimilarityCandidates';
-      panel.style.cssText='margin-top:10px;padding:10px;border:1px solid #f59e0b;border-radius:10px;background:#fffbeb;color:#78350f;font-size:13px;display:none';
+      panel=document.createElement('div');panel.id='itemSimilarityCandidates';panel.hidden=true;
       input.insertAdjacentElement('afterend',panel);
     }
     return panel;
   }
   function hideItemSimilarityPanel_(){
-    const p=document.getElementById('itemSimilarityCandidates');if(p){p.style.display='none';p.innerHTML='';}
+    const p=document.getElementById('itemSimilarityCandidates');if(p){p.hidden=true;p.innerHTML='';}
     _itemSimilarityCandidates=[];
   }
   function normalizeLiveItem_(value){
@@ -175,7 +168,7 @@
     const raw=String(input.value||'').trim(),query=normalizeLiveItem_(raw);
     const p=itemSimilarityPanel_();
     if(!p)return;
-    if(query.length<2){p.style.display='none';p.innerHTML='';return;}
+    if(query.length<2){p.hidden=true;p.innerHTML='';return;}
     const area=areaEl.value;
     // GLOBAL duplicate guard: compare against every work area, not only the selected area.
     const globalItems=[];
@@ -202,15 +195,14 @@
     unique.sort((a,b)=>Number(b.exact)-Number(a.exact)||b.score-a.score||a.name.localeCompare(b.name,'id'));
     const candidates=unique.slice(0,8);
     if(!candidates.length){
-      p.style.display='block';
-      p.innerHTML='<div style="font-weight:600">Belum ditemukan item yang sama atau mirip pada area kerja ini. Anda dapat melanjutkan mengetik; pemeriksaan akhir dilakukan saat Simpan.</div>';
+      p.hidden=false;
+      p.innerHTML='<div class="mirip-judul-ringan">Belum ditemukan item yang sama atau mirip pada area kerja ini. Anda dapat melanjutkan mengetik; pemeriksaan akhir dilakukan saat Simpan.</div>';
       return;
     }
-    const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    p.innerHTML='<div style="font-weight:700;margin-bottom:6px">Item yang sama atau hampir sama — pilih jika sesuai:</div>'+
-      '<div style="display:grid;gap:6px">'+candidates.map((x,i)=>'<div data-live-item-card="'+i+'" role="button" tabindex="0" style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px;background:#fff;border:1px solid #fde68a;border-radius:7px;cursor:pointer;transition:background .12s,border-color .12s" onmouseover="this.style.background=\'#d1fae5\';this.style.borderColor=\'#6ee7b7\';this.querySelector(\'button\').style.background=\'#a7f3d0\'" onmouseout="this.style.background=\'#fff\';this.style.borderColor=\'#fde68a\';this.querySelector(\'button\').style.background=\'transparent\'"><span>'+esc(x.name)+(x.exact?' <small>(sama persis)</small>':' <small style="color:#64748b">('+Math.round(x.score*100)+'% kemiripan)</small>')+'</span><button type="button" data-live-item-index="'+i+'" class="btn" style="padding:5px 9px;flex-shrink:0;background:transparent;border-color:#fde68a;color:#064e3b">Pilih</button></div>').join('')+'</div>'+
-      '<div style="margin-top:7px;font-size:12px">Jika spesifikasi berbeda, lanjutkan mengetik nama lengkap lalu tekan Simpan untuk item baru.</div>';
-    p.style.display='block';
+    p.innerHTML='<div class="mirip-judul">Item yang sama atau hampir sama — pilih jika sesuai:</div>'+
+      '<div class="mirip-daftar">'+candidates.map((x,i)=>'<div class="mirip-kartu mirip-kartu-pilih" data-live-item-card="'+i+'" role="button" tabindex="0"><span>'+esc(x.name)+(x.exact?' <small>(sama persis)</small>':' <small class="mirip-skor">('+Math.round(x.score*100)+'% kemiripan)</small>')+'</span><button type="button" data-live-item-index="'+i+'" class="btn mirip-pilih">Pilih</button></div>').join('')+'</div>'+
+      '<div class="mirip-catatan-kecil">Jika spesifikasi berbeda, lanjutkan mengetik nama lengkap lalu tekan Simpan untuk item baru.</div>';
+    p.hidden=false;
     const chooseExisting=(index)=>{
       const candidate=candidates[index];if(!candidate)return;
       const currentArea=String(document.getElementById('AreaKerja')?.value||'');
@@ -220,7 +212,6 @@
       }
       const sel=document.getElementById('Item');
       if(sel){refreshItemOptions();sel.value=candidate.name;}
-      _liveSelectedExistingItem_='';
       closeTambahItemModal();
       hideItemSimilarityPanel_();
       setMsg('msgInput','Item yang sudah ada dipilih: "'+candidate.name+'".');
@@ -234,12 +225,11 @@
   function showItemSimilarityPanel_(candidates,area,nama,exact=false){
     const p=itemSimilarityPanel_();if(!p)return;
     _itemSimilarityCandidates=Array.isArray(candidates)?candidates:[];
-    const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const currentArea=String(document.getElementById('AreaKerja')?.value||'');
-    p.innerHTML='<div style="font-weight:700;margin-bottom:6px">Ditemukan item yang sama atau mirip secara global. Periksa lokasi sebelum melanjutkan:</div>'+
-      '<div style="display:grid;gap:6px" id="itemSimilarityList">'+_itemSimilarityCandidates.map((x,i)=>{const sameArea=String(x.area||'')===currentArea;return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px;background:#fff;border:1px solid #fde68a;border-radius:7px"><span>'+esc(x.name)+' <small style="color:#64748b">('+Math.round(Number(x.score||0)*100)+'% mirip)</small><br><small>Lokasi: '+esc(x.area||'Tidak diketahui')+'</small></span><button type="button" data-similar-index="'+i+'" class="btn" style="padding:5px 9px" '+(sameArea?'':'disabled')+'>'+(sameArea?'Gunakan item ini':'Terdaftar di area lain')+'</button></div>';}).join('')+'</div>'+
-      (exact?'':'<div style="margin-top:8px">Jika kandidat berbeda spesifikasi, lanjutkan hanya setelah dipastikan bukan item yang sama.</div><button type="button" id="itemSimilarityContinue" class="btn" style="margin-top:8px;width:100%">Kandidat berbeda spesifikasi — lanjutkan</button>');
-    p.style.display='block';
+    p.innerHTML='<div class="mirip-judul">Ditemukan item yang sama atau mirip secara global. Periksa lokasi sebelum melanjutkan:</div>'+
+      '<div class="mirip-daftar" id="itemSimilarityList">'+_itemSimilarityCandidates.map((x,i)=>{const sameArea=String(x.area||'')===currentArea;return '<div class="mirip-kartu"><span>'+esc(x.name)+' <small class="mirip-skor">('+Math.round(Number(x.score||0)*100)+'% mirip)</small><br><small>Lokasi: '+esc(x.area||'Tidak diketahui')+'</small></span><button type="button" data-similar-index="'+i+'" class="btn mirip-gunakan" '+(sameArea?'':'disabled')+'>'+(sameArea?'Gunakan item ini':'Terdaftar di area lain')+'</button></div>';}).join('')+'</div>'+
+      (exact?'':'<div class="mirip-catatan">Jika kandidat berbeda spesifikasi, lanjutkan hanya setelah dipastikan bukan item yang sama.</div><button type="button" id="itemSimilarityContinue" class="btn mirip-lanjut">Kandidat berbeda spesifikasi — lanjutkan</button>');
+    p.hidden=false;
     p.querySelectorAll('[data-similar-index]').forEach(btn=>btn.addEventListener('click',()=>{
       const x=_itemSimilarityCandidates[Number(btn.getAttribute('data-similar-index'))];if(!x)return;
       const sel=document.getElementById('Item');if(sel){refreshItemOptions();sel.value=x.name;}
@@ -251,16 +241,6 @@
   async function simpanItemBaru(allowSimilar=false){
     const area = document.getElementById('AreaKerja').value;
     const nama = document.getElementById('itemBaruInput').value.trim();
-    if(_liveSelectedExistingItem_ && normalizeLiveItem_(_liveSelectedExistingItem_)===normalizeLiveItem_(nama)){
-      const sel=document.getElementById('Item');
-      if(sel){refreshItemOptions();sel.value=_liveSelectedExistingItem_;}
-      const chosen=_liveSelectedExistingItem_;
-      closeTambahItemModal();
-      hideItemSimilarityPanel_();
-      _liveSelectedExistingItem_='';
-      setMsg('msgInput', 'Item yang sudah ada dipilih: "'+chosen+'".');
-      return;
-    }
     if(!area){ setMsg('itemBaruMsg', 'Area kerja wajib dipilih.', true); return; }
     if(!nama){ setMsg('itemBaruMsg', 'Nama item wajib diisi.', true); return; }
     setMsg('itemBaruMsg', allowSimilar?'Memeriksa ulang dan menambahkan...':'Memeriksa item yang sama atau mirip...');
