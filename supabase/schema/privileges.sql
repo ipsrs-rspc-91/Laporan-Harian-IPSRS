@@ -66,7 +66,6 @@
 -- master_data | RLS ya | - | - | ya | -
 -- master_data_sipil_backup_20261010 | RLS ya | - | - | - | -
 -- master_item_review_queue | RLS ya | - | - | - | -
--- migration_errors | RLS ya | - | - | ya | -
 -- report_elektromedik_snapshot_20261012 | RLS ya | - | - | - | -
 -- report_history | RLS ya | - | - | ya | -
 -- report_reclass_snapshot_20261011 | RLS ya | - | - | - | -

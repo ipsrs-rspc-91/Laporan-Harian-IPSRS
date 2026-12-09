@@ -1,0 +1,46 @@
+# Tombol sekali pakai (10-12-2026, penutup audit P5, atas persetujuan KA IPSRS): menghapus dari Supabase tiga
+# fungsi server lama yang sudah dinonaktifkan sejak 08-12-2026 dan foldernya sudah dibuang dari GitHub.
+# Pengaman: hanya tiga nama di bawah, hanya bila foldernya memang sudah tidak ada di GitHub, wajib ketik HAPUS.
+# Isi fungsi tetap tersimpan di riwayat GitHub sebelum commit pembuangan folder, sehingga bisa dipasang ulang.
+# Tombol ini dibuang dari GitHub setelah dijalankan.
+name: Hapus fungsi server lama
+
+on:
+  workflow_dispatch:
+    inputs:
+      konfirmasi:
+        description: 'Ketik HAPUS (huruf besar) untuk menghapus ipsrs-bulk-provision-once, ipsrs-auth-bridge, ipsrs-link-account dari Supabase'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_PROJECT_REF: tcrmlhfsroyhaxdfwyll
+
+jobs:
+  hapus:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Periksa konfirmasi
+        if: ${{ github.event.inputs.konfirmasi != 'HAPUS' }}
+        run: |
+          echo "Konfirmasi bukan HAPUS. Tidak ada fungsi yang dihapus."
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Hapus tiga fungsi lama
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -u
+          gagal=0
+          for fn in ipsrs-bulk-provision-once ipsrs-auth-bridge ipsrs-link-account; do
+            if [ -d "supabase/functions/$fn" ]; then echo "DILEWATI (folder masih ada di GitHub): $fn"; gagal=$((gagal+1)); continue; fi
+            if supabase functions delete "$fn" --project-ref "$SUPABASE_PROJECT_REF"; then echo "DIHAPUS: $fn"; else echo "GAGAL: $fn"; gagal=$((gagal+1)); fi
+          done
+          echo "Fungsi yang masih ada di Supabase:"
+          supabase functions list --project-ref "$SUPABASE_PROJECT_REF"
+          [ "$gagal" -eq 0 ]

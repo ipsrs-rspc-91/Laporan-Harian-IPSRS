@@ -302,13 +302,6 @@
 --   review_note text
 --   updated_at timestamp with time zone not null default now()
 
--- table public.migration_errors
---   id bigint not null
---   report_id text
---   nama_asli text
---   alasan text
---   tanggal_migrasi timestamp with time zone not null default now()
-
 -- table public.report_elektromedik_snapshot_20261012
 --   report_id text
 --   staff_id text

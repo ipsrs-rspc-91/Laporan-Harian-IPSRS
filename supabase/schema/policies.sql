@@ -16,9 +16,6 @@ create policy "edit_permissions_read_ka" on public.edit_permissions as PERMISSIV
 create policy "authenticated_read_master_data" on public.master_data as PERMISSIVE for SELECT to authenticated
   using ((is_active = true));
 
-create policy "migration_errors_read_admins" on public.migration_errors as PERMISSIVE for SELECT to authenticated
-  using ((( SELECT private.current_staff_role() AS current_staff_role) = ANY (ARRAY['KA_IPSRS'::text, 'ADMINISTRASI'::text])));
-
 create policy "report_history_select_authorized" on public.report_history as PERMISSIVE for SELECT to authenticated
   using (((( SELECT private.current_staff_role() AS current_staff_role) = ANY (ARRAY['KA_IPSRS'::text, 'ADMINISTRASI'::text])) AND (EXISTS ( SELECT 1
    FROM reports r
