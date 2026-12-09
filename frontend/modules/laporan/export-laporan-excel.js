@@ -269,56 +269,10 @@
     if (el) el.textContent = message;
   }
 
+  // Seluruh baris hasil filter yang sedang tampil, diumumkan oleh renderer (laporan-list.js),
+  // sehingga unduhan memuat semua laporan yang cocok walau daftar di layar hanya sebagian.
   function currentDisplayedRows() {
-    // The renderer publishes the full filtered dataset for the selected month.
-    // Prefer it over DOM rows so bulk export includes every matching report,
-    // even when the table is paginated or only part of the list is visible.
-    if (Array.isArray(window.__IPSRS_RENDERED_REPORT_ROWS)) {
-      return window.__IPSRS_RENDERED_REPORT_ROWS.slice();
-    }
-    const tbody = document.getElementById('reportTableBody');
-    if (!tbody) return [];
-    const store = window.__IPSRS_REPORTS || {};
-    return Array.from(tbody.querySelectorAll('tr[data-report-id]'))
-      .map(tr => store[String(tr.dataset.reportId || '')])
-      .filter(Boolean);
-  }
-
-  function reportById(id) {
-    const store = window.__IPSRS_REPORTS || {};
-    return store[String(id || '')] || null;
-  }
-
-  function exportOne(id, button) {
-    const row = reportById(id);
-    if (!row) {
-      alert('Data laporan tidak ditemukan. Muat ulang daftar laporan lalu coba kembali.');
-      return;
-    }
-    if (button) button.disabled = true;
-    exportRows([row], 'ID-' + filePart(id)).finally(() => {
-      if (button && button.isConnected) button.disabled = false;
-    });
-  }
-
-  function addSingleButton(parent, row, compact) {
-    if (!parent || !row) return;
-    if (parent.querySelector(':scope > .ipsrs-export-single')) return;
-    const id = String(row.ID ?? row.report_id ?? row.ReportID ?? row.id ?? '').trim();
-    if (!id) return;
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn ipsrs-export-single';
-    button.textContent = compact ? 'Excel' : 'Download Excel';
-    button.title = 'Unduh laporan ini sebagai file Excel';
-    button.setAttribute('aria-label', 'Download Excel untuk laporan ' + id);
-    button.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      exportOne(id, button);
-    });
-    parent.appendChild(button);
+    return Array.isArray(window.__IPSRS_RENDERED_REPORT_ROWS) ? window.__IPSRS_RENDERED_REPORT_ROWS.slice() : [];
   }
 
   // Jendela pilihan susunan kolom sebelum mengunduh.
@@ -331,13 +285,13 @@
       bg.className = 'modal-bg show';
       bg.setAttribute('role', 'dialog');
       bg.setAttribute('aria-modal', 'true');
-      bg.innerHTML = '<div class="modal" style="max-width:420px">' +
-        '<h3 style="margin:0 0 6px">Download Excel</h3>' +
-        '<div class="modal-sub" style="margin-bottom:12px">Pilih susunan kolom file Excel.</div>' +
-        '<div style="display:grid;gap:8px">' +
-        '<button type="button" class="btn primary" data-excel-choice="form" style="min-height:44px">Sesuai Form Input (' + COLUMNS_FORM.length + ' kolom)</button>' +
-        '<button type="button" class="btn" data-excel-choice="database" style="min-height:44px">Sesuai Database (' + COLUMNS.length + ' kolom)</button>' +
-        '<button type="button" class="btn" data-excel-choice="" style="min-height:40px">Batal</button>' +
+      bg.innerHTML = '<div class="modal excel-pilihan">' +
+        '<h3>Download Excel</h3>' +
+        '<div class="modal-sub">Pilih susunan kolom file Excel.</div>' +
+        '<div class="excel-pilihan-tombol">' +
+        '<button type="button" class="btn primary" data-excel-choice="form">Sesuai Form Input (' + COLUMNS_FORM.length + ' kolom)</button>' +
+        '<button type="button" class="btn" data-excel-choice="database">Sesuai Database (' + COLUMNS.length + ' kolom)</button>' +
+        '<button type="button" class="btn excel-batal" data-excel-choice="">Batal</button>' +
         '</div></div>';
       const done = value => { bg.remove(); document.removeEventListener('keydown', onKey); resolve(value); };
       const onKey = e => { if (e.key === 'Escape') done(''); };
@@ -373,21 +327,8 @@
     }
   }
 
-  function injectStyles() {
-    if (document.getElementById('ipsrsExcelExportStyles')) return;
-    const style = document.createElement('style');
-    style.id = 'ipsrsExcelExportStyles';
-    style.textContent = [
-      '.ipsrs-export-excel{border-color:#217346!important;color:#217346!important;font-weight:700!important}',
-      '.ipsrs-export-single{font-size:11px!important;padding:5px 8px!important;margin:2px!important;border-color:#217346!important;color:#217346!important;white-space:nowrap!important}',
-      '#reportCardList>.ipsrs-export-single{align-self:flex-start;margin-top:10px!important}',
-      '.ipsrs-export-single:disabled,#btnDownloadLaporanExcel:disabled{opacity:.6;cursor:wait}'
-    ].join('');
-    document.head.appendChild(style);
-  }
-
+  // Gaya tombol dan jendela pilihan ada di modules/laporan/laporan.css.
   function start() {
-    injectStyles();
     const pageReady = window.__ipsrsPageReady && window.__ipsrsPageReady.laporan;
     if (pageReady && typeof pageReady.then === 'function') {
       pageReady.then(installToolbar).catch(error => console.warn('[IPSRS_EXCEL_EXPORT] Page not ready.', error));

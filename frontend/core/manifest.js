@@ -27,7 +27,7 @@ window.IPSRS_MANIFEST = {
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
     { module: 'core', src: 'core/app-core.js?v=20261209-T13' },
     { module: 'auth', src: 'modules/auth/auth.js?v=20261209-LOGIN2' },
-    { module: 'core', src: 'core/navigation.js?v=20261209-T9' },
+    { module: 'core', src: 'core/navigation.js?v=20261209-T14' },
     { module: 'monitoring-petugas', src: 'modules/monitoring-petugas/monitoring-petugas.js?v=20261208-MODUL1' },
     { module: 'core', src: 'core/periode.js?v=20261208-MODUL5' },
     { module: 'laporan-input', src: 'modules/laporan-input/area-kategori-picker.js?v=20261209-T11' },
@@ -35,9 +35,9 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan-input', src: 'modules/laporan-input/form-input-ui.js?v=20261209-T11' },
     { module: 'laporan-input', src: 'modules/laporan-input/keyboard-scroll.js?v=20261209-T10' },
     { module: 'master-data', src: 'modules/master-data/tambah-master.js?v=20261209-T10' },
-    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261209-T13' },
+    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261209-T14' },
     { module: 'laporan', src: 'modules/laporan/kartu-laporan.js?v=20261208-T8' },
-    { module: 'laporan', src: 'modules/laporan/laporan-list.js?v=20261208-MODUL5' },
+    { module: 'laporan', src: 'modules/laporan/laporan-list.js?v=20261209-T14' },
     { module: 'laporan', src: 'modules/laporan/laporan-subtab.js?v=20261208-MODUL5' },
     { module: 'monitoring', src: 'modules/monitoring/monitoring.js?v=20261208-LIBUR1' },
     { module: 'rekap', src: 'modules/rekap/rekap.js?v=20261208-LIBUR1' },
@@ -56,13 +56,12 @@ window.IPSRS_MANIFEST = {
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/lhi-discipline-notifications.js?v=20261206-HOOKS1' },
     { module: 'laporan', src: 'modules/laporan/old-report-reminder.js?v=20261207-SCROLL1' },
     { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20261208-T7' },
-    { module: 'laporan', src: 'modules/laporan/laporan-fast-v2.js?v=20261206-HOOKS1' },
-    { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261206-MODUL4' },
+    { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261209-T14' },
     { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261208-T7' }
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [
-    { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261209-T13', tag: 'IPSRS_EXCEL_EXPORT' },
+    { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261209-T14', tag: 'IPSRS_EXCEL_EXPORT' },
     { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261209-T13', tag: 'LHI_DRAFT' }
   ],
   // Pustaka grafik untuk Dashboard, dimuat paling akhir.

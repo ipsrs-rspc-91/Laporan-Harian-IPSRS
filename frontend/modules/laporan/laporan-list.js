@@ -1,8 +1,8 @@
 /*
- * Modul LAPORAN: pemuat, filter, ringkasan, tabel dan kartu laporan.
- * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
- * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
+ * Modul LAPORAN: pemuat data (satu-satunya), filter, ringkasan, tabel dan kartu laporan, pilihan bulan.
+ * 09-12-2026: pemuat cepat dari laporan-fast-v2.js (yang dulu mengambil alih pemuat di sini lewat kait
+ * tanpa memanggilnya) dipindah ke sini, dan laporan-fast-v2.js dihapus. Penanda muat tetap memakai
+ * kait dari laporan-loading-state.js.
  */
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
@@ -13,6 +13,8 @@
   window.loadReportsBySelectedMonth = loadReportsBySelectedMonth;
   window.applyFilters = applyFilters;
   window.renderReportTable = renderReportTable;
+  window.forceReloadLaporan = function(){ return loadReportsBySelectedMonth(true); };
+  window.__ipsrsClearLaporanApiCache = clearReportCache;
   // ============================================================
   // LAPORAN (tabel + kartu mobile + filter + admin staff picker)
   // ============================================================
@@ -25,66 +27,105 @@
     return active && active.dataset && active.dataset.subtab === 'daftar' ? 'daftar' : 'saya';
   }
 
+  // ---- Pengambilan data: satu permintaan server per tab, simpanan sementara 3 detik untuk klik
+  // berulang, dan permintaan yang sedang berjalan tidak digandakan. Filter tetap di tampilan.
+  const inflight = new Map();
+  const responseCache = new Map();
+  const RESPONSE_CACHE_TTL = 3000;
+
+  function requestKey(month, staff, viewMode){
+    return String(month||'') + '|' + String(staff||'') + '|' + String(viewMode||'daftar');
+  }
+
+  function requestReports(month, staff, viewMode, forceRefresh){
+    const key = requestKey(month, staff, viewMode);
+    // Muat paksa hanya dari tombol "Muat Ulang"; navigasi biasa memakai simpanan sementara.
+    if(forceRefresh) responseCache.delete(key);
+    const cached = responseCache.get(key);
+    if(!forceRefresh && cached && (Date.now() - cached.at) < RESPONSE_CACHE_TTL) return Promise.resolve(cached.value);
+    if(inflight.has(key)) return inflight.get(key);
+    const p = authRun('apiGetReports', month||'', staff||'', '', viewMode||'daftar')
+      .then(function(value){ responseCache.set(key, {at:Date.now(), value:value}); return value; })
+      .finally(function(){ inflight.delete(key); });
+    inflight.set(key, p);
+    return p;
+  }
+
+  // Dipanggil setelah simpan, edit, hapus, atau pindah menu agar tidak ada data lama yang tampil.
+  function clearReportCache(fnName, args){
+    if(!fnName){ responseCache.clear(); return; }
+    if(fnName !== 'apiGetReports') return;
+    if(!Array.isArray(args) || args.length < 2){ responseCache.clear(); return; }
+    responseCache.delete(requestKey(args[0], args[1], args[3] || 'daftar'));
+  }
+
+  function clearSayaStaffFilter_(){
+    adminSelectedStaffId = '';
+    const sel = document.getElementById('adminStaffSelect');
+    if(sel) sel.value = '';
+  }
+
   function loadReportsBySelectedMonth(){ return IPSRS.hooks.invoke('loadReportsBySelectedMonth', loadReportsBySelectedMonth__core, this, arguments); }
-  async function loadReportsBySelectedMonth__core(){
-    const bulan = document.getElementById('FilterBulan').value;
-    const cariElAtRequest = document.getElementById('FilterCari');
-    const cariAtRequest = cariElAtRequest ? cariElAtRequest.value : '';
-    const modeAtRequest = getActiveLaporanMode_();
-    _laporanMode = modeAtRequest;
+  async function loadReportsBySelectedMonth__core(forceRefresh){
+    const m = getActiveLaporanMode_();
     const requestSeq = (Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) || 0) + 1;
     window.__IPSRS_LAPORAN_REQUEST_SEQ = requestSeq;
+    const bulanEl = document.getElementById('FilterBulan');
+    const bulan = bulanEl ? String(bulanEl.value || '') : '';
+
+    // Kosongkan data bersama begitu mode berubah, agar data Daftar tidak sempat tampil sebagai Laporan Saya.
+    rawData = [];
+    if(m === 'saya') clearSayaStaffFilter_();
+
+    const dashboardDrilldown = window.__IPSRS_DASHBOARD_UNFINISHED_DRILLDOWN === true;
+    const daftarUnfinishedDrilldown = window.__IPSRS_DAFTAR_UNFINISHED_DRILLDOWN === true;
+    const sayaUnfinishedDrilldown = window.__IPSRS_SAYA_UNFINISHED_DRILLDOWN === true;
+
+    // Laporan Saya: milik akun yang login, kecuali drill-down Dashboard yang perlu data sama dengan KPI-nya.
+    // Daftar: petugas yang dipilih, atau semua petugas untuk drill-down Belum Selesai. Hak akses tetap di server.
+    let staff = '';
+    if(m === 'saya'){
+      if(!dashboardDrilldown && CURRENT_SESSION) staff = String(CURRENT_SESSION.staff_id || '').trim();
+    }else{
+      staff = dashboardDrilldown ? '' : String(adminSelectedStaffId || '').trim();
+    }
+
     setMsg('msgReport', 'Memuat data...');
     try{
-      const staffFilter = (modeAtRequest === 'saya' && CURRENT_SESSION) ? (CURRENT_SESSION.staff_id || '') : '';
-      const json = await authRun('apiGetReports', bulan, staffFilter, '', modeAtRequest);
-
-      // Request lama atau response dari mode yang sudah tidak aktif
-      // tidak boleh menyentuh rawData/render tabel.
-      if(requestSeq !== Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) ||
-         getActiveLaporanMode_() !== modeAtRequest){
-        return false;
-      }
+      const json = await requestReports(bulan, staff, m === 'saya' ? 'saya' : 'daftar', forceRefresh === true);
+      // Jawaban lama atau dari mode yang sudah tidak aktif tidak boleh menyentuh data dan tabel.
+      if(requestSeq !== Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) || getActiveLaporanMode_() !== m) return false;
 
       if(!json || !json.ok){
-        setMsg('msgReport', (json && json.msg) ? json.msg : 'Gagal memuat data.', true);
         rawData = [];
         renderReportTable([]);
+        setMsg('msgReport', (json && json.msg) || 'Gagal memuat data.', true);
         return false;
       }
-      rawData = json.data || [];
 
-      // Pertahankan pencarian yang sedang aktif saat Muat Ulang.
-      // Ini mencegah rawData baru langsung tampil seluruhnya (mis. 13)
-      // ketika pengguna masih mengetik "lab" (hasil harus tetap 3 dari 13).
-      const cariElAfterLoad = document.getElementById('FilterCari');
-      if(cariElAfterLoad && cariElAfterLoad.value !== cariAtRequest){
-        cariElAfterLoad.value = cariAtRequest;
+      rawData = Array.isArray(json.data) ? json.data : [];
+      if(dashboardDrilldown || daftarUnfinishedDrilldown || sayaUnfinishedDrilldown){
+        const statusEl = document.getElementById('FilterStatus');
+        if(statusEl) statusEl.value = '__BELUM_SELESAI__';
       }
-
-      if(!Array.isArray(ADMIN_STAFF_LIST) || ADMIN_STAFF_LIST.length === 0){
-        syncAdminStaffFromReports_();
-      }else{
-        renderAdminStaffSelect();
-      }
-
+      // Drill-down Dashboard Spare Part Baru / Unit Baru: penanda kategori diterapkan setelah data dimuat.
       const dashboardCategoryTarget = getDashboardCategoryTarget_();
-      if(dashboardCategoryTarget === 'spare'){
+      if(dashboardCategoryTarget){
         const kategoriEl = document.getElementById('FilterKategori');
-        if(kategoriEl) kategoriEl.value = '__DASH_SPARE_PART__';
-      }else if(dashboardCategoryTarget === 'unit'){
-        const kategoriEl = document.getElementById('FilterKategori');
-        if(kategoriEl) kategoriEl.value = '__DASH_UNIT_BARU__';
+        if(kategoriEl) kategoriEl.value = dashboardCategoryTarget === 'unit' ? '__DASH_UNIT_BARU__' : '__DASH_SPARE_PART__';
       }
+      // applyFilters menghitung hasil filter sekaligus menulis "Data tampil: X dari Y".
       applyFilters();
+      // Penanda drill-down hanya berlaku untuk satu navigasi.
       if(dashboardCategoryTarget) clearDashboardCategoryTarget_();
+      if(dashboardDrilldown) window.__IPSRS_DASHBOARD_UNFINISHED_DRILLDOWN = false;
+      if(daftarUnfinishedDrilldown) window.__IPSRS_DAFTAR_UNFINISHED_DRILLDOWN = false;
+      if(sayaUnfinishedDrilldown) window.__IPSRS_SAYA_UNFINISHED_DRILLDOWN = false;
       return true;
     }catch(err){
-      if(requestSeq !== Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) ||
-         getActiveLaporanMode_() !== modeAtRequest){
-        return false;
-      }
+      if(requestSeq !== Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) || getActiveLaporanMode_() !== m) return false;
       setMsg('msgReport', 'Error: ' + (err && err.message ? err.message : err), true);
+      console.error('[LAPORAN]', err);
       return false;
     }
   }
@@ -98,8 +139,8 @@
     const isDashboardUnitFilter = kategori === '__DASH_UNIT_BARU__';
     const area = document.getElementById('FilterArea').value;
     const bidang = document.getElementById('FilterBidang').value;
-    // Filter "Shift" dihapus (P1 §3.6) -- elemen #FilterShift tidak ada lagi
-    // di HTML, dan backend tidak pernah memproses parameter shift.
+    // Pilihan petugas (admin) hanya berlaku di Daftar Laporan, tidak di Laporan Saya.
+    const staffFilter = getActiveLaporanMode_() === 'saya' ? '' : adminSelectedStaffId;
     const cari = document.getElementById('FilterCari').value.trim().toLowerCase();
 
     const viewData = rawData.filter(r => {
@@ -119,7 +160,7 @@
       }else if(kategori && r.Kategori !== kategori) return false;
       if(area && r.AreaKerja !== area) return false;
       if(bidang && r.Bidang !== bidang) return false;
-      if(adminSelectedStaffId && r.StaffID !== adminSelectedStaffId) return false;
+      if(staffFilter && r.StaffID !== staffFilter) return false;
       if(cari){
         // Pencarian hanya pada kolom isi laporan yang ditentukan.
         // ID internal, tanggal, nama petugas, dan metadata tidak ikut dicari.
@@ -271,8 +312,7 @@
       return ownerRole !== 'KA_IPSRS' && ownerId !== 'KAIPSRS';
     });
 
-    // Keep the full currently filtered month/list in sync with the rendered table.
-    // Bulk export must not depend on DOM rows or a visible page slice.
+    // Seluruh baris hasil filter (bukan hanya yang terlihat di layar) untuk unduh Excel.
     window.__IPSRS_RENDERED_REPORT_ROWS = safeViewData.slice();
 
     const tbody = document.getElementById('reportTableBody');
@@ -280,7 +320,6 @@
     tbody.innerHTML = '';
     cardList.innerHTML = '';
 
-    window.__IPSRS_REPORTS = window.__IPSRS_REPORTS || {};
     safeViewData.forEach(row => {
       // Normalisasi ID laporan dari backend. REPORTS menggunakan field report_id.
       const resolvedReportId = String(
@@ -290,12 +329,9 @@
       // Simpan sebagai ID juga agar seluruh alur frontend memakai satu nama field.
       if(resolvedReportId) row.ID = resolvedReportId;
 
-      window.__IPSRS_REPORTS[resolvedReportId] = row;
       const canEdit = row && row.CanEdit === true;
       const tr = document.createElement('tr');
       if(resolvedReportId) tr.dataset.reportId = resolvedReportId;
-      // Kolom "Bidang/Shift" (P1 §3.6): konsep Shift sudah dihapus dari
-      // backend, jadi kolom ini sekarang murni menampilkan Bidang.
       const bidang = row.Bidang || '-';
       tr.innerHTML = `
         <td>${escapeHtml(formatTanggalDisplay(row.Tanggal))}</td>
@@ -304,7 +340,7 @@
         <td>${escapeHtml(row.NoLK)}</td>
         <td>${escapeHtml(row.MasalahKegiatan)}</td>
         <td>${escapeHtml(row.Tindakan)}</td>
-        <td style="min-width:180px;max-width:280px;white-space:normal;overflow-wrap:anywhere;">${escapeHtml(row.Keterangan || '-')}</td>
+        <td class="report-keterangan">${escapeHtml(row.Keterangan || '-')}</td>
         <td>${escapeHtml(row.Petugas)}</td>
         <td>${escapeHtml(bidang)}</td>
         <td><span class="pill ${row.Status==='Selesai'?'success':'warning'}">${escapeHtml(row.Status)}</span></td>
@@ -344,14 +380,14 @@
   }
 
 
-  // Kartu pilihan bulan Laporan (dipindah dari core/periode.js 08-12-2026, isi tidak diubah).
+  // Kartu pilihan bulan Laporan.
+  const NAMA_BULAN_PENDEK_ = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   function buildLaporanCardMonthOptions_(){
     const sel = document.getElementById('lapBulanPicker');
     if(!sel) return;
 
     const now = new Date();
     const year = now.getFullYear();
-    const shortMonths = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     const currentMonth = now.getMonth() + 1;
 
     sel.innerHTML = '';
@@ -359,7 +395,7 @@
       const value = year + '-' + String(month).padStart(2,'0');
       const option = document.createElement('option');
       option.value = value;
-      option.innerText = shortMonths[month-1] + ' ' + year;
+      option.innerText = NAMA_BULAN_PENDEK_[month-1] + ' ' + year;
       sel.appendChild(option);
     }
 
@@ -378,12 +414,11 @@
     const val = String(value || '').trim();
     const match = val.match(/^(\d{4})-(\d{2})$/);
     if(!match) return;
-    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     const monthIndex = Number(match[2]) - 1;
     if(monthIndex < 0 || monthIndex > 11) return;
     const monthEl = display.querySelector('.lap-bulan-picker-month');
     const yearEl = display.querySelector('.lap-bulan-picker-year');
-    if(monthEl) monthEl.innerText = months[monthIndex];
+    if(monthEl) monthEl.innerText = NAMA_BULAN_PENDEK_[monthIndex];
     if(yearEl) yearEl.innerText = match[1];
   }
 

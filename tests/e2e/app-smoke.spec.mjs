@@ -75,7 +75,7 @@ test('IPSRS critical frontend assets are reachable', async ({ request }) => {
   const manifestText = await manifestResponse.text();
   const manifestAssets = [...manifestText.matchAll(/src:\s*'([^']+)'/g)].map(m => m[1]).filter(src => !/^https?:/i.test(src));
   const critical = [
-    'core/app-core.js','core/navigation.js','core/init.js','modules/laporan-input/laporan-input.js','modules/dashboard/dashboard.js','core/config.js','modules/laporan/laporan-fast-v2.js','modules/auth/login-fast.js',
+    'core/app-core.js','core/navigation.js','core/init.js','modules/laporan-input/laporan-input.js','modules/dashboard/dashboard.js','core/config.js','modules/laporan/laporan-list.js','modules/auth/login-fast.js',
     'modules/dashboard/dashboard-loading-v2.js','modules/hak-akses/access-policy-ui.js','modules/master-data/static-data.js',
     'modules/laporan-input/required-fields-ui.js','modules/hak-akses/access-control.js','modules/laporan/kartu-laporan.js',
     'modules/laporan/laporan-loading-state.js','modules/laporan-input/lhi-draft-autosave.js','modules/kategori/kategori-modal.js',
@@ -107,9 +107,11 @@ test('core hooks: modules extend core functions through official extension point
   // 08-12-2026: penyaring Monitoring di tampilan dibuang; server sudah hanya mengirim petugas aktif.
   expect(described.extensions.authRun || []).toEqual([]);
   expect(described.extensions.canEditReport).toEqual(['hak-akses']);
-  expect(described.extensions.applyFilters).toEqual(['laporan']);
-  expect(described.extensions.renderReportTable).toEqual(['laporan']);
-  expect(described.extensions.loadReportsBySelectedMonth).toEqual(['laporan', 'laporan']);
+  // 09-12-2026: pemuat, filter, dan tabel Laporan satu sumber di laporan-list.js (laporan-fast-v2.js dihapus);
+  // yang tersisa hanya penanda muat dari laporan-loading-state.js.
+  expect(described.extensions.applyFilters || []).toEqual([]);
+  expect(described.extensions.renderReportTable || []).toEqual([]);
+  expect(described.extensions.loadReportsBySelectedMonth).toEqual(['laporan']);
   expect(described.extensions.loadStaffMonitoring).toEqual(['laporan']);
   expect(described.extensions.loadMonthlyRecap).toEqual(['laporan']);
   expect(described.events['login:success']).toEqual(['hak-akses', 'lhi-disiplin', 'laporan', 'cadangan']);
@@ -148,14 +150,6 @@ test('Excel export downloads only reports rendered in the current list', async (
       ID: 'TEST-ONLY-2', Tanggal: '2026-10-21', Pukul: '09:00',
       Ruang: 'Ruang Uji 2', MasalahKegiatan: 'Laporan bulan berjalan kedua',
       Tindakan: 'Uji ekspor kedua', Petugas: 'Petugas Uji', Status: 'Belum'
-    };
-    window.__IPSRS_REPORTS = {
-      'TEST-ONLY-1': reportOne,
-      'TEST-ONLY-2': reportTwo,
-      'TEST-NOT-DISPLAYED': {
-        ID: 'TEST-NOT-DISPLAYED', Tanggal: '2026-09-30',
-        Ruang: 'Tidak tampil', MasalahKegiatan: 'Jangan diekspor'
-      }
     };
     // Simulate two filtered reports for the selected month while only one
     // row is currently present in the DOM (e.g. a paginated table).
@@ -1440,4 +1434,35 @@ test('Draft restore uses the form display helpers and no injected styles remain'
     return out;
   });
   expect(result).toEqual({ tanggal: '09/12/2026', kotakTerisi: true, pelaporTerbuka: true, ikon: '−', gayaSuntik: false, gayaLangsung: null, tampilan: 'grid' });
+});
+
+test('Laporan loader: one request per tab with a short cache, and admin staff filter ignored in Laporan Saya', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadReportsBySelectedMonth === 'function' && typeof window.__ipsrsClearLaporanApiCache === 'function' && document.getElementById('FilterBulan') && document.getElementById('reportTableBody'), null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    const calls = [];
+    const rows = [
+      { ID: 'A1', StaffID: 'S1', Status: 'Selesai', Tanggal: '2026-12-01', Ruang: 'R1', CanEdit: true },
+      { ID: 'A2', StaffID: 'S2', Status: 'Belum', Tanggal: '2026-12-02', Ruang: 'R2', CanEdit: false }
+    ];
+    window.authRun = async function(fn, ...args){ calls.push([fn, ...args]); return { ok: true, data: rows }; };
+    CURRENT_SESSION = { staff_id: 'S1', role: 'PETUGAS', nama: 'Uji' };
+    adminSelectedStaffId = 'S2';
+    window.__ipsrsClearLaporanApiCache();
+    await window.loadReportsBySelectedMonth();
+    await window.loadReportsBySelectedMonth();
+    const sayaCalls = calls.length;
+    const sayaRows = document.querySelectorAll('#reportTableBody tr').length;
+    await window.forceReloadLaporan();
+    return { sayaCalls, sayaRows, afterForce: calls.length, lastArgs: calls[calls.length - 1], staffAfter: adminSelectedStaffId,
+      editButtons: document.querySelectorAll('#reportTableBody .report-action button').length };
+  });
+  expect(result.sayaCalls).toBe(1);
+  expect(result.sayaRows).toBe(2);
+  expect(result.afterForce).toBe(2);
+  expect(result.lastArgs[0]).toBe('apiGetReports');
+  expect(result.lastArgs[2]).toBe('S1');
+  expect(result.staffAfter).toBe('');
+  expect(result.editButtons).toBe(1);
 });

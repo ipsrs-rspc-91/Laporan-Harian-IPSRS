@@ -480,7 +480,7 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
 
       if(json && json.ok){
         // Laporan baru atau hasil edit mengubah status "sudah isi hari ini" di server. Simpanan
-        // sementara data Laporan (laporan-fast-v2.js) dan Dashboard dikosongkan agar Monitoring
+        // sementara data Laporan (laporan-list.js) dan Dashboard dikosongkan agar Monitoring
         // Harian, Rekap, dan Daftar tidak menampilkan status lama.
         if(typeof window.__ipsrsClearLaporanApiCache === 'function'){
           window.__ipsrsClearLaporanApiCache();

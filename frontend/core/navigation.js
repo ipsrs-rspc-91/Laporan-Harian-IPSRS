@@ -258,10 +258,10 @@
       window.__IPSRS_LAPORAN_REQUEST_SEQ =
         (Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) || 0) + 1;
       rawData = [];
-      // laporan-fast-v2 memiliki cache response tersendiri. Hapus juga agar
-      // tidak ada hasil mode Daftar yang dapat terbawa ke Laporan Saya.
-      if(typeof window.__invalidateLaporanFastCache === 'function'){
-        window.__invalidateLaporanFastCache();
+      // Hapus juga simpanan sementara data Laporan (laporan-list.js) agar hasil mode Daftar
+      // tidak terbawa ke Laporan Saya.
+      if(typeof window.__ipsrsClearLaporanApiCache === 'function'){
+        window.__ipsrsClearLaporanApiCache();
       }
     }
     if(name === 'dashboard'){
