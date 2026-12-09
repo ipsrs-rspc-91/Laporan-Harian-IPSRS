@@ -11,6 +11,11 @@ async function mockUnblockedLhiStatus(page){
   }));
 }
 
+// Tes tidak boleh memanggil server produksi (temuan R139, 10-12-2026): sejak fungsi LHI menolak asal selain
+// aplikasi resmi (R137), panggilan dari alamat tes lokal ditolak dan memunculkan galat. Semua tes memakai
+// jawaban tiruan status blokir ini; tes yang butuh jawaban lain mendaftarkan tiruannya sendiri (yang terakhir dipakai).
+test.beforeEach(async ({ page }) => { await mockUnblockedLhiStatus(page); });
+
 // These tests exercise authenticated app-shell UI without authenticating.
 // The production global-lock renderer injects display:block!important into
 // #loginScreen, so toggling only the .hidden class does not isolate the form.
