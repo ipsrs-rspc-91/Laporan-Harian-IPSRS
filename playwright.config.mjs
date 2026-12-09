@@ -6,6 +6,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     headless: true,
+    // Service worker aplikasi (frontend/sw.js) meneruskan semua GET langsung ke jaringan, sehingga melewati
+    // tiruan jaringan tes dan menyentuh Supabase sungguhan. Diblokir selama tes (09-12-2026), sama seperti uji lokal.
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure'
