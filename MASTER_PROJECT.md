@@ -459,7 +459,7 @@ Database produksi masih menyimpan 18 tabel cadangan dan snapshot dari perbaikan 
 2. RLS aktif pada tabel aplikasi; akses langsung dari tampilan ke tabel dibatasi.
 3. Rahasia hanya disimpan di tempat penyimpanan rahasia platform, tidak di kode, commit, log, atau dokumen.
 4. Angka Reset Form Blok disimpan sebagai hash di `access_settings` (`LHI_RESET_CODE_HASH`), percobaan dibatasi per alamat.
-5. Fungsi LHI hanya menerima permintaan dari asal (origin) yang terdaftar di `LHI_ALLOWED_ORIGINS`.
+5. Fungsi LHI hanya menerima permintaan dari asal (origin) aplikasi resmi `https://laporan-harian-ipsrs.rspc.workers.dev` (bawaan di kode, R137). Secret `LHI_ALLOWED_ORIGINS` bila diisi menggantikan daftar itu. Pemantau produksi menguji penolakan asal asing setiap kali berjalan.
 6. Setiap tindakan penting tercatat di `audit_log`.
 
 ### Daftar rahasia (nama saja, nilainya tidak boleh ditulis)
@@ -859,6 +859,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-09 | Audit Tahap 24 (27 migrasi 31-10 sampai 04-11): seluruh 33 fungsi produksi dicek pemanggilnya; 2 fungsi sisa aturan blokir lama dibuang (R134, migrasi 20261209140000); fungsi pemulihan KA dan pembatas percobaan diperiksa, bersih. |
 | 2026-12-09 | Audit Tahap 25 (16 migrasi Form Blok 05-12 sampai 08-12): aturan sesuai keputusan KA; hak panggil 12 fungsi pemicu dan format ditutup dari luar (R135, migrasi 20261209150000). |
 | 2026-12-09 | Audit Tahap 26 (login lewat server dan ipsrs-login): bersih; pemeriksaan login di pemantau produksi diperbaiki karena memicu laporan gangguan palsu, dan kini juga membuktikan pembatas asal halaman aktif (R136). |
+| 2026-12-09 | Pembatas asal halaman kelima fungsi LHI ternyata tidak pernah aktif karena secret kosong; kini bawaannya alamat aplikasi resmi di kode dan dijaga gerbang audit (R137). |
 | 2026-12-09 | Login lewat server (R43): tahap 1 commit c81aca4 memasang tabel staff_login_alias (41 nama panggilan), pembatas percobaan lhi_login_attempts, fungsi resolve_login_email, dan fungsi server ipsrs-login; tahap 2 memindah tampilan ke ipsrs-login dan menghapus daftar nama dari auth.js. Sekaligus memperbaiki S11: login tidak lagi gagal bila halaman yang dimuat belakangan belum siap. 64 nama lama menunjuk akun yang sama; potret layar 64 identik. |
 | 2026-12-09 | Penghapusan 146 cabang lama dijalankan KA IPSRS lewat tombol sekali pakai di GitHub (hasil: dihapus 146, dilewati 0, gagal 0). Cabang tersisa: main dan sync/production-schema. Tombol dan daftarnya dihapus lagi dari repository. |
 | 2026-12-08 | Perapian GitHub atas persetujuan KA IPSRS: 146 cabang lama dihapus setelah diarsipkan (arsip-cabang-lama-LHI-20261208.bundle, 148 cabang, disimpan KA IPSRS); cabang yang dipertahankan hanya main dan sync/production-schema (dipakai workflow ekspor skema). 26 usulan perubahan (PR) draf lama ditutup. Info Sistem tidak lagi menunjuk titik rollback Oktober yang usang; cara rollback sekarang: revert commit di main lewat GitHub, riwayat versi juga ada di Cloudflare. |

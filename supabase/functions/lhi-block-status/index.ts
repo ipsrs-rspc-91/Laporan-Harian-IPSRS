@@ -1,8 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
 
+// Temuan R137 (09-12-2026): bila secret LHI_ALLOWED_ORIGINS kosong, dulu semua asal diterima.
+// Sekarang bawaannya alamat aplikasi resmi; secret hanya dipakai untuk menambah atau mengganti daftar.
+const ASAL_APLIKASI_RESMI = "https://laporan-harian-ipsrs.rspc.workers.dev";
+
 function corsFor(origin: string | null) {
   const allowed = new Set(
-    String(Deno.env.get("LHI_ALLOWED_ORIGINS") || "")
+    String(Deno.env.get("LHI_ALLOWED_ORIGINS") || ASAL_APLIKASI_RESMI)
       .split(",").map((value) => value.trim()).filter(Boolean),
   );
   if (!origin || (allowed.size > 0 && !allowed.has(origin))) return null;

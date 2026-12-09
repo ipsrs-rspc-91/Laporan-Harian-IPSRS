@@ -256,6 +256,21 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
   fail('LOCK register gate','LOCK_REGISTER.yaml is missing');
 }
 
+// Pembatas asal halaman fungsi LHI (Tahap 26, R137): setiap fungsi yang membaca LHI_ALLOWED_ORIGINS wajib
+// punya bawaan alamat aplikasi resmi, supaya secret yang kosong tidak membuka fungsi untuk semua asal.
+{
+  const fnRoot=path.join(root,'supabase','functions');
+  const bad=[];
+  for(const dir of fs.existsSync(fnRoot)?fs.readdirSync(fnRoot):[]){
+    const file=path.join(fnRoot,dir,'index.ts');
+    if(!fs.existsSync(file))continue;
+    const text=fs.readFileSync(file,'utf8');
+    if(text.includes('LHI_ALLOWED_ORIGINS')&&!/Deno\.env\.get\("LHI_ALLOWED_ORIGINS"\)\s*\|\|\s*ASAL_APLIKASI_RESMI/.test(text))bad.push(dir);
+  }
+  if(bad.length)fail('LHI origin allow-list gate','Fungsi tanpa bawaan asal aplikasi resmi: '+bad.join(', '));
+  else pass('LHI origin allow-list gate','Semua fungsi LHI menolak asal asing walau secret kosong');
+}
+
 // Register uji dan kunci (Tahap 21, 09-12-2026): REGRESSION_MATRIX.yaml dan LOCK_REGISTER.yaml dulu tertinggal
 // (35 dari 54 uji tidak terdaftar, 3 file kunci sudah dihapus, 45 nama uji di kunci tidak ada). Sekarang wajib cocok.
 {
