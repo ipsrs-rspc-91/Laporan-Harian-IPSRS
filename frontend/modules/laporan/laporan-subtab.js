@@ -1,15 +1,9 @@
 /*
- * Modul LAPORAN: sub-tab Laporan Saya, Monitoring Harian, Rekap Bulanan, Daftar Laporan.
- * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
- * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
+ * Modul LAPORAN: sub-tab Laporan Saya, Monitoring Harian, Rekap Bulanan, Daftar Laporan, dan siklus data
+ * halaman Laporan (kapan data dimuat ulang). Satu-satunya pemilik keadaan subtab.
  */
-// Data bersama modul ini (dipakai file lain), tetap di lingkup global.
-let _laporanSubTabLoaded;
-let _laporanSubTabLoading;
+// Mode aktif Laporan Saya atau Daftar; dibaca juga oleh laporan-list.js.
 let _laporanMode;
-let _laporanPageInitialized;
-let _laporanNeedsRefresh;
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
   window.resetLaporanUnfinishedState = resetLaporanUnfinishedState;
@@ -18,12 +12,17 @@ let _laporanNeedsRefresh;
   window.goLaporanSubTab = goLaporanSubTab;
   window.invalidateLaporanViews = invalidateLaporanViews;
   window.resetLaporanSubTabCache = resetLaporanSubTabCache;
+  window.endLaporanDataCycle_ = endLaporanDataCycle_;
   // ============================================================
   // SUB-TAB HALAMAN LAPORAN (Monitoring Harian / Rekap Bulanan / Daftar Laporan)
   // ============================================================
-  _laporanSubTabLoaded = { monitoring: false, rekap: false, daftar: false, saya: false };
-  _laporanSubTabLoading = { monitoring: false, rekap: false, daftar: false, saya: false };
+  const _laporanSubTabLoaded = { monitoring: false, rekap: false, daftar: false, saya: false };
+  const _laporanSubTabLoading = { monitoring: false, rekap: false, daftar: false, saya: false };
   _laporanMode = 'saya';
+
+  function setAllSubTabs_(state, value){
+    Object.keys(state).forEach(function(k){ state[k] = value; });
+  }
 
   function loadLaporanSubTabOnce_(name, loader){
     if(_laporanSubTabLoaded[name] || _laporanSubTabLoading[name]) return;
@@ -48,10 +47,6 @@ let _laporanNeedsRefresh;
       _laporanSubTabLoading[name] = false;
     }
   }
-  // Laporan tidak perlu mengulang request setiap kali user bolak-balik menu.
-  // Refresh hanya dipaksa saat pertama dibuka atau setelah data laporan berubah.
-  _laporanPageInitialized = false;
-  _laporanNeedsRefresh = false;
 
   function resetLaporanFilterControls_(options){
     const opts = options || {};
@@ -114,10 +109,6 @@ let _laporanNeedsRefresh;
       applyFilters();
     }
   }
-
-  // Public helper for the Refresh button: reuse the canonical filter reset
-  // while preserving special Dashboard drill-down constraints.
-  window.__ipsrsResetLaporanFilters = resetLaporanFilterControls_;
 
   function goLaporanSubTab(name){
     const loadingName = (name === 'monitoring' || name === 'rekap') ? name : (name === 'daftar' ? 'daftar' : 'saya');
@@ -186,29 +177,25 @@ let _laporanNeedsRefresh;
     });
   }
 
+  // Data laporan berubah (simpan atau edit): semua subtab dimuat ulang saat dibuka berikutnya.
   function invalidateLaporanViews(){
-    _laporanSubTabLoaded.monitoring = false;
-    _laporanSubTabLoaded.rekap = false;
-    _laporanSubTabLoaded.daftar = false;
-    _laporanSubTabLoaded.saya = false;
-    _laporanNeedsRefresh = true;
+    setAllSubTabs_(_laporanSubTabLoaded, false);
+  }
+
+  // Akhiri siklus data Laporan: semua subtab dianggap belum dimuat, permintaan yang masih berjalan
+  // tidak boleh lagi menulis data, dan simpanan sementara dikosongkan. Dipakai saat meninggalkan
+  // halaman Laporan (navigation.js) dan saat masuk lagi dari menu utama.
+  function endLaporanDataCycle_(){
+    setAllSubTabs_(_laporanSubTabLoaded, false);
+    setAllSubTabs_(_laporanSubTabLoading, false);
+    window.__IPSRS_LAPORAN_REQUEST_SEQ = (Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) || 0) + 1;
+    rawData = [];
+    if(typeof window.__ipsrsClearLaporanApiCache === 'function') window.__ipsrsClearLaporanApiCache();
   }
 
   function resetLaporanSubTabCache(){
-    _laporanNeedsRefresh = false;
-    _laporanSubTabLoaded.monitoring = false;
-    _laporanSubTabLoaded.rekap = false;
-    _laporanSubTabLoaded.daftar = false;
-    _laporanSubTabLoaded.saya = false;
-    // Masuk dari menu utama selalu memulai siklus request baru.
-    // Request lama yang masih berjalan tidak boleh menghalangi request tujuan.
-    _laporanSubTabLoading.monitoring = false;
-    _laporanSubTabLoading.rekap = false;
-    _laporanSubTabLoading.daftar = false;
-    _laporanSubTabLoading.saya = false;
-    window.__IPSRS_LAPORAN_REQUEST_SEQ =
-      (Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) || 0) + 1;
-    rawData = [];
+    // Masuk dari menu utama selalu memulai siklus data baru.
+    endLaporanDataCycle_();
 
     // Default normal tetap Laporan Saya. Namun drill-down dari Dashboard
     // Belum Selesai secara eksplisit meminta Daftar Laporan agar sumber data
@@ -231,7 +218,6 @@ let _laporanNeedsRefresh;
   }
 
 
-  // Dipindah dari core/app-core.js 08-12-2026 (isi tidak diubah).
   function resetLaporanUnfinishedState(){
     // Kembali ke keadaan normal: semua laporan, tanpa filter drill-down.
     clearDashboardCategoryTarget_();

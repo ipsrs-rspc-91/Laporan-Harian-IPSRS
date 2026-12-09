@@ -6,8 +6,7 @@
   .sub-tab:hover{ color:var(--primary-dark); }
   .sub-tab.active{ color:var(--primary); border-bottom-color:var(--primary); }
   .sub-tab-panel.hidden{ display:none; }
-  /* ===================== LAPORAN / TABLE ===================== */
-  /* ===================== COLLAPSIBLE LAPORAN FILTERS ===================== */
+  /* ===================== FILTER LAPORAN (bisa dilipat) ===================== */
   .laporan-filter-details{ width:100%; }
   .laporan-filter-details > summary{
     list-style:none;
@@ -118,23 +117,9 @@
   }
   table.data-table thead th{ text-align:left; background:var(--primary-light); color:var(--primary-dark); padding:11px 12px; font-weight:800; white-space:nowrap; position:sticky; top:0; }
   table.data-table tbody td{ padding:10px 12px; border-top:1px solid var(--border); vertical-align:top; }
-  table.data-table tbody tr{ cursor:pointer; }
   table.data-table tbody tr:hover{ background:#f7fafb; }
   .laporan-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px;}
-  .laporan-summary .stat-card.status-selesai{background:#f0fdf4;border-color:#86efac;}
-  .laporan-summary .stat-card.status-selesai .s-value,.laporan-summary .stat-card.status-selesai .s-label{color:#166534;}
-  .laporan-summary .stat-card.status-belum{background:#fff1f2;border-color:#fca5a5;}
-  .laporan-summary .stat-card.status-belum .s-value,.laporan-summary .stat-card.status-belum .s-label{color:#b91c1c;}
-  /* Kartu Belum pada Laporan Saya & Daftar Laporan: angka dan label rata tengah, aksi tetap di kanan atas. */
-  .laporan-summary .stat-card.status-belum{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-  .laporan-summary .stat-card.status-belum .s-value{font-size:39px;line-height:1.05;font-weight:800;}
-  /* Dashboard: warna kartu status sesuai kesepakatan. */
-  .stat-grid .stat-card.status-selesai{background:#f0fdf4;border-color:#86efac;}
-  .stat-grid .stat-card.status-selesai .s-value,.stat-grid .stat-card.status-selesai .s-label{color:#166534;}
-  .stat-grid .stat-card.status-belum{background:#fff1f2;border-color:#fca5a5;}
-  .stat-grid .stat-card.status-belum{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-  .stat-grid .stat-card.status-belum .s-value{font-size:39px;line-height:1.05;font-weight:800;color:#b91c1c;}
-  .stat-grid .stat-card.status-belum .s-value,.stat-grid .stat-card.status-belum .s-label{color:#b91c1c;}
+  /* Warna kartu Selesai dan Belum (Laporan dan Dashboard) ada di css/style.css bersama .stat-card. */
   .report-action{white-space:nowrap;}
   /* Aksi mengikuti scroll horizontal normal: Edit hanya terlihat saat tabel digeser ke kanan. */
   .report-action .btn{padding:6px 9px;font-size:12px;}
@@ -145,19 +130,12 @@
   .report-table-view td .pill{ flex:0 0 auto; width:auto; min-width:0; height:auto; min-height:0; box-sizing:border-box; justify-content:center; align-items:center; white-space:nowrap; }
   @media(max-width:760px){.laporan-summary{grid-template-columns:repeat(2,minmax(0,1fr));}}
 
-/* Laporan: cegah panel Daftar Laporan terpecah menjadi dua kolom di layar sempit. */
+/* Daftar Laporan selalu satu kolom tegak, juga di layar sempit. */
+#subtab-daftar{display:block !important;width:100%;max-width:100%;box-sizing:border-box;}
+#subtab-daftar > *{width:100%;max-width:100%;box-sizing:border-box;}
 #subtab-daftar > #adminStaffPanel,
-#subtab-daftar > .card{
-  width:100%;
-  max-width:100%;
-  box-sizing:border-box;
-  grid-column:1 / -1;
-}
-#subtab-daftar > #adminStaffPanel{
-  display:block;
-}
-
-
+#subtab-daftar > .card{grid-column:1 / -1;}
+#subtab-daftar > #adminStaffPanel{display:block;}
 
   /* ===================== MOBILE VIEW TOGGLE (TABEL / CARD) ===================== */
   .report-view-area{ min-width:0; }
@@ -240,9 +218,8 @@
 }
 
 /* =========================================================
-   REPORT CARD - FINAL
-   Mobile only
-   Desktop tetap menggunakan tabel
+   KARTU LAPORAN (kartu-laporan.js). Tampilan kartu di HP, tabel di komputer,
+   dan daftar Laporan Terbaru di Dashboard. Kartu tidak bisa diklik.
    ========================================================= */
 
 .card-list {
@@ -263,7 +240,6 @@
   border-radius: 14px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   overflow: hidden;
-  cursor: pointer;
 }
 
 .report-card-shared .rcard:hover, .report-card-view .rcard:hover {
@@ -290,10 +266,6 @@
 .report-card-shared .rcard.rc-status-belum:hover,
 .report-card-view .rcard.rc-status-belum:hover{
   border-color: var(--danger);
-}
-
-.report-card-shared .rcard:active, .report-card-view .rcard:active {
-  transform: scale(0.995);
 }
 
 .report-card-shared .rcard .rc-top, .report-card-view .rcard .rc-top {
@@ -452,11 +424,6 @@
   vertical-align:-2px;
 }
 
-.report-card-shared .rcard .pill.success, .report-card-view .rcard .pill.success,
-.report-card-shared .rcard .pill.warning, .report-card-view .rcard .pill.warning {
-  white-space: nowrap !important;
-}
-
 /* Riwayat laporan pada Detail Staf: status juga fixed. */
 #staffDetailReports .rc-top > .pill{
   flex:0 0 auto;
@@ -528,10 +495,6 @@
   text-align:left;
 }
 
-/* FINAL MOBILE SAFETY: Daftar Laporan must remain one vertical column. */
-#subtab-daftar{display:block !important;width:100%;max-width:100%;box-sizing:border-box;}
-#subtab-daftar > *{width:100%;max-width:100%;box-sizing:border-box;}
-
 /* Tombol CARI Daftar Laporan (dipindah dari blok gaya di pages/Page_Laporan.html 08-12-2026) */
   .ipsrs-search-button{flex:0 0 auto;height:44px;padding:0 14px;border:1px solid #6b46c1;border-radius:10px;background:#6b46c1;color:#fff;font-size:var(--fs-sm);font-weight:800;letter-spacing:.04em;white-space:nowrap;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
   .ipsrs-search-button:hover{background:#4c1d95;border-color:#4c1d95;box-shadow:0 4px 12px rgba(76,29,149,.35);transform:translateY(-1px)}
@@ -539,7 +502,6 @@
   .ipsrs-search-button:active{background:#3b0764;border-color:#3b0764;box-shadow:0 1px 4px rgba(76,29,149,.28);transform:translateY(1px)}
   @media(prefers-reduced-motion:reduce){.ipsrs-search-button{transition:none}}
 
-/* ---- Aturan asli laporan.css ---- */
 /* Modul LAPORAN: baris info "Data tampil" dan tombol Download Excel / Refresh. */
 .laporan-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-2,8px);align-items:center;margin-bottom:var(--sp-2,8px)}
 .laporan-toolbar-info{box-sizing:border-box;width:100%;min-height:44px;padding:10px 14px;display:flex;align-items:center;border:1px solid var(--border,#d9e2e5);border-radius:12px;background:var(--surface-soft,#f7fbfc);font-size:var(--fs-sm);color:var(--muted);font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -594,3 +556,41 @@
 
 /* Kolom Keterangan di tabel laporan (dulu gaya langsung di laporan-list.js). */
 #reportTableBody .report-keterangan{min-width:180px;max-width:280px;white-space:normal;overflow-wrap:anywhere;}
+
+/* ---- Pengingat laporan lama (old-report-reminder.js). Dulu teks gaya yang disuntikkan setiap kali pengingat muncul
+   (menumpuk tiap login), dipindah 09-12-2026. Judul, petunjuk, dan judul kolom tetap; hanya baris yang bergulir. ---- */
+#ipsrsOldReportReminder{position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.56);display:flex;align-items:center;justify-content:center;padding:14px;font-family:inherit}
+#ipsrsOldReportReminder .orr-box{width:min(900px,100%);max-height:90vh;background:#fff;color:#172033;border-radius:13px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.24)}
+#ipsrsOldReportReminder .orr-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+#ipsrsOldReportReminder .orr-bell{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fee2e2;color:#dc2626;font-size:26px}
+#ipsrsOldReportReminder .orr-headtext{flex:1;min-width:0}
+#ipsrsOldReportReminder h3{margin:0;color:#b91c1c;font-size:19px;line-height:1.3}
+#ipsrsOldReportReminder .orr-subtitle{font-size:12px;line-height:1.4;margin-top:3px;color:#334155}
+#ipsrsOldReportReminder .orr-x{border:0;background:transparent;color:#DC2626;font-size:25px;padding:2px 8px;cursor:pointer}
+#ipsrsOldReportReminder .orr-instructions{background:#fff1f2;border-radius:8px;padding:10px 12px;margin:10px 0 12px;color:#9f1239;font-size:12px;line-height:1.55}
+#ipsrsOldReportReminder .orr-instruction{display:flex;gap:8px;align-items:flex-start;margin:3px 0}
+#ipsrsOldReportReminder .orr-number{width:19px;height:19px;flex:none;border-radius:50%;background:#dc2626;color:white;font-weight:800;display:inline-grid;place-items:center;font-size:11px}
+#ipsrsOldReportReminder .orr-table-wrap{width:100%;overflow-x:auto;border:1px solid #e2e8f0;border-radius:7px}
+#ipsrsOldReportReminder table{width:100%;min-width:720px;border-collapse:collapse;font-size:11px;line-height:1.4}
+#ipsrsOldReportReminder th{background:#eff6ff;color:#475569;text-align:left;font-weight:700;padding:8px 6px;border-bottom:1px solid #dbeafe}
+#ipsrsOldReportReminder td{padding:8px 6px;vertical-align:top;border-bottom:1px solid #e5e7eb}
+#ipsrsOldReportReminder tr:last-child td{border-bottom:0}
+#ipsrsOldReportReminder .orr-age{font-weight:800;color:#dc2626;font-size:18px;text-align:center;white-space:nowrap}
+#ipsrsOldReportReminder .orr-edit{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:104px;min-height:48px;padding:8px 14px;border:2px solid #e2e8eb;border-radius:17px;background:#fff;color:#263238;font:inherit;font-size:15px;font-weight:750;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:background .15s ease,border-color .15s ease}
+#ipsrsOldReportReminder .orr-edit:hover{background:#f8fafb;border-color:#cbd5e1}
+#ipsrsOldReportReminder .orr-edit:active{background:#f1f5f7}
+#ipsrsOldReportReminder .orr-edit:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+#ipsrsOldReportReminder .orr-no-edit{color:#94a3b8}
+#ipsrsOldReportReminder .orr-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#ipsrsOldReportReminder button.orr-close{min-height:38px;min-width:110px;padding:8px 20px;border:0;border-radius:7px;background:#0875e1;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:560px){#ipsrsOldReportReminder .orr-box{padding:14px;border-radius:13px}
+#ipsrsOldReportReminder h3{font-size:17px}
+#ipsrsOldReportReminder .orr-bell{width:42px;height:42px;font-size:23px}
+#ipsrsOldReportReminder .orr-subtitle{font-size:11px}
+#ipsrsOldReportReminder .orr-instructions{font-size:12px;padding:9px}
+#ipsrsOldReportReminder .orr-actions button.orr-close{width:100%}}
+#ipsrsOldReportReminder .orr-box{display:flex;flex-direction:column;overflow:hidden}
+#ipsrsOldReportReminder .orr-head,#ipsrsOldReportReminder .orr-instructions,#ipsrsOldReportReminder .orr-actions{flex:none}
+#ipsrsOldReportReminder .orr-table-wrap{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#ipsrsOldReportReminder thead th{position:sticky;top:0;z-index:2}
+#ipsrsOldReportReminderError{position:fixed;z-index:100002;left:12px;right:12px;bottom:12px;max-width:640px;margin:auto;padding:12px 14px;border-radius:9px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;box-shadow:0 6px 22px rgba(0,0,0,.16);}

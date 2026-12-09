@@ -1466,3 +1466,28 @@ test('Laporan loader: one request per tab with a short cache, and admin staff fi
   expect(result.staffAfter).toBe('');
   expect(result.editButtons).toBe(1);
 });
+
+test('Old-report reminder adds no style tags when shown repeatedly, and its error toast is styled from CSS', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsCheckOldReportReminder === 'function' && typeof window.endLaporanDataCycle_ === 'function', null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    window.getSession = () => ({ staff_id: 'S1', role: 'PETUGAS' });
+    window.__ipsrsFetchOverdueReports = async () => ({ ok: true, data: [{ ID: 'Z1', Tanggal: '2026-10-01', Status: 'Belum', Item: 'Pompa', Ruang: 'R1', CanEdit: true }] });
+    const before = document.querySelectorAll('style').length;
+    await window.__ipsrsCheckOldReportReminder();
+    await window.__ipsrsCheckOldReportReminder();
+    await window.__ipsrsCheckOldReportReminder();
+    const box = document.getElementById('ipsrsOldReportReminder');
+    const shown = { position: getComputedStyle(box).position, rows: box.querySelectorAll('tbody tr').length };
+    box.remove();
+    window.__ipsrsFetchOverdueReports = async () => ({ ok: false, msg: 'uji' });
+    await window.__ipsrsCheckOldReportReminder();
+    const err = document.getElementById('ipsrsOldReportReminderError');
+    return { addedStyles: document.querySelectorAll('style').length - before, shown, errPosition: getComputedStyle(err).position, errInline: err.getAttribute('style') };
+  });
+  expect(result.addedStyles).toBe(0);
+  expect(result.shown).toEqual({ position: 'fixed', rows: 1 });
+  expect(result.errPosition).toBe('fixed');
+  expect(result.errInline).toBeNull();
+});

@@ -1,11 +1,12 @@
-/* Pengingat laporan aktif berumur >=25 hari. Tidak mengubah data/hak akses. */
+/* Modul LAPORAN: pengingat laporan Belum Selesai yang berumur 25 hari atau lebih, diperiksa setelah login.
+ * Tidak mengubah data atau hak akses. Gayanya ada di laporan.css (#ipsrsOldReportReminder).
+ */
 (function(){
   'use strict';
   const MIN_AGE_DAYS=25;
   let running=false;
-  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const esc=escapeHtml;
   function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-  function monthOffset(offset){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+offset);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
   function dateOnly(v){
     const s=String(v||'').trim();
     let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -40,19 +41,9 @@
     return Math.floor((b-a)/86400000);
   }
   function close(){const el=document.getElementById('ipsrsOldReportReminder');if(el)el.remove();}
-  function show(rows,session){
+  function show(rows){
     close();
-    const style=document.createElement('style');
-    style.id='ipsrsOldReportReminderStyle';
-    style.textContent='#ipsrsOldReportReminder{position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.56);display:flex;align-items:center;justify-content:center;padding:14px;font-family:inherit}#ipsrsOldReportReminder .orr-box{width:min(900px,100%);max-height:90vh;overflow:auto;background:#fff;color:#172033;border-radius:13px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.24)}#ipsrsOldReportReminder .orr-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}#ipsrsOldReportReminder .orr-bell{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fee2e2;color:#dc2626;font-size:26px}#ipsrsOldReportReminder .orr-headtext{flex:1;min-width:0}#ipsrsOldReportReminder h3{margin:0;color:#b91c1c;font-size:19px;line-height:1.3}#ipsrsOldReportReminder .orr-subtitle{font-size:12px;line-height:1.4;margin-top:3px;color:#334155}#ipsrsOldReportReminder .orr-x{border:0;background:transparent;color:#DC2626;font-size:25px;padding:2px 8px;cursor:pointer}#ipsrsOldReportReminder .orr-instructions{background:#fff1f2;border-radius:8px;padding:10px 12px;margin:10px 0 12px;color:#9f1239;font-size:12px;line-height:1.55}#ipsrsOldReportReminder .orr-instruction{display:flex;gap:8px;align-items:flex-start;margin:3px 0}#ipsrsOldReportReminder .orr-number{width:19px;height:19px;flex:none;border-radius:50%;background:#dc2626;color:white;font-weight:800;display:inline-grid;place-items:center;font-size:11px}#ipsrsOldReportReminder .orr-table-wrap{width:100%;overflow-x:auto;border:1px solid #e2e8f0;border-radius:7px}#ipsrsOldReportReminder table{width:100%;min-width:720px;border-collapse:collapse;font-size:11px;line-height:1.4}#ipsrsOldReportReminder th{background:#eff6ff;color:#475569;text-align:left;font-weight:700;padding:8px 6px;border-bottom:1px solid #dbeafe}#ipsrsOldReportReminder td{padding:8px 6px;vertical-align:top;border-bottom:1px solid #e5e7eb}#ipsrsOldReportReminder tr:last-child td{border-bottom:0}#ipsrsOldReportReminder .orr-age{font-weight:800;color:#dc2626;font-size:18px;text-align:center;white-space:nowrap}#ipsrsOldReportReminder .orr-edit{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:104px;min-height:48px;padding:8px 14px;border:2px solid #e2e8eb;border-radius:17px;background:#fff;color:#263238;font:inherit;font-size:15px;font-weight:750;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:background .15s ease,border-color .15s ease}#ipsrsOldReportReminder .orr-edit:hover{background:#f8fafb;border-color:#cbd5e1}#ipsrsOldReportReminder .orr-edit:active{background:#f1f5f7}#ipsrsOldReportReminder .orr-edit:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}#ipsrsOldReportReminder .orr-no-edit{color:#94a3b8}#ipsrsOldReportReminder .orr-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}#ipsrsOldReportReminder button.orr-close{min-height:38px;min-width:110px;padding:8px 20px;border:0;border-radius:7px;background:#0875e1;color:#fff;font:inherit;font-weight:700;cursor:pointer}@media(max-width:560px){#ipsrsOldReportReminder .orr-box{padding:14px;border-radius:13px}#ipsrsOldReportReminder h3{font-size:17px}#ipsrsOldReportReminder .orr-bell{width:42px;height:42px;font-size:23px}#ipsrsOldReportReminder .orr-subtitle{font-size:11px}#ipsrsOldReportReminder .orr-instructions{font-size:12px;padding:9px}#ipsrsOldReportReminder .orr-actions button.orr-close{width:100%}}';
-    // Judul, petunjuk, dan judul kolom tetap di tempat; hanya baris laporan yang bergulir (permintaan KA IPSRS 07-12-2026).
-    style.textContent+='#ipsrsOldReportReminder .orr-box{display:flex;flex-direction:column;overflow:hidden}'+
-      '#ipsrsOldReportReminder .orr-head,#ipsrsOldReportReminder .orr-instructions,#ipsrsOldReportReminder .orr-actions{flex:none}'+
-      '#ipsrsOldReportReminder .orr-table-wrap{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}'+
-      '#ipsrsOldReportReminder thead th{position:sticky;top:0;z-index:2}';
-    document.head.appendChild(style);
     const bg=document.createElement('div');bg.id='ipsrsOldReportReminder';
-    const escAttr=esc;
     const tableRows=rows.map((r,i)=>{
       const date=rowDate(r), age=ageDays(date);
       const displayDate=date?(()=>{const p=date.split('-');return Number(p[2])+' '+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][Number(p[1])-1]+' '+p[0];})():'-';
@@ -89,7 +80,6 @@
     let el=document.getElementById('ipsrsOldReportReminderError');
     if(!el){
       el=document.createElement('div');el.id='ipsrsOldReportReminderError';
-      el.style.cssText='position:fixed;z-index:100002;left:12px;right:12px;bottom:12px;max-width:640px;margin:auto;padding:12px 14px;border-radius:9px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;box-shadow:0 6px 22px rgba(0,0,0,.16);font:13px/1.45 inherit';
       document.body.appendChild(el);
       setTimeout(()=>{if(el&&el.isConnected)el.remove();},10000);
     }
@@ -111,16 +101,13 @@
         const id=String(r.ID??r.report_id??r.id??[d,r.Ruang,r.Item,r.Pelapor].join('|'));
         unique.set(id,r);
       });
-      if(unique.size)show(Array.from(unique.values()).sort((a,b)=>rowDate(a).localeCompare(rowDate(b))),session);
+      if(unique.size)show(Array.from(unique.values()).sort((a,b)=>rowDate(a).localeCompare(rowDate(b))));
     }catch(e){
       console.warn('[IPSRS_OLD_REPORT_REMINDER] Tidak dapat memuat pengingat:',e);
       showCheckError(e&&e.message?e.message:'Terjadi kesalahan saat memeriksa laporan.');
     }finally{running=false;}
   }
   // Diperiksa setelah login berhasil (peristiwa resmi core/hooks.js).
-  if(window.IPSRS&&IPSRS.hooks&&!window.__ipsrsOldReportReminderWrapped){
-    window.__ipsrsOldReportReminderWrapped=true;
-    IPSRS.hooks.on('login:success',function(){setTimeout(check,900);},'laporan');
-  }
+  IPSRS.hooks.on('login:success',function(){setTimeout(check,900);},'laporan');
   window.__ipsrsCheckOldReportReminder=check;
 })();

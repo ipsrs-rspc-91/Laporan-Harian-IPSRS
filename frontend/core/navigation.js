@@ -241,28 +241,8 @@
     // Saat berpindah antar-subtab di dalam Laporan, cache tetap dipakai.
     const leavingLaporan = name !== 'laporan' && wasLaporanActive;
     if(leavingLaporan){
-      _laporanSubTabLoaded.monitoring = false;
-      _laporanSubTabLoaded.rekap = false;
-      _laporanSubTabLoaded.daftar = false;
-      _laporanSubTabLoaded.saya = false;
-      // Request lama tidak boleh membuat sub-tab tetap dianggap "sedang loading".
-      // Saat kembali ke Laporan, request baru wajib boleh dimulai.
-      _laporanSubTabLoading.monitoring = false;
-      _laporanSubTabLoading.rekap = false;
-      _laporanSubTabLoading.daftar = false;
-      _laporanSubTabLoading.saya = false;
-      _laporanNeedsRefresh = true;
-
-      // Invalidasi response Laporan yang masih berjalan agar tidak boleh
-      // menulis rawData setelah user sudah berada di halaman lain.
-      window.__IPSRS_LAPORAN_REQUEST_SEQ =
-        (Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) || 0) + 1;
-      rawData = [];
-      // Hapus juga simpanan sementara data Laporan (laporan-list.js) agar hasil mode Daftar
-      // tidak terbawa ke Laporan Saya.
-      if(typeof window.__ipsrsClearLaporanApiCache === 'function'){
-        window.__ipsrsClearLaporanApiCache();
-      }
+      // Siklus data Laporan diakhiri oleh pemiliknya (laporan-subtab.js).
+      endLaporanDataCycle_();
     }
     if(name === 'dashboard'){
       // Setiap kembali ke Dashboard, filter petugas Dashboard selalu kembali
@@ -293,7 +273,6 @@
       // Siklus data baru dibuat setiap kali masuk dari menu utama.
       // Ini memutus seluruh state bersama rawData dari kunjungan sebelumnya.
       resetLaporanSubTabCache();
-      _laporanPageInitialized = true;
 
       // Setiap kembali ke menu Laporan, reset card + FilterBulan ke bulan berjalan.
       // Fragment Laporan tetap terpasang pada SPA, jadi inisialisasi fragment
