@@ -503,8 +503,11 @@ test('add-item modal opens from input form when report fields are populated', as
 
 test('area picker stays open and explains when Item Baru is tapped without selecting an area', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
+  // Wadah #page-input sudah ada di index.html sebelum skrip dimuat; tunggu pemilih Area benar-benar siap.
+  await page.waitForFunction(() => typeof window.buildAreaKerjaPicker_ === 'function' && document.getElementById('AreaKerja') && document.getElementById('Item'), null, { timeout: 20000 });
   await page.locator('#appShell').evaluate(el => el.classList.remove('hidden'));
 
   const setup = await page.evaluate(() => {
@@ -536,8 +539,11 @@ test('direct Area Kerja group selection is retained for Item Baru', async ({ pag
   const runtimeErrors = [];
   page.on('pageerror', error => runtimeErrors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
+  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
+  // Wadah #page-input sudah ada di index.html sebelum skrip dimuat; tunggu pemilih Area benar-benar siap.
+  await page.waitForFunction(() => typeof window.buildAreaKerjaPicker_ === 'function' && document.getElementById('AreaKerja') && document.getElementById('Item'), null, { timeout: 20000 });
   await page.locator('#appShell').evaluate(el => el.classList.remove('hidden'));
 
   const setup = await page.evaluate(() => {
@@ -1243,11 +1249,16 @@ test('Login again in the same tab does not duplicate filter and area options (S1
     const snap = () => ids.map(id => document.getElementById(id).options.length);
     window.populateStaticSelects();
     const first = snap();
+    // Sesi KA memasang pilihan tambah area; login berikutnya (petugas) tidak boleh mewarisinya.
+    window.appendAddNewOption('AreaKerja', '+ Tambah Area Kerja Baru');
     window.populateStaticSelects();
     window.populateStaticSelects();
-    return { first, third: snap(), bidangPertama: document.getElementById('FilterBidang').options[0].value };
+    const area = document.getElementById('AreaKerja');
+    return { first, third: snap(), bidangPertama: document.getElementById('FilterBidang').options[0].value,
+      sisaTambah: Array.from(area.options).filter(o => o.value === ADD_NEW_VALUE || o.classList.contains('opt-separator')).length };
   });
   expect(counts.third).toEqual(counts.first);
+  expect(counts.sisaTambah).toBe(0);
   expect(counts.first[0]).toBe(7);
   expect(counts.bidangPertama).toBe('');
 });

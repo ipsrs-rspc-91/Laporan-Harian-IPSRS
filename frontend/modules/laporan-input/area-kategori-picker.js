@@ -459,19 +459,18 @@
   }
 
   // Mengganti isi select dengan pilihan pertama (placeholder) yang ada di HTML ditambah daftar nilai.
-  // Pilihan "+ Tambah ... Baru" beserta pemisahnya dipertahankan di paling bawah.
+  // Pilihan "+ Tambah ... Baru" tidak dibawa: afterAuthReady memasangnya lagi hanya untuk KA.
   function fillSelectKeepFirst_(sel, values){
     if(!sel) return;
     const first = sel.options[0] && !sel.options[0].value && !sel.options[0].disabled ? sel.options[0] : null;
-    const tail = Array.from(sel.options).filter(o => o.value === ADD_NEW_VALUE || o.classList.contains('opt-separator'));
     sel.innerHTML = '';
     if(first) sel.appendChild(first);
     values.forEach(v => { const opt = document.createElement('option'); opt.value = v; opt.innerText = v; sel.appendChild(opt); });
-    tail.forEach(o => sel.appendChild(o));
   }
 
   // Temuan S13 (09-12-2026): fungsi ini dijalankan setiap kali login. Logout tidak memuat ulang halaman,
-  // jadi dulu login kedua menggandakan pilihan Bidang, Area Kerja, dan Filter Area. Sekarang isinya diganti, bukan ditambah.
+  // jadi dulu login kedua menggandakan pilihan Bidang, Area Kerja, dan Filter Area, dan petugas yang login
+  // setelah KA di tab yang sama masih melihat "+ Tambah Area Kerja Baru". Sekarang isinya diganti, bukan ditambah.
   function populateStaticSelects(){
     rebuildKategoriSelects_();
     fillSelectKeepFirst_(document.getElementById('AreaKerja'), getPrioritizedAreaList_(MASTER_AREA));
