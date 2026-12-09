@@ -2,7 +2,7 @@
 // Pintu utama API IPSRS. Aksi dikelompokkan per modul di folder actions/, fungsi bantu di lib/.
 import { withSupabase } from "npm:@supabase/server@1.8.0";
 import { LHI_RECOVERY_ACTIONS, staff } from "./lib/sesi.ts";
-import { cors, out } from "./lib/http.ts";
+import { cors, out, pesanAman } from "./lib/http.ts";
 import { NOT_HANDLED } from "./lib/dispatch.ts";
 import { handleSesi } from "./actions/sesi.ts";
 import { handleSistemInfo } from "./actions/sistem-info.ts";
@@ -24,4 +24,4 @@ for(const handle of ACTION_MODULES){const r=await handle(a,d,s,db,ctx,req);if(r!
 await db.from("staff").update({last_seen_at:new Date().toISOString()}).eq("staff_id",s.staff_id);
 return{ok:false,msg:"Action API tidak dikenal: "+a}
 }
-export default{fetch:withSupabase({auth:"user",cors:{headers:cors}},async(req,ctx)=>{if(req.method==="OPTIONS")return new Response("ok",{headers:cors});try{const b=await req.json();return out(await act(ctx,b.action,b.data||{},req))}catch(e:any){console.error(e);return out({ok:false,msg:e?.message||"Terjadi kesalahan server."},400)}})};
+export default{fetch:withSupabase({auth:"user",cors:{headers:cors}},async(req,ctx)=>{if(req.method==="OPTIONS")return new Response("ok",{headers:cors});try{const b=await req.json();return out(await act(ctx,b.action,b.data||{},req))}catch(e:any){console.error(e);return out({ok:false,msg:pesanAman(e)},400)}})};

@@ -256,6 +256,23 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
   fail('LOCK register gate','LOCK_REGISTER.yaml is missing');
 }
 
+// Pustaka dari CDN wajib berisi sidik jari SRI (temuan R20, cek ulang 10-12-2026): file yang diubah di CDN ditolak browser.
+{
+  const files=['frontend/core/manifest.js','frontend/modules/laporan/export-laporan-excel.js','frontend/index.html'];
+  const bad=[];
+  for(const f of files){
+    const full=path.join(root,f); if(!fs.existsSync(full))continue;
+    const text=fs.readFileSync(full,'utf8');
+    for(const m of text.matchAll(/https:\/\/[^'"`\s]+\.js/g)){
+      const around=text.slice(m.index, m.index+400);
+      if(!/integrity\s*[:=]\s*['"]sha384-|_SRI\s*=|integrity="sha384-/.test(around)&&!/const\s+\w+_URL\s*=/.test(text.slice(Math.max(0,m.index-40),m.index)))bad.push(f+': '+m[0]);
+      if(/const\s+(\w+)_URL\s*=/.test(text.slice(Math.max(0,m.index-40),m.index))){const name=text.slice(Math.max(0,m.index-40),m.index).match(/const\s+(\w+)_URL\s*=/)[1];if(!new RegExp('const\\s+'+name+"_SRI\\s*=\\s*'sha384-").test(text))bad.push(f+': '+m[0]);}
+    }
+  }
+  if(bad.length)fail('CDN script integrity gate','Pustaka CDN tanpa sidik jari SRI:\n'+bad.join('\n'));
+  else pass('CDN script integrity gate','Semua pustaka CDN memakai sidik jari SRI');
+}
+
 // Pembatas asal halaman fungsi LHI (Tahap 26, R137): setiap fungsi yang membaca LHI_ALLOWED_ORIGINS wajib
 // punya bawaan alamat aplikasi resmi, supaya secret yang kosong tidak membuka fungsi untuk semua asal.
 {

@@ -179,6 +179,10 @@
   .stat-card.status-belum{ background:#fff1f2; border-color:#fca5a5; position:relative; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .stat-card.status-belum .s-value,.stat-card.status-belum .s-label{ color:#b91c1c; }
   .stat-card.status-belum .s-value{ font-size:39px; line-height:1.05; }
+  /* Kartu yang bisa diklik dan petunjuk "Lihat laporan" di pojoknya (dipakai Dashboard dan Laporan).
+     Dulu ditempel langsung di elemen halaman (temuan R25 dan R31, cek ulang 10-12-2026). */
+  .laporan-click-card{ position:relative; cursor:pointer; }
+  .lap-card-action-hint{ position:absolute; top:12px; right:14px; font-size:12px; font-weight:700; opacity:.72; white-space:nowrap; }
 
   .smallnote{ font-size:var(--fs-xs); color:var(--muted); margin-top:var(--sp-1); }
 

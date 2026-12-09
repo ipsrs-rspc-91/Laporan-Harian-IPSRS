@@ -28,7 +28,15 @@ Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
 | 16 | 12.307 sampai 13.306 (penomoran 09-12, total 22.935 baris) | form-blok.js, lhi-discipline-notifications.js, master-data-management.js, master-data.css, master-item-review.js, static-data.js baris 1 sampai 488 (sisanya data yang sama, ikut dihapus) | Selesai 09-12-2026 |
 | 17 | 12.767 sampai 13.740 (penomoran 09-12, total 22.125 baris) | tambah-master.js, monitoring-petugas.js dan .css, monitoring.css dan .js, rekap.js, system-info.js | Selesai 09-12-2026 |
 | 18 | 13.837 sampai 14.748 (penomoran 09-12, total 22.246 baris) | scripts/apply-db-migrations.mjs, audit-total.mjs, export-production-schema.mjs, measure-performance.mjs, monitor-production.mjs | Selesai 09-12-2026 |
-| 19 sampai 26 | sisa, lihat peta di bawah | Alur kerja GitHub, uji, register, migrasi | Belum |
+| 19 | 14.777 sampai 15.776 | Alur kerja GitHub, tes baris 1 sampai 343 | Selesai 09-12-2026 |
+| 20 | Tes baris 344 sampai 1.343 | 52 uji | Selesai 09-12-2026 |
+| 21 | Sisa tes, register uji, kunci, baseline, pengaturan uji | | Selesai 09-12-2026 |
+| 22 | Migrasi baris 1 sampai 950 | 12 migrasi 22-09 | Selesai 09-12-2026 |
+| 23 | Migrasi baris 951 sampai 1.920 | 39 migrasi 23-09 sampai 16-10 | Selesai 09-12-2026 |
+| 24 | Migrasi baris 1.921 sampai 3.448 | 27 migrasi 31-10 sampai 04-11 | Selesai 09-12-2026 |
+| 25 | Migrasi baris 3.449 sampai 4.343 | 16 migrasi Form Blok 05-12 sampai 08-12 | Selesai 09-12-2026 |
+| 26 | Login lewat server, ipsrs-login | 354 baris | Selesai 09-12-2026 |
+| Cek ulang | Seluruh Tahap 1 sampai 26 | 32 butir terbuka sejak 08-12, 4 temuan baru (X1 sampai X4) | 10-12-2026, lihat catatan cek ulang |
 
 Peta sisa (dibuat 09-12-2026): 13 draf, tanda wajib, riwayat edit, ekspor Excel; 14 daftar dan kartu laporan; 15 subtab Laporan, laporan.css, pengingat laporan lama; 16 layar blokir, notifikasi disiplin, data master; 17 static-data, tambah master, Monitoring Petugas; 18 Monitoring, Rekap, info sistem; 19 skrip audit dan pemantau, alur kerja GitHub; 20 dan 21 tes otomatis, register kunci, index.html; 22 sampai 26 riwayat migrasi dan fungsi login server. Penutup: bersihkan aksi server yang tidak dipakai, tinjau tabel cadangan 13-12-2026, laporan akhir.
 
@@ -79,26 +87,26 @@ Tahap 7 (08-12): R43 daftar 64 nama login petugas (alias) tertanam di auth.js, t
 
 | No | Temuan | Status |
 |---|---|---|
-| S3 | Info Sistem ditulis mati di kode | TERBUKA |
-| S4 | Daftar Seksi/Tim ditulis mati di kode tampilan (dampak Helper hilang setelah data petugas diubah 08-12) | TERBUKA |
-| R21 | Dua cara menampilkan peran (kartu Monitoring baru, sidebar dan Form Input lama) | TERBUKA |
-| R16 | Daftar 64 nama login di kode tampilan | TERBUKA |
-| R7 | Batas nomor data 695, 700, 707 ditulis mati | TERBUKA |
+| S3 | Info Sistem ditulis mati di kode | SELESAI 10-12 (cek ulang: versi dan migrasi ditulis GitHub saat pemasangan, lib/build-info.ts) |
+| S4 | Daftar Seksi/Tim ditulis mati di kode tampilan (dampak Helper hilang setelah data petugas diubah 08-12) | SELESAI (cek ulang 10-12: tidak ada lagi daftar Seksi/Tim yang ditulis mati di tampilan) |
+| R21 | Dua cara menampilkan peran (kartu Monitoring baru, sidebar dan Form Input lama) | SELESAI 10-12 (cek ulang: satu fungsi roleContextLabel mengikuti format permintaan KA 08-12) |
+| R16 | Daftar 64 nama login di kode tampilan | SELESAI 09-12 (cek ulang: login lewat server, daftar nama tidak ada lagi di tampilan) |
+| R7 | Batas nomor data 695, 700, 707 ditulis mati | SELESAI 10-12 (cek ulang: kodenya ikut terbuang bersama aksi lama di P1) |
 | X1 | 8 salinan fungsi pengaman teks berbeda di 8 file | TERBUKA |
 | X3 | Sekitar 880 baris gaya Form Input ditulis di dalam Page_Input.html | SELESAI 08-12 (pindah ke laporan-input.css) |
 | X4 | 12 file modul menyuntikkan gaya tampilan lewat kode program | TERBUKA |
-| R31 | Gaya ditempel langsung di elemen halaman Dashboard (judul bagian berulang) | TERBUKA |
+| R31 | Gaya ditempel langsung di elemen halaman Dashboard (judul bagian berulang) | SELESAI 10-12 (cek ulang: 36 gaya tempel pindah ke dashboard.css; tampilan sama kecuali label yang sengaja diganti) |
 | R32 | Gaya pilihan Unit/Spare Part ditulis tiga lapis; 20 aturan saling menimpa; 158 aturan dipaksa menang (!important) | SELESAI 08-12 (39 deklarasi yang pasti kalah dibuang, 10 aturan kosong hilang, !important 170 menjadi 136; alat periksa /tmp/cssdead.py: 0 sisa) |
 | R33 | Aturan tombol pemilih tanggal ditulis dua kali persis sama | SELESAI 08-12 (0 aturan kembar tersisa) |
 | R34 | 11 class gaya Form Input tak terpakai (pemilih model lama) | SELESAI 08-12 (20 aturan dibuang) |
 | R35 | Bagian Pelapor/No LK memakai nama class milik Spare Part | SELESAI 08-12 (nama umum form-lipat) |
-| R36 | Dashboard: judul kolom "Type" berbahasa Inggris, penulisan huruf tidak seragam | TERBUKA |
+| R36 | Dashboard: judul kolom "Type" berbahasa Inggris, penulisan huruf tidak seragam | SELESAI 10-12 (cek ulang: judul kolom menjadi Tipe) |
 | X2 | Kode milik modul berada di file inti (app-core, navigation, periode, style.css, index.html, lib server) | SELESAI 08-12 untuk baris 1 sampai 4.063 |
-| R24 | Tabel Dashboard diatur tiga kali dengan isi berlawanan | TERBUKA (kini dalam satu file dashboard.css) |
-| R25 | Kartu Belum Selesai ditulis dua kali | TERBUKA |
+| R24 | Tabel Dashboard diatur tiga kali dengan isi berlawanan | SELESAI 10-12 (cek ulang: tiga blok digabung satu; 80 tangkapan layar sama) |
+| R25 | Kartu Belum Selesai ditulis dua kali | SELESAI 10-12 (cek ulang: aturan kartu satu di style.css; gaya tempel kartu dan petunjuk dipindah ke CSS) |
 | R26 | 11 class gaya tak terpakai | SELESAI 08-12 |
 | R30 | Info Sistem dimuat di luar daftar resmi modul | SELESAI 08-12 |
-| B4 | Schema private belum ada di potret GitHub | TERBUKA |
+| B4 | Schema private belum ada di potret GitHub | SELESAI 10-12 (cek ulang: ekspor skema kini memuat fungsi schema private; potret diperbarui setelah sinkron) |
 
 ## Kelompok 4. Kode mati
 
@@ -112,7 +120,7 @@ Tahap 6 (08-12): R37 gaya pemberitahuan pemeliharaan di layar login tidak dipaka
 
 | No | Temuan | Status |
 |---|---|---|
-| B5 | apiGetAuditLog, apiGetStaffReports, apiGetStaffPerformance (gabungan dengan R18) | TERBUKA |
+| B5 | apiGetAuditLog, apiGetStaffReports, apiGetStaffPerformance (gabungan dengan R18) | SELESAI 10-12 (cek ulang: tiga aksi dibuang dari server dan pemetaan tampilan) |
 | R14 | Sisa kode mode perawatan dan masa uji | SELESAI 08-12 |
 | R1 | Kolom jabatan tidak diambil untuk monitoring Dashboard | SELESAI 08-12 (ikut perubahan B2) |
 
@@ -134,14 +142,14 @@ Tahap 6 (08-12): R39 filter Status Monitoring Harian tidak punya pilihan Jatah l
 
 | No | Temuan | Status |
 |---|---|---|
-| R22 | Inisial kartu Monitoring salah ("K" seharusnya "KW") | TERBUKA |
-| R23 | Pilihan bulan: bulan yang belum terjadi tampil; lebih dari 12 bulan tidak bisa dibuka | TERBUKA |
+| R22 | Inisial kartu Monitoring salah ("K" seharusnya "KW") | SELESAI 09-12 (cek ulang: diperbaiki Tahap 17, inisial dipisah per spasi) |
+| R23 | Pilihan bulan: bulan yang belum terjadi tampil; lebih dari 12 bulan tidak bisa dibuka | SELESAI 10-12 (cek ulang: semua bulan sejak September 2026; bulan masa depan memang tidak tampil) |
 | R27 | Penanda versi style.css tertinggal | SELESAI 08-12 (ikut penataan) |
 | R28 | Perbesaran layar dimatikan | SELESAI 08-12 (keputusan KA: diaktifkan; huruf kolom isian 16 piksel khusus iPhone/iPad) |
-| R29 | Label Dashboard berbahasa Inggris "Compliance Hari Ini" | TERBUKA |
-| R4 | Pesan galat database mentah tampil ke pengguna | TERBUKA |
-| R5 | Jumlah bukan angka menghasilkan galat mentah | TERBUKA |
-| R15 | Teks kosong tabel tidak diamankan | TERBUKA |
+| R29 | Label Dashboard berbahasa Inggris "Compliance Hari Ini" | SELESAI 10-12 (cek ulang: label menjadi Kepatuhan Hari Ini) |
+| R4 | Pesan galat database mentah tampil ke pengguna | SELESAI 10-12 (cek ulang: galat database diganti pesan aman; pesan RAISE dan pesan server sendiri tetap diteruskan; 7 kasus diuji) |
+| R5 | Jumlah bukan angka menghasilkan galat mentah | SELESAI 10-12 (cek ulang: dulu jumlah bukan angka disimpan kosong tanpa peringatan; kini ditolak dengan nama kolomnya) |
+| R15 | Teks kosong tabel tidak diamankan | SELESAI (cek ulang 10-12: sudah diamankan escapeHtml; teks proses login kini juga teks biasa) |
 
 ## Kelompok 6. Pengamanan tambahan
 
@@ -163,27 +171,27 @@ Tahap 25 (09-12): 16 migrasi 05-12 sampai 08-12 (baris 3.449 sampai 4.343 dari s
 
 Tahap 26 (09-12): migrasi login lewat server 20261209050000 (222 baris) dan fungsi ipsrs-login (132 baris). Bersih: daftar nama login di database hanya bisa dibaca server; pesan gagal sama untuk nama tidak dikenal dan password salah, dengan waktu jawab minimal 0,9 detik; batas 8 kali gagal per nama dan 30 kali per alamat dalam 15 menit; alamat dan nama hanya disimpan sebagai hash bergaram; gangguan Supabase Auth tidak dihitung gagal; 64 nama login lama dijaga sama persis oleh pengaman di migrasi. Petugas nonaktif yang memasukkan password benar ditolak di langkah kedua (apiWhoAmI) dan sesinya langsung dicabut. R136 pemeriksaan login di pemantau produksi (ditambahkan Tahap 18) memanggil fungsi tanpa asal halaman sehingga selalu dijawab 403, dan sejak 09-12 19.30 WIB memicu laporan gangguan palsu (issue 95), SELESAI 09-12 (memanggil dengan asal aplikasi, harus 405, dan dengan asal asing, harus 403; sekaligus membuktikan LHI_ALLOWED_ORIGINS terpasang). R137 pemeriksaan baru itu langsung menemukan secret LHI_ALLOWED_ORIGINS di Supabase kosong, dan kode kelima fungsi LHI (lhi-block-status, lhi-reset-verify, lhi-recovery-exchange, lhi-recovery-action, ipsrs-login) menerima semua asal bila secret kosong, sehingga pembatas asal halaman yang diwajibkan MASTER_PROJECT tidak pernah aktif. Bukti: panggilan dari asal asing dijawab 405, bukan 403. Satu-satunya asal aplikasi adalah laporan-harian-ipsrs.rspc.workers.dev (Cloudflare tanpa domain lain). SELESAI 09-12 (perbaikan di kode lewat GitHub, bukan di pengaturan: bawaan kelima fungsi adalah alamat aplikasi resmi, secret hanya untuk menambah atau mengganti daftar; gerbang audit baru menolak fungsi LHI tanpa bawaan itu; dibuktikan oleh pemantau produksi setelah pemasangan). Laporan gagal no. 93 dan 94 ditutup 10-12 atas persetujuan KA (penyebab R78 sudah diperbaiki). R138 audit yang dibatalkan (bukan gagal) dilaporkan sebagai "Pemasangan gagal" (contoh issue 90, commit fec25ea), sehingga muncul alarm palsu, SELESAI 10-12 (alur pemasangan mencatat audit yang dibatalkan tanpa membuka laporan; audit yang gagal tetap dilaporkan). R139 tes otomatis memanggil fungsi lhi-block-status di server produksi; setelah R137 terpasang, alamat tes lokal ditolak sehingga tes startup gagal dan semua kiriman tertahan (audit 4056ef3 gagal, produksi tidak terganggu dan tetap di versi 21cf3c2), SELESAI 10-12 (semua tes memakai jawaban tiruan status blokir sebagai bawaan; tes tidak lagi bergantung pada server produksi; lokal 55 dari 55 lolos, termasuk tes startup yang sebelumnya selalu gagal di lokal karena sebab yang sama).
 
-Cek ulang Tahap 1 sampai 26 (10-12), atas permintaan KA: 32 butir tabel masih TERBUKA dari 08-12 dan tidak pernah ditinjau ulang. X3 tombol Keluar dan sesi habis yang terjadi sebelum modul Laporan dimuat berhenti dengan galat (resetLaporanUnfinishedState belum ada), sehingga layar login tidak muncul dan sesi server tidak diakhiri; ditemukan dari tes S8 yang kadang gagal, SELESAI 10-12 (inti aplikasi memakai pemanggil aman di 6 tempat; uji baru). Tes S11 kadang gagal karena memeriksa panel petugas sebelum halaman Laporan yang sengaja diperlambat tiba, SELESAI 10-12 (tes menunggu panel muncul). Hasil uji lokal setelah batch pertama: 58 dari 58 lolos, dua putaran.
+Cek ulang Tahap 1 sampai 26 (10-12), atas permintaan KA: 32 butir tabel masih TERBUKA dari 08-12 dan tidak pernah ditinjau ulang. X3 tombol Keluar dan sesi habis yang terjadi sebelum modul Laporan dimuat berhenti dengan galat (resetLaporanUnfinishedState belum ada), sehingga layar login tidak muncul dan sesi server tidak diakhiri; ditemukan dari tes S8 yang kadang gagal, SELESAI 10-12 (inti aplikasi memakai pemanggil aman di 6 tempat; uji baru). Tes S11 kadang gagal karena memeriksa panel petugas sebelum halaman Laporan yang sengaja diperlambat tiba, SELESAI 10-12 (tes menunggu panel muncul). Hasil uji lokal setelah batch pertama: 58 dari 58 lolos, dua putaran. Batch kedua: S3, B5, R9, R11, R4, R5, R2, R15, R24, R25, R31, R36, R29, R21, R23, R20, B4 SELESAI (rincian di tabel); 10 butir yang ternyata sudah beres sebelumnya dimutakhirkan (R7, R12, R16, R22, R10, R8, S4, B6, B7, B9). X1 catatan pengaturan Supabase menyebut aturan asal lama, SELESAI 10-12. X2 file penanda pemasangan 04-10 dan file kosong ikut tayang publik, SELESAI 10-12 (dibuang). X4 tabel progres belum diperbarui untuk Tahap 14 dan 19 sampai 26, SELESAI 10-12. Sisa: R13 menunggu KA; B3, B10 menunggu KA; B8 jadwal 13-12. Uji lokal batch kedua: 58 dari 58 lolos, dua putaran; 80 tangkapan layar dibandingkan.
 
 Penutup langkah 1, pembersihan server (10-12): P1 empat aksi server lama tidak dipanggil tampilan (apiGetKategoriKustom, apiGetAreaKerjaKustom, apiGetItemKustom, apiTambahKategori), SELESAI 10-12 (dibuang dari ipsrs-api). P2 pengelolaan data master di server masih menerima tambah, ubah, dan nonaktifkan KATEGORI; ditolak database dengan galat mentah, SELESAI 10-12 (server menolak lebih awal dengan pesan jelas; daftar kategori tetap bisa dilihat). P3 pemeriksa kategori penggantian di server ikut menerima 4 nama kategori lama yang ditolak database sejak 11-10, SELESAI 10-12 (sama persis dengan tampilan, 7 kategori; nama lama hanya untuk membaca laporan lama). P4 cek tipe ketat ipsrs-api menemukan 10 galat penulisan tipe yang sudah lama ada (tanpa pengaruh saat berjalan) dan tidak ada cek tipe di gerbang audit, SELESAI 10-12 (dirapikan; 9 fungsi server lolos; gerbang audit kini menjalankan cek tipe semua fungsi server). P5 tiga fungsi server sudah dinonaktifkan sejak 08-12 dan hanya menjawab 410 (ipsrs-bulk-provision-once, ipsrs-auth-bridge, ipsrs-link-account) serta tabel migration_errors kosong, DISETUJUI KA 10-12 (folder dan pengaturan dibuang dari GitHub; tabel dihapus lewat migrasi 20261210050000 setelah diuji dalam blok yang dibatalkan; fungsi dihapus dari Supabase lewat tombol sekali pakai Hapus fungsi server lama, lalu tombolnya dibuang). Hasil 10-12: 3 fungsi DIHAPUS, 0 gagal; tersisa 6 fungsi yang dipakai (ipsrs-api, ipsrs-login, lhi-block-status, lhi-reset-verify, lhi-recovery-exchange, lhi-recovery-action). R115 komentar usang "Deployment trigger refresh" di gerbang audit, SELESAI 09-12 (dihapus). R116 lima alur kerja lama tanpa file masih terdaftar aktif di GitHub, SELESAI 09-12 (dinonaktifkan, bisa diaktifkan lagi). R117 komentar pembuka file tes menjelaskan fungsi yang salah, SELESAI 09-12 (dipindah ke fungsi yang benar). R118 satu pemeriksaan tes Excel selalu lolos tanpa menguji apa pun (mencari ID yang tidak pernah ada di data uji), SELESAI 09-12 (dibuang; isi ekspor sudah diuji per baris). R119 tes tombol Excel per baris kadang gagal (1 dari 4 putaran penuh) karena tidak memakai tiruan status blokir dan langsung memanggil fungsi tabel, SELESAI 09-12 (pola sama dengan R78; 2 putaran penuh stabil).
 
 | No | Temuan | Status |
 |---|---|---|
-| R20 | Pustaka Supabase dan grafik tanpa pemeriksaan keaslian file | TERBUKA |
-| R12 | Daftar alamat situs yang diizinkan kosong berarti semua situs lolos | TERBUKA |
-| R13 | Kode Reset disimpan tanpa garam | TERBUKA |
-| R8 | Hak lihat diperiksa satu per satu (lambat) | TERBUKA |
-| R9 | Daftar pemeriksaan item dibatasi 300 baris tanpa pemberitahuan | TERBUKA |
-| R10 | Nonaktifkan area dan isinya tidak sekaligus | TERBUKA |
-| R11 | Tanggal mulai notifikasi ditulis mati | TERBUKA |
-| R2 | Nilai bawaan Laporan Tim berbeda antara tampilan dan penegakan | TERBUKA |
+| R20 | Pustaka Supabase dan grafik tanpa pemeriksaan keaslian file | SELESAI 10-12 (cek ulang: Supabase dan grafik memakai file paket npm dengan sidik jari SRI; Excel sudah; gerbang audit baru) |
+| R12 | Daftar alamat situs yang diizinkan kosong berarti semua situs lolos | SELESAI 09-12 (cek ulang: diperbaiki lewat R137) |
+| R13 | Kode Reset disimpan tanpa garam | MENUNGGU KA (cek ulang 10-12: butuh KA membuat ulang kode Reset agar bisa disimpan dengan garam) |
+| R8 | Hak lihat diperiksa satu per satu (lambat) | SELESAI (cek ulang 10-12: daftar laporan memakai pemeriksaan sekaligus reportPolicyBatch) |
+| R9 | Daftar pemeriksaan item dibatasi 300 baris tanpa pemberitahuan | SELESAI 10-12 (cek ulang: server mengirim jumlah total; tampilan memberi tahu bila terpotong dan lencana memakai jumlah total) |
+| R10 | Nonaktifkan area dan isinya tidak sekaligus | SELESAI (cek ulang 10-12: server menonaktifkan sub area dan item sekaligus, tercatat di jejak audit) |
+| R11 | Tanggal mulai notifikasi ditulis mati | SELESAI 10-12 (cek ulang: batas tanggal mati dibuang, tidak pernah berlaku lagi) |
+| R2 | Nilai bawaan Laporan Tim berbeda antara tampilan dan penegakan | SELESAI 10-12 (cek ulang: bawaan tampilan disamakan NONAKTIF; produksi memakai nilai tersimpan AKTIF, tidak berubah) |
 
 ## Kelompok 7. Dokumen
 
 | No | Temuan | Status |
 |---|---|---|
-| B6 | REGRESSION_MATRIX dan LOCK_REGISTER belum memuat uji dan modul baru | TERBUKA |
-| B7 | 10 catatan tipe lama di ipsrs-api | TERBUKA |
+| B6 | REGRESSION_MATRIX dan LOCK_REGISTER belum memuat uji dan modul baru | SELESAI 09-12 (cek ulang: lewat R126, R127, dan gerbang R128) |
+| B7 | 10 catatan tipe lama di ipsrs-api | SELESAI 10-12 (cek ulang: lewat P4, cek tipe masuk gerbang audit) |
 
 ## Menunggu keputusan atau tindakan KA IPSRS
 
@@ -191,7 +199,7 @@ Penutup langkah 1, pembersihan server (10-12): P1 empat aksi server lama tidak d
 |---|---|---|
 | B3 | Aktifkan perlindungan kata sandi bocor di Supabase | MENUNGGU KA |
 | B8 | Tinjau 18 tabel dan 2 schema cadangan pada 13-12-2026 | MENUNGGU KA |
-| B9 | Setujui penghapusan 148 branch lama (daftar ditunjukkan dulu) | MENUNGGU KA |
+| B9 | Setujui penghapusan 148 branch lama (daftar ditunjukkan dulu) | SELESAI 08-12 (cek ulang: tombol Hapus cabang lama, 146 dihapus, 0 gagal) |
 | B10 | Buat aturan proteksi branch main di GitHub | MENUNGGU KA |
 
 ## Aturan kerja

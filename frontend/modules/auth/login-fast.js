@@ -13,7 +13,8 @@
     const show=input.type==='password'; input.type=show?'text':'password';
     if(button){button.setAttribute('aria-pressed',show?'true':'false');button.setAttribute('aria-label',show?'Sembunyikan password':'Tampilkan password');button.setAttribute('title',show?'Sembunyikan password':'Tampilkan password');}
   };
-  function setProgress(el,text){if(!el)return;el.classList.add('ipsrs-login-processing');el.innerHTML='<span class="ipsrs-login-spinner" aria-hidden="true"></span><span>'+text+'</span>';}
+  // Teks dimasukkan sebagai teks biasa, bukan HTML (cek ulang 10-12-2026, sejalan dengan R15).
+  function setProgress(el,text){if(!el)return;el.classList.add('ipsrs-login-processing');el.innerHTML='<span class="ipsrs-login-spinner" aria-hidden="true"></span><span></span>';el.lastChild.textContent=String(text||'');}
   function clearProgress(el){if(el)el.classList.remove('ipsrs-login-processing');}
   function button(){return document.querySelector('#ipsrsLoginForm button[type="submit"],#loginScreen #loginBtn,#loginScreen button[onclick*="doLogin"]');}
   // Password "Ingat Saya" tidak pernah disimpan plaintext di localStorage,

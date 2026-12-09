@@ -40,9 +40,11 @@
     return true;
   }
 
-  function script(src){
+  // integrity (SRI) dipakai untuk pustaka dari CDN: browser menolak file yang isinya tidak sama persis (R20).
+  function script(src, integrity){
     return new Promise(function(resolve,reject){
       const s=document.createElement('script');
+      if(integrity){ s.integrity=integrity; s.crossOrigin='anonymous'; }
       s.src=src;
       s.onload=resolve;
       s.onerror=function(){ reject(new Error('Gagal memuat '+src)); };
@@ -53,7 +55,7 @@
   try{
     await Promise.all(Object.entries(initialMounts).map(function(pair){ return fragment(pair[0],pair[1]); }));
     for(const entry of manifest.scripts){
-      await script(entry.src);
+      await script(entry.src, entry.integrity);
     }
     window.__ipsrsPageReady.dashboard = fragment('page-dashboard', deferredMounts['page-dashboard']);
     window.__ipsrsPageReady.laporan = fragment('page-laporan', deferredMounts['page-laporan']);
@@ -63,7 +65,7 @@
     }
     Promise.all([window.__ipsrsPageReady.dashboard, window.__ipsrsPageReady.laporan, window.__ipsrsPageReady.online])
       .catch(function(e){ console.warn('Deferred page load:',e); });
-    window.__ipsrsChartReady = script(manifest.chart).catch(function(e){ console.warn('Deferred Chart.js load:', e); throw e; });
+    window.__ipsrsChartReady = script(manifest.chart.src, manifest.chart.integrity).catch(function(e){ console.warn('Deferred Chart.js load:', e); throw e; });
   }catch(e){
     console.error(e);
     const t=document.querySelector('.auth-loading-text');

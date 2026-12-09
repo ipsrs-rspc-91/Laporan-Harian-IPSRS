@@ -67,17 +67,10 @@
     }finally{ btn.disabled=false; }
   };
 
-  // Keterangan kapan petugas terakhir menginput LHI (dasar hitungan hari ke-N, README Form Blok 2.2).
-  // Keterangan di bawah nama pada kartu Monitoring Petugas: cukup peran, ditambah Seksi/Tim
-  // bila memberi info baru. Contoh: "Petugas Shift" (bukan "SHIFT-02 · Petugas Shift · Shift"),
-  // "Staf ME", "Kasie Kesling", "KA IPSRS". Permintaan KA IPSRS 08-12-2026.
-  function staffRoleLine_(x){
-    const role=String((x&&(x.role_label||x.role))||'').trim();
-    const bidang=String((x&&x.bidang)||'').trim();
-    if(!bidang||bidang.toLowerCase()==='semua'||role.toLowerCase().indexOf(bidang.toLowerCase())>=0)return role;
-    return (role+' '+bidang).trim();
-  }
+  // Keterangan peran di bawah nama: satu fungsi bersama roleContextLabel (core/navigation.js), temuan R21.
+  function staffRoleLine_(x){ return window.roleContextLabel(x); }
 
+  // Keterangan kapan petugas terakhir menginput LHI (dasar hitungan hari ke-N, README Form Blok 2.2).
   function lastLhiInputText_(value){
     return formatWib_(value) || 'Belum pernah input LHI';
   }

@@ -13,7 +13,7 @@
   async function refreshCount(){
     const s=session(), badge=document.getElementById('masterDataReviewCount');
     if(!s||s.role!=='KA_IPSRS'||!badge)return;
-    try{const r=await authRun('apiListMasterItemReviews','MENUNGGU');if(!r||!r.ok)return;const n=(r.data||[]).length;badge.textContent=String(n);badge.hidden=!n;}catch(_){}
+    try{const r=await authRun('apiListMasterItemReviews','MENUNGGU');if(!r||!r.ok)return;const n=Number.isInteger(r.total)?r.total:(r.data||[]).length;badge.textContent=String(n);badge.hidden=!n;}catch(_){}
   }
   function ensureModal(){
     let bg=document.getElementById('masterItemReviewBg');if(bg)return bg;
@@ -34,7 +34,9 @@
       if(!r||!r.ok)throw new Error(r&&r.msg||'Antrean tidak dapat dimuat.');
       const rows=r.data||[];
       if(!rows.length){list.innerHTML='<div class="modal-sub croscek-kosong">Tidak ada item pada daftar ini.</div>';await refreshCount();return;}
-      list.innerHTML=rows.map(x=>'<article class="croscek-baris"><div class="croscek-baris-kepala"><div><strong>'+esc(x.item_name)+'</strong><div class="modal-sub">Area: '+esc(x.area_name)+'</div><div class="modal-sub">Pengusul: '+esc(x.submitted_by_name||x.submitted_by_staff_id||'Tidak teridentifikasi')+' · '+esc(x.submitted_at?new Date(x.submitted_at).toLocaleString('id-ID'):'')+'</div></div><span class="badge">'+esc(x.status)+'</span></div>'+(x.review_note?'<div class="modal-sub croscek-catatan">Catatan: '+esc(x.review_note)+'</div>':'')+(x.status==='MENUNGGU'?'<div class="croscek-aksi"><button class="btn primary" data-review-action="SESUAI" data-id="'+x.review_id+'">Sesuai</button><button class="btn" data-review-action="PERLU_KOREKSI" data-id="'+x.review_id+'">Koreksi</button><button class="btn" data-review-action="DITOLAK" data-id="'+x.review_id+'">Tolak / nonaktifkan</button></div>':'<div class="modal-sub croscek-diperiksa">Diperiksa oleh '+esc(x.checked_by_name||x.checked_by_staff_id||'-')+' · '+esc(x.checked_at?new Date(x.checked_at).toLocaleString('id-ID'):'')+'</div>')+'</article>').join('');
+      // Temuan R9: server mengirim paling banyak r.limit baris; beri tahu bila jumlah sebenarnya lebih banyak.
+      const potong=Number.isInteger(r.total)&&r.total>rows.length?'<div class="modal-sub croscek-kosong">Menampilkan '+rows.length+' dari '+r.total+' item terbaru. Selesaikan item yang menunggu agar sisanya tampil.</div>':'';
+      list.innerHTML=potong+rows.map(x=>'<article class="croscek-baris"><div class="croscek-baris-kepala"><div><strong>'+esc(x.item_name)+'</strong><div class="modal-sub">Area: '+esc(x.area_name)+'</div><div class="modal-sub">Pengusul: '+esc(x.submitted_by_name||x.submitted_by_staff_id||'Tidak teridentifikasi')+' · '+esc(x.submitted_at?new Date(x.submitted_at).toLocaleString('id-ID'):'')+'</div></div><span class="badge">'+esc(x.status)+'</span></div>'+(x.review_note?'<div class="modal-sub croscek-catatan">Catatan: '+esc(x.review_note)+'</div>':'')+(x.status==='MENUNGGU'?'<div class="croscek-aksi"><button class="btn primary" data-review-action="SESUAI" data-id="'+x.review_id+'">Sesuai</button><button class="btn" data-review-action="PERLU_KOREKSI" data-id="'+x.review_id+'">Koreksi</button><button class="btn" data-review-action="DITOLAK" data-id="'+x.review_id+'">Tolak / nonaktifkan</button></div>':'<div class="modal-sub croscek-diperiksa">Diperiksa oleh '+esc(x.checked_by_name||x.checked_by_staff_id||'-')+' · '+esc(x.checked_at?new Date(x.checked_at).toLocaleString('id-ID'):'')+'</div>')+'</article>').join('');
       list.querySelectorAll('[data-review-action]').forEach(b=>b.addEventListener('click',()=>reviewOne(b.dataset.id,b.dataset.reviewAction,status)));
       await refreshCount();
     }catch(e){list.innerHTML='<div class="msg-err">'+esc(e.message||e)+'</div>';}

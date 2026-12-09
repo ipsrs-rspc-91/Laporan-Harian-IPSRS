@@ -12,23 +12,26 @@ window.IPSRS_MANIFEST = {
       'page-input': 'pages/Page_Input.html?v=20261209-T11'
     },
     deferred: {
-      'page-dashboard': 'pages/Page_Dashboard.html?v=20261209-T18',
-      'page-laporan': 'pages/Page_Laporan.html?v=20261209-T18',
+      'page-dashboard': 'pages/Page_Dashboard.html?v=20261210-CU2',
+      'page-laporan': 'pages/Page_Laporan.html?v=20261210-CU2',
       'page-online': 'pages/Page_Online.html?v=20261209-T18'
     }
   },
   // Wajib dimuat berurutan sebelum aplikasi dianggap siap.
   scripts: [
-    { module: 'core', src: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.min.js' },
+    // Temuan R20 (cek ulang 10-12-2026): pustaka dari CDN wajib diperiksa keasliannya (SRI). File .min.js tidak ada di
+    // paket npm 2.116.0 (dibuat sendiri oleh jsDelivr dan bisa berubah), jadi dipakai file asli paket yang sudah ringkas.
+    // Sidik jari dihitung dari paket npm resmi; bila versi pustaka diganti, sidik jari wajib dihitung ulang.
+    { module: 'core', src: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js', integrity: 'sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP' },
     { module: 'core', src: 'core/config.js?v=20261209-LOGIN2' },
     { module: 'core', src: 'core/hooks.js?v=20261206-MODUL4' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261209-T16' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
     { module: 'core', src: 'core/app-core.js?v=20261210-CU1' },
     { module: 'auth', src: 'modules/auth/auth.js?v=20261210-CU1' },
-    { module: 'core', src: 'core/navigation.js?v=20261210-CU1' },
-    { module: 'monitoring-petugas', src: 'modules/monitoring-petugas/monitoring-petugas.js?v=20261209-T17' },
-    { module: 'core', src: 'core/periode.js?v=20261208-MODUL5' },
+    { module: 'core', src: 'core/navigation.js?v=20261210-CU2' },
+    { module: 'monitoring-petugas', src: 'modules/monitoring-petugas/monitoring-petugas.js?v=20261210-CU2' },
+    { module: 'core', src: 'core/periode.js?v=20261210-CU2' },
     { module: 'laporan-input', src: 'modules/laporan-input/area-kategori-picker.js?v=20261209-T11' },
     { module: 'laporan-input', src: 'modules/laporan-input/kategori-spmu.js?v=20261209-T11' },
     { module: 'laporan-input', src: 'modules/laporan-input/form-input-ui.js?v=20261209-T11' },
@@ -42,16 +45,16 @@ window.IPSRS_MANIFEST = {
     { module: 'rekap', src: 'modules/rekap/rekap.js?v=20261209-T17' },
     { module: 'laporan-input', src: 'modules/laporan-input/riwayat-edit.js?v=20261209-T13' },
     { module: 'hak-akses', src: 'modules/hak-akses/admin-petugas.js?v=20261208-T8' },
-    { module: 'dashboard', src: 'modules/dashboard/dashboard.js?v=20261209-T9' },
+    { module: 'dashboard', src: 'modules/dashboard/dashboard.js?v=20261210-CU2' },
     { module: 'sistem-info', src: 'modules/sistem-info/system-info.js?v=20261209-T17' },
     { module: 'core', src: 'core/init.js?v=20261210-CU1' },
-    { module: 'master-data', src: 'modules/master-data/master-item-review.js?v=20261209-T16' },
+    { module: 'master-data', src: 'modules/master-data/master-item-review.js?v=20261210-CU2' },
     { module: 'master-data', src: 'modules/master-data/master-data-management.js?v=20261209-T16' },
     { module: 'kategori', src: 'modules/kategori/kategori-modal.js?v=20261209-T9' },
     { module: 'laporan-input', src: 'modules/laporan-input/required-fields-ui.js?v=20261209-T13' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261208-T8' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-policy-ui.js?v=20261208-T8' },
-    { module: 'auth', src: 'modules/auth/login-fast.js?v=20261208-T7' },
+    { module: 'auth', src: 'modules/auth/login-fast.js?v=20261210-CU2' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/lhi-discipline-notifications.js?v=20261209-T16' },
     { module: 'laporan', src: 'modules/laporan/old-report-reminder.js?v=20261209-T15' },
     { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20261208-T7' },
@@ -64,5 +67,6 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261209-T13', tag: 'LHI_DRAFT' }
   ],
   // Pustaka grafik untuk Dashboard, dimuat paling akhir.
-  chart: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js'
+  // Dari salinan paket npm chart.js 4.4.0 agar sidik jarinya dapat dibuktikan (R20).
+  chart: { src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js', integrity: 'sha384-FcQlsUOd0TJjROrBxhJdUhXTUgNJQxTMcxZe6nHbaEfFL1zjQ+bq/uRoBQxb0KMo' }
 };

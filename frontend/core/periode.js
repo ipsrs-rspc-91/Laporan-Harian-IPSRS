@@ -61,10 +61,14 @@
     return text;
   }
 
+  // Temuan R23 (cek ulang 10-12-2026): dulu hanya 12 bulan ke belakang, sehingga mulai September 2027 laporan
+  // lama tidak bisa dibuka. Kini semua bulan sejak data pertama (laporan tertua 12-09-2026) sampai bulan ini.
+  const BULAN_AWAL_DATA_ = { tahun: 2026, bulan: 8 }; // September 2026 (bulan dihitung dari 0)
   function buildMonthOptions(){
     const now = new Date();
     const opts = [];
-    for(let i=0; i<12; i++){
+    const jumlahBulan = Math.max(1, (now.getFullYear() - BULAN_AWAL_DATA_.tahun) * 12 + (now.getMonth() - BULAN_AWAL_DATA_.bulan) + 1);
+    for(let i=0; i<jumlahBulan; i++){
       const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
       const val = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
       const label = d.toLocaleDateString('id-ID', { month:'long', year:'numeric' });

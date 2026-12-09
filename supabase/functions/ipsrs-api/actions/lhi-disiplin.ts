@@ -6,8 +6,9 @@ import { NOT_HANDLED } from "../lib/dispatch.ts";
 export async function handleLhiDisiplin(a:string,d:any,s:any,db:any,ctx:any,req?:Request):Promise<any>{
 if(a==="apiGetLhiNotifications"){
  const wibToday=new Date(Date.now()+7*3600*1000).toISOString().slice(0,10);
- const sinceIso=new Date(wibToday+"T00:00:00+07:00").toISOString();
- const since=sinceIso>"2026-12-05T21:00:00.000Z"?sinceIso:"2026-12-05T21:00:00.000Z";
+ // Notifikasi hari ini saja (mulai 00.00 WIB). Temuan R11 (cek ulang 10-12-2026): batas bawah 06-12-2026 04.00 WIB
+ // (awal aturan Form Blok baru) yang ditulis mati dibuang; awal hari ini selalu lebih baru dari batas itu.
+ const since=new Date(wibToday+"T00:00:00+07:00").toISOString();
  // Daftar nama "hidup": petugas yang sudah input LHI hari ini dihapus; notifikasi tanpa nama tersisa tidak dikirim.
  const {data,error}=await db.rpc("lhi_notifications_for",{p_staff_id:s.staff_id,p_since:since});
  if(error)throw error;

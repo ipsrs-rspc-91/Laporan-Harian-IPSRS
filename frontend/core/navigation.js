@@ -6,16 +6,16 @@
   // ============================================================
   // IDENTITY / SIDEBAR / NAVIGASI
   // ============================================================
-  function roleContextLabel(session){
-    const roleLabel = ROLE_LABELS_CLIENT[session.role] || session.role;
-    if(session.role === 'KASIE' || session.role === 'STAF') return roleLabel + ' \u00b7 ' + (session.bidang||'-');
-    // (P1 §3.6) session.shift tidak pernah ada di backend (SESSIONS tanpa
-    // kolom shift, lihat Config.js/Auth.js) -- untuk PETUGAS_SHIFT tampilkan
-    // Bidang saja, sama seperti KASIE/STAF, alih-alih field shift yang selalu
-    // kosong.
-    if(session.role === 'PETUGAS_SHIFT') return roleLabel + ' \u00b7 ' + (session.bidang||'-');
-    return roleLabel;
+  // Satu cara menampilkan peran untuk sidebar, Form Input, dan kartu Monitoring Petugas (temuan R21, cek ulang
+  // 10-12-2026). Mengikuti permintaan KA IPSRS 08-12-2026: cukup peran, ditambah Seksi/Tim bila memberi info baru,
+  // contoh "Petugas Shift", "Staf ME", "Kasie Kesling", "KA IPSRS".
+  function roleContextLabel(x){
+    const role = String((x && (x.role_label || ROLE_LABELS_CLIENT[x.role] || x.role)) || '').trim();
+    const bidang = String((x && x.bidang) || '').trim();
+    if(!bidang || bidang.toLowerCase() === 'semua' || bidang === '-' || role.toLowerCase().indexOf(bidang.toLowerCase()) >= 0) return role;
+    return (role + ' ' + bidang).trim();
   }
+  window.roleContextLabel = roleContextLabel;
 
   // Temuan S11 (09-12-2026): elemen panel petugas ada di halaman Laporan, Dashboard, dan Online yang
   // dimuat belakangan. Dulu bila login terjadi sebelum halaman itu siap (sinyal lambat, atau Ingat Saya

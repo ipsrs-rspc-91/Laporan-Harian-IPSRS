@@ -7,7 +7,8 @@ verify_jwt = false
 
 [functions.ipsrs-login]
 # Login petugas (09-12-2026). Dipanggil sebelum ada sesi, jadi tanpa token; pengaman ada di dalam fungsi
-# (pesan gagal seragam, batas percobaan, asal permintaan dibatasi LHI_ALLOWED_ORIGINS).
+# (pesan gagal seragam, batas percobaan, hanya menerima asal aplikasi resmi; secret LHI_ALLOWED_ORIGINS
+# hanya untuk mengganti daftar itu, temuan R137).
 verify_jwt = false
 
 [functions.lhi-block-status]

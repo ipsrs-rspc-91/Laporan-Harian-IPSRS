@@ -53,6 +53,16 @@ const fns = await query(`select p.proname, pg_get_function_identity_arguments(p.
 await writeFile(path.join(out, 'schema', 'functions.sql'),
   header('Fungsi schema public') + fns.map((f) => `-- ${f.proname}(${f.args})\n${f.def.trim()};\n`).join('\n'));
 
+// Temuan B4 (cek ulang 10-12-2026): fungsi schema private (pengecek peran dan izin yang dipakai aturan akses)
+// dulu tidak ikut diekspor, sehingga potret GitHub tidak lengkap.
+const fnsPrivate = await query(`select p.proname, pg_get_function_identity_arguments(p.oid) args, pg_get_functiondef(p.oid) def
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  left join pg_depend d on d.objid=p.oid and d.deptype='e'
+  where n.nspname='private' and p.prokind in ('f','p') and d.objid is null
+  order by p.proname, args`);
+await writeFile(path.join(out, 'schema', 'functions-private.sql'),
+  header('Fungsi schema private') + fnsPrivate.map((f) => `-- private.${f.proname}(${f.args})\n${f.def.trim()};\n`).join('\n'));
+
 const trg = await query(`select c.relname tbl, t.tgname, pg_get_triggerdef(t.oid) def
   from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and not t.tgisinternal order by c.relname, t.tgname`);
@@ -83,6 +93,9 @@ await writeFile(path.join(out, 'schema', 'cron.sql'),
 const fnPriv = await query(`select p.proname, pg_get_function_identity_arguments(p.oid) args, p.prosecdef secdef,
     has_function_privilege('anon', p.oid, 'EXECUTE') anon, has_function_privilege('authenticated', p.oid, 'EXECUTE') auth
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' order by 1, 2`);
+const fnPrivPrivate = await query(`select p.proname, pg_get_function_identity_arguments(p.oid) args, p.prosecdef secdef,
+    has_function_privilege('anon', p.oid, 'EXECUTE') anon, has_function_privilege('authenticated', p.oid, 'EXECUTE') auth
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' order by 1, 2`);
 const tblPriv = await query(`select c.relname, c.relrowsecurity rls,
     has_table_privilege('anon', c.oid, 'SELECT') anon_select, has_table_privilege('anon', c.oid, 'INSERT,UPDATE,DELETE') anon_write,
     has_table_privilege('authenticated', c.oid, 'SELECT') auth_select, has_table_privilege('authenticated', c.oid, 'INSERT,UPDATE,DELETE') auth_write
@@ -93,6 +106,8 @@ await writeFile(path.join(out, 'schema', 'privileges.sql'),
   '-- Fungsi: nama(argumen) | security definer | anon boleh jalankan | authenticated boleh jalankan\n' +
   fnPriv.map((f) => `-- ${f.proname}(${f.args}) | definer ${yn(f.secdef)} | anon ${yn(f.anon)} | authenticated ${yn(f.auth)}`).join('\n') +
   '\n\n-- Tabel: nama | RLS | anon baca | anon ubah | authenticated baca | authenticated ubah\n' +
-  tblPriv.map((t) => `-- ${t.relname} | RLS ${yn(t.rls)} | ${yn(t.anon_select)} | ${yn(t.anon_write)} | ${yn(t.auth_select)} | ${yn(t.auth_write)}`).join('\n') + '\n');
+  tblPriv.map((t) => `-- ${t.relname} | RLS ${yn(t.rls)} | ${yn(t.anon_select)} | ${yn(t.anon_write)} | ${yn(t.auth_select)} | ${yn(t.auth_write)}`).join('\n') + '\n' +
+  '\n-- Fungsi schema private: nama(argumen) | security definer | anon boleh jalankan | authenticated boleh jalankan\n' +
+  fnPrivPrivate.map((f) => `-- private.${f.proname}(${f.args}) | definer ${yn(f.secdef)} | anon ${yn(f.anon)} | authenticated ${yn(f.auth)}`).join('\n') + '\n');
 
-console.log(`✅ Skema: ${fns.length} fungsi, ${trg.length} trigger, ${pol.length} policy, ${Object.keys(byTable).length} tabel, ${cron.length} cron.`);
+console.log(`✅ Skema: ${fns.length} fungsi public, ${fnsPrivate.length} fungsi private, ${trg.length} trigger, ${pol.length} policy, ${Object.keys(byTable).length} tabel, ${cron.length} cron.`);

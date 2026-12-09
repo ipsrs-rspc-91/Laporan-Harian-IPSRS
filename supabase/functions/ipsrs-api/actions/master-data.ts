@@ -147,11 +147,14 @@ if(a==="apiListMasterItemReviews"){
  const status=String(d.status||"MENUNGGU").toUpperCase();
  const allowed=["MENUNGGU","SESUAI","PERLU_KOREKSI","DITOLAK","SEMUA"];
  if(!allowed.includes(status))return{ok:false,msg:"Filter status tidak valid."};
- let q=db.from("master_item_review_queue").select("*").order("submitted_at",{ascending:false}).limit(300);
+ // Temuan R9 (cek ulang 10-12-2026): daftar dibatasi 300 baris tanpa pemberitahuan, dan lencana jumlah menunggu
+ // ikut terpotong. Kini jumlah sebenarnya dikirim (total) agar tampilan bisa memberi tahu.
+ const BATAS=300;
+ let q=db.from("master_item_review_queue").select("*",{count:"exact"}).order("submitted_at",{ascending:false}).limit(BATAS);
  if(status!=="SEMUA")q=q.eq("status",status);
- const {data,error}=await q;
+ const {data,error,count}=await q;
  if(error)throw error;
- return{ok:true,data:data||[]};
+ return{ok:true,data:data||[],total:typeof count==="number"?count:(data||[]).length,limit:BATAS};
 }
 if(a==="apiReviewMasterItem"){
  if(s.role!=="KA_IPSRS")return{ok:false,msg:"Hanya KA IPSRS yang dapat memeriksa item baru."};

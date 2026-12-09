@@ -1,8 +1,8 @@
 // Bagian dari fungsi server ipsrs-api. Dipecah per modul 06-12-2026 tanpa mengubah perilaku.
-// Aksi: apiGetReports, apiGetOverdueReports, apiGetReportById, apiCreateReport, apiUpdateReport, apiDeleteReport, apiGetReportHistory, apiGetAuditLog
+// Aksi: apiGetReports, apiGetOverdueReports, apiGetReportById, apiCreateReport, apiUpdateReport, apiDeleteReport, apiGetReportHistory
 import { fetchAllPages, range } from "../lib/util.ts";
 import { cacheClear, cacheGet, cacheSet } from "../lib/cache.ts";
-import { canEditReport, canViewReport, reportOwnerRole, reportPolicyBatch } from "../lib/laporan-akses.ts";
+import { canEditReport, canViewReport, reportPolicyBatch } from "../lib/laporan-akses.ts";
 import { dbp, effectivePayload, map, validateReportPayload } from "../lib/laporan-data.ts";
 import { audit } from "../lib/audit.ts";
 import { NOT_HANDLED } from "../lib/dispatch.ts";
@@ -39,29 +39,5 @@ if(a==="apiDeleteReport"){
  return{ok:true,msg:"Laporan berhasil dihapus dan disimpan sebagai arsip.",report_id:reportId};
 }
 if(a==="apiGetReportHistory"){const {data:rr,error:re}=await db.from("reports").select("*").is("deleted_at",null).eq("report_id",d.reportId).maybeSingle();if(re)throw re;if(s.role!=="KA_IPSRS"&&s.role!=="ADMINISTRASI")return{ok:false,msg:"Hanya KA IPSRS atau Administrasi yang dapat melihat riwayat perubahan."};if(!rr)return{ok:false,msg:"Laporan tidak ditemukan."};if(!(await canViewReport(db,s,rr)))return{ok:false,msg:"Anda tidak memiliki akses untuk melihat riwayat laporan ini."};const {data,error}=await db.from("report_history").select("*").eq("report_id",d.reportId).order("edited_at",{ascending:false});if(error)throw error;return{ok:true,data:(data||[]).map((h:any)=>({edited_at:h.edited_at,edited_by_username:h.edited_by_username||"-",edited_by_staff_id:h.edited_by_staff_id||"-",before:h.data_before_json||{},after:h.data_after_json||{}}))}}
-if(a==="apiGetAuditLog"){
- if(s.role!=="KA_IPSRS"&&s.role!=="ADMINISTRASI")return{ok:false,msg:"Anda tidak memiliki akses audit log."};
- if(d.reportId){
-  const {data:rr,error:re}=await db.from("reports").select("report_id,staff_id,role_snapshot,deleted_at").eq("report_id",d.reportId).maybeSingle();
-  if(re)throw re;if(!rr)return{ok:false,msg:"Laporan tidak ditemukan."};
-  if(!(await canViewReport(db,s,rr)))return{ok:false,msg:"Anda tidak memiliki akses audit log laporan ini."};
-  const {data,error}=await db.from("audit_log").select("*").eq("report_id",d.reportId).order("timestamp",{ascending:false});
-  if(error)throw error;return{ok:true,data:data||[]};
- }
- // Dibaca per halaman sampai habis (jejak audit lebih dari 1.000 baris).
- const logs=await fetchAllPages(()=>db.from("audit_log").select("*").order("timestamp",{ascending:false}).order("audit_id",{ascending:false}));
- if(s.role==="KA_IPSRS")return{ok:true,data:logs||[]};
- // Administrasi must not receive audit entries belonging to KA IPSRS reports.
- // Edge Function uses service-role DB access, so enforce the privacy rule here
- // instead of relying only on Postgres RLS.
- const ids=[...new Set((logs||[]).map((x:any)=>String(x.report_id||"").trim()).filter(Boolean))];
- const kaIds=new Set<string>();
- if(ids.length){
-  const {data:kaRows,error:ke}=await db.from("reports").select("report_id,staff_id,role_snapshot").in("report_id",ids);
-  if(ke)throw ke;
-  for(const r of kaRows||[])if(String(r.role_snapshot||"").toUpperCase()==="KA_IPSRS"||String(r.staff_id||"")==="KAIPSRS"||(await reportOwnerRole(db,r.staff_id))==="KA_IPSRS")kaIds.add(String(r.report_id));
- }
- return{ok:true,data:(logs||[]).filter((x:any)=>!x.report_id||!kaIds.has(String(x.report_id)))};
-}
 return NOT_HANDLED;
 }
