@@ -8,13 +8,13 @@
 window.IPSRS_MANIFEST = {
   pages: {
     initial: {
-      loginScreen: 'pages/Page_Login.html',
+      loginScreen: 'pages/Page_Login.html?v=20261209-T18',
       'page-input': 'pages/Page_Input.html?v=20261209-T11'
     },
     deferred: {
-      'page-dashboard': 'pages/Page_Dashboard.html',
-      'page-laporan': 'pages/Page_Laporan.html',
-      'page-online': 'pages/Page_Online.html'
+      'page-dashboard': 'pages/Page_Dashboard.html?v=20261209-T18',
+      'page-laporan': 'pages/Page_Laporan.html?v=20261209-T18',
+      'page-online': 'pages/Page_Online.html?v=20261209-T18'
     }
   },
   // Wajib dimuat berurutan sebelum aplikasi dianggap siap.

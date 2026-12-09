@@ -1,4 +1,4 @@
-// Menerapkan migrasi database dari GitHub ke Supabase (dijalankan oleh GitHub Actions).
+// Menerapkan migrasi database dari GitHub ke Supabase (dijalankan oleh GitHub saat pemasangan).
 //
 // Aturan proyek: GitHub adalah kode utama, Supabase adalah tempat data dan runtime.
 // Script ini menerapkan file di supabase/migrations yang BELUM tercatat di

@@ -27,7 +27,8 @@ Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
 | 15 | 11.382 sampai 12.348 (penomoran 09-12, total 22.952 baris) | laporan-subtab.js, laporan.css, old-report-reminder.js | Selesai 09-12-2026 |
 | 16 | 12.307 sampai 13.306 (penomoran 09-12, total 22.935 baris) | form-blok.js, lhi-discipline-notifications.js, master-data-management.js, master-data.css, master-item-review.js, static-data.js baris 1 sampai 488 (sisanya data yang sama, ikut dihapus) | Selesai 09-12-2026 |
 | 17 | 12.767 sampai 13.740 (penomoran 09-12, total 22.125 baris) | tambah-master.js, monitoring-petugas.js dan .css, monitoring.css dan .js, rekap.js, system-info.js | Selesai 09-12-2026 |
-| 18 sampai 26 | sisa, lihat peta di bawah | Skrip, alur kerja GitHub, uji, migrasi | Belum |
+| 18 | 13.837 sampai 14.748 (penomoran 09-12, total 22.246 baris) | scripts/apply-db-migrations.mjs, audit-total.mjs, export-production-schema.mjs, measure-performance.mjs, monitor-production.mjs | Selesai 09-12-2026 |
+| 19 sampai 26 | sisa, lihat peta di bawah | Alur kerja GitHub, uji, register, migrasi | Belum |
 
 Peta sisa (dibuat 09-12-2026): 13 draf, tanda wajib, riwayat edit, ekspor Excel; 14 daftar dan kartu laporan; 15 subtab Laporan, laporan.css, pengingat laporan lama; 16 layar blokir, notifikasi disiplin, data master; 17 static-data, tambah master, Monitoring Petugas; 18 Monitoring, Rekap, info sistem; 19 skrip audit dan pemantau, alur kerja GitHub; 20 dan 21 tes otomatis, register kunci, index.html; 22 sampai 26 riwayat migrasi dan fungsi login server. Penutup: bersihkan aksi server yang tidak dipakai, tinjau tabel cadangan 13-12-2026, laporan akhir.
 
@@ -143,6 +144,8 @@ Tahap 6 (08-12): R39 filter Status Monitoring Harian tidak punya pilihan Jatah l
 | R15 | Teks kosong tabel tidak diamankan | TERBUKA |
 
 ## Kelompok 6. Pengamanan tambahan
+
+Tahap 18 (09-12): S18 gerbang versi audit GitHub hanya memeriksa file JS (CSS dan halaman yang berubah tanpa kenaikan versi tetap lolos) dan hanya membandingkan commit terakhir (kiriman berisi beberapa commit tidak diperiksa seluruhnya, termasuk gerbang kunci modul), SELESAI 09-12 (gerbang memeriksa script, CSS, dan halaman; pembanding memakai commit sebelum kiriman dari GitHub; semua halaman di manifest diberi penanda versi; dibuktikan dengan 6 percobaan kesalahan sengaja di salinan terpisah). R112 pemantau produksi belum memeriksa fungsi login baru ipsrs-login dan kueri pemantau tidak ditandai hanya-baca, SELESAI 09-12 (pemeriksaan tanpa mencoba login, kueri hanya-baca). R113 dua peringatan palsu di setiap audit (Array.from dianggap akses database langsung; fungsi pribadi bernama sama di modul berbeda dianggap bentrok), sehingga peringatan sungguhan mudah terlewat, SELESAI 09-12 (hanya nama global sungguhan dan akses tabel berbentuk .from('tabel'); dibuktikan). R114 potret skema database di GitHub (supabase/schema) masih 07-12, belum memuat tabel dan fungsi login 09-12, BELUM (dikerjakan Tahap 19 bersama alur kerja sinkronisasi).
 
 | No | Temuan | Status |
 |---|---|---|

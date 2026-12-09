@@ -29,6 +29,9 @@ jobs:
         with:
           node-version: 22
       - name: Run IPSRS Automated Audit
+        env:
+          # Commit sebelum kiriman ini, agar semua commit dalam satu kiriman ikut diperiksa.
+          AUDIT_BASE_SHA: ${{ github.event.before }}
         run: node scripts/audit-total.mjs
       - name: Upload static audit checklist
         if: always()

@@ -6,6 +6,7 @@
 // 3. Fungsi ipsrs-api berjalan (permintaan tanpa login ditolak normal, bukan gagal dimuat).
 // 4. Penjadwal LHI (pg_cron) masih berjalan dan berhasil dalam 20 menit terakhir.
 // 5. Tidak ada fungsi database SECURITY DEFINER yang dapat dipanggil tanpa melalui server.
+// 6. Fungsi login ipsrs-login berjalan (tanpa mencoba login, agar tidak tercatat sebagai percobaan gagal).
 //
 // Env: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF. Hasil ditulis ke monitor-result.json.
 // Keluar dengan kode 1 bila ada pemeriksaan yang gagal.
@@ -60,9 +61,9 @@ await check('Penjadwal LHI berjalan', async () => {
   const sql = `select d.status, d.end_time, extract(epoch from (now()-d.end_time))/60 as menit_lalu
     from cron.job_run_details d join cron.job j on j.jobid=d.jobid
     where j.jobname='${SCHEDULER_JOB}' order by d.start_time desc limit 1`;
-  const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
+  const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query?read_only=true`, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: sql }),
+    body: JSON.stringify({ query: sql, read_only: true }),
   });
   const rows = await res.json().catch(() => null);
   const last = Array.isArray(rows) ? rows[0] : null;
@@ -81,14 +82,20 @@ await check('Tidak ada fungsi database berhak penuh yang terbuka untuk publik', 
     from pg_proc p join pg_namespace n on n.oid=p.pronamespace
     where n.nspname='public' and p.prosecdef and p.prorettype <> 'trigger'::regtype
       and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))`;
-  const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
+  const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query?read_only=true`, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: sql }),
+    body: JSON.stringify({ query: sql, read_only: true }),
   });
   const rows = await res.json().catch(() => null);
   if (!res.ok || !Array.isArray(rows)) return { ok: false, detail: `Tidak dapat memeriksa (HTTP ${res.status})` };
   const nama = rows[0] && rows[0].nama;
   return { ok: !nama, detail: nama ? `terbuka: ${nama}` : 'semua tertutup' };
+});
+
+await check('Fungsi login ipsrs-login berjalan', async () => {
+  // Permintaan GET ditolak dengan 405 oleh fungsi yang hidup; tidak menyentuh data dan tidak dicatat sebagai percobaan login.
+  const res = await fetch(`${base}/ipsrs-login`, { method: 'GET', headers: { apikey: publishableKey } });
+  return { ok: res.status === 405, detail: `HTTP ${res.status}` };
 });
 
 const failed = checks.filter(c => !c.ok);

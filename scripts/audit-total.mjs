@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-/* RELEASE CHECKPOINT: SPMU data-only selected-field rendering */
+/* Pemeriksa audit otomatis LHI (dijalankan GitHub sebelum setiap pemasangan; juga bisa dijalankan lokal).
+ * Gagal (FAIL) menghentikan pemasangan; Peringatan (WARN) dilaporkan tanpa menghentikan.
+ * Hasil: audit-output/audit-report.md dan .json. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -35,6 +37,8 @@ const loaderPath=path.join(root,'frontend','core','loader.js');
 const readIf=(p)=>fs.existsSync(p)?fs.readFileSync(p,'utf8'):'';
 const startupText=()=>readIf(indexPath)+'\n'+readIf(manifestPath)+'\n'+readIf(loaderPath);
 const manifestSrcs=(text)=>[...String(text||'').matchAll(/src:\s*'([^']+)'/g)].map(m=>m[1]);
+// Halaman (pages/Page_*.html) yang didaftarkan di manifest, awal maupun tertunda.
+const manifestPages=(text)=>[...String(text||'').matchAll(/'(pages\/[^']+\.html[^']*)'/g)].map(m=>m[1]);
 // Sumber aplikasi (dulu satu file app.js; sejak 06-12-2026 dipecah per modul).
 // Gabungan seluruh script lokal di manifest sesuai urutan muat.
 const appSource=()=>manifestSrcs(readIf(manifestPath)).filter(x=>!/^https?:/i.test(x))
@@ -77,9 +81,12 @@ if (!failures.some(x=>x.name==='Secret exposure scan')) pass('Secret exposure sc
 if (fs.existsSync(indexPath)) {
   const indexTextForCache = startupText();
   // Setiap file lokal di manifest wajib memakai penanda versi ?v=.
-  const unversioned=manifestSrcs(readIf(manifestPath)).filter(x=>!/^https?:/i.test(x)&&!/\?v=/.test(x));
+  const unversioned=manifestSrcs(readIf(manifestPath)).concat(manifestPages(readIf(manifestPath))).filter(x=>!/^https?:/i.test(x)&&!/\?v=/.test(x));
   if (unversioned.length) fail('Manifest cache-version','File tanpa penanda versi: '+unversioned.join(', '));
-  else pass('Manifest cache-version','Semua file lokal di core/manifest.js memakai penanda versi ?v=');
+  else pass('Manifest cache-version','Semua script dan halaman lokal di core/manifest.js memakai penanda versi ?v=');
+  const cssUnversioned=[...readIf(indexPath).matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["']/gi)].map(m=>m[1]).filter(x=>!/^https?:/i.test(x)&&!/\?v=/.test(x));
+  if (cssUnversioned.length) fail('Stylesheet cache-version','CSS tanpa penanda versi di index.html: '+cssUnversioned.join(', '));
+  else pass('Stylesheet cache-version','Semua CSS lokal di index.html memakai penanda versi ?v=');
 }
 
 
@@ -92,14 +99,25 @@ if (fs.existsSync(migrationDir)) {
   else pass('Migration timestamp uniqueness',names.length+' migration files checked');
 } else warn('Migration directory','supabase/migrations not present');
 
-let changed=[];
+// Titik pembanding perubahan. Satu kali kirim ke GitHub bisa berisi beberapa commit: AUDIT_BASE_SHA
+// (commit terakhir sebelum kiriman, dari GitHub) dipakai agar SEMUA commit dalam kiriman ikut diperiksa,
+// bukan hanya commit terakhir. Tanpa itu (dijalankan lokal), dibandingkan dengan commit sebelumnya.
+function resolveAuditBase(){
+  if (process.env.GITHUB_EVENT_NAME==='pull_request')
+    return execFileSync('git',['rev-parse','origin/'+process.env.GITHUB_BASE_REF],{encoding:'utf8'}).trim();
+  const given=String(process.env.AUDIT_BASE_SHA||'').trim();
+  if (/^[0-9a-f]{7,40}$/i.test(given) && !/^0+$/.test(given)){
+    try { execFileSync('git',['merge-base','--is-ancestor',given,'HEAD']); return given; } catch {}
+  }
+  return execFileSync('git',['rev-parse','HEAD^'],{encoding:'utf8'}).trim();
+}
+let changed=[], auditBase='';
 try {
-  const base = process.env.GITHUB_EVENT_NAME==='pull_request'
-    ? execFileSync('git',['rev-parse','origin/'+process.env.GITHUB_BASE_REF],{encoding:'utf8'}).trim()
-    : execFileSync('git',['rev-parse','HEAD^'],{encoding:'utf8'}).trim();
-  changed=execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+  auditBase=resolveAuditBase();
+  changed=execFileSync('git',['diff','--name-only',auditBase,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
 } catch {}
-add('Changed-file impact scan','INFO',changed.length ? changed.join(', ') : 'No previous commit available');
+const showAtBase=(file)=>{ try { return auditBase ? execFileSync('git',['show',auditBase+':'+file],{encoding:'utf8'}) : ''; } catch { return ''; } };
+add('Changed-file impact scan','INFO',changed.length ? 'Dibanding '+auditBase.slice(0,12)+': '+changed.join(', ') : 'No previous commit available');
 
 // Deferred-page navigation safety: every lazily mounted page must be guarded
 // before goPage() touches its DOM node. This prevents blank-screen races while
@@ -142,7 +160,7 @@ if(fs.existsSync(indexPath) && fs.existsSync(appPath)){
     fail('Modal close field-color refresh','Required field color refresh hook is missing');
   }
 }else{
-  fail('Deferred navigation race gate','frontend/index.html or frontend/app.js is missing');
+  fail('Deferred navigation race gate','frontend/index.html or frontend/core/manifest.js is missing');
 }
 
 // LHI global-reset login restoration: the lock screen replaces loginScreen.innerHTML.
@@ -426,42 +444,37 @@ if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsS
     .filter(x=>x && x!=='if' && /^[A-Za-z_$][\w$]*$/.test(x));
   const fnNames=new Set([...app.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]));
   const missingHandlers=[...new Set(inlineHandlers.filter(x=>!fnNames.has(x)))];
-  if(missingHandlers.length) fail('Page_Input handler contract','Inline handlers without matching app.js function: '+missingHandlers.join(', '));
-  else pass('Page_Input handler contract','All simple inline handlers have matching app.js functions');
+  if(missingHandlers.length) fail('Page_Input handler contract','Inline handlers without matching function in the loaded scripts: '+missingHandlers.join(', '));
+  else pass('Page_Input handler contract','All simple inline handlers have matching functions in the loaded scripts');
 }else{
-  fail('Input regression contract','Required Page_Input/app.js/required-fields/API files are missing');
+  fail('Input regression contract','Required Page_Input/manifest/required-fields/API files are missing');
 }
 
-const changedJs=changed.filter(x=>x.endsWith('.js'));
-if (changedJs.length) {
-  const stale=[];
-  const currentRefs=new Map();
-  for (const hf of htmlFiles.concat(fs.existsSync(manifestPath)?[manifestPath]:[])) {
-    const current=fs.readFileSync(hf,'utf8');
-    const srcs=[...current.matchAll(/<script\b[^>]*src=["']([^"']+)["']/gi)].map(m=>m[1]).concat(manifestSrcs(current));
-    for (const jf of changedJs) {
-      const hit=srcs.find(x=>x.split('?')[0].endsWith(jf) || x.split('?')[0].endsWith(path.basename(jf)));
+// Gerbang versi: setiap file tampilan yang berubah (script, CSS, halaman) wajib dirujuk dengan penanda versi
+// ?v= yang ikut berubah, agar browser pengguna tidak memakai salinan lama. Script dan halaman dirujuk dari
+// core/manifest.js; CSS dan manifest.js sendiri dari index.html.
+const changedFront=changed.filter(x=>x.startsWith('frontend/') && /\.(js|css|html)$/.test(x) && x!=='frontend/index.html');
+if (changedFront.length) {
+  const stale=[], unreferenced=[];
+  const refFiles=[indexPath,manifestPath].filter(p=>fs.existsSync(p));
+  const refsOf=(text)=>[...text.matchAll(/(?:src|href)=["']([^"']+)["']/gi)].map(m=>m[1]).concat(manifestSrcs(text),manifestPages(text));
+  for (const cf of changedFront) {
+    const inner=cf.replace(/^frontend\//,'');
+    let found=false;
+    for (const hf of refFiles) {
+      const hit=refsOf(fs.readFileSync(hf,'utf8')).find(x=>x.split('?')[0]===inner);
       if (!hit) continue;
-      if (!hit.includes('?v=') && !hit.includes('?version=')) {
-        stale.push(jf+' referenced by '+rel(hf)+' without cache version');
-        continue;
-      }
-      const baseRef = process.env.GITHUB_EVENT_NAME==='pull_request'
-        ? (() => { try { return execFileSync('git',['show','origin/'+process.env.GITHUB_BASE_REF+':'+rel(hf)],{encoding:'utf8'}); } catch { return ''; } })()
-        : (() => { try { return execFileSync('git',['show','HEAD^:'+rel(hf)],{encoding:'utf8'}); } catch { return ''; } })();
-      if (baseRef) {
-        const baseSrcs=[...baseRef.matchAll(/<script\b[^>]*src=["']([^"']+)["']/gi)].map(m=>m[1]).concat(manifestSrcs(baseRef));
-        const baseHit=baseSrcs.find(x=>x.split('?')[0].endsWith(jf) || x.split('?')[0].endsWith(path.basename(jf)));
-        if (baseHit && baseHit===hit) {
-          stale.push(jf+' changed but '+rel(hf)+' kept the same cache version: '+hit);
-        }
-      }
-      currentRefs.set(jf,hit);
+      found=true;
+      if (!/\?v(ersion)?=/.test(hit)) { stale.push(cf+' dirujuk '+rel(hf)+' tanpa penanda versi'); continue; }
+      const baseHit=refsOf(showAtBase(rel(hf))).find(x=>x.split('?')[0]===inner);
+      if (baseHit && baseHit===hit) stale.push(cf+' berubah tetapi '+rel(hf)+' tetap memakai versi yang sama: '+hit);
     }
+    if (!found && fs.existsSync(path.join(root,cf)) && !/\/(sw|loader|manifest)\.js$|^frontend\/(tests|vendor)\//.test(cf)) unreferenced.push(cf);
   }
   if (stale.length) fail('Cache/version impact gate',stale.join('\n'));
-  else pass('Cache/version impact gate','Changed JS dependencies have cache-versioned HTML references that changed with the dependency');
-} else pass('Cache/version impact gate','No changed frontend JS detected');
+  else pass('Cache/version impact gate','Script, CSS, dan halaman yang berubah dirujuk dengan penanda versi yang ikut berubah ('+changedFront.length+' file)');
+  if (unreferenced.length) warn('Cache/version impact gate (tidak dirujuk)','File tampilan berubah tetapi tidak dirujuk index.html atau manifest: '+unreferenced.join(', '));
+} else pass('Cache/version impact gate','No changed frontend script, CSS, or page detected');
 
 // Modularitas: modul tidak boleh menimpa fungsi milik modul lain.
 // Jalur resmi: IPSRS.hooks.extend / IPSRS.hooks.on (frontend/core/hooks.js).
@@ -493,21 +506,29 @@ if (changedJs.length) {
   else pass('Module privacy gate','Semua script modul dibungkus; hanya fungsi yang dipakai bersama yang dibuka lewat window');
 }
 
+// Nama global ganda: hanya nama yang benar-benar global yang bisa bentrok, yaitu fungsi di file yang tidak
+// dibungkus (inti) dan nama yang dibuka lewat window. Fungsi pribadi di dalam modul yang dibungkus boleh bernama sama.
 const functionNames=new Map();
-for (const f of jsFiles) {
+const note=(n,f)=>{ if(!functionNames.has(n)) functionNames.set(n,new Set()); functionNames.get(n).add(rel(f)); };
+for (const f of jsFiles.filter(x=>x.includes(path.sep+'frontend'+path.sep))) {
   const s=fs.readFileSync(f,'utf8');
-  for (const m of s.matchAll(/(?:^|\n)\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)) {
-    const n=m[1]; if(!functionNames.has(n)) functionNames.set(n,[]); functionNames.get(n).push(rel(f));
+  const wrapped=/^\s*(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/\s*|let [^\n]*\n|const [^\n]*\n|\s)*\(\s*(?:function\s*\(|\(\s*\)\s*=>)/.test(s);
+  if (!wrapped) for (const m of s.matchAll(/(?:^|\n)(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)) note(m[1],f);
+  // Hanya fungsi yang dibuka lewat window (bukan penanda keadaan yang sengaja dipakai bersama).
+  for (const m of s.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*(async\s+function\b|function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|([A-Za-z_$][\w$]*)\s*;)/g)) {
+    if (m[3] && !new RegExp('function\\s+'+m[3].replace(/\$/g,'\\$')+'\\s*\\(').test(s)) continue;
+    note(m[1],f);
   }
 }
-const dup=[...functionNames.entries()].filter(([,v])=>v.length>1);
-if (dup.length) warn('Duplicate global function names',dup.map(([n,v])=>n+': '+v.join(', ')).join('\n'));
-else pass('Duplicate global function names','No duplicate top-level function declarations');
+const dup=[...functionNames.entries()].filter(([,v])=>v.size>1);
+if (dup.length) warn('Duplicate global function names',dup.map(([n,v])=>n+': '+[...v].join(', ')).join('\n'));
+else pass('Duplicate global function names','Tidak ada nama global ganda (fungsi inti atau nama yang dibuka lewat window)');
 
 const direct=[];
 for (const f of files.filter(f=>/\.(js|html)$/i.test(f) && !f.includes('/supabase/functions/'))) {
   const s=fs.readFileSync(f,'utf8');
-  if (/\.from\s*\(/.test(s) && /supabase/i.test(s)) direct.push(rel(f));
+  // Akses tabel langsung berbentuk .from('nama_tabel'); Array.from(...) bukan akses database.
+  if (/(?<!Array)\.from\s*\(\s*['"`]/.test(s) && /supabase/i.test(s)) direct.push(rel(f));
 }
 if (direct.length) warn('Frontend direct Supabase access',direct.join(', '));
 else pass('Frontend direct Supabase access','No obvious direct .from() Supabase access detected in frontend');
