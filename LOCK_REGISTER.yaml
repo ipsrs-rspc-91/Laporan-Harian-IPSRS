@@ -1,7 +1,7 @@
-version: "1.3"
+version: "1.4"
 project: "Laporan-Harian-IPSRS"
 policy: "locked modules require explicit user approval before behavioral change"
-last_reviewed: "2026-12-06"
+last_reviewed: "2026-12-09"
 
 # KEPUTUSAN KA IPSRS 06-12-2026: aplikasi masih dalam tahap pengembangan, sehingga
 # TIDAK ADA modul yang dikunci (status LOCKED dicabut dari DASH dan CONTROL_BOOK).
@@ -22,8 +22,7 @@ modules:
     protected_files:
       - "frontend/pages/Page_Dashboard.html"
       - "frontend/css/style.css"
-      - "frontend/modules/laporan/laporan-fast-v2.js"
-      - "frontend/modules/hak-akses/access-visibility-fix.js"
+      - "frontend/modules/dashboard/dashboard.js"
       - "frontend/modules/dashboard/dashboard-loading-v2.js"
     protected_behaviors:
       - "Belum Selesai card drilldown"
@@ -34,6 +33,8 @@ modules:
       - "unfinished-drilldown"
       - "dashboard-spare-part-table"
       - "dashboard-mobile"
+      - "dashboard-empty-period-chart"
+      - "dashboard-belum-selesai-once"
     verification: "source baseline established; production lock retained from prior verified regression work"
 
   - id: KAT
@@ -55,11 +56,9 @@ modules:
       - "category filter compatibility"
       - "required-field behavior"
     regression_tests:
-      - "category-parent-flow"
       - "category-modal-flow"
-      - "category-submit"
-      - "category-filter"
-      - "required-fields"
+      - "category-locked"
+      - "category-required-fields"
     verification: "source fix established; Cloudflare production parity and full browser regression are still required before LOCKED"
 
   - id: KESLING
@@ -76,9 +75,8 @@ modules:
       - "Air Bersih casing"
       - "Limbah B3 ordering"
     regression_tests:
-      - "area-master-reconciliation"
       - "kesling-area-order"
-      - "bidang-prioritization"
+      - "master-reconciliation"
     verification: "source/data correction established; production parity still required"
 
   - id: AUTH
@@ -100,10 +98,12 @@ modules:
       - "session"
       - "role/permission enforcement"
     regression_tests:
-      - "login"
-      - "session"
-      - "permission-ui"
-      - "permission-api"
+      - "login-via-server"
+      - "login-success-session"
+      - "login-slow-pages"
+      - "logout-clears-password"
+      - "access-button-follows-account"
+      - "login-per-role"
     verification: "full end-to-end security verification still required"
 
   - id: REPORT
@@ -116,7 +116,6 @@ modules:
       - "frontend/pages/Page_Laporan.html"
       - "frontend/modules/laporan-input/laporan-input.js"
       - "frontend/modules/laporan/laporan-list.js"
-      - "frontend/modules/laporan/laporan-fast-v2.js"
       - "frontend/modules/laporan/laporan-loading-state.js"
       - "supabase/functions/ipsrs-api/index.ts"
     protected_behaviors:
@@ -126,11 +125,15 @@ modules:
       - "delete/soft-delete safety"
       - "report filters"
     regression_tests:
-      - "report-create"
-      - "report-list"
+      - "create-confirmation-reset"
+      - "draft-autosave"
+      - "edit-save-keeps-draft"
+      - "report-list-loader"
+      - "filter-petugas-no-dashboard"
+      - "delete-control-hidden"
+      - "report-create-api"
       - "report-edit-permission"
       - "report-delete-safety"
-      - "report-filter"
 
   - id: MASTER
     name: "Master Area / Item / Category data"
@@ -147,9 +150,13 @@ modules:
       - "master category"
       - "frontend/API/database reconciliation"
     regression_tests:
-      - "area-master-reconciliation"
-      - "item-master-reconciliation"
-      - "category-master-reconciliation"
+      - "area-picker-item-baru-preserve"
+      - "add-item-modal"
+      - "area-picker-without-area"
+      - "area-group-selection"
+      - "master-data-management"
+      - "filter-options-no-duplicate"
+      - "master-reconciliation"
 
   - id: SPARE_MATERIAL_UNIT
     name: "SPARE PART / MATERIAL / UNIT"
@@ -173,10 +180,13 @@ modules:
       - "automatic new-item recap"
       - "legacy category compatibility"
     regression_tests:
-      - "spare-material-unit-input"
-      - "spare-material-unit-validation"
-      - "spare-material-unit-recap"
-      - "spare-material-unit-legacy-compatibility"
+      - "spmu-empty-selectors"
+      - "spmu-draft-restore"
+      - "spmu-open-no-jump"
+      - "category-required-fields"
+      - "excel-unit-spare-columns"
+      - "spmu-validation"
+      - "spmu-recap"
 
   - id: PWA
     name: "PWA / Service Worker / Cache"
@@ -194,7 +204,7 @@ modules:
       - "PWA install/runtime"
     regression_tests:
       - "asset-version-cache"
-      - "pwa-service-worker"
+      - "critical-assets"
 
   - id: PERFORMANCE
     name: "Performance / loading"
@@ -205,16 +215,15 @@ modules:
       - "frontend/index.html"
       - "frontend/core/loader.js"
       - "frontend/core/manifest.js"
-      - "frontend/modules/laporan/laporan-fast-v2.js"
+      - "frontend/modules/laporan/laporan-list.js"
     protected_behaviors:
       - "startup loading"
       - "dashboard loading"
       - "report loading"
       - "monitoring loading"
     regression_tests:
-      - "startup-performance"
-      - "dashboard-performance"
-      - "report-performance"
+      - "weekly-speed"
+      - "startup-under-3s"
 
   - id: SECURITY
     name: "Backend authorization / RLS / audit safety"
@@ -231,10 +240,11 @@ modules:
       - "audit log"
       - "soft-delete safety"
     regression_tests:
-      - "permission-api"
+      - "escape-html"
+      - "direct-db-write-gate"
+      - "permission-api-per-role"
       - "rls"
       - "audit-log"
-      - "delete-safety"
 
   - id: CONTROL_BOOK
     name: "Project Control Book / Control Registers"
@@ -271,7 +281,6 @@ modules:
       - "month display consistency"
     regression_tests:
       - "monthly-recap"
-      - "month-picker"
 
   - id: MONITORING
     name: "Monitoring Staf / Page Online"
@@ -281,12 +290,14 @@ modules:
     protected_files:
       - "frontend/pages/Page_Online.html"
       - "frontend/modules/monitoring/monitoring.js"
-      - "frontend/modules/hak-akses/access-visibility-fix.js"
+      - "frontend/modules/monitoring-petugas/monitoring-petugas.js"
     protected_behaviors:
       - "active staff monitoring"
       - "Page Online rendering"
     regression_tests:
       - "staff-monitoring"
+      - "staff-monitoring-leave-quota"
+      - "online-initials-status"
 
   - id: AUDIT_LOG
     name: "Audit Log / History"

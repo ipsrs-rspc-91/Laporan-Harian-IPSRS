@@ -256,6 +256,33 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
   fail('LOCK register gate','LOCK_REGISTER.yaml is missing');
 }
 
+// Register uji dan kunci (Tahap 21, 09-12-2026): REGRESSION_MATRIX.yaml dan LOCK_REGISTER.yaml dulu tertinggal
+// (35 dari 54 uji tidak terdaftar, 3 file kunci sudah dihapus, 45 nama uji di kunci tidak ada). Sekarang wajib cocok.
+{
+  const matrixPath=path.join(root,'REGRESSION_MATRIX.yaml'), specPath=path.join(root,'tests','e2e','app-smoke.spec.mjs');
+  if(!fs.existsSync(matrixPath)||!fs.existsSync(specPath)||!fs.existsSync(lockRegisterPath)){
+    fail('Test and lock register gate','REGRESSION_MATRIX.yaml, LOCK_REGISTER.yaml, atau tests/e2e/app-smoke.spec.mjs tidak ada');
+  }else{
+    const unq=v=>v.trim().replace(/^"(.*)"$/,'$1').replace(/\\"/g,'"').replace(/\\\\/g,'\\');
+    const matrixText=fs.readFileSync(matrixPath,'utf8');
+    const ids=[...matrixText.matchAll(/^\s*- id:\s*(.+)$/gm)].map(m=>unq(m[1]));
+    const specs=[...matrixText.matchAll(/^\s*spec:\s*(.+)$/gm)].map(m=>unq(m[1]));
+    const titles=[...fs.readFileSync(specPath,'utf8').matchAll(/^\s*test\((['`])(.+?)\1/gm)].map(m=>m[2]);
+    const lockText=fs.readFileSync(lockRegisterPath,'utf8');
+    const lockTests=[...lockText.matchAll(/regression_tests:\n((?:      - .+\n)+)/g)].flatMap(m=>[...m[1].matchAll(/- (.+)/g)].map(x=>unq(x[1])));
+    const lockFiles=[...lockText.matchAll(/protected_files:\n((?:      - .+\n)+)/g)].flatMap(m=>[...m[1].matchAll(/- (.+)/g)].map(x=>unq(x[1])));
+    const problems=[
+      ...titles.filter(t=>!specs.includes(t)).map(t=>'uji tidak terdaftar di REGRESSION_MATRIX.yaml: '+t),
+      ...specs.filter(t=>!titles.includes(t)).map(t=>'spec di REGRESSION_MATRIX.yaml tidak ada di file uji: '+t),
+      ...ids.filter((v,i,a)=>a.indexOf(v)!==i).map(v=>'id ganda di REGRESSION_MATRIX.yaml: '+v),
+      ...[...new Set(lockTests)].filter(t=>!ids.includes(t)).map(t=>'regression_tests di LOCK_REGISTER.yaml tidak ada di REGRESSION_MATRIX.yaml: '+t),
+      ...[...new Set(lockFiles)].filter(f=>!fs.existsSync(path.join(root,f))).map(f=>'protected_files di LOCK_REGISTER.yaml tidak ada: '+f)
+    ];
+    if(problems.length) fail('Test and lock register gate',problems.join('\n'));
+    else pass('Test and lock register gate',titles.length+' uji terdaftar; '+new Set(lockTests).size+' rujukan uji dan '+new Set(lockFiles).size+' file kunci valid');
+  }
+}
+
 // Pemotongan data: server Supabase membatasi 1.000 baris per pengambilan. Pengambilan dari tabel besar
 // wajib memakai fetchAllPages, atau dipersempit (satu baris, satu petugas, id tertentu), atau diberi tanda
 // "halaman-tunggal-aman" beserta alasannya pada baris yang sama atau tepat di atasnya.
