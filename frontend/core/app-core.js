@@ -236,7 +236,7 @@
       case 'apiGetOverdueReports':
         payload.token=token; payload.cutoffDate=args[0]||''; break;
       case 'apiUpdateReport':
-        payload.token=token; payload.reportId=args[0]||''; payload.payload=args[1]||{}; break;
+        payload.token=token; payload.reportId=args[0]||''; payload.payload=args[1]||{}; payload.expectedVersion=(args[2]==null?null:args[2]); break;
       case 'apiDeleteReport':
         payload.token=token; payload.reportId=args[0]||''; payload.reason=args[1]||''; break;
       case 'apiDashboardStats':
@@ -319,13 +319,21 @@
   // Mode Pemulihan KA IPSRS: frontend/modules/lhi-disiplin/form-blok.js (showLhiRecoveryMode_)
 
 
+  // Temuan X3 (cek ulang 10-12-2026): resetLaporanUnfinishedState milik modul Laporan yang dimuat belakangan.
+  // Inti aplikasi yang memanggilnya sebelum modul itu siap (keluar, sesi habis, koneksi putus) berhenti dengan
+  // galat, sehingga layar login tidak muncul dan sesi di server tidak diakhiri. Pemanggil aman ini dipakai inti
+  // aplikasi; bila modul Laporan belum dimuat, memang belum ada keadaan Laporan yang perlu direset.
+  function resetLaporanStateIfLoaded_(){
+    if(typeof window.resetLaporanUnfinishedState === 'function') window.resetLaporanUnfinishedState();
+  }
+
   // Titik perluasan resmi (core/hooks.js). Modul lain memperluas lewat
   // IPSRS.hooks.extend(...), bukan dengan menimpa fungsi global ini.
   function authRun(){ return IPSRS.hooks.invoke('authRun', authRun__core, this, arguments); }
   async function authRun__core(fnName, ...args){
     const s = getSession();
     if(!s){
-      resetLaporanUnfinishedState();
+      resetLaporanStateIfLoaded_();
       showLoginScreen('Sesi tidak ditemukan, silakan login kembali.');
       throw new Error('Belum login');
     }
@@ -336,7 +344,7 @@
     }
     if(json && json.ok === false && /sesi tidak valid/i.test(json.msg||'')){
       clearSession();
-      resetLaporanUnfinishedState();
+      resetLaporanStateIfLoaded_();
       showLoginScreen('Sesi berakhir, silakan login kembali.');
     }
     return json;

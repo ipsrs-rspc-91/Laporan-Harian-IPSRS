@@ -259,7 +259,7 @@
       loadAdminStaffListIfNeeded();
       // Dashboard tetap boleh mulai memuat KPI tanpa menunggu dropdown selesai.
       // Keduanya berjalan paralel agar perpindahan halaman tetap cepat.
-      resetLaporanUnfinishedState();
+      resetLaporanStateIfLoaded_();
       const statusFilter = document.getElementById('FilterStatus');
       if(statusFilter && statusFilter.value === '__BELUM_SELESAI__') statusFilter.value = '';
       loadDashboard();

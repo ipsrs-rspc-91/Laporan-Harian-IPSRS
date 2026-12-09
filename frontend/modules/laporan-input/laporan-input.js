@@ -1,6 +1,9 @@
 // Keadaan form bersama (CREATE atau EDIT). Dibaca juga oleh riwayat-edit.js dan lhi-draft-autosave.js.
 let _reportFormMode = 'CREATE';
 let _editingReportId = null;
+// Temuan S2 (cek ulang 10-12-2026): versi laporan saat form EDIT dibuka, dikirim ke server agar perubahan orang
+// lain sejak itu tidak tertimpa diam-diam.
+let _editingReportVersion = null;
 let _editTransitionToken = null;
 let _historyLoadedForReportId = null;
 // Satu-satunya daftar kolom isian Form Input (dikunci saat hanya melihat, disimpan oleh draf otomatis).
@@ -475,7 +478,7 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
     setMsg('msgInput', isEdit ? 'Menyimpan perubahan...' : 'Menyimpan...');
     try{
       const json = isEdit
-        ? await authRun('apiUpdateReport', editingReportId, payload)
+        ? await authRun('apiUpdateReport', editingReportId, payload, _editingReportVersion)
         : await authRun('apiCreateReport', payload);
 
       if(json && json.ok){
@@ -546,6 +549,7 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
     const inputPage = document.getElementById('page-input');
     if(inputPage) inputPage.classList.remove('edit-mode');
     _editingReportId = null;
+    _editingReportVersion = null;
     _historyLoadedForReportId = null;
 
     const title = document.getElementById('inputPageTitle');
@@ -680,6 +684,7 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
       if(!latest){
         throw new Error('Data laporan terbaru tidak ditemukan.');
       }
+      _editingReportVersion = Number.isInteger(Number(latest.version)) ? Number(latest.version) : null;
     }catch(err){
       if(_editTransitionToken !== editTransitionToken) return;
       if(title) title.innerText = 'Edit Laporan';

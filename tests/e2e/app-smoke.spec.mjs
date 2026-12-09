@@ -1178,9 +1178,11 @@ test('Login still works when Laporan, Dashboard and Online pages load slowly (S1
   const result = await page.evaluate(async () => {
     const el = document.createElement('div');
     const ok = await window.performLogin('kartolo', 'benar', false, el, false);
-    return { ok, msg: el.innerText, panelShown: !document.getElementById('adminStaffPanel').classList.contains('hidden') };
+    return { ok, msg: el.innerText };
   });
-  expect(result).toEqual({ ok: true, msg: '', panelShown: true });
+  expect(result).toEqual({ ok: true, msg: '' });
+  // Panel petugas ada di halaman Laporan yang sengaja diperlambat; aplikasi menampilkannya setelah halaman tiba.
+  await expect(page.locator('#adminStaffPanel')).not.toHaveClass(/hidden/, { timeout: 10000 });
 });
 
 test('Dashboard Belum Selesai card opens Laporan exactly once per click (S12)', async ({ page }) => {
@@ -1567,4 +1569,59 @@ test('Monitoring Petugas: two-letter initials, and a status-only change is re-re
   expect(result.before).toContain('AKUN AKTIF');
   expect(result.after).toContain('AKUN DIBLOKIR');
   expect(result.inline).toBe(0);
+});
+
+test('Logout and session expiry still reach the login screen before the Laporan module loads (X3)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.doLogout === 'function' && typeof window.showLoginScreen === 'function', null, { timeout: 15000 });
+  const result = await page.evaluate(() => {
+    const asli = window.resetLaporanUnfinishedState;
+    delete window.resetLaporanUnfinishedState;
+    let galat = '';
+    try { window.showLoginScreen('Sesi berakhir, silakan login kembali.'); window.doLogout(); } catch (e) { galat = String(e && e.message || e); }
+    if (asli) window.resetLaporanUnfinishedState = asli;
+    return { galat, loginTampil: !document.getElementById('loginScreen').classList.contains('hidden') };
+  });
+  expect(result.galat).toBe('');
+  expect(result.loginTampil).toBe(true);
+});
+
+test('Edit sends the version opened and shows the conflict message from the server (S2)', async ({ page }) => {
+  let body = null;
+  await page.route('**/functions/v1/ipsrs-api', async route => {
+    body = JSON.parse(route.request().postData() || '{}');
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, code: 'VERSI_BENTROK', msg: 'Laporan ini sudah diubah orang lain sejak Anda membukanya.' }) });
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.gsRun === 'function' && typeof _editingReportVersion !== 'undefined', null, { timeout: 20000 });
+  const json = await page.evaluate(async () => {
+    window.getFreshSupabaseAccessToken_ = async () => 'token-uji';
+    return await window.gsRun('apiUpdateReport', 'LAP-UJI-1', { Ruang: 'Uji' }, 7);
+  });
+  expect(body.action).toBe('apiUpdateReport');
+  expect(body.data.reportId).toBe('LAP-UJI-1');
+  expect(body.data.expectedVersion).toBe(7);
+  expect(json.code).toBe('VERSI_BENTROK');
+});
+
+test('Master data load failure is retried and then shown on the input form (R19)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadMasterDataWithRetry_ === 'function' && typeof window.loadMasterDataFromSupabase === 'function', null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    let panggil = 0;
+    const asli = window.loadMasterDataFromSupabase;
+    window.loadMasterDataFromSupabase = async () => { panggil++; return false; };
+    const gagal = await window.loadMasterDataWithRetry_([0, 10, 10]);
+    const pesanGagal = document.getElementById('msgInput').innerText;
+    window.loadMasterDataFromSupabase = async () => true;
+    const pulih = await window.loadMasterDataWithRetry_([0]);
+    const pesanPulih = document.getElementById('msgInput').innerText;
+    window.loadMasterDataFromSupabase = asli;
+    return { gagal, panggil, pesanGagal, pulih, pesanPulih };
+  });
+  expect(result.gagal).toBe(false);
+  expect(result.panggil).toBe(3);
+  expect(result.pesanGagal).toContain('gagal dimuat');
+  expect(result.pulih).toBe(true);
+  expect(result.pesanPulih).toBe('');
 });

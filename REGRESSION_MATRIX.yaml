@@ -1,6 +1,6 @@
 version: "3.0"
 project: "Laporan-Harian-IPSRS"
-last_reviewed: "2026-12-09"
+last_reviewed: "2026-12-10"
 
 # Register uji per modul. Nama kelompok sama dengan id modul di LOCK_REGISTER.yaml (ditambah STARTUP dan CADANGAN).
 # IMPLEMENTED: uji Playwright di tests/e2e/app-smoke.spec.mjs; "spec" sama persis dengan judul uji.
@@ -109,6 +109,12 @@ tests:
     - id: "report-delete-safety"
       status: "PLANNED"
       note: "Butuh database uji non-produksi"
+    - id: "edit-version-conflict"
+      status: "IMPLEMENTED"
+      spec: "Edit sends the version opened and shows the conflict message from the server (S2)"
+    - id: "master-data-load-retry"
+      status: "IMPLEMENTED"
+      spec: "Master data load failure is retried and then shown on the input form (R19)"
   KAT:
     - id: "category-modal-flow"
       status: "IMPLEMENTED"
@@ -178,6 +184,9 @@ tests:
     - id: "login-per-role"
       status: "PLANNED"
       note: "Butuh akun uji khusus non-produksi"
+    - id: "logout-before-laporan-module"
+      status: "IMPLEMENTED"
+      spec: "Logout and session expiry still reach the login screen before the Laporan module loads (X3)"
   SECURITY:
     - id: "escape-html"
       status: "IMPLEMENTED"

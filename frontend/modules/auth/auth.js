@@ -22,7 +22,7 @@
   function showLoginScreen(msg){
     // Saat logout, sesi habis, atau koneksi tidak tersedia, jangan bawa
     // filter drill-down "Belum Selesai" ke sesi/layar berikutnya.
-    resetLaporanUnfinishedState();
+    resetLaporanStateIfLoaded_();
     const authLoading = document.getElementById('authLoading');
     if(authLoading) authLoading.classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
@@ -169,7 +169,7 @@
     stopIpsrsHeartbeat_();
     if(typeof window.__ipsrsStopOnlineRefresh==='function') window.__ipsrsStopOnlineRefresh();
     clearSession();
-    resetLaporanUnfinishedState();
+    resetLaporanStateIfLoaded_();
     closeUserMenu();
     showLoginScreen('Anda sudah keluar. Silakan login kembali.');
     // Temuan S8 (08-12-2026): tanpa Ingat Saya, password tidak boleh tertinggal di layar login

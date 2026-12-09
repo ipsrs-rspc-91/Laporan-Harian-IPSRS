@@ -28,7 +28,9 @@
     startIpsrsHeartbeat_();
     // Master AREA/ITEM langsung disinkronkan dari Supabase.
     // Data master hanya dari database; tidak ada salinan data di kode tampilan.
-    loadMasterDataFromSupabase().then(() => {
+    // Temuan R19 (cek ulang 10-12-2026): gagal memuat Kategori, Area Kerja, dan Item dulu hanya dicatat di konsol.
+    // Sekarang dicoba ulang 2 kali (setelah 5 dan 15 detik); bila tetap gagal, petugas diberi tahu di Form Input.
+    loadMasterDataWithRetry_().then(() => {
       if(CURRENT_SESSION && CURRENT_SESSION.role === 'KA_IPSRS'){
         // Kategori baku dikunci; tidak ada opsi tambah kategori.
         appendAddNewOption('AreaKerja', '+ Tambah Area Kerja Baru');
@@ -36,6 +38,23 @@
       refreshItemOptions();
     }).catch(() => {});
   }
+
+  const MASTER_DATA_GAGAL_MSG_ = 'Daftar Kategori, Area Kerja, dan Item gagal dimuat dari server. Periksa koneksi, lalu muat ulang halaman.';
+  async function loadMasterDataWithRetry_(jeda=[0, 5000, 15000]){
+    for(let i=0;i<jeda.length;i++){
+      if(jeda[i]) await new Promise(r=>setTimeout(r, jeda[i]));
+      let ok=false;
+      try{ ok = await loadMasterDataFromSupabase(); }catch(_e){ ok=false; }
+      if(ok){
+        const el=document.getElementById('msgInput');
+        if(el && el.innerText===MASTER_DATA_GAGAL_MSG_) setMsg('msgInput','');
+        return true;
+      }
+    }
+    setMsg('msgInput', MASTER_DATA_GAGAL_MSG_, true);
+    return false;
+  }
+  window.loadMasterDataWithRetry_ = loadMasterDataWithRetry_;
 
   // Layar Form Blok Aplikasi (blokir global, Reset): frontend/modules/lhi-disiplin/form-blok.js
 
@@ -66,7 +85,7 @@
   // Jika browser kehilangan koneksi, reset state drill-down agar setelah
   // koneksi/session pulih aplikasi kembali ke daftar normal.
   window.addEventListener('offline', function(){
-    resetLaporanUnfinishedState();
+    resetLaporanStateIfLoaded_();
   });
 
   loadRememberedCredentials();
