@@ -3,8 +3,9 @@
 // Aturan proyek: GitHub adalah kode utama, Supabase adalah tempat data dan runtime.
 // Script ini menerapkan file di supabase/migrations yang BELUM tercatat di
 // supabase_migrations.schema_migrations produksi, dengan versi >= MIGRATION_CUTOFF.
-// Riwayat sebelum batas ini tidak diproses karena nama file lama di repo tidak sama
-// dengan versi yang tercatat di produksi (diterapkan manual di masa lalu).
+// Migrasi sebelum batas ini tidak pernah dijalankan ulang otomatis (diterapkan manual di masa lalu).
+// Dicek 09-12-2026: riwayat produksi dan file di repo sama persis (90 dari 90), sehingga selisih apa pun
+// sekarang berarti perubahan database di luar GitHub dan pemasangan dihentikan (temuan R130).
 //
 // Setiap migrasi dijalankan dalam satu transaksi bersama pencatatan versinya:
 // jika gagal, tidak ada perubahan sebagian dan deploy berhenti.
@@ -45,6 +46,17 @@ const dir = path.join(process.cwd(), 'supabase', 'migrations');
 const files = (await readdir(dir)).filter((f) => /^\d{14}_[A-Za-z0-9_-]+\.sql$/.test(f)).sort();
 const rows = await query('select version from supabase_migrations.schema_migrations');
 const applied = new Set(rows.map((r) => String(r.version)));
+
+// Riwayat produksi wajib sama dengan file di repo, kecuali migrasi baru yang memang menunggu dipasang.
+const versions = new Set(files.map((f) => f.slice(0, 14)));
+const notInRepo = [...applied].filter((v) => !versions.has(v)).sort();
+const oldMissing = files.filter((f) => f.slice(0, 14) < MIGRATION_CUTOFF && !applied.has(f.slice(0, 14)));
+if (notInRepo.length || oldMissing.length) {
+  if (notInRepo.length) console.error(`❌ Produksi memuat migrasi yang tidak ada di GitHub (diubah di luar GitHub): ${notInRepo.join(', ')}`);
+  if (oldMissing.length) console.error(`❌ File migrasi lama di GitHub belum pernah diterapkan di produksi: ${oldMissing.join(', ')}`);
+  console.error('Samakan dulu: simpan perubahan itu sebagai file migrasi di GitHub, atau terapkan secara sadar.');
+  process.exit(1);
+}
 
 const pending = files.filter((f) => {
   const version = f.slice(0, 14);
