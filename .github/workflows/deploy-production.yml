@@ -406,8 +406,15 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
+      # Temuan R138 (10-12-2026): audit yang DIBATALKAN (bukan gagal), misalnya karena dijalankan ulang untuk
+      # commit yang sama, dulu dilaporkan sebagai "Pemasangan gagal" (issue 90). Tidak ada yang dipasang dan tidak
+      # ada yang rusak, jadi dicatat saja tanpa membuka laporan. Audit yang gagal tetap dilaporkan.
+      - name: Audit dibatalkan, tidak ada yang dipasang
+        if: ${{ github.event.workflow_run.conclusion == 'cancelled' }}
+        run: echo "ℹ️ Audit untuk ${{ github.event.workflow_run.head_sha }} dibatalkan; tidak ada yang dipasang. Hasil commit ini mengikuti audit lain yang selesai."
+
       - name: Block failed or skipped required production deployment
-        if: ${{ needs.detect-changes.result == 'failure' || needs.detect-changes.result == 'skipped' || needs.deploy-supabase.result == 'failure' || needs.deploy-supabase.result == 'cancelled' || needs.deploy-cloudflare.result == 'failure' || needs.deploy-cloudflare.result == 'cancelled' || needs.deploy-pages.result == 'failure' || needs.deploy-pages.result == 'cancelled' || (needs.detect-changes.outputs.deploy_allowed == 'true' && needs.detect-changes.outputs.frontend == 'true' && needs.deploy-pages.result != 'success') || (needs.detect-changes.outputs.deploy_allowed == 'true' && needs.detect-changes.outputs.frontend == 'true' && needs.deploy-cloudflare.result != 'success') }}
+        if: ${{ github.event.workflow_run.conclusion != 'cancelled' && (needs.detect-changes.result == 'failure' || needs.detect-changes.result == 'skipped' || needs.deploy-supabase.result == 'failure' || needs.deploy-supabase.result == 'cancelled' || needs.deploy-cloudflare.result == 'failure' || needs.deploy-cloudflare.result == 'cancelled' || needs.deploy-pages.result == 'failure' || needs.deploy-pages.result == 'cancelled' || (needs.detect-changes.outputs.deploy_allowed == 'true' && needs.detect-changes.outputs.frontend == 'true' && needs.deploy-pages.result != 'success') || (needs.detect-changes.outputs.deploy_allowed == 'true' && needs.detect-changes.outputs.frontend == 'true' && needs.deploy-cloudflare.result != 'success')) }}
         run: |
           echo "❌ IPSRS PRODUCTION DEPLOYMENT FAILED OR WAS SKIPPED"
           echo "A required deployment target failed, was cancelled, or was unexpectedly skipped."
