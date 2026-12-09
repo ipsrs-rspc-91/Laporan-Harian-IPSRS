@@ -166,19 +166,9 @@
     });
   }
 
-  function bindDashboardUnfinishedDrilldown(){
-    const valueEl = document.getElementById('statBelum');
-    if(!valueEl) return;
-    const card = valueEl.closest('.stat-card');
-    if(!card || card.dataset.ipsrsDrilldownBound === '1') return;
-    card.dataset.ipsrsDrilldownBound = '1';
-    card.style.cursor = 'pointer';
-    card.title = 'Lihat laporan yang belum selesai';
-    card.addEventListener('click', function(event){
-      event.preventDefault();
-      openDashboardUnfinishedReports();
-    });
-  }
+  // Temuan S12 (09-12-2026): kartu Belum Selesai sudah berupa <button> dengan onclick di
+  // pages/Page_Dashboard.html. Pemasang klik kedua di sini membuat setiap klik membuka Laporan dua kali,
+  // jadi dihapus. Tombol itu juga sudah bisa dipakai lewat papan ketik.
 
   // Cache sangat pendek untuk navigasi Dashboard berulang. Tujuannya hanya
   // menghindari request identik saat user bolak-balik menu dalam beberapa detik;
@@ -279,7 +269,11 @@
         const catatanLibur = jatahLibur > 0 ? ' ' + jatahLibur + ' petugas belum isi tetapi masih dalam jatah libur 2 hari per minggu.' : '';
         document.getElementById('dashComplianceNote').innerText = (belum > 0
           ? belum + ' petugas belum mengisi laporan hari ini dan jatah liburnya minggu ini sudah habis. Daftarnya ada di Laporan, Monitoring Harian.'
-          : (total > 0 ? 'Semua petugas yang wajib isi hari ini sudah mengisi laporan.' : 'Master staf belum tersedia.')) + catatanLibur;
+          : (total > 0
+              ? 'Semua petugas yang wajib isi hari ini sudah mengisi laporan.'
+              : (staffFilter
+                  ? 'Petugas yang dipilih tidak berstatus Aktif, jadi tidak dihitung dalam kepatuhan harian.'
+                  : 'Belum ada petugas aktif yang terdaftar.'))) + catatanLibur;
       }
 
       if(!statsJson || !statsJson.ok){
@@ -299,7 +293,6 @@
       if(sparePartStat) sparePartStat.innerText = Number(d.spare_part_baru || 0);
       if(unitBaruStat) unitBaruStat.innerText = Number(d.unit_baru || 0);
       renderDashboardNewItemStats_(d);
-      bindDashboardUnfinishedDrilldown();
 
       const pencapaianOrder = ['Selesai','Sebagian','Belum Selesai','Ditunda','Tindak Lanjut','Belum Diisi'];
       const pencapaianBars = pencapaianOrder

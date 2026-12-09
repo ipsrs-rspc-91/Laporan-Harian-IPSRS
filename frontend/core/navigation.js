@@ -208,7 +208,7 @@
 
       // Pastikan opsi Item ikut di-reset setelah Area Kerja dikosongkan.
       if(typeof refreshItemOptions === 'function') refreshItemOptions();
-      if(typeof syncKategoriPicker_ === 'function') syncKategoriPicker_();
+      if(typeof window.__ipsrsSyncKategoriModalTrigger === 'function') window.__ipsrsSyncKategoriModalTrigger();
       if(typeof syncAreaKerjaPicker_ === 'function') syncAreaKerjaPicker_();
 
       // Setiap membuka Form Input dari menu utama selalu kembali ke

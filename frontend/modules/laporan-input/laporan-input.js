@@ -604,7 +604,7 @@
     // Reset nilai <select> saja tidak menghapus teks yang terlihat.
     // Sinkronkan kedua picker dan lakukan fallback langsung ke elemen UI
     // yang benar agar setelah Simpan + OK tidak ada nilai lama tersisa.
-    syncKategoriPicker_();
+    if(typeof window.__ipsrsSyncKategoriModalTrigger === 'function') window.__ipsrsSyncKategoriModalTrigger();
     syncAreaKerjaPicker_();
 
     const kategoriTriggerText = document.getElementById('KategoriModalTriggerText');

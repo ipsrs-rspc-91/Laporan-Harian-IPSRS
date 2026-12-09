@@ -1183,3 +1183,58 @@ test('Login still works when Laporan, Dashboard and Online pages load slowly (S1
   });
   expect(result).toEqual({ ok: true, msg: '', panelShown: true });
 });
+
+const KATEGORI_BAKU_ = ['PEMELIHARAAN','PERBAIKAN','PEMERIKSAAN / INSPEKSI','PERMINTAAN LAYANAN','PERTEMUAN / KOORDINASI','ADMINISTRASI / MANAJEMEN','MONITORING','KUNJUNGAN','PENGUJIAN / ANALISA','PELATIHAN','PROYEK / RENOVASI','LAINNYA'];
+
+test('Dashboard Belum Selesai card opens Laporan exactly once per click (S12)', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadDashboard === 'function' && document.getElementById('dashBelumSelesaiCard'), null, { timeout: 20000 });
+  const calls = await page.evaluate(async () => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji' });
+    window.authRun = async (fn) => fn === 'apiDashboardStats'
+      ? { ok: true, data: { total: 2, selesai: 1, belum: 1, kategori: [], area: [], staff: [], recent: [], monitoring_today: { data: [] } } }
+      : { ok: true, data: [] };
+    await window.loadDashboard();
+    let n = 0;
+    const original = window.goPage;
+    window.goPage = function(name){ if(name === 'laporan') n += 1; };
+    document.getElementById('dashBelumSelesaiCard').click();
+    window.goPage = original;
+    return n;
+  });
+  expect(calls).toBe(1);
+});
+
+test('Kategori window follows the master category list and no style is injected by code', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsOpenKategoriModal === 'function' && typeof window.loadMasterDataFromSupabase === 'function', null, { timeout: 20000 });
+  const before = await page.evaluate(() => {
+    window.__ipsrsOpenKategoriModal();
+    const text = document.querySelector('#ipsrsKategoriModalRoot [data-kat-root-list]').textContent.trim();
+    document.getElementById('ipsrsKategoriModalRoot').classList.remove('show');
+    return text;
+  });
+  expect(before).toContain('Daftar kategori sedang dimuat');
+  const result = await page.evaluate(async (kategori) => {
+    window.authRun = async (fn) => fn === 'apiGetMasterData'
+      ? { ok: true, data: { kategori: kategori.map((name, i) => ({ id: i + 1, name, sort_order: i + 1 })), areas: [{ id: 1, name: 'M.E. Umum', sort_order: 1 }], items: { 'M.E. Umum': ['AC Split'] } } }
+      : { ok: true, data: [] };
+    await window.loadMasterDataFromSupabase();
+    window.__ipsrsOpenKategoriModal();
+    const buttons = Array.from(document.querySelectorAll('#ipsrsKategoriModalRoot [data-kat-root]')).map(b => b.dataset.katRoot);
+    const options = Array.from(document.getElementById('Kategori').options).map(o => o.value).filter(Boolean);
+    return {
+      buttons, options,
+      modal2: !!document.getElementById('ipsrsKategoriModal2'),
+      injected: !!document.getElementById('ipsrs-kategori-modal-style') || !!document.getElementById('ipsrsAreaItemPickerStyles'),
+      styled: getComputedStyle(document.getElementById('ipsrsKategoriModalRoot')).position
+    };
+  }, KATEGORI_BAKU_);
+  expect(result.buttons).toEqual(KATEGORI_BAKU_);
+  expect(result.options).toEqual(KATEGORI_BAKU_);
+  expect(result.modal2).toBe(false);
+  expect(result.injected).toBe(false);
+  expect(result.styled).toBe('fixed');
+});

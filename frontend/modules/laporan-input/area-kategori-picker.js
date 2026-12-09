@@ -4,7 +4,6 @@
   window.syncAreaKerjaPicker_ = syncAreaKerjaPicker_;
   window.buildAreaKerjaPicker_ = buildAreaKerjaPicker_;
   window.closeAreaItemPicker_ = closeAreaItemPicker_;
-  window.syncKategoriPicker_ = syncKategoriPicker_;
   window.populateStaticSelects = populateStaticSelects;
   window.loadMasterDataFromSupabase = loadMasterDataFromSupabase;
   window.loadItemKustomAll = loadItemKustomAll;
@@ -17,14 +16,11 @@
  * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
  */
   // ============================================================
-  // KATEGORI / AREA / ITEM (data asli dari aplikasi lama, lihat StaticData.html)
-  //
-  // Kategori, Area Kerja, dan Item TETAP <select> HTML NATIVE (bukan custom
-  // dropdown/combobox). Option "+ Tambah ... Baru" ditaruh sebagai <option>
-  // PALING BAWAH di dalam select yang sama (Kategori, AreaKerja, Item) --
-  // BUKAN tombol di luar select. Select FilterKategori/FilterArea (dipakai
-  // untuk MEMFILTER daftar laporan, bukan mengisi laporan baru) TIDAK diberi
-  // option tambah -- fungsinya cuma menampilkan pilihan yang sudah ada.
+  // KATEGORI / AREA / ITEM
+  // Nilai disimpan di <select> native (Kategori, AreaKerja, Item) yang diisi dari data master database.
+  // Pilihan "+ Tambah ... Baru" hanya ada di AreaKerja dan Item (kategori baku dikunci).
+  // FilterKategori/FilterArea (penyaring Daftar Laporan) tidak diberi pilihan tambah.
+  // Gaya pemilih Area dan Item: modules/laporan-input/laporan-input.css (bagian akhir).
   // ============================================================
   // Urutan Area Kerja dinamis berdasarkan bidang petugas.
   // Master Supabase tetap menjadi sumber data; sort_order database tidak diubah.
@@ -42,11 +38,9 @@
       isMine=name => /^elektromedik\b/i.test(String(name||'').trim());
     }else if(bidang==='kesling'){
       isMine=name => /^kesling\b/i.test(String(name||'').trim());
-    }else if(bidang==='workshop'){
-      // Workshop belum mempunyai prefix Area Kerja khusus di master.
-      // Jangan memindahkan area lain secara asumsi.
-      return list;
     }else{
+      // Workshop dan bidang lain belum mempunyai awalan Area Kerja khusus di master;
+      // jangan memindahkan area secara asumsi.
       return list;
     }
 
@@ -80,6 +74,9 @@
     return 'LAINNYA';
   }
 
+  // Kelompok yang judulnya langsung menampilkan item (tanpa subkelompok).
+  const DIRECT_AREA_GROUPS_=['CEK LIST UTILITAS','ADMINISTRASI IPSRS','RAPAT/PERTEMUAN'];
+
   function getAreaKerjaGroupOrder_(){
     const bidang=String(CURRENT_SESSION?.bidang||'').trim().toLowerCase();
     const mine=bidang==='me'?'M.E.':bidang==='sipil'?'SIPIL':bidang==='elektromedik'?'ELEKTROMEDIK':bidang==='kesling'?'KESLING':null;
@@ -93,86 +90,17 @@
     if(!sel || !picker) return;
     const label=picker.querySelector('.area-picker-value');
     const value=String(sel.value||'').trim();
-    // Nama master tetap dipakai sebagai value untuk kompatibilitas data/API,
-    // tetapi label field harus konsisten dengan nama yang terlihat di modal.
-    const displayValue = value;
-    if(label) label.textContent=displayValue || 'Pilih area kerja…';
+    if(label) label.textContent=value || 'Pilih area kerja…';
     picker.querySelectorAll('.area-picker-option').forEach(btn=>{
       btn.classList.toggle('is-selected',btn.dataset.value===value);
       btn.setAttribute('aria-selected',btn.dataset.value===value?'true':'false');
     });
   }
 
-  function injectAreaItemPickerStyles_(){
-    if(document.getElementById('ipsrsAreaItemPickerStyles')) return;
-    const style=document.createElement('style');
-    style.id='ipsrsAreaItemPickerStyles';
-    style.textContent=`
-      .area-item-picker-bg{position:fixed;inset:0;z-index:10040;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-      .area-item-picker-bg.show{display:flex}
-      .area-item-picker-modal{width:min(760px,100%);max-height:min(82vh,760px);display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 24px 70px rgba(15,23,42,.28);overflow:hidden;color:#0f172a}
-      .area-item-picker-head{display:grid;grid-template-columns:minmax(0,.9fr) auto minmax(0,1.1fr) 36px;align-items:center;gap:8px;padding:10px 18px;border-bottom:1px solid #e2e8f0}
-      .area-item-picker-search-toggle{min-height:32px;padding:5px 9px;border:1px solid #93c5fd;border-radius:9px;background:#eff6ff;color:#1d4ed8;font:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
-      .area-item-picker-search-toggle:hover,.area-item-picker-search-toggle[aria-expanded="true"]{background:#dbeafe;border-color:#60a5fa}
-      .area-item-picker-search-panel{display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
-      .area-item-picker-search-panel[hidden]{display:none!important}
-      .area-item-picker-search-input{width:100%;min-height:42px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font:inherit;font-size:14px;outline:none}
-      .area-item-picker-search-input:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.12)}
-      .area-item-picker-search-results{max-height:210px;overflow:auto;display:grid;gap:6px}
-      .area-item-picker-search-result{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;text-align:left;cursor:pointer}
-      .area-item-picker-search-result:hover{background:#eff6ff;border-color:#93c5fd}
-      .area-item-picker-search-result strong{font-size:13px;line-height:1.35}
-      .area-item-picker-search-result span{font-size:11px;color:#64748b}
-      .area-item-picker-head-label{text-align:center;font-size:11px;font-weight:800;letter-spacing:.07em;color:#64748b;padding:4px 8px}
-      .area-item-picker-close{width:36px;height:36px;flex:0 0 36px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#dc2626;font-size:24px;font-weight:800;line-height:1;cursor:pointer}
-      .area-item-picker-close:hover{background:#fee2e2;border-color:#f87171;color:#b91c1c}
-      .area-item-picker-columns{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);min-height:260px;overflow:hidden;flex:1}
-      .area-item-picker-side{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:12px}
-      .area-item-picker-area-list,.area-item-picker-item-list{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;overflow-anchor:none}
-      .area-item-picker-area-list{overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;box-sizing:border-box}
-      .area-item-picker-area-list .area-item-picker-group,.area-item-picker-area-list .area-item-picker-area,.area-item-picker-area-list .area-item-picker-group-head{max-width:100%;box-sizing:border-box}
-      .area-item-picker-group{border-bottom:1px solid #e2e8f0;padding:0 0 5px;margin:0 0 5px}
-      .area-item-picker-group-head{display:flex;width:100%;min-height:42px;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;text-align:left;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-      .area-item-picker-group-head:hover{background:#f8fafc}
-      .area-item-picker-group-head-direct{cursor:pointer}
-      .area-item-picker-group-head-direct::after{content:'›';font-size:20px;font-weight:500;line-height:1;color:#64748b}
-      .area-item-picker-group-head-direct.is-direct-active{background:#dbeafe;border-color:#3b82f6;color:#1d4ed8}
-      .area-item-picker-plus{display:inline-flex;width:25px;height:25px;flex:0 0 25px;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:7px;color:#475569;font-size:18px;font-weight:600;line-height:1}
-      .area-item-picker-group-body{padding:5px 0 0 8px}
-      .area-item-picker-group-body[hidden]{display:none!important}
-      .area-item-picker-add{flex:0 0 auto}
-      .area-item-picker-side:first-child{background:#f8fafc;border-right:1px solid #e2e8f0}
-      /* Label kolom tetap terlihat dan berada di tengah saat daftar di-scroll. */
-      .area-item-picker-area,.area-item-picker-item{display:flex;width:100%;align-items:center;text-align:left;gap:8px;border:1px solid transparent;border-radius:10px;padding:11px 10px;margin:0 0 5px;background:transparent;color:#334155;font-size:13px;line-height:1.35;cursor:pointer}
-      .area-item-picker-area{border:1.5px solid #cbd5e1;background:#fff;justify-content:space-between;box-shadow:0 1px 2px rgba(15,23,42,.05)}
-      .area-item-picker-area-name{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;white-space:normal;overflow-wrap:anywhere;word-break:normal}
-      .area-item-picker-area-detail{font-weight:500}
-      .area-item-picker-area.is-active .area-item-picker-area-detail{color:inherit}
-      .area-item-picker-add{display:flex;width:100%;align-items:center;text-align:left;gap:8px;border:1px solid #93c5fd;border-radius:10px;padding:11px 10px;margin:8px 0 0;background:#dbeafe;color:#1d4ed8;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06)}
-      .area-item-picker-add:hover{background:#DBEAFE;border-color:#2563EB;color:#1D4ED8;box-shadow:0 0 0 2px rgba(37,99,235,.16)}
-      .area-item-picker-add-item{border-color:#93c5fd;color:#1d4ed8;background:#dbeafe}
-      .area-item-picker-add-item:hover{background:#DBEAFE;border-color:#2563EB;color:#1D4ED8;box-shadow:0 0 0 2px rgba(37,99,235,.16)}
-      .area-item-picker-area:hover,.area-item-picker-item:hover{background:#eff6ff}
-      .area-item-picker-area.is-active{background:#dbeafe;border-color:#3b82f6;color:#1d4ed8;font-weight:700;box-shadow:0 0 0 1px rgba(59,130,246,.18)}
-      .area-item-picker-area .area-item-picker-count{margin-left:auto;flex:0 0 auto;color:#64748b;font-size:11px;font-weight:600}
-      .area-item-picker-item{border:1.5px solid #cbd5e1;background:#fff;justify-content:space-between;box-shadow:0 1px 2px rgba(15,23,42,.05);font-size:16px}
-      .area-item-picker-item:hover{border-color:#93c5fd}
-      .area-item-picker-empty{padding:18px 10px;text-align:center;color:#64748b;font-size:13px;line-height:1.5}
-      /* Tombol tambah harus sama dengan state area kerja terpilih (M.E. Umum). */
-      .area-item-picker-add{margin-top:8px;border:1px solid #93c5fd;color:#1d4ed8;background:#dbeafe}
-      .area-item-picker-add:hover{border-color:#60a5fa;color:#1d4ed8;background:#bfdbfe}
-      .area-item-picker-add-item{border-color:#93c5fd;color:#1d4ed8;background:#dbeafe}
-      .area-item-picker-add-item:hover{border-color:#60a5fa;color:#1d4ed8;background:#bfdbfe}
-      @media(max-width:560px){.area-item-picker-bg{padding:8px}.area-item-picker-modal{max-height:86vh;border-radius:14px}.area-item-picker-head{padding:13px 14px}.area-item-picker-columns{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);min-height:300px}.area-item-picker-side{padding:8px}.area-item-picker-area,.area-item-picker-item,.area-item-picker-add{padding:10px 8px;font-size:13px}.area-item-picker-title{font-size:16px}}
-    `;
-    document.head.appendChild(style);
-  }
-
   function buildAreaKerjaPicker_(){
     const sel=document.getElementById('AreaKerja');
     const picker=document.getElementById('areaKerjaPicker');
     if(!sel || !picker) return;
-    injectAreaItemPickerStyles_();
     picker.innerHTML='';
     const trigger=document.createElement('button');
     trigger.type='button';
@@ -182,8 +110,7 @@
     trigger.innerHTML='<span class="area-picker-value">Pilih area kerja…</span><span class="area-picker-chevron">⌄</span>';
     picker.appendChild(trigger);
 
-    // Browsing an area is temporary; only choosing an item commits AreaKerja.
-    let browsingArea = String(sel.value || '').trim();
+    // Area yang sedang dilihat disimpan di bg.dataset.browsingArea; hanya memilih item yang mengubah AreaKerja.
 
     let bg=document.getElementById('areaItemPickerModalBg');
     if(!bg){
@@ -217,18 +144,7 @@
           const name=document.createElement('strong');name.textContent=result.item;
           const areaLabel=document.createElement('span');areaLabel.textContent='Area Kerja: '+result.area;
           button.append(name,areaLabel);
-          button.addEventListener('click',()=>{
-            sel.value=result.area;sel.dispatchEvent(new Event('change',{bubbles:true}));
-            const itemSel=document.getElementById('Item');
-            if(itemSel){
-              if(!Array.from(itemSel.options).some(o=>o.value===result.item)){
-                const opt=document.createElement('option');opt.value=result.item;opt.textContent=result.item;
-                itemSel.insertBefore(opt,itemSel.options.length?itemSel.options[itemSel.options.length-1]:null);
-              }
-              itemSel.value=result.item;itemSel.dispatchEvent(new Event('input',{bubbles:true}));itemSel.dispatchEvent(new Event('change',{bubbles:true}));
-            }
-            syncAreaKerjaPicker_();closeAreaItemPicker_();
-          });
+          button.addEventListener('click',()=>commitAreaItem_(result.area,result.item));
           searchResults.appendChild(button);
         });
       }
@@ -257,7 +173,7 @@
           // Jangan menutup picker tanpa konteks area; pesan harus terlihat di dalam modal.
           const itemList=bg.querySelector('.area-item-picker-item-list');
           if(itemList){
-            itemList.innerHTML='<div class="area-item-picker-empty" role="status" style="color:#b91c1c;font-weight:700">Pilih sub-area di kolom kiri dulu, lalu tekan Item Baru.</div>';
+            itemList.innerHTML='<div class="area-item-picker-empty area-item-picker-empty-error" role="status">Pilih sub-area di kolom kiri dulu, lalu tekan Item Baru.</div>';
           }
           return;
         }
@@ -286,6 +202,22 @@
         closeAreaItemPicker_();
         openTambahItemModal();
       });
+    }
+
+    // Satu-satunya cara memilih Area Kerja dan Item dari pemilih (dulu ditulis dua kali).
+    // Item yang belum ada di select disisipkan sebelum pilihan "+ Tambah" bila ada.
+    function commitAreaItem_(area,itemName){
+      sel.value=area;
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+      const itemSel=document.getElementById('Item');
+      if(itemSel){
+        if(!Array.from(itemSel.options).some(o=>o.value===itemName)) insertOptionBeforeAddNew(itemSel,itemName,itemName);
+        itemSel.value=itemName;
+        itemSel.dispatchEvent(new Event('input',{bubbles:true}));
+        itemSel.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      syncAreaKerjaPicker_();
+      closeAreaItemPicker_();
     }
 
     function getItemsForArea_(area){
@@ -318,26 +250,7 @@
         // Seluruh kotak item dapat diklik untuk memilih item; tanpa panah
         // navigasi karena klik tidak membuka dropdown/modal lanjutan.
         btn.append(label);
-        btn.addEventListener('click',()=>{
-          sel.value=area;
-          sel.dispatchEvent(new Event('change',{bubbles:true}));
-          const itemSel=document.getElementById('Item');
-          if(itemSel && Array.from(itemSel.options).some(o=>o.value===itemName)){
-            itemSel.value=itemName;
-          }else if(itemSel){
-            const opt=document.createElement('option');
-            opt.value=itemName;
-            opt.textContent=itemName;
-            itemSel.insertBefore(opt,itemSel.options.length?itemSel.options[itemSel.options.length-1]:null);
-            itemSel.value=itemName;
-          }
-          if(itemSel){
-            itemSel.dispatchEvent(new Event('input',{bubbles:true}));
-            itemSel.dispatchEvent(new Event('change',{bubbles:true}));
-          }
-          syncAreaKerjaPicker_();
-          closeAreaItemPicker_();
-        });
+        btn.addEventListener('click',()=>commitAreaItem_(area,itemName));
         list.appendChild(btn);
       });
     }
@@ -370,9 +283,8 @@
         head.className='area-item-picker-group-head';
         head.setAttribute('aria-expanded','false');
         const title=document.createElement('span');
-        title.textContent=groupName==='CEK LIST UTILITAS' ? 'CEK LIST UTILITAS' : groupName==='RAPAT/PERTEMUAN' ? 'Rapat/Pertemuan' : groupName;
-        const isChecklistUtility=groupName==='CEK LIST UTILITAS';
-        const isDirectAreaGroup=isChecklistUtility || groupName==='ADMINISTRASI IPSRS' || groupName==='RAPAT/PERTEMUAN';
+        title.textContent=groupName==='RAPAT/PERTEMUAN' ? 'Rapat/Pertemuan' : groupName;
+        const isDirectAreaGroup=DIRECT_AREA_GROUPS_.includes(groupName);
         if(!isDirectAreaGroup){
           const plus=document.createElement('span');
           plus.className='area-item-picker-plus';
@@ -415,7 +327,6 @@
           count.textContent=String(getItemsForArea_(area).length);
           btn.append(name,count);
           btn.addEventListener('click',()=>{
-            browsingArea = area;
             bg.dataset.browsingArea = area;
             list.querySelectorAll('.area-item-picker-area').forEach(x=>{
               const active=x===btn;
@@ -441,9 +352,9 @@
           list.scrollTop += groupRect.top-listRect.top;
         });
         head.addEventListener('click',()=>{
-          // CEK LIST UTILITAS dan RAPAT/PERTEMUAN: klik judul langsung memuat
+          // Kelompok langsung (DIRECT_AREA_GROUPS_): klik judul langsung memuat
           // item di kanan, tanpa subkelompok dan tanpa ikon tambah.
-          if(groupName==='CEK LIST UTILITAS' || groupName==='ADMINISTRASI IPSRS' || groupName==='RAPAT/PERTEMUAN'){
+          if(isDirectAreaGroup){
             list.querySelectorAll('.area-item-picker-group').forEach(otherGroup=>{
               const otherHead=otherGroup.querySelector('.area-item-picker-group-head');
               const otherBody=otherGroup.querySelector('.area-item-picker-group-body');
@@ -464,7 +375,6 @@
             );
             if(directArea){
               // Open the group for browsing only; do not commit AreaKerja yet.
-              browsingArea = directArea;
               bg.dataset.browsingArea = directArea;
               renderItems_(directArea);
             }
@@ -477,7 +387,6 @@
           if(groupName==='LAINNYA'){
             // LAINNYA hanya membuka daftar sub-menu. Judul kelompok bukan pilihan
             // Area Kerja dan tidak boleh otomatis memuat item atau mengaktifkan tambah item.
-            browsingArea = '';
             bg.dataset.browsingArea = '';
             list.querySelectorAll('.area-item-picker-area').forEach(areaButton=>{
               areaButton.classList.remove('is-active');
@@ -506,8 +415,7 @@
 
     function open_(){
       // Reset temporary browsing to the currently committed form value.
-      browsingArea = String(sel.value || '').trim();
-      bg.dataset.browsingArea = browsingArea;
+      bg.dataset.browsingArea = String(sel.value || '').trim();
       renderAreas_();
       bg.classList.add('show');
       trigger.setAttribute('aria-expanded','true');
@@ -530,154 +438,16 @@
     if(typeof window.__ipsrsSyncFieldColors === 'function') window.__ipsrsSyncFieldColors();
   }
 
-  function syncKategoriPicker_(){
-    const sel=document.getElementById('Kategori');
-    const picker=document.getElementById('kategoriPicker');
-    if(!sel || !picker) return;
-    const label=picker.querySelector('.kategori-picker-value');
-    const value=String(sel.value||'').trim();
-    if(label) label.textContent=value || 'Pilih kategori…';
-    picker.querySelectorAll('.kategori-picker-option').forEach(btn=>{
-      const selected=btn.dataset.value===value;
-      btn.classList.toggle('is-selected',selected);
-      btn.setAttribute('aria-selected',selected?'true':'false');
-    });
-  }
-
-  function buildKategoriPicker_(){
-    const sel=document.getElementById('Kategori');
-    const picker=document.getElementById('kategoriPicker');
-    if(!sel || !picker) return;
-
-    const previous=String(sel.value||'');
-    const groups=[
-      {title:'PEMELIHARAAN',values:[
-        ['PEMELIHARAAN RUTIN SESUAI JADWAL','PEMELIHARAAN RUTIN SESUAI JADWAL'],
-        ['PEMELIHARAAN RUTIN DENGAN PENGGANTIAN','PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT'],
-        ['PEMELIHARAAN DI LUAR JADWAL','PEMELIHARAAN DILUAR JADWAL RUTIN'],
-        ['PEMELIHARAAN DI LUAR JADWAL DENGAN PENGGANTIAN','PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT']
-      ]},
-      {title:'PERBAIKAN',values:[
-        ['PERBAIKAN SAJA','PERBAIKAN SAJA'],
-        ['PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT','PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT']
-      ]},
-      {title:'PEMERIKSAAN / INSPEKSI',values:[['PEMERIKSAAN / INSPEKSI','PEMERIKSAAN / INSPEKSI']]},
-      {title:'PERMINTAAN LAYANAN',values:[['PERMINTAAN LAYANAN','PERMINTAAN LAYANAN']]},
-      {title:'PERTEMUAN / KOORDINASI',values:[['PERTEMUAN / KOORDINASI','PERTEMUAN / KOORDINASI']]},
-      {title:'ADMINISTRASI / MANAJEMEN',values:[['ADMINISTRASI / MANAJEMEN','ADMINISTRASI / MANAJEMEN']]},
-      {title:'PROYEK / RENOVASI',values:[['PROYEK / RENOVASI','PROYEK / RENOVASI']]},
-      {title:'PENGUJIAN / ANALISA',values:[['PENGUJIAN / ANALISA','PENGUJIAN / ANALISA']]},
-      {title:'LAINNYA',values:[['LAINNYA','LAINNYA']]}
-    ];
-
-    picker.innerHTML='';
-    const trigger=document.createElement('button');
-    trigger.type='button';
-    trigger.className='kategori-picker-trigger';
-    trigger.setAttribute('aria-haspopup','true');
-    trigger.setAttribute('aria-expanded','false');
-    trigger.innerHTML='<span class="kategori-picker-value">Pilih kategori…</span><span class="kategori-picker-chevron">⌄</span>';
-
-    const panel=document.createElement('div');
-    panel.className='kategori-picker-panel';
-    panel.hidden=true;
-
-    const choose=(value)=>{
-      if(!Array.from(sel.options).some(o=>o.value===value)) return;
-      sel.value=value;
-      sel.dispatchEvent(new Event('change',{bubbles:true}));
-      syncKategoriPicker_();
-      panel.hidden=true;
-      trigger.setAttribute('aria-expanded','false');
-      document.body.classList.remove('kategori-picker-open');
-    };
-
-    const makeOption=(label,value)=>{
-      const item=document.createElement('button');
-      item.type='button';
-      item.className='kategori-picker-option';
-      item.dataset.value=value;
-      item.textContent=label;
-      item.setAttribute('aria-selected',value===previous?'true':'false');
-      item.addEventListener('click',()=>choose(value));
-      return item;
-    };
-
-    const addGroup=(title,values,openInitially)=>{
-      const group=document.createElement('div');
-      group.className='kategori-picker-group';
-      const head=document.createElement('button');
-      head.type='button';
-      head.className='kategori-picker-group-head';
-      head.setAttribute('aria-expanded',openInitially?'true':'false');
-      head.innerHTML='<span>'+escapeHtml(title)+'</span><span class="kategori-picker-plus">'+(openInitially?'−':'+')+'</span>';
-      const body=document.createElement('div');
-      body.className='kategori-picker-group-body';
-      body.hidden=!openInitially;
-      values.forEach(([label,value])=>body.appendChild(makeOption(label,value)));
-      head.addEventListener('click',()=>{
-        const next=head.getAttribute('aria-expanded')!=='true';
-        head.setAttribute('aria-expanded',next?'true':'false');
-        head.querySelector('.kategori-picker-plus').textContent=next?'−':'+';
-        body.hidden=!next;
-      });
-      group.appendChild(head);
-      group.appendChild(body);
-      panel.appendChild(group);
-    };
-
-    groups.forEach(group=>{
-      const values=group.values.filter(([,value])=>Array.from(sel.options).some(o=>o.value===value));
-      if(values.length) addGroup(group.title,values,values.some(([,value])=>value===previous));
-    });
-
-    trigger.addEventListener('click',()=>{
-      const next=panel.hidden;
-      panel.hidden=!next;
-      trigger.setAttribute('aria-expanded',next?'true':'false');
-      document.body.classList.toggle('kategori-picker-open',next);
-    });
-
-    if(!window.__IPSRS_KATEGORI_PICKER_OUTSIDE_BOUND){
-      document.addEventListener('click',e=>{
-        const active=document.getElementById('kategoriPicker');
-        if(active && !active.contains(e.target)){
-          const p=active.querySelector('.kategori-picker-panel');
-          const t=active.querySelector('.kategori-picker-trigger');
-          if(p) p.hidden=true;
-          if(t) t.setAttribute('aria-expanded','false');
-          document.body.classList.remove('kategori-picker-open');
-        }
-      });
-      window.__IPSRS_KATEGORI_PICKER_OUTSIDE_BOUND=true;
-    }
-
-    picker.appendChild(trigger);
-    picker.appendChild(panel);
-    syncKategoriPicker_();
-  }
-
-  // Rebuild select Kategori + picker dari kontrak kategori form input.
-  // Native #Kategori tetap menjadi sumber nilai/validasi; picker hanya UI.
+  // Mengisi select Kategori (Form Input) dan FilterKategori (Daftar Laporan) dari data master database.
+  // Pilihan di Form Input dilakukan lewat jendela Kategori (modules/kategori/kategori-modal.js);
+  // select native tetap menjadi sumber nilai/validasi.
   function rebuildKategoriSelects_(selectedKategori='', selectedFilterKategori=''){
     const sel=document.getElementById('Kategori');
     const filter=document.getElementById('FilterKategori');
 
-    // Form Input hanya menampilkan kategori induk.
-    // Detail PEMELIHARAAN/PERBAIKAN dipilih melalui Modal Picker,
-    // bukan sebagai option native <select> agar tidak muncul sebagai
-    // daftar ganda pada native picker Android.
-    const formValues=[
-      'PEMELIHARAAN',
-      'PERBAIKAN',
-      'PEMERIKSAAN / INSPEKSI',
-      'PERMINTAAN LAYANAN',
-      'PERTEMUAN / KOORDINASI',
-      'ADMINISTRASI / MANAJEMEN',
-      'PROYEK / RENOVASI',
-      'PENGUJIAN / ANALISA',
-      'LAINNYA'
-    ];
+    // Satu sumber: daftar kategori baku dari data master (urutan sort_order database).
+    // Detail PEMELIHARAAN/PERBAIKAN dipilih lewat jendela Kategori dan ditambahkan sebagai pilihan saat dipilih.
+    const formValues=Array.isArray(MASTER_KATEGORI) ? MASTER_KATEGORI : [];
 
     if(sel){
       sel.innerHTML='';
@@ -694,8 +464,6 @@
       if(selectedKategori && Array.from(sel.options).some(o=>o.value===selectedKategori)){
         sel.value=selectedKategori;
       }
-      // Picker harus dibangun setelah option final tersedia.
-      buildKategoriPicker_();
     }
 
     if(filter){
