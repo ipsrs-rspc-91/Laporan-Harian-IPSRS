@@ -1,8 +1,14 @@
 // Bagian dari fungsi server ipsrs-api. Dipecah per modul 06-12-2026 tanpa mengubah perilaku.
-// Aksi: apiGetMasterData, apiGetKategoriKustom, apiGetAreaKerjaKustom, apiGetItemKustom, apiTambahKategori, apiTambahAreaKerja, apiTambahItem, apiManageMasterData, apiListMasterItemReviews, apiReviewMasterItem
+// Aksi: apiGetMasterData, apiTambahAreaKerja, apiTambahItem, apiManageMasterData, apiListMasterItemReviews, apiReviewMasterItem
+// Pembersihan penutup audit 10-12-2026: apiGetKategoriKustom, apiGetAreaKerjaKustom, apiGetItemKustom, dan apiTambahKategori
+// dibuang karena tidak dipanggil tampilan sejak master data dibaca utuh lewat apiGetMasterData; kategori baku dikunci.
 import { fetchAllPages } from "../lib/util.ts";
 import { audit } from "../lib/audit.ts";
 import { NOT_HANDLED } from "../lib/dispatch.ts";
+
+// 12 kategori baku dikunci di database (pemicu prevent_kategori_master_mutation); server menolak lebih awal dengan
+// pesan yang jelas, bukan galat database (pembersihan penutup audit 10-12-2026).
+const KATEGORI_TERKUNCI="Kategori baku sudah dikunci. Kategori tidak dapat ditambah, diubah, atau dinonaktifkan.";
 
 export async function handleMasterData(a:string,d:any,s:any,db:any,ctx:any,req?:Request):Promise<any>{
 if(a==="apiGetMasterData"){
@@ -21,14 +27,7 @@ if(a==="apiGetMasterData"){
  categories.sort((a:any,b:any)=>Number(a.sort_order||0)-Number(b.sort_order||0)||String(a.name).localeCompare(String(b.name),"id"));
  return{ok:true,data:{areas,items,kategori:categories}};
 }
-// halaman-tunggal-aman: hanya kategori/area/item tambahan (puluhan baris)
-if(a==="apiGetKategoriKustom"){const {data,error}=await db.from("master_data").select("name").eq("data_type","KATEGORI").gte("id",695).eq("is_active",true).order("id");if(error)throw error;return{ok:true,kategori:(data||[]).map((x:any)=>x.name).sort((a:any,b:any)=>String(a).localeCompare(String(b),"id"))}}
-// halaman-tunggal-aman: hanya kategori/area/item tambahan (puluhan baris)
-if(a==="apiGetAreaKerjaKustom"){const {data,error}=await db.from("master_data").select("name").eq("data_type","AREA").gte("id",700).eq("is_active",true).order("id");if(error)throw error;return{ok:true,area:(data||[]).map((x:any)=>x.name).sort((a:any,b:any)=>String(a).localeCompare(String(b),"id"))}}
-// halaman-tunggal-aman: hanya item tambahan dan daftar AREA (ratusan baris)
-if(a==="apiGetItemKustom"){const {data,error}=await db.from("master_data").select("name,parent_id").eq("data_type","ITEM").gte("id",707).eq("is_active",true).order("id");if(error)throw error;const {data:aa,error:ae}=await db.from("master_data").select("id,name").eq("data_type","AREA");if(ae)throw ae;const nm:any={};for(const x of aa||[])nm[x.id]=x.name;const items:any={};for(const x of data||[]){const area=nm[x.parent_id];if(area)(items[area]??=[]).push(x.name)}return{ok:true,items}}
-if(a==="apiTambahKategori"){return{ok:false,msg:"Kategori baku sudah dikunci. Penambahan kategori baru tidak diizinkan."}}
-if(a==="apiTambahAreaKerja"){if(s.role!=="KA_IPSRS")return{ok:false,msg:"Hanya KA IPSRS yang dapat menambah area kerja."};const n=String(d.nama||"").trim();if(!n)return{ok:false,msg:"Nama area kerja wajib diisi."};if(n.length>120)return{ok:false,msg:"Nama area kerja maksimal 120 karakter."};const norm=(v:any)=>String(v||"").trim().toLocaleLowerCase("id");const staticList=Array.isArray(d.staticList)?d.staticList:[];if(staticList.some((x:any)=>norm(x)===norm(n)))return{ok:false,msg:"Area kerja sudah ada."};const {data:dup}=await db.from("master_data").select("id").eq("data_type","AREA").ilike("name",n).limit(1);if((dup||[]).length)return{ok:false,msg:"Area kerja sudah ada."};const {data,error}=await db.from("master_data").insert({data_type:"AREA",name:n,sort_order:999,is_active:true,created_by:ctx.userClaims.sub}).select("id,name").single();if(error)throw error;await audit(db,s,"MASTER_DATA_CREATE",null as any,"Menambah area kerja dari Form Input",{new_value:JSON.stringify(data)});return{ok:true,area:data.name}}
+if(a==="apiTambahAreaKerja"){if(s.role!=="KA_IPSRS")return{ok:false,msg:"Hanya KA IPSRS yang dapat menambah area kerja."};const n=String(d.nama||"").trim();if(!n)return{ok:false,msg:"Nama area kerja wajib diisi."};if(n.length>120)return{ok:false,msg:"Nama area kerja maksimal 120 karakter."};const norm=(v:any)=>String(v||"").trim().toLocaleLowerCase("id");const staticList=Array.isArray(d.staticList)?d.staticList:[];if(staticList.some((x:any)=>norm(x)===norm(n)))return{ok:false,msg:"Area kerja sudah ada."};const {data:dup}=await db.from("master_data").select("id").eq("data_type","AREA").ilike("name",n).limit(1);if((dup||[]).length)return{ok:false,msg:"Area kerja sudah ada."};const {data,error}=await db.from("master_data").insert({data_type:"AREA",name:n,sort_order:999,is_active:true,created_by:ctx.userClaims.sub}).select("id,name").single();if(error)throw error;await audit(db,s,"MASTER_DATA_CREATE",null,"Menambah area kerja dari Form Input",{new_value:JSON.stringify(data)});return{ok:true,area:data.name}}
 if(a==="apiTambahItem"){
  const ar=String(d.area||"").trim(),n=String(d.nama||"").trim(),allowSimilar=d.allowSimilar===true;
  if(!ar||!n)return{ok:false,msg:"Area dan nama item wajib diisi."};
@@ -77,9 +76,10 @@ if(a==="apiManageMasterData"){
  if(op==="CREATE"){
   const type=String(d.data_type||"").toUpperCase(),name=String(d.name||"").trim(),parentId=d.parent_id==null||d.parent_id===""?null:Number(d.parent_id);
   if(!validTypes.includes(type))return{ok:false,msg:"Jenis master data tidak valid."};
+  if(type==="KATEGORI")return{ok:false,msg:KATEGORI_TERKUNCI};
   if(!name||name.length>120)return{ok:false,msg:"Nama wajib diisi (maksimal 120 karakter)."};
   if(["KATEGORI","AREA"].includes(type)&&parentId!==null)return{ok:false,msg:"Kategori dan Area Kerja utama tidak boleh memiliki induk."};
-  if(["SUBAREA","ITEM"].includes(type)&&(!Number.isInteger(parentId)||parentId<1))return{ok:false,msg:type==="SUBAREA"?"Pilih Area Kerja induk.":"Pilih Area Kerja atau Sub Area Kerja induk."};
+  if(["SUBAREA","ITEM"].includes(type)&&(parentId===null||!Number.isInteger(parentId)||parentId<1))return{ok:false,msg:type==="SUBAREA"?"Pilih Area Kerja induk.":"Pilih Area Kerja atau Sub Area Kerja induk."};
   if(type==="SUBAREA"||type==="ITEM"){
    const {data:p,error:pe}=await db.from("master_data").select("id,name,is_active,data_type").eq("id",parentId).maybeSingle();if(pe)throw pe;
    const validParent=type==="SUBAREA"?p?.data_type==="AREA":(p?.data_type==="AREA"||p?.data_type==="SUBAREA");
@@ -98,6 +98,7 @@ if(a==="apiManageMasterData"){
   if(!name||name.length>120)return{ok:false,msg:"Nama wajib diisi (maksimal 120 karakter)."};
   const {data:old,error:oe}=await db.from("master_data").select("id,data_type,parent_id,name,sort_order,is_active").eq("id",id).maybeSingle();if(oe)throw oe;if(!old)return{ok:false,msg:"Master data tidak ditemukan."};
   const type=String(old.data_type||"").toUpperCase();if(!validTypes.includes(type))return{ok:false,msg:"Jenis master data tidak didukung."};
+  if(type==="KATEGORI")return{ok:false,msg:KATEGORI_TERKUNCI};
   let targetParent:any=null;
   if(type==="SUBAREA"||type==="ITEM"){
    targetParent=requestedParent||old.parent_id;
@@ -119,6 +120,7 @@ if(a==="apiManageMasterData"){
   const active=op==="DELETE"?false:d.is_active===true;
   const {data:old,error:oe}=await db.from("master_data").select("id,data_type,parent_id,name,is_active").eq("id",id).maybeSingle();if(oe)throw oe;if(!old)return{ok:false,msg:"Master data tidak ditemukan."};
   const type=String(old.data_type||"").toUpperCase();
+  if(type==="KATEGORI")return{ok:false,msg:KATEGORI_TERKUNCI};
   if(!active&&["AREA","SUBAREA"].includes(type)){
    const childTypes=type==="AREA"?["SUBAREA","ITEM"]:["ITEM"];
    for(const childType of childTypes){

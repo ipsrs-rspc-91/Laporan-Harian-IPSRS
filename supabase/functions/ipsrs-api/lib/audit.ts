@@ -1,6 +1,6 @@
 // Bagian dari fungsi server ipsrs-api: pencatat JEJAK AUDIT (dipindah dari lib/sesi.ts 08-12-2026, isi tidak diubah).
 
-export async function audit(db:any,s:any,a:string,id:string,k:string,v:any={}){
+export async function audit(db:any,s:any,a:string,id:string|null,k:string,v:any={}){
  const row={username:s.staff_id,staff_id:s.staff_id,action:a,report_id:id,keterangan:k,field_changed:v.field_changed||null,old_value:v.old_value??null,new_value:v.new_value??null,version_before:v.version_before??null,version_after:v.version_after??null};
  for(let attempt=1;attempt<=2;attempt++){
   try{

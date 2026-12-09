@@ -27,10 +27,11 @@ export const MATERIAL_UNIT_REQUIRED_CATEGORIES=new Set([
  "PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL"
 ]);
 export function normalizeCategory(v:any){return String(v||"").trim().replace(/\s+/g," ").toUpperCase()}
+// Kategori yang mewajibkan data SPARE PART / MATERIAL / UNIT; sama persis dengan isPenggantianCategory_ di tampilan
+// (frontend/modules/laporan-input/kategori-spmu.js). Nama kategori lama di categoryKind hanya untuk membaca laporan lama:
+// database menolak nama itu untuk laporan baru sejak 11-10-2026 (pembersihan penutup audit 10-12-2026).
 export function isNewCategory(v:any){
- const n=normalizeCategory(v);
- const k=categoryKind(n);
- return MATERIAL_UNIT_REQUIRED_CATEGORIES.has(n)||k.spare||k.unit;
+ return MATERIAL_UNIT_REQUIRED_CATEGORIES.has(normalizeCategory(v));
 }
 // Jenis barang baru menurut kategori lama (dipindah dari laporan-akses.ts 08-12-2026).
 export function categoryKind(v:any){const n=normalizeCategory(v);return{spare:SPARE_PART_NEW_CATEGORIES.has(n),unit:UNIT_NEW_CATEGORIES.has(n)}}

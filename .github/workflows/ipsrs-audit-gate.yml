@@ -28,6 +28,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      # Cek tipe semua fungsi server Supabase (pembersihan penutup audit 10-12-2026): kesalahan penulisan di
+      # fungsi server tertangkap sebelum dipasang, bukan saat petugas memakai aplikasi.
+      - name: Type-check Supabase Edge Functions
+        run: |
+          set -euo pipefail
+          for dir in supabase/functions/*/; do
+            echo "Cek tipe ${dir}index.ts"
+            (cd "$dir" && deno check --quiet index.ts)
+          done
       - name: Run IPSRS Automated Audit
         env:
           # Commit sebelum kiriman ini, agar semua commit dalam satu kiriman ikut diperiksa.

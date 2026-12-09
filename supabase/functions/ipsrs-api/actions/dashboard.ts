@@ -38,7 +38,7 @@ if(a==="apiDashboardStats"){
      dashboardPolicy=await reportPolicyBatch(db,s,recentCandidates);
      rr=recentCandidates.filter((r:any)=>dashboardPolicy.visible.has(String(r.report_id)));
    }catch(policyErr){
-     console.error("[DASHBOARD_RECENT_POLICY_FAILED]",String(policyErr?.message||policyErr));
+     console.error("[DASHBOARD_RECENT_POLICY_FAILED]",String((policyErr as any)?.message||policyErr));
      rr=[];
    }
  }
