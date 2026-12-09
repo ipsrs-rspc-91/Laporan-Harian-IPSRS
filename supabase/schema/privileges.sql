@@ -15,6 +15,8 @@
 -- lhi_global_block_triggers() | definer ya | anon - | authenticated -
 -- lhi_guard_discipline_reset_at() | definer - | anon ya | authenticated ya
 -- lhi_last_valid_input_at(p_staff_id text) | definer ya | anon - | authenticated -
+-- lhi_login_gate(p_ip_hash text, p_name_hash text) | definer ya | anon - | authenticated -
+-- lhi_login_record(p_ip_hash text, p_name_hash text, p_success boolean) | definer ya | anon - | authenticated -
 -- lhi_notifications_for(p_staff_id text, p_since timestamp with time zone) | definer ya | anon - | authenticated -
 -- lhi_numbered_names(p_names text[]) | definer - | anon ya | authenticated ya
 -- lhi_on_staff_reactivated() | definer ya | anon - | authenticated -
@@ -26,6 +28,7 @@
 -- queue_new_master_item_for_review() | definer ya | anon - | authenticated -
 -- reactivate_lhi_staff_after_report() | definer ya | anon - | authenticated -
 -- register_lhi_reset_attempt(p_ip_hash text) | definer ya | anon - | authenticated -
+-- resolve_login_email(p_name text) | definer ya | anon - | authenticated -
 -- run_lhi_discipline_scheduler() | definer ya | anon - | authenticated -
 -- set_master_data_updated_at() | definer - | anon - | authenticated ya
 -- set_report_created_at() | definer - | anon - | authenticated ya
@@ -35,9 +38,9 @@
 -- validate_master_data_parent() | definer - | anon - | authenticated ya
 
 -- Tabel: nama | RLS | anon baca | anon ubah | authenticated baca | authenticated ubah
--- access_settings | RLS ya | - | - | ya | ya
--- audit_log | RLS ya | - | - | ya | ya
--- edit_permissions | RLS ya | - | - | ya | ya
+-- access_settings | RLS ya | - | - | ya | -
+-- audit_log | RLS ya | - | - | ya | -
+-- edit_permissions | RLS ya | - | - | ya | -
 -- lhi_access_settings_backup_20261102 | RLS ya | - | - | - | -
 -- lhi_access_settings_backup_20261205 | RLS ya | - | - | - | -
 -- lhi_agung_obligations_backup_20261102 | RLS ya | - | - | - | -
@@ -52,6 +55,7 @@
 -- lhi_functions_backup_20261205 | RLS ya | - | - | - | -
 -- lhi_incidents_backup_20261102 | RLS ya | - | - | - | -
 -- lhi_incidents_backup_20261205 | RLS ya | - | - | - | -
+-- lhi_login_attempts | RLS ya | - | - | - | -
 -- lhi_notifications_backup_20261205 | RLS ya | - | - | - | -
 -- lhi_obligation_events | RLS ya | - | - | - | -
 -- lhi_obligations_backup_20261205 | RLS ya | - | - | - | -
@@ -61,13 +65,14 @@
 -- lhi_staff_agung_backup_20261102 | RLS ya | - | - | - | -
 -- lhi_staff_backup_20261205 | RLS ya | - | - | - | -
 -- lhi_triggers_backup_20261205 | RLS ya | - | - | - | -
--- master_data | RLS ya | - | - | ya | ya
+-- master_data | RLS ya | - | - | ya | -
 -- master_data_sipil_backup_20261010 | RLS ya | - | - | - | -
 -- master_item_review_queue | RLS ya | - | - | - | -
--- migration_errors | RLS ya | - | - | ya | ya
+-- migration_errors | RLS ya | - | - | ya | -
 -- report_elektromedik_snapshot_20261012 | RLS ya | - | - | - | -
--- report_history | RLS ya | - | - | ya | ya
+-- report_history | RLS ya | - | - | ya | -
 -- report_reclass_snapshot_20261011 | RLS ya | - | - | - | -
--- reports | RLS ya | - | - | ya | ya
+-- reports | RLS ya | - | - | ya | -
 -- staff | RLS ya | - | - | - | -
 -- staff_dropdown | RLS - | - | - | ya | ya
+-- staff_login_alias | RLS ya | - | - | - | -

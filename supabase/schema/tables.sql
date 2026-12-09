@@ -164,6 +164,12 @@
 --   completed_at timestamp with time zone
 --   reactivated_at timestamp with time zone
 
+-- table public.lhi_login_attempts
+--   key_hash text not null
+--   window_started_at timestamp with time zone not null
+--   failure_count integer not null
+--   updated_at timestamp with time zone not null default now()
+
 -- table public.lhi_notifications_backup_20261205
 --   notification_id bigint
 --   event_key text
@@ -506,3 +512,8 @@
 --   role text
 --   bidang text
 --   status text
+
+-- table public.staff_login_alias
+--   alias text not null
+--   staff_id text not null
+--   created_at timestamp with time zone not null default now()

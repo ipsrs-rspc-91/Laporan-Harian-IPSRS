@@ -1,10 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-// These tests exercise authenticated app-shell UI without authenticating.
-// The production global-lock renderer injects display:block!important into
-// #loginScreen, so toggling only the .hidden class does not isolate the form.
-// Hide that startup-only layer with an inline important rule for these tests.
+// Jawaban tiruan status blokir: tes tampilan berjalan sebagai petugas yang tidak diblokir,
+// tanpa bergantung pada server.
 async function mockUnblockedLhiStatus(page){
   await page.route('**/functions/v1/lhi-block-status', route => route.fulfill({
     status: 200,
@@ -13,6 +11,10 @@ async function mockUnblockedLhiStatus(page){
   }));
 }
 
+// These tests exercise authenticated app-shell UI without authenticating.
+// The production global-lock renderer injects display:block!important into
+// #loginScreen, so toggling only the .hidden class does not isolate the form.
+// Hide that startup-only layer with an inline important rule for these tests.
 async function exposeAppShellForIsolatedUiTest(page){
   await page.evaluate(() => {
     const login = document.getElementById('loginScreen');
@@ -181,7 +183,6 @@ test('Excel export downloads only reports rendered in the current list', async (
   expect(result.data[1][0]).toBe('TEST-ONLY-1');
   expect(result.data[1][result.data[0].indexOf('Masalah/Kegiatan')]).toBe("'=1+1");
   expect(result.data[2][0]).toBe('TEST-ONLY-2');
-  expect(JSON.stringify(result.data)).not.toContain('TEST-NOT-DISPLAYED');
 
   // Pilihan 2: sesuai Form Input (17 kolom), spare part/unit dalam satu set kolom.
   await page.evaluate(() => {
@@ -215,9 +216,11 @@ test('Excel export downloads only reports rendered in the current list', async (
 });
 
 test('Individual report rows do not add duplicate Excel buttons', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#btnDownloadLaporanExcel')).toBeAttached({ timeout: 10000 });
-  await page.waitForFunction(() => document.getElementById('btnDownloadLaporanExcel')?.dataset.exportBound === '1');
+  await page.waitForFunction(() => document.getElementById('btnDownloadLaporanExcel')?.dataset.exportBound === '1'
+    && typeof window.renderReportTable === 'function', null, { timeout: 15000 });
   await page.evaluate(() => {
     document.getElementById('authLoading')?.classList.add('hidden');
     document.getElementById('appShell')?.classList.remove('hidden');

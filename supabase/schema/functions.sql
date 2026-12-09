@@ -356,6 +356,52 @@ AS $function$
   select max(r.created_at) from public.reports r where r.staff_id = p_staff_id and r.deleted_at is null;
 $function$;
 
+-- lhi_login_gate(p_ip_hash text, p_name_hash text)
+CREATE OR REPLACE FUNCTION public.lhi_login_gate(p_ip_hash text, p_name_hash text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE v_ip integer; v_name integer;
+BEGIN
+  IF p_ip_hash !~ '^[0-9a-f]{64}$' OR p_name_hash !~ '^[0-9a-f]{64}$' THEN
+    RETURN jsonb_build_object('allowed', false);
+  END IF;
+  SELECT failure_count INTO v_ip FROM public.lhi_login_attempts
+   WHERE key_hash = p_ip_hash AND window_started_at >= now() - interval '15 minutes';
+  SELECT failure_count INTO v_name FROM public.lhi_login_attempts
+   WHERE key_hash = p_name_hash AND window_started_at >= now() - interval '15 minutes';
+  RETURN jsonb_build_object('allowed', coalesce(v_ip, 0) < 30 AND coalesce(v_name, 0) < 8);
+END; $function$;
+
+-- lhi_login_record(p_ip_hash text, p_name_hash text, p_success boolean)
+CREATE OR REPLACE FUNCTION public.lhi_login_record(p_ip_hash text, p_name_hash text, p_success boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE k text;
+BEGIN
+  IF p_ip_hash !~ '^[0-9a-f]{64}$' OR p_name_hash !~ '^[0-9a-f]{64}$' THEN RETURN; END IF;
+  DELETE FROM public.lhi_login_attempts WHERE updated_at < now() - interval '1 day';
+  IF p_success THEN
+    DELETE FROM public.lhi_login_attempts WHERE key_hash = p_name_hash;
+    RETURN;
+  END IF;
+  FOREACH k IN ARRAY ARRAY[p_ip_hash, p_name_hash] LOOP
+    INSERT INTO public.lhi_login_attempts(key_hash, window_started_at, failure_count, updated_at)
+    VALUES (k, now(), 1, now())
+    ON CONFLICT (key_hash) DO UPDATE SET
+      window_started_at = CASE WHEN public.lhi_login_attempts.window_started_at < now() - interval '15 minutes'
+                               THEN now() ELSE public.lhi_login_attempts.window_started_at END,
+      failure_count = CASE WHEN public.lhi_login_attempts.window_started_at < now() - interval '15 minutes'
+                           THEN 1 ELSE public.lhi_login_attempts.failure_count + 1 END,
+      updated_at = now();
+  END LOOP;
+END; $function$;
+
 -- lhi_notifications_for(p_staff_id text, p_since timestamp with time zone)
 CREATE OR REPLACE FUNCTION public.lhi_notifications_for(p_staff_id text, p_since timestamp with time zone)
  RETURNS TABLE(notification_id bigint, subject text, message text, created_at timestamp with time zone, read_at timestamp with time zone)
@@ -710,6 +756,36 @@ BEGIN
     updated_at=now()
   RETURNING attempt_count INTO v_count;
   RETURN jsonb_build_object('allowed',v_count <= 8,'attempts_remaining',greatest(0,8-v_count));
+END; $function$;
+
+-- resolve_login_email(p_name text)
+CREATE OR REPLACE FUNCTION public.resolve_login_email(p_name text)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_name text := lower(regexp_replace(btrim(coalesce(p_name, '')), '\s+', ' ', 'g'));
+  v_staff text;
+  v_email text;
+BEGIN
+  IF v_name = '' OR length(v_name) > 100 THEN RETURN NULL; END IF;
+  SELECT staff_id INTO v_staff FROM public.staff_login_alias WHERE alias = v_name;
+  IF v_staff IS NULL THEN
+    SELECT staff_id INTO v_staff FROM public.staff WHERE lower(staff_id) = v_name LIMIT 1;
+  END IF;
+  IF v_staff IS NOT NULL THEN
+    SELECT lower(u.email) INTO v_email
+      FROM public.staff s JOIN auth.users u ON u.id = s.auth_user_id
+     WHERE s.staff_id = v_staff;
+    IF v_email IS NOT NULL THEN RETURN v_email; END IF;
+  END IF;
+  SELECT lower(u.email) INTO v_email
+    FROM auth.users u JOIN public.staff s ON s.auth_user_id = u.id
+   WHERE lower(u.email) = regexp_replace(v_name, '[^a-z0-9._-]', '-', 'g') || '@auth.ipsrs.local'
+   LIMIT 1;
+  RETURN v_email;
 END; $function$;
 
 -- run_lhi_discipline_scheduler()

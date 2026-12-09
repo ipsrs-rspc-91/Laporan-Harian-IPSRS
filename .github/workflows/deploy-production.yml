@@ -10,6 +10,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   # Isolate each audited SHA so a later-completing stale audit cannot replace the latest commit's pending deployment.
@@ -31,6 +32,7 @@ jobs:
       supabase: ${{ steps.changes.outputs.supabase }}
       cloudflare: ${{ steps.changes.outputs.cloudflare }}
       deploy_allowed: ${{ steps.verify.outputs.deploy_allowed }}
+      deploy_base: ${{ steps.changes.outputs.deploy_base }}
     steps:
       - name: Checkout audited commit
         uses: actions/checkout@v4
@@ -63,6 +65,9 @@ jobs:
         env:
           SUPABASE_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
 
@@ -73,8 +78,26 @@ jobs:
             exit 1
           fi
 
-          files="$(git diff --name-only "${{ github.event.workflow_run.head_sha }}^" "${{ github.event.workflow_run.head_sha }}")"
-          echo "Changed files:"
+          # Temuan S19 (09-12-2026): dulu perubahan hanya dihitung dari commit terakhir. Kiriman berisi beberapa
+          # commit, atau commit lama yang pemasangannya dilewati karena sudah ada commit lebih baru, bisa membuat
+          # perubahan server dan migrasi tidak pernah terpasang. Sekarang dibandingkan dengan commit yang terakhir
+          # benar-benar terpasang di produksi (build-info.json di Cloudflare), dan hanya bila pemasangan
+          # sebelumnya berhasil. Bila pembanding tidak dapat dipastikan, Supabase dipasang seluruhnya.
+          deploy_base=""
+          prod_sha="$(curl -fsS --max-time 20 "https://laporan-harian-ipsrs.rspc.workers.dev/build-info.json?base=${GITHUB_RUN_ID}" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit_sha",""))' 2>/dev/null || true)"
+          last_deploy="$(gh run list --workflow 'Deploy IPSRS Production' --branch main -L 10 --json databaseId,conclusion,status \
+            --jq "[.[] | select(.databaseId != ${GITHUB_RUN_ID} and .status == \"completed\")][0].conclusion // \"\"" 2>/dev/null || true)"
+          echo "Commit terpasang di produksi: ${prod_sha:-tidak diketahui}; hasil pemasangan sebelumnya: ${last_deploy:-tidak diketahui}"
+          if [[ "$prod_sha" =~ ^[0-9a-f]{40}$ ]] && [ "$last_deploy" = "success" ] && git merge-base --is-ancestor "$prod_sha" "$HEAD_SHA" 2>/dev/null; then
+            deploy_base="$prod_sha"
+            files="$(git diff --name-only "$deploy_base" "$HEAD_SHA")"
+          else
+            echo "⚠️ Pembanding tidak dapat dipastikan; Supabase dipasang seluruhnya."
+            files="supabase/__semua__"
+          fi
+          echo "deploy_base=$deploy_base" >> "$GITHUB_OUTPUT"
+          echo "Changed files sejak ${deploy_base:-awal}:"
           printf '%s\n' "$files"
 
           # A successful full audit is the deployment authorization point.
@@ -118,7 +141,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
@@ -145,10 +168,16 @@ jobs:
       - name: Deploy Edge Functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          DEPLOY_BASE: ${{ needs.detect-changes.outputs.deploy_base }}
         run: |
           set -euo pipefail
-          # ipsrs-api selalu dideploy; fungsi lain hanya jika foldernya berubah di commit ini.
-          changed="$(git diff --name-only HEAD^ HEAD -- supabase/functions | cut -d/ -f3 | sort -u)"
+          # ipsrs-api selalu dipasang; fungsi lain bila foldernya berubah sejak commit yang terakhir terpasang.
+          # Bila pembanding tidak diketahui, semua fungsi dipasang.
+          if [ -n "$DEPLOY_BASE" ]; then
+            changed="$(git diff --name-only "$DEPLOY_BASE" HEAD -- supabase/functions | cut -d/ -f3 | sort -u)"
+          else
+            changed="$(ls supabase/functions)"
+          fi
           targets="$(printf 'ipsrs-api\n%s\n' "$changed" | grep -v '^$' | sort -u)"
           for fn in $targets; do
             if [ -f "supabase/functions/$fn/index.ts" ]; then
