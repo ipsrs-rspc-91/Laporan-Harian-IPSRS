@@ -1,6 +1,7 @@
-/* LHI local draft autosave — per staff, per browser profile.
- * Drafts never enter the report API/database and are removed only after a
- * successful report save. This module deliberately does not touch EDIT mode.
+/* Draf otomatis Form Input LHI: disimpan di perangkat (localStorage), terpisah per petugas.
+ * Draf tidak pernah dikirim ke server, dan hanya dihapus setelah laporan BARU berhasil disimpan
+ * (laporan-input.js memanggil clear()). Mode EDIT tidak disentuh.
+ * Tampilan kolom yang dipulihkan memakai fungsi milik Form Input, bukan salinan sendiri.
  */
 (function(){
   'use strict';
@@ -10,11 +11,8 @@
   const ROOT_ID = 'page-input';
   const VERSION = 1;
   const KEY_PREFIX = 'ipsrs_lhi_input_draft_v1:';
-  const FIELD_IDS = [
-    'Tanggal','Pukul','Pelapor','NoLK','Ruang','MasalahKegiatan','Tindakan',
-    'SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah',
-    'Kategori','AreaKerja','Item','Keterangan','Status'
-  ];
+  // Daftar kolom sama dengan Form Input (INPUT_EDITABLE_IDS di laporan-input.js).
+  const FIELD_IDS = INPUT_EDITABLE_IDS.slice();
   const root = document.getElementById(ROOT_ID);
   if(!root) return;
 
@@ -92,50 +90,12 @@
     statusNode.id = 'lhiDraftAutosaveNotice';
     statusNode.setAttribute('role','status');
     statusNode.setAttribute('aria-live','polite');
-    statusNode.style.cssText = [
-      'display:grid','grid-template-columns:auto minmax(0,1fr) auto','align-items:center','column-gap:9px',
-      'margin:0 0 12px','padding:9px 12px','border:1px solid #bbf7d0',
-      'border-radius:10px','background:#f0fdf4','color:#166534',
-      'font-size:12px','line-height:1.45'
-    ].join(';');
+    // Gaya kotak ada di laporan-input.css (#lhiDraftAutosaveNotice).
     statusNode.innerHTML =
-      '<span aria-hidden="true" style="font-size:15px">✓</span>' +
+      '<span class="lhi-draft-ikon" aria-hidden="true">✓</span>' +
       '<span data-draft-label>Draft otomatis aktif — tersimpan di perangkat ini</span>' +
-      '<span data-draft-time style="color:#64748b;white-space:nowrap"></span>';
+      '<span data-draft-time></span>';
     header.insertAdjacentElement('afterend',statusNode);
-    // Susunan kotak: centang di kiri, tulisan di tengah, jam simpan di kanan (desktop)
-    // atau di bawah tulisan (HP). Baris jam disembunyikan bila kosong agar kotak tidak terlalu tinggi.
-    if(!document.getElementById('lhiDraftAutosaveNoticeStyle')){
-      const style = document.createElement('style');
-      style.id = 'lhiDraftAutosaveNoticeStyle';
-      // Di HP: centang di kiri, tulisan di sebelahnya, jam simpan tepat di bawah tulisan.
-      style.textContent = '@media (max-width:600px){#lhiDraftAutosaveNotice{grid-template-columns:auto minmax(0,1fr) !important;align-items:start !important}' +
-        '#lhiDraftAutosaveNotice [data-draft-time]{grid-column:2}' + '#lhiDraftAutosaveNotice [data-draft-time]:empty{display:none}}';
-      document.head.appendChild(style);
-    }
-  }
-
-  function renderDateTime_(){
-    const date = document.getElementById('Tanggal');
-    const time = document.getElementById('Pukul');
-    const dateLabel = document.getElementById('TanggalWaktuDate');
-    const timeLabel = document.getElementById('TanggalWaktuTime');
-    if(dateLabel){
-      let label = 'Pilih tanggal';
-      if(date && date.value){
-        const parsed = new Date(date.value+'T00:00:00');
-        label = Number.isNaN(parsed.getTime()) ? date.value : parsed.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
-      }
-      dateLabel.textContent = label;
-    }
-    if(timeLabel) timeLabel.textContent = time && time.value ? time.value : '--:--';
-  }
-
-  function renderStatus_(){
-    const value = String(document.getElementById('Status')?.value || '');
-    root.querySelectorAll('.status-choice').forEach(function(button){
-      button.classList.toggle('is-selected',button.dataset.status === value);
-    });
   }
 
   // Tampilan SPMU memakai kode utama Form Input (form-input-ui.js) agar aturan wajib dan tampilannya
@@ -182,8 +142,8 @@
     }
   }
 
-  // Change event hasil restore draft ditandai agar handler auto-scroll
-  // (tombol Simpan / Kategori) di app.js tidak menggeser layar. Tanpa tanda ini,
+  // Change event hasil restore draft ditandai agar penggulir otomatis
+  // (tombol Simpan / Kategori, keyboard-scroll.js) tidak menggeser layar. Tanpa tanda ini,
   // membuka Form Input dengan draft membuat layar melompat turun-naik (kedip).
   function restoreChangeEvent_(){
     const event = new Event('change',{bubbles:true});
@@ -259,27 +219,17 @@
       );
     }
 
-    const kategoriValue = String(kategori?.value || '');
-    const kategoriText = document.getElementById('KategoriModalTriggerText');
-    if(kategoriText) kategoriText.textContent = kategoriValue || 'Pilih kategori…';
-
-    const areaValue = String(area?.value || '');
-    root.querySelectorAll('.area-picker-value').forEach(el=>{
-      el.textContent = areaValue || 'Pilih area kerja…';
-    });
-
-    renderDateTime_();
-    renderStatus_();
+    // Teks dan tanda di layar disamakan lewat fungsi milik Form Input (format tanggal, tombol Status,
+    // tombol Kategori dan Area, kotak SPMU, bagian Pelapor/No LK), sama seperti saat mengisi biasa.
+    if(typeof window.__ipsrsSyncKategoriModalTrigger === 'function') window.__ipsrsSyncKategoriModalTrigger();
+    if(typeof window.syncAreaKerjaPicker_ === 'function') window.syncAreaKerjaPicker_();
+    if(typeof window.syncDateTimeDisplay_ === 'function') window.syncDateTimeDisplay_();
+    if(typeof window.setStatusValue === 'function') window.setStatusValue(values.Status || '');
     renderSpmu_();
-
-    const pelaporStatus = document.getElementById('pelaporLkToggleStatus');
-    if(pelaporStatus){
-      pelaporStatus.textContent = (values.Pelapor || values.NoLK) ? 'Sudah diisi' : 'Belum diisi';
+    if(values.Pelapor || values.NoLK){
+      if(typeof window.setPelaporLkSection === 'function') window.setPelaporLkSection(true);
     }
-    const pelaporFields = document.getElementById('pelaporLkFields');
-    const pelaporToggle = document.getElementById('pelaporLkToggle');
-    if(pelaporFields && (values.Pelapor || values.NoLK)) pelaporFields.hidden = false;
-    if(pelaporToggle) pelaporToggle.setAttribute('aria-expanded',String(!!(values.Pelapor || values.NoLK)));
+    if(typeof window.updatePelaporLkStatus_ === 'function') window.updatePelaporLkStatus_();
 
     if(typeof window.__ipsrsSyncFieldColors === 'function'){
       try{ window.__ipsrsSyncFieldColors(); }catch(_e){}
@@ -297,13 +247,11 @@
     // Batalkan debounce yang mungkin masih antre dari event focusout saat tombol Simpan ditekan.
     if(saveTimer) window.clearTimeout(saveTimer);
     saveTimer = null;
-    draftClearedAfterSuccess = true;
     const key = getKey_();
     if(key){
       try{ localStorage.removeItem(key);}catch(_e){}
     }
     ensureStatusUi_();
-    if(statusNode) statusNode.hidden = false;
     setStatus_('Laporan berhasil disimpan — draft lama sudah dibersihkan','');
   }
 
@@ -325,7 +273,6 @@
     // Input baru setelah laporan tersimpan mengaktifkan kembali Auto-Save.
     draftClearedAfterSuccess = false;
     ensureStatusUi_();
-    if(statusNode) statusNode.hidden = false;
     // Sengaja tidak mengganti tulisan kotak di sini: dulu tulisan berganti dua kali
     // setiap satu huruf diketik dan membuat form bergeser naik turun di HP.
     // Tulisan diperbarui sekali oleh saveNow_ setelah jeda mengetik.
@@ -351,15 +298,7 @@
       if(target.closest('#btnSaveInput,#btnDeleteReport')) return;
       draftClearedAfterSuccess = false;
       ensureStatusUi_();
-      if(statusNode) statusNode.hidden = false;
       scheduleSave_();
-    }
-  }
-
-  function onSuccessModalMutation_(mutations){
-    if(mutations.some(m=>m.type==='attributes' && m.attributeName==='class')){
-      const modal = document.getElementById('saveSuccessModalBg');
-      if(modal && modal.classList.contains('show')) clearDraft_();
     }
   }
 
@@ -386,11 +325,9 @@
     });
     pageObserver.observe(root,{attributes:true,attributeFilter:['class']});
 
-    const successModal = document.getElementById('saveSuccessModalBg');
-    if(successModal){
-      const successObserver = new MutationObserver(onSuccessModalMutation_);
-      successObserver.observe(successModal,{attributes:true,attributeFilter:['class']});
-    }
+    // Temuan S15 (09-12-2026): dulu draf dihapus setiap kali jendela "Laporan berhasil disimpan" muncul,
+    // termasuk setelah menyimpan EDIT laporan lama, sehingga draf laporan baru yang sedang diisi ikut hilang.
+    // Sekarang draf hanya dihapus oleh laporan-input.js setelah laporan BARU berhasil disimpan.
 
     // Covers cases where the app is already authenticated when this module loads.
     window.setTimeout(function(){

@@ -45,9 +45,6 @@
   // sebelum loader sempat menerapkan filter "Belum Selesai".
   window.__IPSRS_LAPORAN_INTERNAL_NAV = false;
   let statusChartInstance = null;
-  let _historyLoadedForReportId = null;
-  // Nilai placeholder untuk option "+ Tambah ... Baru" di dalam <select>
-  // Kategori/Area Kerja/Item (lihat bagian "KATEGORI / AREA / ITEM" di bawah).
   // Penanda pilihan "+ Tambah ... Baru" di select AreaKerja dan Item.
   const ADD_NEW_VALUE = '__ADD_NEW__';
   // MASTER DATA RUNTIME: Supabase adalah sumber kebenaran utama.

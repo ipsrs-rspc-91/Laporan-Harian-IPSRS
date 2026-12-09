@@ -1371,3 +1371,73 @@ test('Status wrapper follows the card colour in Edit, and reset clears Kategori 
   expect(result.before).toEqual(['PERBAIKAN', 'Gedung A']);
   expect(result.after).toEqual(['Pilih kategori…', 'Pilih area kerja…', '', '', '']);
 });
+
+test('Saving an Edit does not delete the new-report draft (S15)', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1 && typeof window.openSaveSuccessModal === 'function', null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    const api = window.__IPSRS_LHI_DRAFT_V1;
+    sessionStorage.setItem('ipsrs_session_v1', JSON.stringify({ staff_id: 'TEST-DRAFT-S15', nama: 'Petugas Uji' }));
+    document.getElementById('Ruang').value = 'Draf laporan baru';
+    api.saveNow();
+    const key = api.getStorageKey();
+    window.openSaveSuccessModal('Laporan berhasil disimpan.');
+    await new Promise(r => setTimeout(r, 50));
+    const afterEditModal = !!localStorage.getItem(key);
+    document.getElementById('saveSuccessModalBg').classList.remove('show');
+    api.clear();
+    return { afterEditModal, afterClear: !!localStorage.getItem(key) };
+  });
+  expect(result.afterEditModal).toBe(true);
+  expect(result.afterClear).toBe(false);
+});
+
+test('Excel export keeps Unit and Spare Part columns separate (S16)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const src = await readFile(new URL('../../frontend/modules/laporan/export-laporan-excel.js', import.meta.url), 'utf8');
+  const result = await page.evaluate(source => {
+    const hooked = source.replace('if (window.__IPSRS_EXCEL_EXPORT_V1) return;', '').replace(/start\(\);\s*\}\)\(\);\s*$/, 'window.__excelUji = () => ({ COLUMNS, COLUMNS_FORM, cellValue });\n})();');
+    new Function(hooked)();
+    const { COLUMNS, COLUMNS_FORM, cellValue } = window.__excelUji();
+    const pick = (cols, row) => Object.fromEntries(cols.filter(c => /Unit|Spare|Tipe|Jumlah/.test(c[0])).map(c => [c[0], String(cellValue(row, c))]));
+    const unit = { SparePartUnitKind: 'UNIT', SparePartUnit: 'Pompa', Type: 'CR5', Jumlah: 1, UnitName: 'Pompa', UnitType: 'CR5', UnitJumlah: 1, UnitStatus: 'BARU', SparePartMaterial: null, SparePartMaterialType: null, SparePartMaterialJumlah: null, SparePartMaterialStatus: null };
+    const dua = { SparePartUnit: '', Type: '', Jumlah: '', UnitName: 'Pompa', UnitType: 'CR5', UnitJumlah: 1, SparePartMaterial: 'Kapasitor', SparePartMaterialType: '40uF', SparePartMaterialJumlah: 2 };
+    return { db: pick(COLUMNS, unit), form: pick(COLUMNS_FORM, dua) };
+  }, src);
+  expect(result.db['Nama Unit']).toBe('Pompa');
+  expect(result.db['Nama Spare Part/Material']).toBe('');
+  expect(result.db['Jumlah Spare Part/Material']).toBe('');
+  expect(result.form['Nama Unit/Spare Part']).toBe('Pompa\nKapasitor');
+  expect(result.form['Jumlah']).toBe('1\n2');
+});
+
+test('Draft restore uses the form display helpers and no injected styles remain', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1 && typeof window.syncDateTimeDisplay_ === 'function', null, { timeout: 20000 });
+  const result = await page.evaluate(() => {
+    const api = window.__IPSRS_LHI_DRAFT_V1;
+    sessionStorage.setItem('ipsrs_session_v1', JSON.stringify({ staff_id: 'TEST-DRAFT-T13', nama: 'Petugas Uji' }));
+    document.getElementById('Tanggal').value = '2026-12-09';
+    document.getElementById('Pukul').value = '08:15';
+    document.getElementById('Pelapor').value = 'Perawat A';
+    api.saveNow();
+    ['Tanggal', 'Pukul', 'Pelapor'].forEach(id => { document.getElementById(id).value = ''; });
+    window.syncDateTimeDisplay_();
+    api.restoreNow();
+    const notice = document.getElementById('lhiDraftAutosaveNotice');
+    const out = {
+      tanggal: document.getElementById('TanggalWaktuDate').textContent,
+      kotakTerisi: document.getElementById('TanggalWaktuDisplay').classList.contains('has-value'),
+      pelaporTerbuka: !document.getElementById('pelaporLkFields').hidden,
+      ikon: document.getElementById('pelaporLkToggleIcon')?.textContent,
+      gayaSuntik: !!document.getElementById('lhiDraftAutosaveNoticeStyle'),
+      gayaLangsung: notice ? notice.getAttribute('style') : 'tidak ada',
+      tampilan: notice ? getComputedStyle(notice).display : ''
+    };
+    api.clear();
+    return out;
+  });
+  expect(result).toEqual({ tanggal: '09/12/2026', kotakTerisi: true, pelaporTerbuka: true, ikon: '−', gayaSuntik: false, gayaLangsung: null, tampilan: 'grid' });
+});

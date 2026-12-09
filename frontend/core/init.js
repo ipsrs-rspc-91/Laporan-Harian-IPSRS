@@ -28,7 +28,7 @@
     startIpsrsHeartbeat_();
     // Master AREA/ITEM langsung disinkronkan dari Supabase.
     // Tidak ada lagi jeda 1,2 detik atau edit manual static-data.js untuk perubahan master.
-    _customDataReady = loadMasterDataFromSupabase().then(() => {
+    loadMasterDataFromSupabase().then(() => {
       if(CURRENT_SESSION && CURRENT_SESSION.role === 'KA_IPSRS'){
         // Kategori baku dikunci; tidak ada opsi tambah kategori.
         appendAddNewOption('AreaKerja', '+ Tambah Area Kerja Baru');

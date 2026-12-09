@@ -1,19 +1,16 @@
-/* Required-field visual indicator for IPSRS input form.
- * Visual only: does not alter validation, payload, API, or database logic.
+/* Modul FORM INPUT: tanda wajib isi (garis merah) dan warna kolom (kuning saat diisi, hijau setelah terisi).
+ * Hanya tampilan: tidak mengubah validasi, data yang dikirim, atau server.
  */
 (function(){
   'use strict';
 
-  const REQUIRED_IDS = ['Ruang','MasalahKegiatan','Tindakan','Kategori','AreaKerja','Item'];
   const DYNAMIC_IDS = ['SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah'];
 
   function fieldBox(id){
     const el = document.getElementById(id);
     if(!el) return null;
-    if(id === 'Tanggal'){
-      return document.getElementById('TanggalWaktuDisplay');
-    }
-    if(id === 'Pukul'){
+    // Tanggal dan Pukul tersembunyi; yang terlihat adalah satu kotak tanggal-waktu.
+    if(id === 'Tanggal' || id === 'Pukul'){
       return document.getElementById('TanggalWaktuDisplay');
     }
     if(id === 'Status'){
@@ -110,7 +107,6 @@
       return Object.values(state).some(v=>v && (String(v.status||'').trim()||String(v.name||'').trim()||String(v.type||'').trim()||String(v.qty??'').trim()));
     }
     if(el.matches('input,textarea,select')){
-      if(el.type==='hidden') return !!String(el.value||'').trim();
       return !!String(el.value||'').trim();
     }
     return false;
@@ -173,13 +169,13 @@
     window.addEventListener('focus',scheduleRefresh);
     document.addEventListener('visibilitychange',scheduleRefresh);
 
-    // Pantau struktur yang berubah, termasuk modal/picker yang ditutup atau dibuat
-    // ulang. Observer hanya mengamati perubahan node, bukan kelas visual.
+    // Pantau struktur yang berubah (pemilih yang dibuat ulang, kotak SPMU yang digambar ulang). Satu
+    // pengamat untuk tanda wajib dan warna kolom; hanya perubahan node, bukan kelas, satu kali per frame.
     let refreshQueued = false;
     const observer=new MutationObserver(()=>{
       if(refreshQueued) return;
       refreshQueued = true;
-      requestAnimationFrame(()=>{ refreshQueued = false; refresh(); });
+      requestAnimationFrame(()=>{ refreshQueued = false; updateRequiredFieldVisuals(); refresh(); });
     });
     observer.observe(page,{childList:true,subtree:true});
     refresh();
@@ -199,35 +195,6 @@
       kind.addEventListener('change', updateRequiredFieldVisuals);
       kind.dataset.ipsrsRequiredVisualBound='1';
     }
-
-    // Page Input dapat di-remount. Amati hanya area form agar ringan.
-    let visualUpdateQueued = false;
-    const observer = new MutationObserver(function(mutations){
-      // Page Input dapat di-remount. Jangan menjalankan update untuk setiap
-      // perubahan DOM global; cukup jadwalkan satu update per frame dan hanya
-      // jika mutasi memang menyentuh area form input.
-      const pageInput = document.getElementById('page-input');
-      if(!pageInput) return;
-      const relevant = mutations.some(function(m){
-        return pageInput.contains(m.target) ||
-          Array.from(m.addedNodes || []).some(function(n){
-            return n.nodeType === 1 && (n === pageInput || pageInput.contains(n));
-          });
-      });
-      if(!relevant || visualUpdateQueued) return;
-      visualUpdateQueued = true;
-      requestAnimationFrame(function(){
-        visualUpdateQueued = false;
-        updateRequiredFieldVisuals();
-        const sel = document.getElementById('Kategori');
-        if(sel && !sel.dataset.ipsrsRequiredVisualBound){
-          sel.addEventListener('change', updateRequiredFieldVisuals);
-          sel.dataset.ipsrsRequiredVisualBound = '1';
-        }
-      });
-    });
-    const pageInputRoot = document.getElementById('page-input');
-    if(pageInputRoot) observer.observe(pageInputRoot, {childList:true, subtree:true});
   }
 
   if(document.readyState === 'loading'){

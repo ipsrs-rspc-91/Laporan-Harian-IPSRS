@@ -1,4 +1,4 @@
-/* IPSRS Excel export — lazy-loads SheetJS only after an explicit user click. */
+/* Modul LAPORAN: unduh Excel. Pustaka SheetJS baru dimuat saat tombol unduh ditekan. */
 (function () {
   'use strict';
 
@@ -30,25 +30,41 @@
     ['Kategori', ['Kategori', 'kategori']],
     ['Area Kerja', ['AreaKerja', 'area_kerja', 'Area']],
     ['Item', ['Item', 'item']],
+    // Temuan S16 (09-12-2026): server sudah mengisi kolom Unit dan Spare Part/Material sendiri-sendiri
+    // (termasuk dari kolom lama). Dulu kolom Spare Part/Material mengambil cadangan dari kolom lama
+    // SparePartUnit, Type, Jumlah, sehingga laporan jenis UNIT tampil juga sebagai Spare Part di Excel.
     ['Status Unit', ['UnitStatus', 'unit_status']],
     ['Nama Unit', ['UnitName', 'unit_name']],
     ['Tipe Unit', ['UnitType', 'unit_type']],
     ['Jumlah Unit', ['UnitJumlah', 'unit_jumlah']],
-    ['Status Spare Part/Material', ['SparePartMaterialStatus', 'spare_part_material_status', 'SparePartUnitStatus']],
-    ['Nama Spare Part/Material', ['SparePartMaterial', 'spare_part_material', 'SparePartUnit']],
-    ['Tipe Spare Part/Material', ['SparePartMaterialType', 'spare_part_material_type', 'Type']],
-    ['Jumlah Spare Part/Material', ['SparePartMaterialJumlah', 'spare_part_material_jumlah', 'Jumlah']],
+    ['Status Spare Part/Material', ['SparePartMaterialStatus', 'spare_part_material_status']],
+    ['Nama Spare Part/Material', ['SparePartMaterial', 'spare_part_material']],
+    ['Tipe Spare Part/Material', ['SparePartMaterialType', 'spare_part_material_type']],
+    ['Jumlah Spare Part/Material', ['SparePartMaterialJumlah', 'spare_part_material_jumlah']],
     ['Waktu Input', ['created_at', 'createdAt', 'CREATED_AT']],
     ['Waktu Diubah', ['updated_at', 'updatedAt']]
   ];
 
-  function spmuKind(row) {
-    const kind = String(firstValue(row, ['SparePartUnitKind', 'spare_part_unit_kind']) || '').toUpperCase();
-    if (kind === 'UNIT') return 'Unit';
-    if (kind.indexOf('SPARE') === 0) return 'Spare Part/Material';
-    if (firstValue(row, ['UnitName', 'unit_name']) !== '') return 'Unit';
-    if (firstValue(row, ['SparePartMaterial', 'spare_part_material']) !== '') return 'Spare Part/Material';
-    return '';
+  // Sisi Unit dan Spare Part/Material yang terisi pada satu laporan (bisa keduanya). Bila keduanya terisi,
+  // kolom susunan Form Input berisi dua baris dalam satu sel: baris Unit lalu baris Spare Part/Material.
+  function spmuSides(row) {
+    const side = (label, keys) => {
+      const nama = firstFilled(row, keys[0]);
+      return nama === '' ? null : { label, nama, tipe: firstFilled(row, keys[1]), jumlah: firstFilled(row, keys[2]) };
+    };
+    const sides = [
+      side('Unit', [['UnitName', 'unit_name'], ['UnitType', 'unit_type'], ['UnitJumlah', 'unit_jumlah']]),
+      side('Spare Part/Material', [['SparePartMaterial', 'spare_part_material'], ['SparePartMaterialType', 'spare_part_material_type'], ['SparePartMaterialJumlah', 'spare_part_material_jumlah']])
+    ].filter(Boolean);
+    if (sides.length) return sides;
+    // Data yang hanya punya kolom lama (satu sisi): jenisnya dibaca dari SparePartUnitKind.
+    const kind = String(firstFilled(row, ['SparePartUnitKind', 'spare_part_unit_kind'])).toUpperCase();
+    const legacy = side(kind === 'UNIT' ? 'Unit' : 'Spare Part/Material', [['SparePartUnit', 'spare_part_unit'], ['Type', 'type'], ['Jumlah', 'jumlah']]);
+    return kind && legacy ? [legacy] : [];
+  }
+
+  function spmuColumn(field) {
+    return row => spmuSides(row).map(side => side[field]).join('\n');
   }
 
   const COLUMNS_FORM = [
@@ -62,10 +78,10 @@
     ['Kategori', ['Kategori', 'kategori']],
     ['Area Kerja', ['AreaKerja', 'area_kerja', 'Area']],
     ['Item', ['Item', 'item']],
-    ['Unit atau Spare Part', spmuKind],
-    ['Nama Unit/Spare Part', ['SparePartUnit', 'UnitName', 'SparePartMaterial', 'spare_part_unit', 'unit_name', 'spare_part_material']],
-    ['Tipe', ['Type', 'UnitType', 'SparePartMaterialType', 'type', 'unit_type', 'spare_part_material_type']],
-    ['Jumlah', ['Jumlah', 'UnitJumlah', 'SparePartMaterialJumlah', 'jumlah', 'unit_jumlah', 'spare_part_material_jumlah']],
+    ['Unit atau Spare Part', spmuColumn('label')],
+    ['Nama Unit/Spare Part', spmuColumn('nama')],
+    ['Tipe', spmuColumn('tipe')],
+    ['Jumlah', spmuColumn('jumlah')],
     ['Keterangan', ['Keterangan', 'keterangan']],
     ['Status', ['Status', 'status']],
     ['Petugas', ['Petugas', 'petugas', 'staff_name']]
@@ -98,6 +114,15 @@
   function firstValue(row, keys) {
     for (const key of keys) {
       if (row && row[key] !== undefined && row[key] !== null) return row[key];
+    }
+    return '';
+  }
+
+  // Seperti firstValue, tetapi teks kosong dilewati.
+  function firstFilled(row, keys) {
+    for (const key of keys) {
+      const value = row ? row[key] : null;
+      if (value !== undefined && value !== null && String(value).trim() !== '') return value;
     }
     return '';
   }

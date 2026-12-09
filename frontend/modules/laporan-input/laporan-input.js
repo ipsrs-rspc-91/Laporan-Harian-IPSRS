@@ -1,3 +1,12 @@
+// Keadaan form bersama (CREATE atau EDIT). Dibaca juga oleh riwayat-edit.js dan lhi-draft-autosave.js.
+let _reportFormMode = 'CREATE';
+let _editingReportId = null;
+let _editTransitionToken = null;
+let _historyLoadedForReportId = null;
+// Satu-satunya daftar kolom isian Form Input (dikunci saat hanya melihat, disimpan oleh draf otomatis).
+const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
+  'MasalahKegiatan','Tindakan','SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah','Status',
+  'Kategori','AreaKerja','Item','Keterangan'];
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
   // Fungsi yang dipakai file lain atau halaman HTML.
@@ -19,6 +28,7 @@
   window.setInputSelectValue = setInputSelectValue;
   window.openEditModalForReport = openEditModalForReport;
   window.deleteCurrentReport = deleteCurrentReport;
+  window.syncDateTimeDisplay_ = syncDateTimeDisplay_;
 /*
  * Modul FORM INPUT: status, pemilih tanggal-waktu, validasi, simpan, edit, hapus laporan,
  * dan jendela "Laporan berhasil disimpan". Dimuat berurutan oleh core/manifest.js.
