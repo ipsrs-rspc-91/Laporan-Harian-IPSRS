@@ -90,10 +90,6 @@
     const label=picker.querySelector('.area-picker-value');
     const value=String(sel.value||'').trim();
     if(label) label.textContent=value || 'Pilih area kerja…';
-    picker.querySelectorAll('.area-picker-option').forEach(btn=>{
-      btn.classList.toggle('is-selected',btn.dataset.value===value);
-      btn.setAttribute('aria-selected',btn.dataset.value===value?'true':'false');
-    });
   }
 
   function buildAreaKerjaPicker_(){

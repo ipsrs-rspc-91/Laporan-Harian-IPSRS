@@ -443,19 +443,8 @@
     if(!String(p.AreaKerja || '').trim()) missing.push('Area Kerja');
     if(!String(p.Item || '').trim()) missing.push('Item');
 
-    // Hanya kategori resmi Spare Part Baru / Unit Baru yang mewajibkan
-    // Spare Part / Unit, Type, dan Jumlah. Harus konsisten dengan backend.
-    const kategoriBaru = String(p.Kategori || '').trim().replace(/\s+/g, ' ').toUpperCase();
-    const kategoriWajibBaru = new Set([
-      'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-      'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-      'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-      // Historical aliases: keep old reports valid without exposing duplicate UI choices.
-      'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-      'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-      'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-      'PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT'
-    ]);
+    // Hanya kategori penggantian yang mewajibkan Spare Part / Unit, Type, dan Jumlah.
+    // Daftarnya satu di kategori-spmu.js (isPenggantianCategory_), sama dengan server.
     const unitComplete=!!(String(p.UnitStatus||'').trim() && String(p.UnitName||'').trim() && String(p.UnitType||'').trim() && String(p.UnitJumlah||'').trim());
     const spareComplete=!!(String(p.SparePartMaterialStatus||'').trim() && String(p.SparePartMaterial||'').trim() && String(p.SparePartMaterialType||'').trim() && String(p.SparePartMaterialJumlah||'').trim());
     const unitPartial=!!(String(p.UnitStatus||'').trim() || String(p.UnitName||'').trim() || String(p.UnitType||'').trim() || String(p.UnitJumlah||'').trim());
@@ -463,7 +452,7 @@
     const legacyKind=String(p.SparePartUnitKind||'').trim().toUpperCase();
     const legacyComplete=!!(legacyKind && String(p.SparePartUnitStatus||'').trim() && String(p.SparePartUnit||'').trim() && String(p.Type||'').trim() && String(p.Jumlah||'').trim());
     const anySide=unitComplete || spareComplete || legacyComplete;
-    const materialOrUnitRequired = kategoriWajibBaru.has(kategoriBaru) || anySide || unitPartial || sparePartial;
+    const materialOrUnitRequired = isPenggantianCategory_(p.Kategori) || anySide || unitPartial || sparePartial;
     if(materialOrUnitRequired && !anySide){
       missing.push('SPARE PART / MATERIAL / UNIT');
     }
@@ -853,14 +842,14 @@
     resetSpmuState_();
     const legacyKind=String(editData.SparePartUnitKind||'').trim().toUpperCase();
     if(editData.UnitName || editData.UnitStatus || editData.UnitType || String(editData.UnitJumlah||'').trim()){
-      SPMU_STATE.UNIT={status:String(editData.UnitStatus||'').trim().toUpperCase(),name:String(editData.UnitName||'').trim(),type:String(editData.UnitType||'').trim(),qty:String(editData.UnitJumlah??'').trim()};
+      window.__IPSRS_SPMU_STATE.UNIT={status:String(editData.UnitStatus||'').trim().toUpperCase(),name:String(editData.UnitName||'').trim(),type:String(editData.UnitType||'').trim(),qty:String(editData.UnitJumlah??'').trim()};
     }else if(legacyKind==='UNIT'){
-      SPMU_STATE.UNIT={status:String(editData.SparePartUnitStatus||'').trim().toUpperCase(),name:String(editData.SparePartUnit||'').trim(),type:String(editData.Type||'').trim(),qty:String(editData.Jumlah??'').trim()};
+      window.__IPSRS_SPMU_STATE.UNIT={status:String(editData.SparePartUnitStatus||'').trim().toUpperCase(),name:String(editData.SparePartUnit||'').trim(),type:String(editData.Type||'').trim(),qty:String(editData.Jumlah??'').trim()};
     }
     if(editData.SparePartMaterial || editData.SparePartMaterialStatus || editData.SparePartMaterialType || String(editData.SparePartMaterialJumlah||'').trim()){
-      SPMU_STATE['SPARE PART / MATERIAL']={status:String(editData.SparePartMaterialStatus||'').trim().toUpperCase(),name:String(editData.SparePartMaterial||'').trim(),type:String(editData.SparePartMaterialType||'').trim(),qty:String(editData.SparePartMaterialJumlah??'').trim()};
+      window.__IPSRS_SPMU_STATE['SPARE PART / MATERIAL']={status:String(editData.SparePartMaterialStatus||'').trim().toUpperCase(),name:String(editData.SparePartMaterial||'').trim(),type:String(editData.SparePartMaterialType||'').trim(),qty:String(editData.SparePartMaterialJumlah??'').trim()};
     }else if(legacyKind==='SPARE PART / MATERIAL'){
-      SPMU_STATE['SPARE PART / MATERIAL']={status:String(editData.SparePartUnitStatus||'').trim().toUpperCase(),name:String(editData.SparePartUnit||'').trim(),type:String(editData.Type||'').trim(),qty:String(editData.Jumlah??'').trim()};
+      window.__IPSRS_SPMU_STATE['SPARE PART / MATERIAL']={status:String(editData.SparePartUnitStatus||'').trim().toUpperCase(),name:String(editData.SparePartUnit||'').trim(),type:String(editData.Type||'').trim(),qty:String(editData.Jumlah??'').trim()};
     }
     const kindEl=document.getElementById('SparePartUnitKind'); if(kindEl) kindEl.value='';
     updateSparePartToggleStatus();

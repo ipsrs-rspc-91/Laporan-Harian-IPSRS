@@ -1,11 +1,10 @@
-// Data bersama modul ini (dipakai file lain), tetap di lingkup global.
-let SPMU_STATE;
-// Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
+// Fungsi di file ini pribadi milik modul; yang dipakai file lain diekspor lewat window di bawah.
 (function(){
   // Fungsi yang dipakai file lain atau halaman HTML.
   window.handleKategoriChange = handleKategoriChange;
   window.isSparePartReportCategory_ = isSparePartReportCategory_;
   window.isUnitBaruReportCategory_ = isUnitBaruReportCategory_;
+  window.isPenggantianCategory_ = isPenggantianCategory_;
   window.openDashboardNewCategory = openDashboardNewCategory;
   window.getDashboardCategoryTarget_ = getDashboardCategoryTarget_;
   window.clearDashboardCategoryTarget_ = clearDashboardCategoryTarget_;
@@ -19,37 +18,45 @@ let SPMU_STATE;
   window.getSpmuPayload_ = getSpmuPayload_;
 /*
  * Modul FORM INPUT: perubahan kategori, target kategori Dashboard, status SPMU (spare part / material / unit).
- * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
- * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
- * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
+ * Satu-satunya daftar kategori penggantian di tampilan (09-12-2026). Daftar yang sama di server:
+ * supabase/functions/ipsrs-api/lib/kategori.ts (MATERIAL_UNIT_REQUIRED_CATEGORIES).
+ * Keadaan SPMU dibagikan ke file lain lewat window.__IPSRS_SPMU_STATE.
  */
   // ============================================================
   // PERUBAHAN KATEGORI (kategori baku dikunci; tidak ada pilihan tambah kategori baru)
   // ============================================================
   function handleKategoriChange(){
-    const sel = document.getElementById('Kategori');
+    // Posisi tombol Simpan ditangani terpusat oleh event change/focusin (keyboard-scroll.js).
     syncSparePartSection();
+  }
 
-    // Posisi tombol Simpan ditangani terpusat oleh event change/focusin
-    // agar tidak ada dua timer scroll yang berjalan bersamaan.
+  // Kategori yang mewajibkan data SPARE PART / MATERIAL. Tiga nama lama (tanpa "/ UNIT") tetap
+  // dikenali agar laporan lama terbaca, walau tidak lagi ditawarkan sebagai pilihan.
+  const KATEGORI_PENGGANTIAN_SPARE_ = new Set([
+    'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
+    'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
+    'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
+    'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL',
+    'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL',
+    'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL'
+  ]);
+  const KATEGORI_PENGGANTIAN_UNIT_ = 'PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT';
+
+  function normalizeKategori_(value){
+    return String(value || '').trim().replace(/\s+/g, ' ').toUpperCase();
   }
 
   function isSparePartReportCategory_(value){
-    const normalized = String(value || '').trim().replace(/\s+/g, ' ').toUpperCase();
-    return [
-      'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-      'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-      'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-      // Historical aliases: keep old reports valid without exposing duplicate UI choices.
-      'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-      'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-      'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL'
-    ].includes(normalized);
+    return KATEGORI_PENGGANTIAN_SPARE_.has(normalizeKategori_(value));
   }
 
   function isUnitBaruReportCategory_(value){
-    const normalized = String(value || '').trim().replace(/\s+/g, ' ').toUpperCase();
-    return normalized === 'PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT';
+    return normalizeKategori_(value) === KATEGORI_PENGGANTIAN_UNIT_;
+  }
+
+  // Kategori yang mewajibkan data SPARE PART / MATERIAL / UNIT (dipakai validasi simpan dan tanda wajib isi).
+  function isPenggantianCategory_(value){
+    return isSparePartReportCategory_(value) || isUnitBaruReportCategory_(value);
   }
 
   function openDashboardNewCategory(kind){
@@ -63,9 +70,11 @@ let SPMU_STATE;
     goPage('laporan');
   }
 
+  // Target kategori dari kartu Dashboard; disimpan juga di sessionStorage agar bertahan saat halaman dimuat ulang.
+  let dashboardCategoryTarget_ = '';
+
   function getDashboardCategoryTarget_(){
-    const live=window.__IPSRS_DASHBOARD_CATEGORY_TARGET;
-    if(live==='spare' || live==='unit') return live;
+    if(dashboardCategoryTarget_==='spare' || dashboardCategoryTarget_==='unit') return dashboardCategoryTarget_;
     try{
       const stored=sessionStorage.getItem('ipsrs_dashboard_category_target');
       return stored==='spare' || stored==='unit' ? stored : '';
@@ -74,28 +83,14 @@ let SPMU_STATE;
 
   function setDashboardCategoryTarget_(kind){
     const value=kind==='unit' ? 'unit' : 'spare';
-    window.__IPSRS_DASHBOARD_CATEGORY_TARGET=value;
+    dashboardCategoryTarget_=value;
     try{ sessionStorage.setItem('ipsrs_dashboard_category_target',value); }catch(e){}
     return value;
   }
 
   function clearDashboardCategoryTarget_(){
-    window.__IPSRS_DASHBOARD_CATEGORY_TARGET='';
+    dashboardCategoryTarget_='';
     try{ sessionStorage.removeItem('ipsrs_dashboard_category_target'); }catch(e){}
-  }
-
-  function isSparePartRequiredCategory(value){
-    const normalized = String(value || '').trim().replace(/\s+/g, ' ').toUpperCase();
-    return new Set([
-      'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-      'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-      'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-      // Historical aliases: keep old reports valid without exposing duplicate UI choices.
-      'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-      'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-      'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-      'PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT'
-    ]).has(normalized);
   }
 
   function getSparePartUnitKind_(){
@@ -119,7 +114,7 @@ let SPMU_STATE;
   // SPMU v15: UNIT dan SPARE PART/MATERIAL adalah dua sisi independen.
   // Masing-masing menyimpan 4 field sendiri. Modal yang sama hanya menjadi
   // editor untuk sisi yang sedang diklik.
-  SPMU_STATE = {
+  const SPMU_STATE = {
     UNIT: {status:'', name:'', type:'', qty:''},
     'SPARE PART / MATERIAL': {status:'', name:'', type:'', qty:''}
   };

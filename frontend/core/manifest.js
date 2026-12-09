@@ -9,7 +9,7 @@ window.IPSRS_MANIFEST = {
   pages: {
     initial: {
       loginScreen: 'pages/Page_Login.html',
-      'page-input': 'pages/Page_Input.html?v=20261208-RAPI7'
+      'page-input': 'pages/Page_Input.html?v=20261209-T11'
     },
     deferred: {
       'page-dashboard': 'pages/Page_Dashboard.html',
@@ -30,12 +30,12 @@ window.IPSRS_MANIFEST = {
     { module: 'core', src: 'core/navigation.js?v=20261209-T9' },
     { module: 'monitoring-petugas', src: 'modules/monitoring-petugas/monitoring-petugas.js?v=20261208-MODUL1' },
     { module: 'core', src: 'core/periode.js?v=20261208-MODUL5' },
-    { module: 'laporan-input', src: 'modules/laporan-input/area-kategori-picker.js?v=20261209-T10B' },
-    { module: 'laporan-input', src: 'modules/laporan-input/kategori-spmu.js?v=20261208-RAPI7' },
-    { module: 'laporan-input', src: 'modules/laporan-input/form-input-ui.js?v=20261209-T10' },
+    { module: 'laporan-input', src: 'modules/laporan-input/area-kategori-picker.js?v=20261209-T11' },
+    { module: 'laporan-input', src: 'modules/laporan-input/kategori-spmu.js?v=20261209-T11' },
+    { module: 'laporan-input', src: 'modules/laporan-input/form-input-ui.js?v=20261209-T11' },
     { module: 'laporan-input', src: 'modules/laporan-input/keyboard-scroll.js?v=20261209-T10' },
     { module: 'master-data', src: 'modules/master-data/tambah-master.js?v=20261209-T10' },
-    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261209-T9' },
+    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261209-T11' },
     { module: 'laporan', src: 'modules/laporan/kartu-laporan.js?v=20261208-T8' },
     { module: 'laporan', src: 'modules/laporan/laporan-list.js?v=20261208-MODUL5' },
     { module: 'laporan', src: 'modules/laporan/laporan-subtab.js?v=20261208-MODUL5' },
@@ -49,7 +49,7 @@ window.IPSRS_MANIFEST = {
     { module: 'master-data', src: 'modules/master-data/master-item-review.js?v=20261013-MASTER-ITEM-REVIEW2' },
     { module: 'master-data', src: 'modules/master-data/master-data-management.js?v=20261013-FILTER-LABEL1' },
     { module: 'kategori', src: 'modules/kategori/kategori-modal.js?v=20261209-T9' },
-    { module: 'laporan-input', src: 'modules/laporan-input/required-fields-ui.js?v=20261012-FIELD-COLOR-FIX1' },
+    { module: 'laporan-input', src: 'modules/laporan-input/required-fields-ui.js?v=20261209-T11' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261208-T8' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-policy-ui.js?v=20261208-T8' },
     { module: 'auth', src: 'modules/auth/login-fast.js?v=20261208-T7' },
@@ -63,7 +63,7 @@ window.IPSRS_MANIFEST = {
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [
     { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261207-TGL1', tag: 'IPSRS_EXCEL_EXPORT' },
-    { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261208-KOTAK1', tag: 'LHI_DRAFT' }
+    { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261209-T11', tag: 'LHI_DRAFT' }
   ],
   // Pustaka grafik untuk Dashboard, dimuat paling akhir.
   chart: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js'

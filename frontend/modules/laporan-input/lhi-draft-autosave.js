@@ -138,74 +138,13 @@
     });
   }
 
+  // Tampilan SPMU memakai kode utama Form Input (form-input-ui.js) agar aturan wajib dan tampilannya
+  // satu. Pilihan sisi aktif dikosongkan seperti saat membuka laporan untuk diedit, karena jendela
+  // SPMU tidak terbuka setelah draf dipulihkan.
   function renderSpmu_(){
-    const state = window.__IPSRS_SPMU_STATE;
-    if(!state) return;
-
-    const unit = state.UNIT || {status:'',name:'',type:'',qty:''};
-    const spare = state['SPARE PART / MATERIAL'] || {status:'',name:'',type:'',qty:''};
-    const complete = function(side){
-      return ['status','name','type','qty'].every(function(key){
-        return String(side[key] || '').trim() !== '';
-      });
-    };
-    const unitHas = complete(unit);
-    const spareHas = complete(spare);
-    const group = root.querySelector('#sparePartSection .spmu-choice-group');
-    const category = String(document.getElementById('Kategori')?.value || '').toUpperCase();
-    const spareCategory = category.includes('SPARE PART') || category.includes('MATERIAL') || category.includes('UNIT');
-
-    if(group){
-      group.classList.toggle('has-value',unitHas || spareHas);
-      group.classList.toggle('has-unit-value',unitHas);
-      group.classList.toggle('has-spare-value',spareHas);
-      group.classList.toggle('has-both-value',unitHas && spareHas);
-      group.classList.toggle('spmu-category-spare',spareCategory);
-      group.classList.toggle('spmu-category-compact',!spareCategory);
-      group.classList.toggle('spmu-required-missing',spareCategory && !(unitHas || spareHas));
-      group.setAttribute('aria-required',spareCategory ? 'true' : 'false');
-      group.setAttribute('aria-invalid',spareCategory && !(unitHas || spareHas) ? 'true' : 'false');
-    }
-
-    [
-      {id:'spmuUnitChoice',title:'spmuUnitTitle',summary:'spmuUnitSummary',side:unit,kind:'UNIT',has:unitHas},
-      {id:'spmuSpareChoice',title:'spmuSpareTitle',summary:'spmuSpareSummary',side:spare,kind:'SPARE PART / MATERIAL',has:spareHas}
-    ].forEach(function(item){
-      const choice = document.getElementById(item.id);
-      const title = document.getElementById(item.title);
-      const summary = document.getElementById(item.summary);
-      if(!choice) return;
-      choice.classList.toggle('has-value',item.has);
-      choice.classList.toggle('is-empty-option',!item.has);
-      choice.classList.remove('is-selected');
-      if(title){
-        title.textContent = item.has ? '' : item.kind;
-        title.style.setProperty('display',item.has ? 'none' : '','important');
-      }
-      if(summary){
-        const side = item.side;
-        summary.textContent = item.has
-          ? side.name+' • '+side.status+' • '+side.type+' • Jumlah: '+side.qty
-          : '';
-      }
-      if(item.has){
-        choice.removeAttribute('role');
-        choice.removeAttribute('tabindex');
-        choice.removeAttribute('aria-haspopup');
-        choice.onclick = null;
-        choice.onkeydown = null;
-      }
-    });
-
-    const unitChoice = document.getElementById('spmuUnitChoice');
-    const spareChoice = document.getElementById('spmuSpareChoice');
-    if(unitChoice) unitChoice.style.setProperty('display',(unitHas || !spareHas)?'flex':'none','important');
-    if(spareChoice) spareChoice.style.setProperty('display',(spareHas || !unitHas)?'flex':'none','important');
-    const action = document.getElementById('spmuActionMenuWrap');
-    if(action){
-      action.hidden = !(unitHas || spareHas);
-      action.classList.toggle('spmu-action-compact',!spareCategory);
-    }
+    const kindEl = document.getElementById('SparePartUnitKind');
+    if(kindEl) kindEl.value = '';
+    if(typeof window.updateSparePartToggleStatus === 'function') window.updateSparePartToggleStatus();
   }
 
   function saveNow_(){
@@ -323,9 +262,6 @@
     const kategoriValue = String(kategori?.value || '');
     const kategoriText = document.getElementById('KategoriModalTriggerText');
     if(kategoriText) kategoriText.textContent = kategoriValue || 'Pilih kategori…';
-    root.querySelectorAll('.kategori-picker-value').forEach(el=>{
-      el.textContent = kategoriValue || 'Pilih kategori…';
-    });
 
     const areaValue = String(area?.value || '');
     root.querySelectorAll('.area-picker-value').forEach(el=>{

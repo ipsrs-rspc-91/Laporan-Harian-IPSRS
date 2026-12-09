@@ -349,9 +349,10 @@ if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsS
   }
 
   // SPMU compact-size regression: enforce the final cascade rule explicitly.
-  if(!/SPMU FINAL UI CONTRACT/.test(page) ||
-     !/min-height:38px !important;/.test(page) ||
-     !/height:38px !important;/.test(page)){
+  // Diperiksa pada aturan kotak SPMU itu sendiri, bukan pada teks komentar.
+  const spmuSizeRule=(page.match(/#page-input \.spmu-choice-group \.spmu-choice\{([^}]*)\}/)||[])[1]||'';
+  if(!/min-height:38px !important;/.test(spmuSizeRule) ||
+     !/(^|[^-])height:38px !important;/.test(spmuSizeRule)){
     fail('SPMU compact-size contract','Final SPMU CSS does not enforce the required 38px compact control height');
   }else{
     pass('SPMU compact-size contract','Final SPMU CSS enforces 38px controls across categories');

@@ -427,19 +427,21 @@
     const group=document.querySelector('#sparePartSection .spmu-choice-group');
     const kategoriValue=document.getElementById('Kategori')?.value || '';
     const spareCategory=isSparePartReportCategory_(kategoriValue);
+    // Temuan S14 (09-12-2026): tanda wajib mengikuti semua kategori penggantian, termasuk
+    // PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT, sama dengan validasi simpan. Dulu hanya kategori spare part.
+    const wajibSpmu=isPenggantianCategory_(kategoriValue);
     if(group){
       group.classList.toggle('has-value',unitHas || spareHas);
       group.classList.toggle('has-unit-value',unitHas);
       group.classList.toggle('has-spare-value',spareHas);
       group.classList.toggle('has-both-value',unitHas && spareHas);
-      group.classList.toggle('spmu-category-spare',spareCategory);
-      group.classList.toggle('spmu-category-compact',!spareCategory);
       // Kategori penggantian menjadikan SPMU field wajib.
       // Border wajib tetap merah sebelum dan sesudah data lengkap;
       // status missing hanya dipakai untuk validasi aksesibilitas.
-      group.classList.toggle('spmu-required-missing',spareCategory && !(unitHas || spareHas));
-      group.setAttribute('aria-required',spareCategory ? 'true' : 'false');
-      group.setAttribute('aria-invalid',spareCategory && !(unitHas || spareHas) ? 'true' : 'false');
+      group.classList.toggle('spmu-category-spare',wajibSpmu);
+      group.classList.toggle('spmu-required-missing',wajibSpmu && !(unitHas || spareHas));
+      group.setAttribute('aria-required',wajibSpmu ? 'true' : 'false');
+      group.setAttribute('aria-invalid',wajibSpmu && !(unitHas || spareHas) ? 'true' : 'false');
     }
 
     const renderSide=(id,kind,side,hasValue)=>{
