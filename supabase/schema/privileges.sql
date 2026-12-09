@@ -5,35 +5,35 @@
 -- Fungsi: nama(argumen) | security definer | anon boleh jalankan | authenticated boleh jalankan
 -- consume_lhi_recovery_challenge(p_nonce_hash text, p_auth_user_id uuid, p_session_token_hash text) | definer ya | anon - | authenticated -
 -- create_lhi_recovery_challenge(p_nonce_hash text, p_ip_hash text) | definer ya | anon - | authenticated -
--- enforce_final_report_kategori() | definer - | anon ya | authenticated ya
+-- enforce_final_report_kategori() | definer - | anon - | authenticated -
 -- get_lhi_grace_status_v2() | definer ya | anon - | authenticated -
--- guard_report_item_required() | definer - | anon ya | authenticated ya
+-- guard_report_item_required() | definer - | anon - | authenticated -
 -- lhi_admin_unblock(p_ka_staff_id text, p_target_staff_id text) | definer ya | anon - | authenticated -
--- lhi_append_only_guard() | definer - | anon ya | authenticated ya
+-- lhi_append_only_guard() | definer - | anon - | authenticated -
 -- lhi_day_number(p_staff_id text, p_today date) | definer ya | anon - | authenticated -
 -- lhi_discipline_status_all() | definer ya | anon - | authenticated -
 -- lhi_global_block_triggers() | definer ya | anon - | authenticated -
--- lhi_guard_discipline_reset_at() | definer - | anon ya | authenticated ya
+-- lhi_guard_discipline_reset_at() | definer - | anon - | authenticated -
 -- lhi_last_valid_input_at(p_staff_id text) | definer ya | anon - | authenticated -
 -- lhi_login_gate(p_ip_hash text, p_name_hash text) | definer ya | anon - | authenticated -
 -- lhi_login_record(p_ip_hash text, p_name_hash text, p_success boolean) | definer ya | anon - | authenticated -
 -- lhi_notifications_for(p_staff_id text, p_since timestamp with time zone) | definer ya | anon - | authenticated -
--- lhi_numbered_names(p_names text[]) | definer - | anon ya | authenticated ya
+-- lhi_numbered_names(p_names text[]) | definer - | anon - | authenticated -
 -- lhi_on_staff_reactivated() | definer ya | anon - | authenticated -
 -- open_lhi_global_grace(p_staff_id text, p_staff_name text) | definer ya | anon - | authenticated -
 -- open_lhi_global_grace_v2(p_recovery_session_token_hash text) | definer ya | anon - | authenticated -
--- prevent_duplicate_master_item() | definer - | anon ya | authenticated ya
--- prevent_kategori_master_mutation() | definer - | anon ya | authenticated ya
+-- prevent_duplicate_master_item() | definer - | anon - | authenticated -
+-- prevent_kategori_master_mutation() | definer - | anon - | authenticated -
 -- queue_new_master_item_for_review() | definer ya | anon - | authenticated -
 -- register_lhi_reset_attempt(p_ip_hash text) | definer ya | anon - | authenticated -
 -- resolve_login_email(p_name text) | definer ya | anon - | authenticated -
 -- run_lhi_discipline_scheduler() | definer ya | anon - | authenticated -
--- set_master_data_updated_at() | definer - | anon - | authenticated ya
--- set_report_created_at() | definer - | anon - | authenticated ya
--- set_reports_updated_at() | definer - | anon - | authenticated ya
--- set_staff_updated_at() | definer - | anon - | authenticated ya
+-- set_master_data_updated_at() | definer - | anon - | authenticated -
+-- set_report_created_at() | definer - | anon - | authenticated -
+-- set_reports_updated_at() | definer - | anon - | authenticated -
+-- set_staff_updated_at() | definer - | anon - | authenticated -
 -- validate_lhi_recovery_session(p_session_token_hash text, p_action text) | definer ya | anon - | authenticated -
--- validate_master_data_parent() | definer - | anon - | authenticated ya
+-- validate_master_data_parent() | definer - | anon - | authenticated -
 
 -- Tabel: nama | RLS | anon baca | anon ubah | authenticated baca | authenticated ubah
 -- access_settings | RLS ya | - | - | ya | -
