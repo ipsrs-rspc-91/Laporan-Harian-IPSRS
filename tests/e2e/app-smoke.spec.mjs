@@ -373,8 +373,6 @@ test('mobile-input-keyboard-scroll-keeps-next-field-visible-checkpoint-mode', as
   expect(runtimeErrors, 'No runtime error may abort keyboard next-field scroll').toEqual([]);
 });
 
-
-
 test('area picker Item Baru opens modal and preserves selected item when fields are populated', async ({ page }) => {
   const runtimeErrors = [];
   page.on('pageerror', error => runtimeErrors.push(error.message));
@@ -440,9 +438,6 @@ test('add-item modal opens from input form when report fields are populated', as
 
   // Modal harus tersedia bersama fragment input, tanpa menunggu fragment Laporan.
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
-  // Smoke test berjalan tanpa autentikasi; tampilkan shell seperti tes form mobile
-  // agar visibility modal diuji, bukan status hidden pada shell login.
-  await page.locator('#appShell').evaluate(el => el.classList.remove('hidden'));
   await expect(page.locator('#itemModalBg')).toBeAttached({ timeout: 10000 });
   await expect(page.locator('#itemBaruAreaLabel')).toBeAttached();
   await expect(page.locator('#itemBaruInput')).toBeAttached();
@@ -497,7 +492,6 @@ test('add-item modal opens from input form when report fields are populated', as
   expect(runtimeErrors, 'No runtime error may prevent opening the add-item modal').toEqual([]);
 });
 
-
 test('area picker stays open and explains when Item Baru is tapped without selecting an area', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockUnblockedLhiStatus(page);
@@ -530,7 +524,6 @@ test('area picker stays open and explains when Item Baru is tapped without selec
     .toContainText('Pilih sub-area di kolom kiri dulu, lalu tekan Item Baru.');
   await expect(page.locator('#itemModalBg')).not.toBeVisible();
 });
-
 
 test('direct Area Kerja group selection is retained for Item Baru', async ({ page }) => {
   const runtimeErrors = [];
@@ -569,7 +562,6 @@ test('direct Area Kerja group selection is retained for Item Baru', async ({ pag
   expect(runtimeErrors, 'No runtime errors for direct group selection').toEqual([]);
 });
 
-
 test('server notice keeps ESTAFET inline and paragraph text justified', async ({ page }) => {
   // Diperiksa dari tampilan yang benar-benar dirender (gaya ada di lhi-disiplin.css sejak 09-12-2026).
   await mockUnblockedLhiStatus(page);
@@ -587,7 +579,6 @@ test('server notice keeps ESTAFET inline and paragraph text justified', async ({
   });
   expect(r).toEqual({ heading: 'block', estafet: 'inline', estafetText: 'ESTAFET', estafetColor: 'rgb(192, 0, 0)', estafetWeight: '900', align: 'justify', alignLast: 'left', afterEstafet: '.' });
 });
-
 
 test('LHI successful CREATE confirmation clears the real input form after OK', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
@@ -633,7 +624,9 @@ test('LHI successful CREATE confirmation clears the real input form after OK', a
 
   // Gunakan klik browser sungguhan pada tombol OK, bukan memanggil handler dari evaluate.
   await page.locator('#saveSuccessModalBg button').filter({ hasText: 'OK' }).click();
-  await page.waitForTimeout(1200);
+  // Tunggu tanda selesai reset dari aplikasi, bukan jeda tetap.
+  await expect(page.locator('#lhiDraftAutosaveNotice [data-draft-label]')).toContainText('Laporan berhasil disimpan', { timeout: 5000 });
+  await expect.poll(() => page.evaluate(() => document.getElementById('Ruang')?.value), { timeout: 5000 }).toBe('');
 
   const after = await page.evaluate(key => {
     const ids = ['Pelapor','NoLK','Ruang','MasalahKegiatan','Tindakan','SparePartUnit','Type','Jumlah','Keterangan','Kategori','AreaKerja','Item','Status'];
@@ -901,12 +894,10 @@ test('Typing in Ruang does not shift the form (draft notice stays stable)', asyn
   });
   const before = await measure();
   expect(before.label).toContain('Draft tersimpan');
-  const seen = await page.evaluate(() => {
+  await page.evaluate(() => {
     window.__ruangTops = new Set();
     (function loop() { window.__ruangTops.add(Math.round(document.getElementById('Ruang').getBoundingClientRect().top)); if (!window.__stopLoop) requestAnimationFrame(loop); })();
-    return true;
   });
-  expect(seen).toBeTruthy();
   for (const k of ['g', 'g', 'Backspace', 'r']) { await page.keyboard.press(k); await page.waitForTimeout(250); }
   await page.waitForTimeout(1200);
   const tops = await page.evaluate(() => { window.__stopLoop = true; return [...window.__ruangTops]; });
@@ -1187,8 +1178,6 @@ test('Login still works when Laporan, Dashboard and Online pages load slowly (S1
   expect(result).toEqual({ ok: true, msg: '', panelShown: true });
 });
 
-const KATEGORI_BAKU_ = ['PEMELIHARAAN','PERBAIKAN','PEMERIKSAAN / INSPEKSI','PERMINTAAN LAYANAN','PERTEMUAN / KOORDINASI','ADMINISTRASI / MANAJEMEN','MONITORING','KUNJUNGAN','PENGUJIAN / ANALISA','PELATIHAN','PROYEK / RENOVASI','LAINNYA'];
-
 test('Dashboard Belum Selesai card opens Laporan exactly once per click (S12)', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -1208,6 +1197,9 @@ test('Dashboard Belum Selesai card opens Laporan exactly once per click (S12)', 
   });
   expect(calls).toBe(1);
 });
+
+// 12 kategori baku, urut sesuai master di server.
+const KATEGORI_BAKU_ = ['PEMELIHARAAN','PERBAIKAN','PEMERIKSAAN / INSPEKSI','PERMINTAAN LAYANAN','PERTEMUAN / KOORDINASI','ADMINISTRASI / MANAJEMEN','MONITORING','KUNJUNGAN','PENGUJIAN / ANALISA','PELATIHAN','PROYEK / RENOVASI','LAINNYA'];
 
 test('Kategori window follows the master category list and no style is injected by code', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
