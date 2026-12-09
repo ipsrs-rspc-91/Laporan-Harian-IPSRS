@@ -1,8 +1,9 @@
-/* Notifikasi disiplin LHI — tampil untuk penerima yang sedang login. */
+/* Modul LHI DISIPLIN: jendela Pemberitahuan Disiplin LHI untuk penerima yang sedang login, dan kartu gambar
+ * untuk dibagikan ke WhatsApp. Gayanya ada di lhi-disiplin.css (#lhiDisciplineNotice). */
 (function(){
   'use strict';
   let loading=false, lastShown='';
-  const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const esc=escapeHtml;
   // Baris daftar nama ("1. Nama") ditampilkan merah tebal agar mudah dikenali.
   function fmtMessage(msg){
     return String(msg==null?'':msg).split('\n').map(line=>/^\d+\.\s/.test(line)?'<span class="lhi-note-name">'+esc(line)+'</span>':esc(line)).join('\n');
@@ -40,9 +41,6 @@
     const showKey=loginSeq+'|'+unread.map(x=>x.notification_id).join(',');
     if(showKey===lastShown)return;
     lastShown=showKey;
-    const style=document.createElement('style');
-    style.textContent='#lhiDisciplineNotice{position:fixed;inset:0;z-index:100050;background:rgba(15,23,42,.56);display:flex;align-items:center;justify-content:center;padding:14px;font-family:inherit}#lhiDisciplineNotice .lhi-note-box{width:min(620px,100%);max-height:85vh;overflow:auto;background:#fff;color:#172033;border-radius:14px;padding:18px;box-shadow:0 18px 55px rgba(0,0,0,.25)}#lhiDisciplineNotice h3{margin:0 0 12px;font-size:18px;color:#9a3412}#lhiDisciplineNotice .lhi-note-item{padding:11px 0;border-bottom:1px solid #e2e8f0}#lhiDisciplineNotice .lhi-note-item:last-child{border:0}#lhiDisciplineNotice .lhi-note-title{font-weight:800;margin-bottom:4px}#lhiDisciplineNotice .lhi-note-message{font-size:13px;line-height:1.5;color:#334155;white-space:pre-line}#lhiDisciplineNotice .lhi-note-name{color:#B91C1C;font-weight:800}#lhiDisciplineNotice .lhi-note-date{font-size:11px;color:#64748b;margin-top:5px}#lhiDisciplineNotice .lhi-note-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px}#lhiDisciplineNotice button.lhi-btn-wa{background:#25D366}#lhiDisciplineNotice button#lhiNoticeClose{background:#fff;color:#374151;border:1.5px solid #9CA3AF}#lhiDisciplineNotice button.lhi-btn-copy{background:#475569}#lhiDisciplineNotice button{border:0;border-radius:8px;padding:10px 16px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer}';
-    if(!document.getElementById('lhiDisciplineNoticeStyle')){style.id='lhiDisciplineNoticeStyle';document.head.appendChild(style);}
     const bg=document.createElement('div');bg.id='lhiDisciplineNotice';
     bg.innerHTML='<div class="lhi-note-box" role="alertdialog" aria-modal="true"><h3>🔔 Pemberitahuan Disiplin LHI</h3>'+unread.map(x=>'<div class="lhi-note-item" data-id="'+Number(x.notification_id)+'"><div class="lhi-note-title">'+esc(x.subject)+'</div><div class="lhi-note-message">'+fmtMessage(x.message)+'</div></div>').join('')+'<div class="lhi-note-actions"><button type="button" id="lhiNoticeWa" class="lhi-btn-wa">Kirim ke WA</button><button type="button" id="lhiNoticeClose">Saya Mengerti</button></div></div>';
     document.body.appendChild(bg);
@@ -75,10 +73,7 @@
   }
   window.__ipsrsLoadLhiNotifications=load;
   // Dimuat setelah login berhasil (peristiwa resmi core/hooks.js).
-  if(window.IPSRS&&IPSRS.hooks&&!window.__ipsrsLhiNotificationWrapped){
-    window.__ipsrsLhiNotificationWrapped=true;
-    IPSRS.hooks.on('login:success',function(){setTimeout(tick,1200);},'lhi-disiplin');
-  }
+  IPSRS.hooks.on('login:success',function(){setTimeout(tick,1200);},'lhi-disiplin');
   // File ini dimuat dinamis SETELAH DOMContentLoaded, sehingga listener DOMContentLoaded
   // tidak pernah terpanggil. Cek segera, lalu pantau sesi tiap 10 detik: begitu ada sesi
   // baru (login), notifikasi langsung dimuat; setelah itu periksa ulang tiap 5 menit.

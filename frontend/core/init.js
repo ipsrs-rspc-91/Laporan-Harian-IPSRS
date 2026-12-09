@@ -27,7 +27,7 @@
     // Mulai sedikit setelah UI aktif; data bawaan tetap langsung tersedia.
     startIpsrsHeartbeat_();
     // Master AREA/ITEM langsung disinkronkan dari Supabase.
-    // Tidak ada lagi jeda 1,2 detik atau edit manual static-data.js untuk perubahan master.
+    // Data master hanya dari database; tidak ada salinan data di kode tampilan.
     loadMasterDataFromSupabase().then(() => {
       if(CURRENT_SESSION && CURRENT_SESSION.role === 'KA_IPSRS'){
         // Kategori baku dikunci; tidak ada opsi tambah kategori.

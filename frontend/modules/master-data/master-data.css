@@ -1,4 +1,4 @@
-/* Gaya modal Manajemen Master Data. Dipindah dari index.html. */
+/* Modul MASTER DATA: jendela Manajemen Master Data, menu pilihan jenis data, dan Croscek Item Baru. */
 .ipsrs-master-crud-modal{width:min(780px,calc(100vw - 24px));max-height:86vh;overflow:auto}
 .ipsrs-master-crud-head,.ipsrs-master-crud-toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .ipsrs-master-crud-toolbar{align-items:center;margin:14px 0;padding-bottom:12px;border-bottom:1px solid #e5e7eb}
@@ -16,11 +16,30 @@
 .ipsrs-master-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .ipsrs-master-crud-row-actions .btn{white-space:nowrap}
 @media(max-width:600px){.ipsrs-master-crud-toolbar,.ipsrs-master-crud-row{align-items:stretch;flex-direction:column}.ipsrs-master-crud-actions{justify-content:space-between}.ipsrs-master-crud-row-actions .btn{flex:1}.ipsrs-master-crud-head{align-items:center}}
-.system-info-modal{width:min(760px,calc(100vw - 28px));max-height:82vh;overflow:auto}.master-data-management-modal{width:min(680px,calc(100vw - 28px));max-height:82vh;overflow:auto}.master-data-management-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.master-data-management-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:14px;border:1px solid #dbe2e8;border-radius:12px;background:#fff;color:#0f172a;cursor:pointer;font:inherit}.master-data-management-item strong{font-size:14px}.master-data-management-item span{font-size:12px;color:#64748b}.master-data-management-item:hover{border-color:#0f766e;background:#f0fdfa}.master-data-management-review{grid-column:1/-1}.master-data-management-count{display:inline-block!important;border-radius:999px;background:#dc2626;color:#fff!important;padding:1px 7px;font-size:11px!important}@media(max-width:480px){.master-data-management-grid{grid-template-columns:1fr}.master-data-management-review{grid-column:auto}}
-.system-info-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
-.system-info-content{display:grid;gap:8px}
-.system-info-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fafafa}
-.system-info-row span{font-size:13px;color:#64748b}
-.system-info-row strong{font-size:13px;text-align:right;overflow-wrap:anywhere}
-#rsLogoButton{border:0;background:transparent;padding:0;cursor:pointer}.logo-choice-modal{width:min(460px,calc(100vw - 28px));max-height:82vh;overflow:auto}.logo-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.logo-choice-item{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:104px;padding:16px;border:1px solid #dbe2e8;border-radius:12px;background:#fff;color:#0f172a;text-align:left;cursor:pointer;font:inherit}.logo-choice-item strong{font-size:15px}.logo-choice-item span{font-size:12px;line-height:1.45;color:#64748b}.logo-choice-item:hover{border-color:#0f766e;background:#f0fdfa}@media(max-width:480px){.logo-choice-grid{grid-template-columns:1fr}.logo-choice-item{min-height:76px}}
-@media(max-width:700px){.system-info-row{align-items:flex-start;flex-direction:column;gap:4px}.system-info-row strong{text-align:left}}
+.master-data-management-modal{width:min(680px,calc(100vw - 28px));max-height:82vh;overflow:auto}
+.master-data-management-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.master-data-management-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:14px;border:1px solid #dbe2e8;border-radius:12px;background:#fff;color:#0f172a;cursor:pointer;font:inherit}
+.master-data-management-item strong{font-size:14px}
+.master-data-management-item span{font-size:12px;color:#64748b}
+.master-data-management-item:hover{border-color:#0f766e;background:#f0fdfa}
+.master-data-management-review{grid-column:1/-1}
+.master-data-management-count{display:inline-block;border-radius:999px;background:#dc2626;color:#fff!important;padding:1px 7px;font-size:11px!important}
+@media(max-width:480px){.master-data-management-grid{grid-template-columns:1fr}.master-data-management-review{grid-column:auto}}
+/* Lencana jumlah Croscek: tersembunyi bila 0. Dulu display:inline-block!important mengalahkan penyembunyinya, angka 0 selalu tampil. */
+.master-data-management-count[hidden]{display:none}
+.ipsrs-master-crud-modal .master-crud-catatan{margin-top:10px}
+/* Saring Area Kerja di daftar Item (dulu teks gaya yang disuntikkan master-data-management.js). */
+.ipsrs-master-item-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #dbe5f1;border-radius:10px;background:#f8fafc}
+.ipsrs-master-item-filter label{font-size:12px;font-weight:700;color:#334155}
+.ipsrs-master-item-filter select{min-width:220px;max-width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font:inherit;font-size:13px}
+.ipsrs-master-item-filter .modal-sub{margin-left:auto}
+/* Croscek Item Baru (master-item-review.js), dulu gaya langsung. */
+#masterItemReviewBg .croscek-modal{width:min(760px,calc(100vw - 24px));max-height:85vh;overflow:auto}
+#masterItemReviewBg .croscek-kepala{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#masterItemReviewBg .croscek-saring{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#masterItemReviewBg .croscek-kosong{padding:16px 0}
+#masterItemReviewBg .croscek-baris{border:1px solid var(--border,#dbe2e8);border-radius:10px;padding:12px;margin:10px 0}
+#masterItemReviewBg .croscek-baris-kepala{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#masterItemReviewBg .croscek-catatan{margin-top:6px}
+#masterItemReviewBg .croscek-aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#masterItemReviewBg .croscek-diperiksa{margin-top:8px}

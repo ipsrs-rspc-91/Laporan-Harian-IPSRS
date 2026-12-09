@@ -1,0 +1,16 @@
+/* Modul SISTEM INFO: jendela Info Sistem dan menu logo RS Puri Cinere (system-info.js). Dipindah 09-12-2026 dari master-data.css. */
+.system-info-modal{width:min(760px,calc(100vw - 28px));max-height:82vh;overflow:auto}
+.system-info-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.system-info-content{display:grid;gap:8px}
+.system-info-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fafafa}
+.system-info-row span{font-size:13px;color:#64748b}
+.system-info-row strong{font-size:13px;text-align:right;overflow-wrap:anywhere}
+#rsLogoButton{border:0;background:transparent;padding:0;cursor:pointer}
+.logo-choice-modal{width:min(460px,calc(100vw - 28px));max-height:82vh;overflow:auto}
+.logo-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.logo-choice-item{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:104px;padding:16px;border:1px solid #dbe2e8;border-radius:12px;background:#fff;color:#0f172a;text-align:left;cursor:pointer;font:inherit}
+.logo-choice-item strong{font-size:15px}
+.logo-choice-item span{font-size:12px;line-height:1.45;color:#64748b}
+.logo-choice-item:hover{border-color:#0f766e;background:#f0fdfa}
+@media(max-width:480px){.logo-choice-grid{grid-template-columns:1fr}.logo-choice-item{min-height:76px}}
+@media(max-width:700px){.system-info-row{align-items:flex-start;flex-direction:column;gap:4px}.system-info-row strong{text-align:left}}

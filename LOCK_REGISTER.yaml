@@ -45,7 +45,6 @@ modules:
       - "frontend/modules/laporan-input/area-kategori-picker.js"
       - "frontend/modules/laporan-input/kategori-spmu.js"
       - "frontend/modules/kategori/kategori-modal.js"
-      - "frontend/modules/master-data/static-data.js"
       - "frontend/index.html"
       - "frontend/pages/Page_Input.html"
       - "frontend/modules/laporan-input/required-fields-ui.js"
@@ -69,7 +68,6 @@ modules:
     version: "KES-2026.10.03.01"
     baseline_commit: "a10f4ad08ac317ae61a023c0365a982df2902040"
     protected_files:
-      - "frontend/modules/master-data/static-data.js"
       - "frontend/index.html"
       - "frontend/modules/laporan-input/area-kategori-picker.js"
     protected_behaviors:
@@ -142,7 +140,6 @@ modules:
     protected_files:
       - "frontend/modules/laporan-input/area-kategori-picker.js"
       - "frontend/modules/master-data/tambah-master.js"
-      - "frontend/modules/master-data/static-data.js"
       - "supabase/functions/ipsrs-api/index.ts"
     protected_behaviors:
       - "master area"
@@ -164,7 +161,6 @@ modules:
       - "frontend/modules/laporan-input/kategori-spmu.js"
       - "frontend/modules/laporan-input/form-input-ui.js"
       - "frontend/modules/laporan-input/required-fields-ui.js"
-      - "frontend/modules/master-data/static-data.js"
       - "frontend/modules/kategori/kategori-modal.js"
       - "frontend/pages/Page_Laporan.html"
       - "frontend/pages/Page_Dashboard.html"

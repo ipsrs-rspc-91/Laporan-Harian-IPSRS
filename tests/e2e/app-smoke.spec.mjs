@@ -76,7 +76,7 @@ test('IPSRS critical frontend assets are reachable', async ({ request }) => {
   const manifestAssets = [...manifestText.matchAll(/src:\s*'([^']+)'/g)].map(m => m[1]).filter(src => !/^https?:/i.test(src));
   const critical = [
     'core/app-core.js','core/navigation.js','core/init.js','modules/laporan-input/laporan-input.js','modules/dashboard/dashboard.js','core/config.js','modules/laporan/laporan-list.js','modules/auth/login-fast.js',
-    'modules/dashboard/dashboard-loading-v2.js','modules/hak-akses/access-policy-ui.js','modules/master-data/static-data.js',
+    'modules/dashboard/dashboard-loading-v2.js','modules/hak-akses/access-policy-ui.js','modules/master-data/master-data-management.js',
     'modules/laporan-input/required-fields-ui.js','modules/hak-akses/access-control.js','modules/laporan/kartu-laporan.js',
     'modules/laporan/laporan-loading-state.js','modules/laporan-input/lhi-draft-autosave.js','modules/kategori/kategori-modal.js',
     'modules/laporan/export-laporan-excel.js'
@@ -567,17 +567,22 @@ test('direct Area Kerja group selection is retained for Item Baru', async ({ pag
 });
 
 
-test('server notice keeps ESTAFET inline and paragraph text justified', async () => {
-  // Layar Form Blok berada di modul lhi-disiplin sejak tahap modular 3a.
-  const appSource = await readFile(new URL('../../frontend/modules/lhi-disiplin/form-blok.js', import.meta.url), 'utf8');
-
-  // Only the heading (direct child strong) may be rendered as a block.
-  expect(appSource).toContain('#loginScreen .lhi-server-notice > strong{display:block;');
-  expect(appSource).not.toContain('#loginScreen .lhi-server-notice strong{display:block;');
-
-  // ESTAFET remains inline within the first paragraph and its punctuation.
-  expect(appSource).toContain('secara <strong style="color:#c00000;font-weight:900">ESTAFET</strong>.');
-  expect(appSource).toContain('text-align:justify;text-align-last:left;');
+test('server notice keeps ESTAFET inline and paragraph text justified', async ({ page }) => {
+  // Diperiksa dari tampilan yang benar-benar dirender (gaya ada di lhi-disiplin.css sejak 09-12-2026).
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.renderLhiGlobalBlockScreen_ === 'function', null, { timeout: 20000 });
+  const r = await page.evaluate(() => {
+    window.renderLhiGlobalBlockScreen_('x', { noncompliant_staff: [] });
+    const notice = document.querySelector('#loginScreen .lhi-server-notice');
+    const heading = notice.querySelector(':scope > strong');
+    const p = notice.querySelector('p');
+    const estafet = p.querySelector('strong');
+    return { heading: getComputedStyle(heading).display, estafet: getComputedStyle(estafet).display, estafetText: estafet.textContent,
+      estafetColor: getComputedStyle(estafet).color, estafetWeight: getComputedStyle(estafet).fontWeight,
+      align: getComputedStyle(p).textAlign, alignLast: getComputedStyle(p).textAlignLast, afterEstafet: estafet.nextSibling && estafet.nextSibling.textContent };
+  });
+  expect(r).toEqual({ heading: 'block', estafet: 'inline', estafetText: 'ESTAFET', estafetColor: 'rgb(192, 0, 0)', estafetWeight: '900', align: 'justify', alignLast: 'left', afterEstafet: '.' });
 });
 
 
@@ -1490,4 +1495,51 @@ test('Old-report reminder adds no style tags when shown repeatedly, and its erro
   expect(result.shown).toEqual({ position: 'fixed', rows: 1 });
   expect(result.errPosition).toBe('fixed');
   expect(result.errInline).toBeNull();
+});
+
+test('Block screen reset controls are styled on desktop too, and the screen styles end after restore (S17)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.renderLhiGlobalBlockScreen_ === 'function' && typeof window.restoreLhiLoginMarkup_ === 'function', null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    const screen = document.getElementById('loginScreen');
+    window.renderLhiGlobalBlockScreen_('x', { noncompliant_staff: [{ nama: 'Budi', kewajiban_belum_selesai: 3 }] });
+    const cs = id => getComputedStyle(document.getElementById(id));
+    const before = { reset: cs('lhiGlobalBlockReset').display, retry: cs('lhiGlobalBlockRetry').display, backdrop: cs('lhiResetBackdrop').display, backdropPos: cs('lhiResetBackdrop').position, bodyOverflow: getComputedStyle(document.body).overflowY, styleTags: screen.querySelectorAll('style').length };
+    document.getElementById('lhiGlobalBlockReset').click();
+    const opened = cs('lhiResetBackdrop').display;
+    window.restoreLhiLoginMarkup_(screen);
+    return { before, opened, afterBodyOverflow: getComputedStyle(document.body).overflowY, screenPos: getComputedStyle(screen).position };
+  });
+  expect(result.before).toEqual({ reset: 'inline-flex', retry: 'none', backdrop: 'none', backdropPos: 'fixed', bodyOverflow: 'hidden', styleTags: 0 });
+  expect(result.opened).toBe('flex');
+  expect(result.screenPos).not.toBe('fixed');
+});
+
+test('Master data: kategori is view-only, review badge hides at zero, static-data.js is gone', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsOpenMasterDataManager === 'function' && typeof window.__ipsrsRefreshMasterReviewCount === 'function', null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    window.getSession = () => ({ staff_id: 'K1', role: 'KA_IPSRS' });
+    window.authRun = async (fn) => fn === 'apiManageMasterData'
+      ? { ok: true, data: [{ id: 3, data_type: 'KATEGORI', name: 'PEMELIHARAAN', sort_order: 1, is_active: true }, { id: 1, data_type: 'AREA', name: 'Gedung A', sort_order: 1, is_active: true }] }
+      : { ok: true, data: [] };
+    window.__ipsrsOpenMasterDataManager('kategori');
+    await new Promise(r => setTimeout(r, 100));
+    const kategori = { add: !!document.getElementById('masterCrudAdd'), edit: document.querySelectorAll('#masterCrudBody [data-edit],#masterCrudBody [data-delete]').length, rows: document.querySelectorAll('#masterCrudBody .ipsrs-master-crud-row').length };
+    window.__ipsrsOpenMasterDataManager('area');
+    await new Promise(r => setTimeout(r, 100));
+    const area = { add: !!document.getElementById('masterCrudAdd'), edit: document.querySelectorAll('#masterCrudBody [data-edit]').length };
+    await window.__ipsrsRefreshMasterReviewCount();
+    const badge = document.getElementById('masterDataReviewCount');
+    return { kategori, area, badgeHidden: badge.hidden, badgeDisplay: getComputedStyle(badge).display,
+      staticLoaded: Array.from(document.scripts).some(s => /static-data\.js/.test(s.src)) };
+  });
+  expect(result.kategori).toEqual({ add: false, edit: 0, rows: 1 });
+  expect(result.area).toEqual({ add: true, edit: 1 });
+  expect(result.badgeHidden).toBe(true);
+  expect(result.badgeDisplay).toBe('none');
+  expect(result.staticLoaded).toBe(false);
 });
