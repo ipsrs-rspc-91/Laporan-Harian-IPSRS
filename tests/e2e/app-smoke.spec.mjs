@@ -1110,6 +1110,23 @@ function fakeJwt_(sub){
   return enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub, aud: 'authenticated', role: 'authenticated', email: 'uji@auth.ipsrs.local', exp: Math.floor(Date.now() / 1000) + 3600 }) + '.c2lnbmF0dXJl';
 }
 
+// Tes login tidak boleh menyentuh Supabase sungguhan (token palsu akan ditolak "invalid JWT").
+// Semua permintaan ke Supabase ditangani di sini: fungsi login, data pengguna Auth, ipsrs-api, lainnya 404.
+async function mockSupabaseForLogin_(page, access, whoami){
+  await page.route(/supabase\.co\//, route => {
+    const url = route.request().url();
+    if (/\/functions\/v1\/lhi-block-status/.test(url)) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"blocked":false}' });
+    if (/\/functions\/v1\/ipsrs-login/.test(url)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, access_token: access, refresh_token: 'refresh-uji', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer' }) });
+    if (/\/auth\/v1\/user/.test(url)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: whoami.uid, aud: 'authenticated', role: 'authenticated', email: 'uji@auth.ipsrs.local' }) });
+    if (/\/functions\/v1\/ipsrs-api/.test(url)) {
+      const body = route.request().postDataJSON() || {};
+      const reply = body.action === 'apiWhoAmI' ? { ok: true, status: 'Aktif', ...whoami.staff } : { ok: true, data: [] };
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply) });
+    }
+    return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+  });
+}
+
 test('Login goes through ipsrs-login and shows its uniform failure message', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
   const sent = [];
@@ -1136,22 +1153,7 @@ test('Login goes through ipsrs-login and shows its uniform failure message', asy
 
 test('Successful server login stores the session from ipsrs-login', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
-  const access = fakeJwt_('00000000-0000-4000-8000-000000000001');
-  await page.route('**/functions/v1/ipsrs-login', route => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({ ok: true, access_token: access, refresh_token: 'refresh-uji', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer' })
-  }));
-  await page.route('**/auth/v1/user**', route => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({ id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'uji@auth.ipsrs.local' })
-  }));
-  await page.route('**/functions/v1/ipsrs-api', route => {
-    const body = route.request().postDataJSON() || {};
-    if (body.action === 'apiWhoAmI') {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, username: 'KASIE-KESLING', staff_id: 'KASIE-KESLING', nama: 'Uji Kesling', role: 'KASIE', bidang: 'Kesling', status: 'Aktif', role_label: 'Kasie' }) });
-    }
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: [] }) });
-  });
+  await mockSupabaseForLogin_(page, fakeJwt_('00000000-0000-4000-8000-000000000001'), { uid: '00000000-0000-4000-8000-000000000001', staff: { username: 'KASIE-KESLING', staff_id: 'KASIE-KESLING', nama: 'Uji Kesling', role: 'KASIE', bidang: 'Kesling', role_label: 'Kasie' } });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.performLogin === 'function' && window.supabase, null, { timeout: 20000 });
   const result = await page.evaluate(async () => {
@@ -1165,15 +1167,8 @@ test('Successful server login stores the session from ipsrs-login', async ({ pag
 
 test('Login still works when Laporan, Dashboard and Online pages load slowly (S11)', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
-  const access = fakeJwt_('00000000-0000-4000-8000-000000000002');
   await page.route(/pages\/Page_(Laporan|Dashboard|Online)\.html/, async route => { await new Promise(r => setTimeout(r, 3000)); return route.continue(); });
-  await page.route('**/functions/v1/ipsrs-login', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, access_token: access, refresh_token: 'refresh-uji', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, token_type: 'bearer' }) }));
-  await page.route('**/auth/v1/user**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: '00000000-0000-4000-8000-000000000002', aud: 'authenticated', role: 'authenticated' }) }));
-  await page.route('**/functions/v1/ipsrs-api', route => {
-    const body = route.request().postDataJSON() || {};
-    const reply = body.action === 'apiWhoAmI' ? { ok: true, username: 'SHIFT-01', staff_id: 'SHIFT-01', nama: 'Uji Shift', role: 'PETUGAS_SHIFT', status: 'Aktif' } : { ok: true, data: [] };
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply) });
-  });
+  await mockSupabaseForLogin_(page, fakeJwt_('00000000-0000-4000-8000-000000000002'), { uid: '00000000-0000-4000-8000-000000000002', staff: { username: 'SHIFT-01', staff_id: 'SHIFT-01', nama: 'Uji Shift', role: 'PETUGAS_SHIFT' } });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.performLogin === 'function' && window.supabase, null, { timeout: 20000 });
   const result = await page.evaluate(async () => {
