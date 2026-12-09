@@ -660,24 +660,6 @@ BEGIN
 END;
 $function$;
 
--- protect_lhi_manual_unblock_status()
-CREATE OR REPLACE FUNCTION public.protect_lhi_manual_unblock_status()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
-AS $function$
-begin
-  if old.lhi_manual_unblock_until is not null
-     and old.lhi_manual_unblock_until > now()
-     and new.status = 'Nonaktif_LHI_HARI_8'
-     and old.status = 'Aktif' then
-    new.status := old.status;
-  end if;
-  return new;
-end;
-$function$;
-
 -- queue_new_master_item_for_review()
 CREATE OR REPLACE FUNCTION public.queue_new_master_item_for_review()
  RETURNS trigger
@@ -718,23 +700,6 @@ begin
   on conflict (master_data_id) do nothing;
 
   return new;
-end;
-$function$;
-
--- reactivate_lhi_staff_after_report()
-CREATE OR REPLACE FUNCTION public.reactivate_lhi_staff_after_report()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
-AS $function$
-begin
- if new.deleted_at is null then
-  update public.staff
-  set status='Aktif'
-  where staff_id=new.staff_id and status='Nonaktif_LHI_HARI_8';
- end if;
- return new;
 end;
 $function$;
 

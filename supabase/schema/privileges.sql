@@ -24,9 +24,7 @@
 -- open_lhi_global_grace_v2(p_recovery_session_token_hash text) | definer ya | anon - | authenticated -
 -- prevent_duplicate_master_item() | definer - | anon ya | authenticated ya
 -- prevent_kategori_master_mutation() | definer - | anon ya | authenticated ya
--- protect_lhi_manual_unblock_status() | definer ya | anon - | authenticated -
 -- queue_new_master_item_for_review() | definer ya | anon - | authenticated -
--- reactivate_lhi_staff_after_report() | definer ya | anon - | authenticated -
 -- register_lhi_reset_attempt(p_ip_hash text) | definer ya | anon - | authenticated -
 -- resolve_login_email(p_name text) | definer ya | anon - | authenticated -
 -- run_lhi_discipline_scheduler() | definer ya | anon - | authenticated -
