@@ -6,7 +6,7 @@
 // 3. Fungsi ipsrs-api berjalan (permintaan tanpa login ditolak normal, bukan gagal dimuat).
 // 4. Penjadwal LHI (pg_cron) masih berjalan dan berhasil dalam 20 menit terakhir.
 // 5. Tidak ada fungsi database SECURITY DEFINER yang dapat dipanggil tanpa melalui server.
-// 6. Fungsi login ipsrs-login berjalan (tanpa mencoba login, agar tidak tercatat sebagai percobaan gagal).
+// 6. Fungsi login ipsrs-login berjalan dan menolak asal asing (tanpa mencoba login, agar tidak tercatat sebagai percobaan gagal).
 //
 // Env: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF. Hasil ditulis ke monitor-result.json.
 // Keluar dengan kode 1 bila ada pemeriksaan yang gagal.
@@ -92,10 +92,14 @@ await check('Tidak ada fungsi database berhak penuh yang terbuka untuk publik', 
   return { ok: !nama, detail: nama ? `terbuka: ${nama}` : 'semua tertutup' };
 });
 
-await check('Fungsi login ipsrs-login berjalan', async () => {
-  // Permintaan GET ditolak dengan 405 oleh fungsi yang hidup; tidak menyentuh data dan tidak dicatat sebagai percobaan login.
-  const res = await fetch(`${base}/ipsrs-login`, { method: 'GET', headers: { apikey: publishableKey } });
-  return { ok: res.status === 405, detail: `HTTP ${res.status}` };
+await check('Fungsi login ipsrs-login berjalan dan hanya menerima asal aplikasi', async () => {
+  // GET tidak menyentuh data dan tidak dicatat sebagai percobaan login.
+  // Dari asal aplikasi: fungsi yang hidup menjawab 405. Dari asal asing: wajib 403, bukti LHI_ALLOWED_ORIGINS terpasang.
+  // (Temuan R136: versi Tahap 18 memanggil tanpa asal sehingga selalu 403 dan memicu laporan gangguan palsu.)
+  const appOrigin = new URL(FRONTEND_URL).origin;
+  const sah = await fetch(`${base}/ipsrs-login`, { method: 'GET', headers: { apikey: publishableKey, Origin: appOrigin } });
+  const asing = await fetch(`${base}/ipsrs-login`, { method: 'GET', headers: { apikey: publishableKey, Origin: 'https://asal-asing.invalid' } });
+  return { ok: sah.status === 405 && asing.status === 403, detail: `asal aplikasi HTTP ${sah.status}, asal asing HTTP ${asing.status}` };
 });
 
 const failed = checks.filter(c => !c.ok);
