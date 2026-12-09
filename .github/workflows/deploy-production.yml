@@ -80,23 +80,17 @@ jobs:
 
           # Temuan S19 (09-12-2026): dulu perubahan hanya dihitung dari commit terakhir. Kiriman berisi beberapa
           # commit, atau commit lama yang pemasangannya dilewati karena sudah ada commit lebih baru, bisa membuat
-          # perubahan server dan migrasi tidak pernah terpasang. Sekarang dibandingkan dengan commit yang terakhir
-          # benar-benar terpasang di produksi (build-info.json di Cloudflare), dan hanya bila pemasangan
-          # sebelumnya berhasil. Bila pembanding tidak dapat dipastikan, Supabase dipasang seluruhnya.
+          # perubahan server dan migrasi tidak pernah terpasang. Sekarang dibandingkan dengan commit dari
+          # pemasangan terakhir yang selesai, menurut catatan GitHub, dan hanya bila pemasangan itu berhasil.
+          # build-info.json di Cloudflare tidak dipakai karena bisa ditimpa pemasang lain (R121).
+          # Bila pembanding tidak dapat dipastikan, Supabase dipasang seluruhnya.
           deploy_base=""
-          # Cloudflare kadang menjawab 404 sesaat untuk build-info.json; ulangi sampai 6 kali.
-          prod_sha=""
-          for attempt in 1 2 3 4 5 6; do
-            prod_sha="$(curl -fsS --max-time 20 "https://laporan-harian-ipsrs.rspc.workers.dev/build-info.json?base=${GITHUB_RUN_ID}-${attempt}" \
-              | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit_sha",""))' 2>/dev/null || true)"
-            [[ "$prod_sha" =~ ^[0-9a-f]{40}$ ]] && break
-            sleep 5
-          done
-          last_deploy="$(gh run list --workflow 'Deploy IPSRS Production' --branch main -L 10 --json databaseId,conclusion,status \
-            --jq "[.[] | select(.databaseId != ${GITHUB_RUN_ID} and .status == \"completed\")][0].conclusion // \"\"" 2>/dev/null || true)"
-          echo "Commit terpasang di produksi: ${prod_sha:-tidak diketahui}; hasil pemasangan sebelumnya: ${last_deploy:-tidak diketahui}"
-          if [[ "$prod_sha" =~ ^[0-9a-f]{40}$ ]] && [ "$last_deploy" = "success" ] && git merge-base --is-ancestor "$prod_sha" "$HEAD_SHA" 2>/dev/null; then
-            deploy_base="$prod_sha"
+          last="$(gh run list --workflow 'Deploy IPSRS Production' --branch main -L 10 --json databaseId,conclusion,status,headSha \
+            --jq "[.[] | select(.databaseId != ${GITHUB_RUN_ID} and .status == \"completed\")][0] | \"\(.conclusion) \(.headSha)\"" 2>/dev/null || true)"
+          last_deploy="${last%% *}"; prev_sha="${last##* }"
+          echo "Pemasangan sebelumnya: ${last_deploy:-tidak diketahui} pada commit ${prev_sha:-tidak diketahui}"
+          if [[ "$prev_sha" =~ ^[0-9a-f]{40}$ ]] && [ "$last_deploy" = "success" ] && git merge-base --is-ancestor "$prev_sha" "$HEAD_SHA" 2>/dev/null; then
+            deploy_base="$prev_sha"
             files="$(git diff --name-only "$deploy_base" "$HEAD_SHA")"
           else
             echo "⚠️ Pembanding tidak dapat dipastikan; Supabase dipasang seluruhnya."
