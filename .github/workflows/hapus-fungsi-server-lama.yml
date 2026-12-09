@@ -39,7 +39,7 @@ jobs:
           gagal=0
           for fn in ipsrs-bulk-provision-once ipsrs-auth-bridge ipsrs-link-account; do
             if [ -d "supabase/functions/$fn" ]; then echo "DILEWATI (folder masih ada di GitHub): $fn"; gagal=$((gagal+1)); continue; fi
-            if supabase functions delete "$fn" --project-ref "$SUPABASE_PROJECT_REF"; then echo "DIHAPUS: $fn"; else echo "GAGAL: $fn"; gagal=$((gagal+1)); fi
+            if supabase functions delete "$fn" --project-ref "$SUPABASE_PROJECT_REF" --yes; then echo "DIHAPUS: $fn"; else echo "GAGAL: $fn"; gagal=$((gagal+1)); fi
           done
           echo "Fungsi yang masih ada di Supabase:"
           supabase functions list --project-ref "$SUPABASE_PROJECT_REF"
