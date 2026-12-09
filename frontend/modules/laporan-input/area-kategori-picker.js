@@ -6,7 +6,6 @@
   window.closeAreaItemPicker_ = closeAreaItemPicker_;
   window.populateStaticSelects = populateStaticSelects;
   window.loadMasterDataFromSupabase = loadMasterDataFromSupabase;
-  window.loadItemKustomAll = loadItemKustomAll;
   window.appendAddNewOption = appendAddNewOption;
   window.appendAreaKerjaOption = appendAreaKerjaOption;
 /*
@@ -221,9 +220,7 @@
     }
 
     function getItemsForArea_(area){
-      const master=MASTER_ITEMS_BY_AREA[area]||[];
-      const custom=CUSTOM_ITEMS_BY_AREA[area]||[];
-      return Array.from(new Set(master.concat(custom).map(x=>String(x||'').trim()).filter(Boolean)));
+      return Array.from(new Set((MASTER_ITEMS_BY_AREA[area]||[]).map(x=>String(x||'').trim()).filter(Boolean)));
     }
 
     function renderItems_(area){
@@ -449,88 +446,47 @@
     // Detail PEMELIHARAAN/PERBAIKAN dipilih lewat jendela Kategori dan ditambahkan sebagai pilihan saat dipilih.
     const formValues=Array.isArray(MASTER_KATEGORI) ? MASTER_KATEGORI : [];
 
-    if(sel){
-      sel.innerHTML='';
-      const placeholder=document.createElement('option');
-      placeholder.value='';
-      placeholder.textContent='Pilih kategori...';
-      sel.appendChild(placeholder);
-      formValues.forEach(value=>{
-        const opt=document.createElement('option');
-        opt.value=value;
-        opt.textContent=value;
-        sel.appendChild(opt);
-      });
-      if(selectedKategori && Array.from(sel.options).some(o=>o.value===selectedKategori)){
-        sel.value=selectedKategori;
-      }
-    }
-
-    if(filter){
-      filter.innerHTML='';
-      const placeholder=document.createElement('option');
-      placeholder.value='';
-      placeholder.textContent='Semua Kategori';
-      filter.appendChild(placeholder);
-      const values=Array.isArray(MASTER_KATEGORI) ? MASTER_KATEGORI : [];
-      values.forEach(value=>{
-        const name=String(value||'').trim();
-        if(!name || Array.from(filter.options).some(o=>o.value===name)) return;
-        const opt=document.createElement('option');
-        opt.value=name;
-        opt.textContent=name;
-        filter.appendChild(opt);
-      });
-      if(selectedFilterKategori && Array.from(filter.options).some(o=>o.value===selectedFilterKategori)){
-        filter.value=selectedFilterKategori;
-      }
-    }
+    const names=Array.from(new Set(formValues.map(v=>String(v||'').trim()).filter(Boolean)));
+    const fill=(el, placeholder, selected)=>{
+      if(!el) return;
+      el.innerHTML='';
+      el.appendChild(new Option(placeholder,''));
+      names.forEach(name=>el.appendChild(new Option(name,name)));
+      if(selected && names.includes(selected)) el.value=selected;
+    };
+    fill(sel,'Pilih kategori...',selectedKategori);
+    fill(filter,'Semua Kategori',selectedFilterKategori);
   }
 
+  // Mengganti isi select dengan pilihan pertama (placeholder) yang ada di HTML ditambah daftar nilai.
+  // Pilihan "+ Tambah ... Baru" beserta pemisahnya dipertahankan di paling bawah.
+  function fillSelectKeepFirst_(sel, values){
+    if(!sel) return;
+    const first = sel.options[0] && !sel.options[0].value && !sel.options[0].disabled ? sel.options[0] : null;
+    const tail = Array.from(sel.options).filter(o => o.value === ADD_NEW_VALUE || o.classList.contains('opt-separator'));
+    sel.innerHTML = '';
+    if(first) sel.appendChild(first);
+    values.forEach(v => { const opt = document.createElement('option'); opt.value = v; opt.innerText = v; sel.appendChild(opt); });
+    tail.forEach(o => sel.appendChild(o));
+  }
+
+  // Temuan S13 (09-12-2026): fungsi ini dijalankan setiap kali login. Logout tidak memuat ulang halaman,
+  // jadi dulu login kedua menggandakan pilihan Bidang, Area Kerja, dan Filter Area. Sekarang isinya diganti, bukan ditambah.
   function populateStaticSelects(){
-    // Master Area, Item, dan Kategori memakai Supabase setelah berhasil
-    // dimuat. STATIC_* hanya fallback awal bila API master belum tersedia.
     rebuildKategoriSelects_();
-    const areaTargets = ['AreaKerja','FilterArea'];
-    areaTargets.forEach(id => {
-      const sel = document.getElementById(id);
-      const areasForDisplay = id === 'AreaKerja'
-        ? getPrioritizedAreaList_(MASTER_AREA)
-        : MASTER_AREA;
-      areasForDisplay.forEach(a => {
-        const opt = document.createElement('option');
-        opt.value = a; opt.innerText = a;
-        sel.appendChild(opt);
-      });
-      if(id==='AreaKerja') buildAreaKerjaPicker_();
-    });
-
-    const bidangSel = document.getElementById('FilterBidang');
-    BIDANG_LIST.forEach(b => {
-      const opt = document.createElement('option');
-      opt.value = b; opt.innerText = b;
-      bidangSel.appendChild(opt);
-    });
-    // Dropdown "Shift" dihapus dari HTML (P1 §3.6); tidak ada lagi elemen
-    // #FilterShift untuk diisi di sini.
-
-    const monBidangSel = document.getElementById('MonFilterBidang');
-    BIDANG_LIST.forEach(b => {
-      const opt = document.createElement('option');
-      opt.value = b; opt.innerText = b;
-      monBidangSel.appendChild(opt);
-    });
-    // Dropdown "Shift" pada Monitoring dihapus dari HTML (P1 §3.6); tidak ada
-    // lagi elemen #MonFilterShift untuk diisi di sini.
+    fillSelectKeepFirst_(document.getElementById('AreaKerja'), getPrioritizedAreaList_(MASTER_AREA));
+    buildAreaKerjaPicker_();
+    fillSelectKeepFirst_(document.getElementById('FilterArea'), MASTER_AREA);
+    fillSelectKeepFirst_(document.getElementById('FilterBidang'), BIDANG_LIST);
+    fillSelectKeepFirst_(document.getElementById('MonFilterBidang'), BIDANG_LIST);
   }
   /**
    * MASTER DATA SUPABASE
-   * Supabase adalah sumber kebenaran untuk AREA dan ITEM.
+   * Supabase adalah satu-satunya sumber untuk KATEGORI, AREA, dan ITEM.
    * Satu request mengambil seluruh master aktif sehingga perubahan nama,
    * penambahan, nonaktif, dan perubahan parent langsung diikuti frontend.
    */
-  // Prevent stale STATIC_* fallback data from remaining selectable when the
-  // authoritative Supabase master-data request fails or returns an incomplete payload.
+  // Bila data master gagal atau tidak lengkap dimuat, kosongkan pilihan agar tidak ada data lama yang bisa dipilih.
   function invalidateMasterDataFallback_(){
     MASTER_AREA = [];
     MASTER_ITEMS_BY_AREA = {};
@@ -632,64 +588,11 @@
   }
 
   /**
-   * Kategori kustom (dibuat lewat option "+ Tambah Kategori Baru") disimpan
-   * permanen di sheet KATEGORI_CUSTOM (lihat Reports.gs/Api.gs) supaya SEMUA
-   * petugas melihatnya, bukan cuma yang menambahkan. Dipanggil sekali di
-   * afterAuthReady() setelah populateStaticSelects() mengisi kategori bawaan.
-   */
-  async function loadKategoriKustom(){
-    try{
-      const json = await authRun('apiGetKategoriKustom');
-      if(json && json.ok && Array.isArray(json.kategori)){
-        // Kategori kustom/legacy hanya untuk FILTER, bukan dropdown Kategori
-        // pada Form Input. Form Input sekarang memakai 9 kategori induk.
-        // Ini mencegah kategori lama (mis. "Buat SP3") dan kategori induk
-        // yang tersimpan sebagai data kustom muncul/duplikat di Form Input.
-        json.kategori.forEach(k => {
-          insertOptionBeforeAddNew(document.getElementById('FilterKategori'), k, k);
-        });
-      }
-    }catch(e){ /* gagal ambil kategori kustom bukan error fatal -- kategori bawaan tetap jalan */ }
-  }
-
-  /**
-   * Area Kerja kustom (dibuat lewat option "+ Tambah Area Kerja Baru"),
-   * disimpan permanen di sheet AREA_KERJA_CUSTOM. Pola sama persis dengan
-   * loadKategoriKustom() di atas.
-   */
-  async function loadAreaKerjaKustom(){
-    try{
-      const json = await authRun('apiGetAreaKerjaKustom');
-      if(json && json.ok && Array.isArray(json.area)){
-        json.area.forEach(a => appendAreaKerjaOption(a));
-      }
-    }catch(e){ /* gagal ambil area kustom bukan error fatal -- area bawaan tetap jalan */ }
-  }
-
-  /**
-   * Item kustom (dibuat lewat option "+ Tambah Item Baru"), dikelompokkan per
-   * Area Kerja dan disimpan permanen di sheet ITEM_CUSTOM. Dimuat SEKALI ke
-   * CUSTOM_ITEMS_BY_AREA (bukan per pergantian Area Kerja) supaya hemat
-   * panggilan API -- refreshItemOptions() menggabungkannya dengan
-   * ITEMS_BY_AREA (bawaan) tiap kali Area Kerja berganti.
-   */
-  async function loadItemKustomAll(){
-    try{
-      const json = await authRun('apiGetItemKustom');
-      if(json && json.ok && json.items && typeof json.items === 'object'){
-        CUSTOM_ITEMS_BY_AREA = json.items;
-      }
-    }catch(e){ /* gagal ambil item kustom bukan error fatal -- item bawaan tetap jalan */ }
-  }
-
-  /**
    * Sisipkan <option> baru SEBELUM option "+ Tambah ... Baru" (kalau ada),
-   * supaya option tambah itu SELALU tetap berada paling bawah dropdown --
-   * baik saat memuat data awal (populateStaticSelects -> load*Kustom ->
-   * appendAddNewOption) maupun saat menambah satu kategori/area/item baru
-   * di tengah sesi (lewat modal). Kalau select belum punya option "+ Tambah
-   * ... Baru" (mis. FilterKategori/FilterArea), cukup ditambah di paling
-   * bawah seperti biasa.
+   * supaya option tambah itu SELALU tetap berada paling bawah dropdown, termasuk
+   * saat menambah area atau item baru di tengah sesi (lewat jendela tambah).
+   * Kalau select belum punya option "+ Tambah ... Baru" (mis. FilterKategori/FilterArea),
+   * cukup ditambah di paling bawah.
    */
   function insertOptionBeforeAddNew(sel, value, label){
     if(!sel) return;

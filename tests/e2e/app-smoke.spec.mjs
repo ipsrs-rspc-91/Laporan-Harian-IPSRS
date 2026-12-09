@@ -1233,3 +1233,35 @@ test('Kategori window follows the master category list and no style is injected 
   expect(result.injected).toBe(false);
   expect(result.styled).toBe('fixed');
 });
+
+test('Login again in the same tab does not duplicate filter and area options (S13)', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.populateStaticSelects === 'function' && document.getElementById('FilterBidang') && document.getElementById('MonFilterBidang'), null, { timeout: 20000 });
+  const counts = await page.evaluate(() => {
+    const ids = ['FilterBidang', 'MonFilterBidang', 'AreaKerja', 'FilterArea', 'Kategori', 'FilterKategori'];
+    const snap = () => ids.map(id => document.getElementById(id).options.length);
+    window.populateStaticSelects();
+    const first = snap();
+    window.populateStaticSelects();
+    window.populateStaticSelects();
+    return { first, third: snap(), bidangPertama: document.getElementById('FilterBidang').options[0].value };
+  });
+  expect(counts.third).toEqual(counts.first);
+  expect(counts.first[0]).toBe(7);
+  expect(counts.bidangPertama).toBe('');
+});
+
+test('Keyboard scrolling lives in one module without global state', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.getKeyboardContent === 'function' && document.getElementById('Ruang') && document.documentElement.dataset.keyboardSmartScrollBound === '1', null, { timeout: 20000 });
+  const result = await page.evaluate(() => ({
+    globals: ['keyboardFocusedField', 'keyboardScrollTarget', 'keyboardMoveTimers', 'moveActiveFieldAboveKeyboard', 'extendKeyboardBottomSpace'].filter(n => n in window),
+    scripts: Array.from(document.scripts).map(s => s.src).filter(s => /form-input-layout|keyboard-scroll/.test(s)).map(s => s.split('/').pop().split('?')[0]),
+    ruangInline: document.getElementById('Ruang').getAttribute('style') || ''
+  }));
+  expect(result.globals).toEqual([]);
+  expect(result.scripts).toEqual(['keyboard-scroll.js']);
+  expect(result.ruangInline).toBe('');
+});

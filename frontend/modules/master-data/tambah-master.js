@@ -66,9 +66,8 @@
   // ITEM (bergantung pada Area Kerja) + TAMBAH ITEM BARU
   // ============================================================
   /**
-   * Menampilkan Item sesuai Area Kerja yang aktif dipilih (gabungan Item
-   * bawaan ITEMS_BY_AREA + Item kustom CUSTOM_ITEMS_BY_AREA untuk area
-   * tersebut), lalu menaruh "+ Tambah Item Baru" di paling bawah. Dipanggil
+   * Menampilkan Item sesuai Area Kerja yang aktif dipilih (data master database,
+   * MASTER_ITEMS_BY_AREA), lalu menaruh "+ Tambah Item Baru" di paling bawah. Dipanggil
    * ulang setiap Area Kerja berganti -- Item sebelumnya SELALU direset
    * (select dibangun ulang dari kosong) supaya Item dari Area Kerja lama
    * tidak pernah ikut terbawa ke Area Kerja baru.
@@ -82,9 +81,7 @@
       return;
     }
     sel.innerHTML = '<option value="">Pilih item&hellip;</option>';
-    const masterItems = MASTER_ITEMS_BY_AREA[area] || [];
-    const fallbackCustomItems = CUSTOM_ITEMS_BY_AREA[area] || [];
-    masterItems.concat(fallbackCustomItems).forEach(it => {
+    (MASTER_ITEMS_BY_AREA[area] || []).forEach(it => {
       const opt = document.createElement('option');
       opt.value = it; opt.innerText = it;
       sel.appendChild(opt);
@@ -185,9 +182,6 @@
     for(const [areaName,items] of Object.entries(MASTER_ITEMS_BY_AREA||{})){
       for(const value of (items||[]))globalItems.push({name:String(value||'').trim(),area:String(areaName||'')});
     }
-    for(const [areaName,items] of Object.entries(CUSTOM_ITEMS_BY_AREA||{})){
-      for(const value of (items||[]))globalItems.push({name:String(value||'').trim(),area:String(areaName||'')});
-    }
     const uniqueByName=new Map();
     for(const row of globalItems){
       const name=String(row.name||'').trim(),norm=normalizeLiveItem_(name);
@@ -271,7 +265,7 @@
     if(!nama){ setMsg('itemBaruMsg', 'Nama item wajib diisi.', true); return; }
     setMsg('itemBaruMsg', allowSimilar?'Memeriksa ulang dan menambahkan...':'Memeriksa item yang sama atau mirip...');
     try{
-      const existingForArea = (MASTER_ITEMS_BY_AREA[area] || []).concat(CUSTOM_ITEMS_BY_AREA[area] || []);
+      const existingForArea = MASTER_ITEMS_BY_AREA[area] || [];
       const json = await authRun('apiTambahItem', area, nama, existingForArea, allowSimilar);
       if(json && json.ok){
         hideItemSimilarityPanel_();

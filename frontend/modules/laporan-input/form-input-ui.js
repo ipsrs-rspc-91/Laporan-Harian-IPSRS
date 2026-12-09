@@ -1,9 +1,3 @@
-// Data bersama modul ini (dipakai file lain), tetap di lingkup global.
-let keyboardFocusedField;
-let keyboardScrollTarget;
-let keyboardMoveTimers;
-let keyboardResizeTimer;
-let keyboardOriginalPadding;
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
   // Fungsi yang dipakai file lain atau halaman HTML.
@@ -16,15 +10,9 @@ let keyboardOriginalPadding;
   window.toggleSpmuActionMenu = toggleSpmuActionMenu;
   window.chooseSpmuAction = chooseSpmuAction;
   window.updateSparePartToggleStatus = updateSparePartToggleStatus;
-  window.getKeyboardContent = getKeyboardContent;
-  window.isKeyboardFieldVisible = isKeyboardFieldVisible;
-  window.getNextKeyboardField = getNextKeyboardField;
-  window.clearKeyboardMoveTimers = clearKeyboardMoveTimers;
-  window.restoreKeyboardSpacer = restoreKeyboardSpacer;
-  window.extendKeyboardBottomSpace = extendKeyboardBottomSpace;
-  window.moveActiveFieldAboveKeyboard = moveActiveFieldAboveKeyboard;
 /*
- * Modul FORM INPUT: Pelapor/No LK, modal SPMU, menu aksi SPMU, gulir keyboard ponsel.
+ * Modul FORM INPUT: Pelapor/No LK, jendela dan menu aksi Unit/Spare Part (SPMU).
+ * Gulir otomatis (keyboard HP dan tombol Simpan) ada di keyboard-scroll.js.
  * Dipecah dari app.js (tahap modular 3b, 06-12-2026) tanpa mengubah isi atau urutan.
  * Dimuat berurutan oleh core/manifest.js. Fungsi yang tidak dipakai file lain bersifat pribadi
  * (tahap modular 4, 06-12-2026); hubungan antar modul lewat core/hooks.js.
@@ -535,234 +523,18 @@ let keyboardOriginalPadding;
     // tetapi field aktif tidak diberi label UNIT/SPARE PART tambahan.
   }
 
-  // MOBILE KEYBOARD SMART SCROLL STATE — restored from 2026-10-03 checkpoint.
-  // These state variables are required by the focusin/change/viewport handlers.
-  // Without them, clearKeyboardMoveTimers() throws before any scroll can run.
-  keyboardFocusedField = null;
-  keyboardScrollTarget = null;
-  keyboardMoveTimers = [];
-  keyboardResizeTimer = null;
-  keyboardOriginalPadding = null;
-
-  function getKeyboardContent(){
-    return document.querySelector('.content');
+  // 09-12-2026: tanda hijau kolom Ruangan (gaya langsung) dihapus. Kolom Ruangan selalu wajib isi dan
+  // garis merah wajib isi memakai !important, sehingga tanda itu tidak pernah terlihat. Warna kolom
+  // terisi sudah ditangani satu sistem di required-fields-ui.js.
+  function initFormInputFields_(){
+    const fields = ['SparePartUnit','Type','Jumlah'];
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.addEventListener('input', updateSparePartToggleStatus);
+    });
+    syncSparePartSection();
   }
-
-  function isKeyboardFieldVisible(field){
-    if(!field || !field.matches) return false;
-    if(!field.matches('#page-input input, #page-input textarea, #page-input select')) return false;
-    if(field.disabled || field.hidden) return false;
-    // Kolom di dalam jendela (Unit/Spare Part, tanggal, Item Baru, dsb.) melayang di atas form.
-    // Jangan menggeser halaman di belakangnya: dulu setelah jendela Unit dibuka, halaman
-    // digeser ke bagian Spare Part lalu 0,2 detik kemudian meloncat ke paling atas.
-    if(field.closest('[role="dialog"], [aria-modal="true"], .modal-bg, .modal, .spmu-modal, #sparePartUnitModalHost, .datetime-picker-modal')) return false;
-
-    const style = getComputedStyle(field);
-    if(style.display === 'none' || style.visibility === 'hidden') return false;
-    if(parseFloat(style.opacity || '1') === 0) return false;
-    if(style.pointerEvents === 'none') return false;
-
-    const rect = field.getBoundingClientRect();
-    // Jangan pernah menjadikan elemen placeholder/hidden picker sebagai
-    // target scroll. Kategori dan Area Kerja memiliki native control
-    // 1x1px yang sengaja disembunyikan dan dikendalikan oleh tombol picker.
-    if(rect.width <= 2 || rect.height <= 2) return false;
-    if(field.getClientRects().length === 0) return false;
-
-    return true;
-  }
-
-  function getNextKeyboardField(field){
-    // Setelah ITEM dipilih, pengguna masuk ke bagian paling bawah form.
-    // Target harus langsung ke tombol Simpan Laporan supaya Keterangan
-    // dan tombol Simpan ikut terlihat, bukan berhenti di Keterangan saja.
-    if(field && field.id === 'Item'){
-      return document.getElementById('btnSaveInput') || field;
-    }
-
-    const fields = Array.from(
-      document.querySelectorAll(
-        '#page-input input:not([type="hidden"]), #page-input textarea, #page-input select'
-      )
-    ).filter(isKeyboardFieldVisible);
-
-    const index = fields.indexOf(field);
-
-    // Jika field berikutnya tersedia, jadikan itu target.
-    // Ini membuat pengguna langsung melihat field yang akan diisi.
-    if(index >= 0 && index < fields.length - 1){
-      return fields[index + 1];
-    }
-
-    // Field terakhir: tidak ada field berikutnya, jadi tetap jaga
-    // field aktif agar terlihat nyaman di atas keyboard.
-    return field;
-  }
-
-  function clearKeyboardMoveTimers(){
-    keyboardMoveTimers.forEach(function(timer){ clearTimeout(timer); });
-    keyboardMoveTimers = [];
-    if(keyboardResizeTimer){
-      clearTimeout(keyboardResizeTimer);
-      keyboardResizeTimer = null;
-    }
-  }
-
-  function restoreKeyboardSpacer(){
-    const content = getKeyboardContent();
-    if(!content) return;
-
-    if(keyboardOriginalPadding !== null){
-      content.style.paddingBottom = keyboardOriginalPadding;
-      keyboardOriginalPadding = null;
-    }
-  }
-
-  function extendKeyboardBottomSpace(){
-    const content = getKeyboardContent();
-    if(!content) return;
-
-    if(keyboardOriginalPadding === null){
-      keyboardOriginalPadding = content.style.paddingBottom || '';
-    }
-
-    const currentPadding = parseFloat(
-      getComputedStyle(content).paddingBottom || '0'
-    ) || 0;
-
-    // ITEM berada dekat bagian bawah form. Android dapat berhenti pada
-    // batas maxScroll sehingga tombol Simpan masih berada di bawah layar.
-    // Tambahkan ruang nyata ke scroll container agar bagian paling bawah
-    // benar-benar dapat dinaikkan ke area yang terlihat.
-    const viewportHeight = window.visualViewport
-      ? window.visualViewport.height
-      : window.innerHeight;
-
-    const bottomSpace = Math.max(280, Math.round(viewportHeight * 0.35));
-    if(currentPadding < bottomSpace){
-      content.style.paddingBottom = bottomSpace + 'px';
-    }
-  }
-
-  function moveActiveFieldAboveKeyboard(behavior){
-    const field = keyboardScrollTarget || keyboardFocusedField || document.activeElement;
-    const isFormField = field && field.matches &&
-      field.matches('#page-input input, #page-input textarea, #page-input select');
-    const isSaveButton = field && field.id === 'btnSaveInput';
-    if(!field || (!isFormField && !isSaveButton)) return;
-
-    const content = getKeyboardContent();
-    if(!content) return;
-
-    const mobile = window.matchMedia
-      ? window.matchMedia('(max-width: 768px)').matches
-      : true;
-    if(!mobile) return;
-
-    try{
-      const vv = window.visualViewport;
-      const viewportTop = vv ? vv.offsetTop : 0;
-      const viewportHeight = vv ? vv.height : window.innerHeight;
-      const viewportBottom = viewportTop + viewportHeight;
-
-      // Jarak target: 33px antara field tujuan dan bagian atas keyboard.
-      const GAP = 33;
-
-      const keyboardHeight = Math.max(0, window.innerHeight - viewportHeight);
-
-      if(keyboardHeight > 80 && keyboardOriginalPadding === null){
-        keyboardOriginalPadding = content.style.paddingBottom || '';
-      }
-
-      // Ruang tambahan agar field tujuan yang berada di bawah
-      // tetap dapat digeser sampai 33px di atas keyboard.
-      if(keyboardHeight > 80){
-        const currentPadding = parseFloat(
-          getComputedStyle(content).paddingBottom || '0'
-        ) || 0;
-        const requiredPadding = Math.max(
-          currentPadding,
-          keyboardHeight + GAP + 80
-        );
-        content.style.paddingBottom = requiredPadding + 'px';
-      }
-
-      // JANGAN memanggil scrollIntoView().
-      // Android Chrome sendiri sudah melakukan native auto-scroll saat
-      // keyboard/focus berubah. scrollIntoView() di sini akan menjadi scroll
-      // kedua sebelum content.scrollTo() dan menyebabkan form meloncat.
-      // Kita hanya membaca posisi AKHIR target lalu melakukan satu koreksi
-      // pada .content.
-      const rect = field.getBoundingClientRect();
-
-      // Untuk field biasa gunakan jarak 33px dari keyboard seperti sebelumnya.
-      // TINDAKAN sedikit berbeda: setelah keyboard terbuka, Android sering
-      // sudah membuat Tindakan terlihat tetapi terlalu dekat dengan keyboard.
-      // Karena itu Tindakan diarahkan ke posisi yang lebih nyaman (120px dari
-      // batas keyboard), sehingga tetap ada ruang untuk mengetik.
-      const safeTop = viewportTop + 20;
-
-      // TINDAKAN mengikuti posisi visual seperti desain yang diinginkan:
-      // bagian atas textarea berada sekitar 450px dari atas viewport.
-      // Dari pengujian perangkat, posisi ini menghasilkan tampilan seperti
-      // Gambar 2: Tindakan berada di area tengah-atas dan field setelahnya
-      // ikut terlihat. Ini sengaja hanya berlaku untuk Tindakan.
-      // Posisi khusus hanya berlaku saat TINDAKAN benar-benar sedang difokuskan.
-      // Saat Masalah/Kegiatan fokus, Tindakan tetap diperlakukan sebagai
-      // next-field biasa agar perilaku checkpoint Ruang -> Masalah -> Tindakan
-      // tidak berubah.
-      const tindakanIsActive = keyboardFocusedField && keyboardFocusedField.id === 'Tindakan';
-      // Screenshot pengguna diukur dalam pixel fisik, sedangkan getBoundingClientRect()
-      // memakai CSS pixel. Gunakan ~46.992% tinggi visual viewport agar target tetap
-      // setara secara visual di perangkat DPR tinggi; batasi maksimum 450 CSS px.
-      const TINDAKAN_TARGET_TOP = viewportTop + Math.min(450, Math.round(viewportHeight * 0.53));
-
-      let delta;
-      if(tindakanIsActive){
-        // Hanya naik. Jika Tindakan sudah berada pada/di atas posisi target,
-        // jangan menggeser form kembali ke bawah.
-        delta = rect.top - TINDAKAN_TARGET_TOP;
-        if(delta <= 2) return;
-
-        // Jangan pernah menarik viewport melewati batas aman atas.
-        if(rect.top - delta < safeTop){
-          delta = rect.top - safeTop;
-        }
-      }else{
-        // Field lain tetap memakai aturan lama: bagian bawah target
-        // diposisikan 33px di atas keyboard.
-        const targetBottom = viewportBottom - GAP;
-        delta = rect.bottom - targetBottom;
-      }
-
-      // Jangan menarik field ke bawah melewati batas aman atas viewport.
-      if(rect.top - delta < safeTop){
-        delta = rect.top - safeTop;
-      }
-
-      if(Math.abs(delta) < 2) return;
-
-      const maxScroll = Math.max(
-        0,
-        content.scrollHeight - content.clientHeight
-      );
-
-      const nextTop = Math.max(
-        0,
-        Math.min(content.scrollTop + delta, maxScroll)
-      );
-
-      if(Math.abs(nextTop - content.scrollTop) < 2) return;
-
-      content.scrollTo({
-        top: nextTop,
-        // Tindakan aktif harus berpindah deterministik setelah keyboard terbuka;
-        // field berikutnya dari Masalah/Kegiatan tetap memakai perilaku normal.
-        behavior: tindakanIsActive ? 'auto' : (behavior || 'smooth')
-      });
-    }catch(err){
-      console.warn('Keyboard smart scroll:', err);
-    }
-  }
-
+  // Inisialisasi setelah DOM form tersedia (dulu di form-input-layout.js).
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFormInputFields_);
+  else initFormInputFields_();
 })();

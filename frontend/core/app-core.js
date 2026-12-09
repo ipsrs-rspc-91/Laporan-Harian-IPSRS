@@ -48,12 +48,8 @@
   let _historyLoadedForReportId = null;
   // Nilai placeholder untuk option "+ Tambah ... Baru" di dalam <select>
   // Kategori/Area Kerja/Item (lihat bagian "KATEGORI / AREA / ITEM" di bawah).
-  // HARUS SAMA PERSIS dengan ADD_NEW_MARKER di Config.gs (backend).
+  // Penanda pilihan "+ Tambah ... Baru" di select AreaKerja dan Item.
   const ADD_NEW_VALUE = '__ADD_NEW__';
-  // Item kustom yang dibuat lewat "+ Tambah Item Baru", dikelompokkan per
-  // Area Kerja -- bentuknya sama seperti ITEMS_BY_AREA (StaticData.html).
-  // Dimuat sekali per sesi login lewat loadItemKustomAll().
-  let CUSTOM_ITEMS_BY_AREA = {};
   // MASTER DATA RUNTIME: Supabase adalah sumber kebenaran utama.
   // Supabase master_data adalah satu-satunya sumber aktif. Jangan tampilkan snapshot
   // static saat startup; jika API gagal, pilihan tetap kosong sampai data live berhasil dimuat.
@@ -218,8 +214,6 @@
       case 'apiGetOnlineUsers':
       case 'apiListStaff':
       case 'apiGetMasterData':
-      case 'apiGetKategoriKustom':
-      case 'apiGetAreaKerjaKustom':
       case 'apiGetAccessControl':
       case 'apiGetLhiGraceStatus':
       case 'apiStartLhiGrace':
@@ -264,8 +258,6 @@
         payload.token=token; payload.staffId=args[0]||''; payload.bulan=args[1]||''; break;
       case 'apiTambahAreaKerja':
         payload.token=token; payload.nama=args[0]||''; payload.staticList=Array.isArray(args[1])?args[1]:[]; break;
-      case 'apiGetItemKustom':
-        payload.token=token; payload.area=args[0]||''; payload.nama=args[1]||''; payload.existingItemsForArea=Array.isArray(args[2])?args[2]:[]; payload.allowSimilar=args[3]===true; break;
       case 'apiTambahItem':
         payload.token=token; payload.area=args[0]||''; payload.nama=args[1]||''; payload.existingItemsForArea=Array.isArray(args[2])?args[2]:[]; payload.allowSimilar=args[3]===true; break;
       case 'apiManageMasterData':
