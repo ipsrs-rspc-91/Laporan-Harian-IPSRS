@@ -683,7 +683,7 @@ CREATE OR REPLACE FUNCTION public.queue_new_master_item_for_review()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO ''
 AS $function$
 declare
   v_area text;
