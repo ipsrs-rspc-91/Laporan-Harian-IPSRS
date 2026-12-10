@@ -46,7 +46,7 @@
   }
   const LHI_BLOCK_TYPE_LABEL={INDIVIDUAL:'Individual (hari ke-8)',BLOKIR_ULANG:'Blokir ulang (batas 24 jam habis)',PEMICU_BLOKIR_GLOBAL:'Pemicu blokir global (hari ke-11)'};
   const LHI_UNBLOCK_LABEL={KA_IPSRS:'Dibuka KA IPSRS',PEMULIHAN_GLOBAL:'Pemulihan global',AKTIVASI_KEMBALI:'Aktivasi kembali'};
-  function fmtWib(v){if(!v)return '-';const d=new Date(v);if(isNaN(d.getTime()))return '-';return d.toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+  function fmtWib(v){ return formatWaktuWib(v) || '-'; }
   function fmtBulan(v){const p=String(v||'').split('-');const nama=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return p.length===2?(nama[Number(p[1])-1]||p[1])+' '+p[0]:esc(v);}
   window.loadLhiBlockHistory=async function(){
     const el=document.getElementById('lhiBlockHistory');if(!el)return;

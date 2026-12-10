@@ -52,9 +52,6 @@
 #page-dashboard .dash-judul-bagian{ font-size:var(--fs-sm); color:var(--primary-dark); text-transform:uppercase; letter-spacing:.03em; }
 #page-dashboard .dash-judul-bagian-blok{ display:block; margin-top:var(--sp-4); }
 #page-dashboard .dash-judul-kartu{ font-size:var(--fs-base); }
-#page-dashboard .s-icon-biru{ background:var(--primary-light); color:var(--primary); }
-#page-dashboard .s-icon-hijau{ background:var(--success-bg); color:var(--success); }
-#page-dashboard .s-icon-merah{ background:var(--danger-bg); color:var(--danger); }
 #page-dashboard .dash-jarak-2{ margin-top:var(--sp-2); }
 #page-dashboard .dash-jarak-3{ margin-top:var(--sp-3); }
 #page-dashboard .dash-jarak-4{ margin-top:var(--sp-4); }

@@ -347,7 +347,7 @@
         <td>${escapeHtml(row.Kategori)}</td>
         <td>${escapeHtml(row.AreaKerja)}</td>
         <td>${escapeHtml(row.Item)}</td>
-        <td class="report-action" ${canEdit ? '' : 'style="display:none"'}>${canEdit ? '<button class="btn" type="button">✏️ Edit</button>' : ''}</td>
+        <td class="report-action"${canEdit ? '' : ' hidden'}>${canEdit ? '<button class="btn" type="button">✏️ Edit</button>' : ''}</td>
       `;
       tr.className = row.Status === 'Selesai' ? 'report-row-selesai' : (row.Status === 'Belum' ? 'report-row-belum' : 'report-row-proses');
 

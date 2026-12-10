@@ -8,3 +8,8 @@
 #ipsrsBackupReminder .ipsrs-backup-warn{background:var(--warning-bg);color:var(--text);border-left:4px solid var(--warning);border-radius:var(--radius-sm);padding:10px 12px;margin:10px 0;font-size:var(--fs-base);line-height:1.5}
 #ipsrsBackupReminder .ipsrs-backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-top:12px}
 #ipsrsBackupReminder .ipsrs-backup-actions .btn{min-height:40px}
+
+/* Dulu gaya tempel di cadangan.js (cek ulang 10-12-2026). Nilai tidak diubah. */
+#ipsrsBackupSection [data-backup-status]{ margin-top:6px; }
+#ipsrsBackupSection [data-backup-msg]{ margin-top:8px; }
+#ipsrsBackupReminder .modal h3{ margin:0; }

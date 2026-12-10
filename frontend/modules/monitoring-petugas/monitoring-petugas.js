@@ -16,13 +16,7 @@
   let IPSRS_ONLINE_REQUEST_ACTIVE = false;
 
   // Tanggal dan jam WIB dalam format dd/mm/yyyy, Pukul jj:mm. Teks kosong bila nilai tidak terbaca.
-  function formatWib_(value){
-    const t=Date.parse(value||'');
-    if(!Number.isFinite(t)) return '';
-    const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t));
-    const g=k=>(p.find(x=>x.type===k)||{}).value||'';
-    return g('day')+'/'+g('month')+'/'+g('year')+', Pukul '+g('hour')+':'+g('minute');
-  }
+  function formatWib_(value){ return formatWaktuWib(value); }
 
   function formatLoginDateTime_(value){
     if(!value) return 'Belum pernah login';
@@ -81,7 +75,7 @@
     if(!box||IPSRS_ONLINE_REQUEST_ACTIVE)return;
     IPSRS_ONLINE_REQUEST_ACTIVE=true;
     try{
-      const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date()),month=today.slice(0,7),monthLabel=new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'Asia/Jakarta'}).format(new Date());
+      const today=todayLocalISO(),month=today.slice(0,7),monthLabel=new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'Asia/Jakarta'}).format(new Date());
       const [onlineResult,lhiResult]=await Promise.all([authRun('apiGetOnlineUsers'),authRun('apiGetStaffMonitoring',month,today)]);
       if(!onlineResult||!onlineResult.ok)throw new Error((onlineResult&&onlineResult.msg)||'Gagal memuat status login.');
       if(!lhiResult||!lhiResult.ok)throw new Error((lhiResult&&lhiResult.msg)||'Gagal memuat monitoring LHI.');

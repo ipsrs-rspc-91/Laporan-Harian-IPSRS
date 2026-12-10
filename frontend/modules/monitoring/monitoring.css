@@ -27,3 +27,11 @@
   .smc-sdm{ margin-left:6px; }
   /* Kartu laporan di detail staf (bisa diklik untuk membuka laporan). */
   #staffDetailReports .rcard{ margin-bottom:8px; }
+
+/* Gaya yang dulu ditempel langsung di elemen (cek ulang 10-12-2026). Nilai tidak diubah. */
+#page-laporan .mon-cari-nama{ flex:1; min-width:160px; }
+#page-laporan #monSummaryGrid{ margin-bottom:var(--sp-4); }
+#page-laporan #monMsg{ margin-bottom:var(--sp-2); }
+#staffDetailModalBg .detail-laporan{ margin-top:var(--sp-4); }
+#staffDetailModalBg .detail-laporan-judul{ font-size:var(--fs-sm); color:var(--primary-dark); }
+#staffDetailModalBg #staffDetailReports{ margin-top:var(--sp-2); }

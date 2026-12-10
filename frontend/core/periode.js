@@ -14,12 +14,21 @@
    * jadi "kemarin" (karena WIB = UTC+7, kemarin belum lewat tengah malam UTC).
    * Akibatnya laporan yang baru dibuat tidak terhitung "hari ini" di monitoring.
    */
+  // Cek ulang 10-12-2026: tanggal hari ini selalu menurut WIB (MASTER_PROJECT NF-02), bukan jam perangkat.
+  // Satu fungsi untuk semua modul (dulu ditulis ulang di Cadangan, Jejak Audit, dan Monitoring Petugas).
   function todayLocalISO(){
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth()+1).padStart(2,'0');
-    const day = String(d.getDate()).padStart(2,'0');
-    return y + '-' + m + '-' + day;
+    return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Jakarta' }).format(new Date());
+  }
+
+  // Waktu WIB baku aplikasi: "dd/mm/yyyy, Pukul jj:mm" (ringkas: "dd/mm/yyyy jj:mm" untuk kartu laporan).
+  // Satu fungsi untuk semua modul; nilai kosong atau tidak sah menghasilkan teks kosong.
+  function formatWaktuWib(value, ringkas){
+    if(!value) return '';
+    const d = new Date(value);
+    if(Number.isNaN(d.getTime())) return '';
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Jakarta', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(d);
+    const g = k => (p.find(x => x.type === k) || {}).value || '';
+    return g('day')+'/'+g('month')+'/'+g('year')+(ringkas ? ' ' : ', Pukul ')+g('hour')+':'+g('minute');
   }
 
   /** Format 'YYYY-MM-DD' -> 'DD/MM/YYYY' untuk ditampilkan ke user. */

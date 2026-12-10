@@ -71,3 +71,6 @@
   #page-online .online-details{grid-template-columns:1fr}
   #page-online .online-detail-device{grid-column:auto}
 }
+
+/* Dulu gaya tempel di pages/Page_Online.html (cek ulang 10-12-2026). */
+#page-online #onlineUsersMeta{ font-size:13px; }

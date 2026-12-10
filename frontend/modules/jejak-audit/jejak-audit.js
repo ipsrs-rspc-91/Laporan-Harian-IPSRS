@@ -24,18 +24,10 @@
   };
   let halaman = 0, total = 0, ukuran = 100, petugas = {}, sibuk = false;
 
-  function isKa(){
-    const s = typeof getSession === 'function' ? getSession() : null;
-    return !!(s && s.role === 'KA_IPSRS');
-  }
-  function hariIniWib(){ return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Jakarta' }).format(new Date()); }
-  function waktuWib(iso){
-    const d = new Date(iso);
-    if(isNaN(d)) return '-';
-    const p = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Jakarta', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(d);
-    const g = t => (p.find(x => x.type === t) || {}).value || '';
-    return g('day') + '/' + g('month') + '/' + g('year') + ', Pukul ' + g('hour') + ':' + g('minute');
-  }
+  const isKa = isKaIpsrs;
+  const hariIniWib = todayLocalISO;
+  function waktuWib(iso){ return formatWaktuWib(iso) || '-'; }
+
   function labelAksi(kode){ return LABEL[kode] || String(kode || '-').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase()); }
   function teksNilai(v){
     if(v === null || v === undefined || v === '') return '';

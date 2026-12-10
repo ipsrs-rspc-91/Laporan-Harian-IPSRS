@@ -14,3 +14,10 @@
 .logo-choice-item:hover{border-color:#0f766e;background:#f0fdfa}
 @media(max-width:480px){.logo-choice-grid{grid-template-columns:1fr}.logo-choice-item{min-height:76px}}
 @media(max-width:700px){.system-info-row{align-items:flex-start;flex-direction:column;gap:4px}.system-info-row strong{text-align:left}}
+
+/* Dulu gaya tempel di index.html (menu logo: Manajemen dan Rincian Sistem), cek ulang 10-12-2026. Nilai tidak diubah. */
+#masterDataManagementPanel{ margin-bottom:18px; }
+#masterDataManagementPanel > h4{ margin:0 0 8px; }
+#masterDataManagementPanel > .modal-sub{ margin-bottom:10px; }
+#masterDataManagementPanel #masterDataManagementMessage{ margin-top:10px; }
+#systemInfoDetails > h4{ margin:0 0 8px; }

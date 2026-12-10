@@ -71,7 +71,6 @@
     catch(e){console.warn('[LHI_NOTIFICATIONS]',e);}
     finally{loading=false;}
   }
-  window.__ipsrsLoadLhiNotifications=load;
   // Dimuat setelah login berhasil (peristiwa resmi core/hooks.js).
   IPSRS.hooks.on('login:success',function(){setTimeout(tick,1200);},'lhi-disiplin');
   // File ini dimuat dinamis SETELAH DOMContentLoaded, sehingga listener DOMContentLoaded

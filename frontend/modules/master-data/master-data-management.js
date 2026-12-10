@@ -5,8 +5,7 @@
 const esc=escapeHtml;
 let rows=[],kind='area',busy=false,showInactive=false,areaFilter='';
 const label={kategori:'Kategori',area:'Area Kerja',subarea:'Sub Area Kerja',item:'Item'};
-function session(){try{return typeof getSession==='function'?getSession():null}catch(_){return null}}
-function allowed(){return session()?.role==='KA_IPSRS'}
+function allowed(){return isKaIpsrs()}
 // Kategori baku dipakai aturan SPMU, validasi simpan, dan jendela Kategori dengan nama yang persis sama,
 // jadi hanya ditampilkan (tanpa tambah, ubah, hapus). Penolakan di server dicatat untuk tahap server.
 function locked(){return kind==='kategori'}

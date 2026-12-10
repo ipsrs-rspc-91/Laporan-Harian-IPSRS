@@ -8,26 +8,11 @@
 
   // Komponen kartu laporan tunggal dipakai bersama oleh Dashboard dan Daftar Laporan.
   // Satu markup + satu sumber style: perubahan desain kartu cukup dilakukan sekali.
+  // Waktu input ringkas "dd/mm/yyyy jj:mm" (WIB) dari fungsi inti formatWaktuWib.
   function formatReportInputDateTime_(value){
-    if(!value) return '-';
-    try{
-      const d = new Date(value);
-      if(Number.isNaN(d.getTime())) return '-';
-      const parts = new Intl.DateTimeFormat('id-ID',{
-        timeZone:'Asia/Jakarta',
-        day:'2-digit',
-        month:'2-digit',
-        year:'numeric',
-        hour:'2-digit',
-        minute:'2-digit',
-        hour12:false
-      }).formatToParts(d);
-      const get = type => (parts.find(p => p.type === type)?.value || '');
-      return `${get('day')}/${get('month')}/${get('year')} ${get('hour')}:${get('minute')}`;
-    }catch(e){
-      return '-';
-    }
+    return formatWaktuWib(value, true) || '-';
   }
+
 
   function formatReportIncidentTime_(value){
     const s = String(value || '').trim();

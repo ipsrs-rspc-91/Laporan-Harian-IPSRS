@@ -11,18 +11,11 @@
   const SECTION_ID='ipsrsBackupSection';
   let busy=false;
 
-  function isKa(){
-    const s=typeof getSession==='function'?getSession():null;
-    return !!(s&&s.role==='KA_IPSRS');
-  }
+  const isKa=isKaIpsrs;
   // Audit X1 (10-12-2026): satu fungsi pengaman teks milik inti aplikasi.
   const esc=escapeHtml;
-  function todayWib(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());}
-  function formatWib(iso){
-    if(!iso)return '';
-    try{return new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(iso))+' WIB';}
-    catch(_e){return iso;}
-  }
+  const todayWib=todayLocalISO;
+  function formatWib(iso){ return formatWaktuWib(iso) || ''; }
   function statusText(st){
     if(!st||!st.ok)return 'Status cadangan belum dapat dibaca.';
     if(!st.last_backup_at)return 'Data belum pernah dicadangkan.';
@@ -76,9 +69,9 @@
       sec.id=SECTION_ID;
       sec.innerHTML='<h4>Cadangan Data</h4>'+
         '<div class="modal-sub">Masa simpan data 10 tahun. Unduh cadangan minimal sebulan sekali, lalu simpan di hardisk eksternal atau Google Drive.</div>'+
-        '<div class="modal-sub" data-backup-status style="margin-top:6px">Membaca status cadangan...</div>'+
+        '<div class="modal-sub" data-backup-status>Membaca status cadangan...</div>'+
         '<div class="ipsrs-backup-actions"><button type="button" class="btn primary" data-backup-run>Cadangkan Data</button></div>'+
-        '<div class="modal-sub" data-backup-msg style="margin-top:8px"></div>';
+        '<div class="modal-sub" data-backup-msg></div>';
       panel.appendChild(sec);
       sec.querySelector('[data-backup-run]').addEventListener('click',async function(){
         const btn=this, msg=sec.querySelector('[data-backup-msg]');
@@ -116,7 +109,7 @@
     const reason=st.last_backup_at
       ?'Sudah '+esc(st.days_since)+' hari sejak cadangan terakhir ('+esc(formatWib(st.last_backup_at))+').'
       :'Data aplikasi belum pernah dicadangkan.';
-    bg.innerHTML='<div class="modal"><h3 style="margin:0">Peringatan Cadangan Data</h3>'+
+    bg.innerHTML='<div class="modal"><h3>Peringatan Cadangan Data</h3>'+
       '<div class="ipsrs-backup-warn">'+reason+' Segera unduh cadangan, lalu simpan di <strong>hardisk eksternal</strong> atau <strong>Google Drive</strong>. Data disimpan 10 tahun; cadangan mencegah data hilang bila terjadi gangguan.</div>'+
       '<div class="modal-sub" data-backup-msg></div>'+
       '<div class="ipsrs-backup-actions"><button type="button" class="btn" data-backup-later>Nanti</button><button type="button" class="btn primary" data-backup-run>Cadangkan Sekarang</button></div></div>';

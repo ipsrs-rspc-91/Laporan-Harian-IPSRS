@@ -137,14 +137,16 @@
     IPSRS.hooks.extend('loadMonthlyRecap',loadingExtension('rekap'),'laporan');
   }
 
+  // Penanda pemasangan cukup milik modul ini (dulu nama global window.__ipsrsLaporanNavigationLoadingV1).
+  var navigasiTerpasang_=false;
   function laporanLoadingInstall(){
 
     /* Request-level loader: dipertahankan untuk operasi data. */
     installLoadingExtensions();
 
     /* Navigation-level loader: tampil walaupun data sudah cached. */
-    if(!window.__ipsrsLaporanNavigationLoadingV1){
-      window.__ipsrsLaporanNavigationLoadingV1=true;
+    if(!navigasiTerpasang_){
+      navigasiTerpasang_=true;
       window.__ipsrsLaporanNavigationStart=function(name){
         if(labels[name]) show(name);
       };

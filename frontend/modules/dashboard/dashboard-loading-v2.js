@@ -22,7 +22,7 @@
     overlay.id = 'dashboardLoadingOverlay';
     overlay.setAttribute('role','status');
     overlay.setAttribute('aria-live','polite');
-    overlay.innerHTML = '<div class="dashboard-loading-card"><div class="dashboard-loading-spinner" aria-hidden="true"></div><div class="dashboard-loading-title">Memuat Dashboard</div><div class="dashboard-loading-text" id="dashboardLoadingText">Menyiapkan dashboard...</div><div class="dashboard-loading-duration" id="dashboardLoadingDuration" style="display:none" aria-hidden="true">⏱ 0,0 detik</div></div>';
+    overlay.innerHTML = '<div class="dashboard-loading-card"><div class="dashboard-loading-spinner" aria-hidden="true"></div><div class="dashboard-loading-title">Memuat Dashboard</div><div class="dashboard-loading-text" id="dashboardLoadingText">Menyiapkan dashboard...</div><div class="dashboard-loading-duration" id="dashboardLoadingDuration" hidden aria-hidden="true">⏱ 0,0 detik</div></div>';
 
     // Audit X4 (10-12-2026): gaya layar memuat Dashboard ada di modules/dashboard/dashboard.css.
     document.body.appendChild(overlay);
@@ -45,7 +45,7 @@
     stopDashboardTimer_();
     const el = document.getElementById('dashboardLoadingDuration');
     if(!el) return;
-    el.style.display = 'block';
+    el.hidden = false;
     el.setAttribute('aria-hidden','false');
     dashboardTimerStartedAt = performance.now();
     el.textContent = '⏱ 0,0 detik';

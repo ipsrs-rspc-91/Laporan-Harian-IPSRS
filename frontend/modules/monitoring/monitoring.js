@@ -63,28 +63,28 @@ let _monData;
     const grid = document.getElementById('monSummaryGrid');
     grid.innerHTML = `
       <div class="stat-card">
-        <div class="s-icon" style="background:var(--primary-light); color:var(--primary);">
+        <div class="s-icon s-icon-biru">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
         </div>
         <div class="s-value">${totalStaf}</div>
         <div class="s-label">Total Staf Aktif</div>
       </div>
       <div class="stat-card">
-        <div class="s-icon" style="background:var(--success-bg); color:var(--success);">
+        <div class="s-icon s-icon-hijau">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"></path></svg>
         </div>
         <div class="s-value">${sudah}</div>
         <div class="s-label">Sudah Isi Hari Ini</div>
       </div>
       <div class="stat-card">
-        <div class="s-icon" style="background:var(--danger-bg); color:var(--danger);">
+        <div class="s-icon s-icon-merah">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>
         </div>
         <div class="s-value">${belum}</div>
         <div class="s-label">Belum Isi Hari Ini</div>
       </div>
       <div class="stat-card">
-        <div class="s-icon" style="background:var(--primary-light); color:var(--primary);">
+        <div class="s-icon s-icon-biru">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
         </div>
         <div class="s-value">${persen}%</div>

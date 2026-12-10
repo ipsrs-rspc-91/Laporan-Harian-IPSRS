@@ -60,6 +60,13 @@
   // Audit Tahap 2 temuan S5 (08-12-2026): tanda kutip ikut diamankan, karena fungsi ini juga
   // dipakai di dalam atribut (contoh title="..." pada grafik Dashboard). Tanpa ini, teks laporan
   // berisi tanda kutip dapat menyisipkan kode ke halaman orang lain, termasuk KA IPSRS.
+  // Satu pemeriksaan peran KA IPSRS untuk semua modul (cek ulang 10-12-2026; dulu ditulis ulang per modul).
+  // Hanya untuk tampilan; hak akses sebenarnya tetap diperiksa server.
+  function isKaIpsrs(){
+    const s = getSession();
+    return !!(s && s.role === 'KA_IPSRS');
+  }
+
   function escapeHtml(str){
     return (str===undefined||str===null?'':String(str))
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')

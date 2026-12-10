@@ -694,6 +694,31 @@ if(fs.existsSync(deleteApi) && fs.existsSync(deletePage) && fs.existsSync(delete
     else pass('New module template gate','Kerangka modul baru memenuhi aturan batas antar modul (script, gaya, aksi server)');
   }
 
+  // Pemilik file: setiap file aplikasi tercatat di protected_files minimal satu modul LOCK_REGISTER, setiap modul
+  // di MASTER_PROJECT Bagian 6 punya entri di LOCK_REGISTER, dan kelompok REGRESSION_MATRIX sama dengan id modul.
+  {
+    const lockTxt=readIf(path.join(root,'LOCK_REGISTER.yaml')), matrixTxt=readIf(path.join(root,'REGRESSION_MATRIX.yaml'));
+    const idModul=[...lockTxt.matchAll(/^  - id: ([A-Z_]+)\s*$/gm)].map(m=>m[1]);
+    const dilindungi=[...lockTxt.matchAll(/^      - "([^"]+)"\s*$/gm)].map(m=>m[1]).filter(f=>/[\/.]/.test(f) && !/\s/.test(f));
+    const dilacak=(()=>{ try{ return execFileSync('git',['ls-files'],{cwd:root,encoding:'utf8'}).split('\n').filter(Boolean); }catch(_e){ return files.map(rel); } })();
+    const wajib=dilacak.filter(f=>/^(frontend|supabase\/functions|scripts|\.github\/workflows|tests)\//.test(f));
+    const tanpaPemilik=wajib.filter(f=>!dilindungi.some(d=>f===d||f.startsWith(d.replace(/\/$/,'')+'/')));
+    const tidakAda=dilindungi.filter(d=>!fs.existsSync(path.join(root,d)));
+    const master=readIf(path.join(root,'MASTER_PROJECT.md'));
+    const i6=master.indexOf('## 6. Modul aplikasi'), j6=master.indexOf('### 6.1');
+    const idDok=i6<0||j6<0?[]:[...master.slice(i6,j6).matchAll(/^\| ([A-Z_]+(?:, [A-Z_]+)*) \|/gm)].flatMap(m=>m[1].split(', ')).filter(x=>x!=='ID');
+    const belumDiLock=idDok.filter(x=>!idModul.includes(x));
+    const grupUji=[...matrixTxt.matchAll(/^  ([A-Z_]+):\s*$/gm)].map(m=>m[1]).filter(g=>g!=='tests');
+    const grupAsing=grupUji.filter(g=>!idModul.includes(g));
+    const salah=[];
+    if(tanpaPemilik.length) salah.push(tanpaPemilik.length+' file tanpa modul pemilik: '+tanpaPemilik.slice(0,12).join(', '));
+    if(tidakAda.length) salah.push('protected_files menunjuk file yang tidak ada: '+tidakAda.join(', '));
+    if(belumDiLock.length) salah.push('modul MASTER_PROJECT Bagian 6 belum ada di LOCK_REGISTER: '+belumDiLock.join(', '));
+    if(grupAsing.length) salah.push('kelompok REGRESSION_MATRIX bukan id modul: '+grupAsing.join(', '));
+    if(salah.length) fail('Module ownership gate',salah.join('; '));
+    else pass('Module ownership gate',wajib.length+' file aplikasi masing-masing punya modul pemilik di '+idModul.length+' modul LOCK_REGISTER; '+idDok.length+' modul MASTER_PROJECT tercatat');
+  }
+
   // Aksi server: satu aksi satu pemilik, dan daftar aksi di MASTER_PROJECT Bagian 7 sama dengan kode.
   const aksiDir=path.join(root,'supabase','functions','ipsrs-api','actions');
   const aksiServer=new Map();

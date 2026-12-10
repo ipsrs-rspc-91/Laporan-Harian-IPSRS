@@ -1,5 +1,7 @@
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
+  // Penanda pemasangan menu SPMU, milik modul ini (dulu nama global window.__IPSRS_SPMU_ACTION_MENU_READY__).
+  let spmuMenuSiap_=false;
   // Fungsi yang dipakai file lain atau halaman HTML.
   window.setPelaporLkSection = setPelaporLkSection;
   window.togglePelaporLkSection = togglePelaporLkSection;
@@ -378,8 +380,8 @@
   }
 
   function setupSpmuActionMenu_(){
-    if(window.__IPSRS_SPMU_ACTION_MENU_READY__) return;
-    window.__IPSRS_SPMU_ACTION_MENU_READY__=true;
+    if(spmuMenuSiap_) return;
+    spmuMenuSiap_=true;
 
     document.addEventListener('click',function(event){
       const trigger=event.target.closest && event.target.closest('#spmuActionMenuTrigger');

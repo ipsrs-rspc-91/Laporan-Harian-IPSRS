@@ -868,6 +868,30 @@ test('Jejak Audit: KA opens the audit trail, filters, pages, and downloads Excel
   await expect(modal).toBeHidden();
 });
 
+// Modul SISTEM_INFO (menu logo): Info Sistem menampilkan versi dari server, dan bagian Manajemen memuat
+// bagian milik modul lain (Cadangan Data, Jejak Audit) tanpa modul itu mengubah file sistem-info.
+test('Menu logo: Info Sistem shows server versions and Manajemen hosts the Cadangan and Jejak Audit sections', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.bukaJejakAudit === 'function' && document.getElementById('logoChoiceSystemInfo'), null, { timeout: 15000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS' });
+    window.authRun = async (fn) => {
+      if (fn === 'apiGetSystemInfo') return { ok: true, data: { api_version: 'uji-api-123', database_migration: '20261210080000' } };
+      if (fn === 'apiGetBackupStatus') return { ok: true, last_backup_at: null, days_since: null, due: true, interval_days: 30, tables: [] };
+      return { ok: true, data: [] };
+    };
+  });
+  await page.evaluate(() => document.getElementById('logoChoiceSystemInfo').click());
+  await expect(page.locator('#systemInfoContent')).toContainText('uji-api-123', { timeout: 10000 });
+  await expect(page.locator('#systemInfoContent')).toContainText('20261210080000');
+  await page.evaluate(() => document.getElementById('logoChoiceManagement').click());
+  await expect(page.locator('#masterDataManagementPanel')).toBeVisible();
+  await expect(page.locator('#ipsrsBackupSection')).toContainText('Cadangan Data');
+  await expect(page.locator('#ipsrsJejakAuditSection')).toContainText('Jejak Audit');
+  await expect(page.locator('#masterDataManagementPanel > h4')).toHaveCSS('margin-bottom', '8px');
+});
+
 async function mockAuthRun(page, responses){
   await page.evaluate((responses) => {
     window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji' });

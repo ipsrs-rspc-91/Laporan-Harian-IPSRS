@@ -1,7 +1,7 @@
 version: "1.4"
 project: "Laporan-Harian-IPSRS"
 policy: "locked modules require explicit user approval before behavioral change"
-last_reviewed: "2026-12-09"
+last_reviewed: "2026-12-10"
 
 # KEPUTUSAN KA IPSRS 06-12-2026: aplikasi masih dalam tahap pengembangan, sehingga
 # TIDAK ADA modul yang dikunci (status LOCKED dicabut dari DASH dan CONTROL_BOOK).
@@ -14,16 +14,51 @@ last_reviewed: "2026-12-09"
 # BLOCKED means a known verification/regression/deployment issue exists.
 
 modules:
+  # Disusun ulang 10-12-2026 (cek ulang KA IPSRS): satu entri per modul MASTER_PROJECT Bagian 6 ditambah CORE dan platform.
+  # Setiap file aplikasi wajib punya minimal satu modul pemilik di protected_files (dijaga gerbang Module ownership gate).
+
+  - id: CORE
+    name: "Inti aplikasi, pemuat, jalur resmi antar modul, gaya bersama"
+    status: STABLE_CANDIDATE
+    version: "CORE-2026.12.10.01"
+    baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
+    protected_files:
+      - "frontend/index.html"
+      - "frontend/core/manifest.js"
+      - "frontend/core/loader.js"
+      - "frontend/core/hooks.js"
+      - "frontend/core/config.js"
+      - "frontend/core/app-core.js"
+      - "frontend/core/navigation.js"
+      - "frontend/core/periode.js"
+      - "frontend/core/init.js"
+      - "frontend/core/pwa.js"
+      - "frontend/css/style.css"
+      - "frontend/css/shell.css"
+    protected_behaviors:
+      - "module loading order"
+      - "official extension points and events"
+      - "module failure guard"
+      - "shared data single owner"
+      - "shared styles"
+    regression_tests:
+      - "startup-smoke"
+      - "critical-assets"
+      - "core-hooks"
+      - "module-failure-guard"
+      - "hook-guard"
+
   - id: DASH
     name: "Dashboard"
-    status: STABLE_CANDIDATE  # dikunci sebelumnya; dicabut 06-12-2026 (masa pengembangan)
+    status: STABLE_CANDIDATE
     version: "DASH-2026.10.03.01"
     baseline_commit: "27177ad80bd4f8faf6757f38a25ff497a828dff3"
     protected_files:
       - "frontend/pages/Page_Dashboard.html"
-      - "frontend/css/style.css"
       - "frontend/modules/dashboard/dashboard.js"
       - "frontend/modules/dashboard/dashboard-loading-v2.js"
+      - "frontend/modules/dashboard/dashboard.css"
+      - "supabase/functions/ipsrs-api/actions/dashboard.ts"
     protected_behaviors:
       - "Belum Selesai card drilldown"
       - "spare-part/new-item dashboard table"
@@ -35,31 +70,30 @@ modules:
       - "dashboard-mobile"
       - "dashboard-empty-period-chart"
       - "dashboard-belum-selesai-once"
-    verification: "source baseline established; production lock retained from prior verified regression work"
 
   - id: KAT
-    name: "Sistem Kategori"
+    name: "Sistem Kategori (12 kategori resmi)"
     status: STABLE_CANDIDATE
     version: "KAT-2026.10.04.01"
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
+      - "frontend/pages/Page_Input.html"
+      - "frontend/modules/kategori/kategori-modal.js"
+      - "frontend/modules/kategori/kategori.css"
       - "frontend/modules/laporan-input/area-kategori-picker.js"
       - "frontend/modules/laporan-input/kategori-spmu.js"
-      - "frontend/modules/kategori/kategori-modal.js"
-      - "frontend/index.html"
-      - "frontend/pages/Page_Input.html"
       - "frontend/modules/laporan-input/required-fields-ui.js"
+      - "supabase/functions/ipsrs-api/lib/kategori.ts"
     protected_behaviors:
-      - "parent category selection"
+      - "12 official categories only"
+      - "follow-up choice dengan penggantian for PEMELIHARAAN and PERBAIKAN"
       - "category modal flow"
-      - "category selection and save"
       - "category filter compatibility"
       - "required-field behavior"
     regression_tests:
       - "category-modal-flow"
       - "category-locked"
       - "category-required-fields"
-    verification: "source fix established; Cloudflare production parity and full browser regression are still required before LOCKED"
 
   - id: KESLING
     name: "KESLING area/master-data behavior"
@@ -67,7 +101,6 @@ modules:
     version: "KES-2026.10.03.01"
     baseline_commit: "a10f4ad08ac317ae61a023c0365a982df2902040"
     protected_files:
-      - "frontend/index.html"
       - "frontend/modules/laporan-input/area-kategori-picker.js"
     protected_behaviors:
       - "four KESLING areas"
@@ -77,77 +110,140 @@ modules:
     regression_tests:
       - "kesling-area-order"
       - "master-reconciliation"
-    verification: "source/data correction established; production parity still required"
 
   - id: AUTH
-    name: "Login / Session / Access Control"
+    name: "Login / Sesi"
     status: STABLE_CANDIDATE
     version: "AUTH-BASELINE-PENDING"
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
-      - "frontend/modules/auth/auth.js"
-      - "frontend/core/app-core.js"
-      - "frontend/modules/auth/login-fast.js"
-      - "frontend/modules/hak-akses/access-control.js"
-      - "frontend/modules/hak-akses/access-policy-ui.js"
       - "frontend/pages/Page_Login.html"
-      - "frontend/core/config.js"
-      - "supabase/functions/ipsrs-api/index.ts"
+      - "frontend/modules/auth/auth.js"
+      - "frontend/modules/auth/login-fast.js"
+      - "frontend/modules/auth/auth.css"
+      - "supabase/functions/ipsrs-login/index.ts"
+      - "supabase/functions/ipsrs-api/actions/sesi.ts"
+      - "supabase/functions/ipsrs-api/lib/sesi.ts"
+      - "supabase/functions/ipsrs-api/lib/kata-sandi.ts"
     protected_behaviors:
-      - "login"
+      - "login via ipsrs-login"
       - "session"
-      - "role/permission enforcement"
+      - "password change rules"
     regression_tests:
       - "login-via-server"
       - "login-success-session"
       - "login-slow-pages"
       - "logout-clears-password"
-      - "access-button-follows-account"
+      - "logout-before-laporan-module"
       - "login-per-role"
-    verification: "full end-to-end security verification still required"
+
+  - id: HAK_AKSES
+    name: "Hak Akses, izin edit, panel petugas, kartu Kode Reset"
+    status: STABLE_CANDIDATE
+    version: "HAK_AKSES-2026.12.10.01"
+    baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
+    protected_files:
+      - "frontend/modules/hak-akses/access-control.js"
+      - "frontend/modules/hak-akses/access-policy-ui.js"
+      - "frontend/modules/hak-akses/admin-petugas.js"
+      - "frontend/modules/hak-akses/hak-akses.css"
+      - "supabase/functions/ipsrs-api/actions/hak-akses.ts"
+      - "supabase/functions/ipsrs-api/lib/laporan-akses.ts"
+    protected_behaviors:
+      - "access settings"
+      - "edit permissions"
+      - "staff filter panel"
+      - "admin reset password"
+      - "reset code strengthening"
+    regression_tests:
+      - "access-button-follows-account"
+      - "reset-code-strengthen"
+      - "report-edit-permission"
 
   - id: REPORT
-    name: "Daftar Laporan / Input / Report Lifecycle"
+    name: "Form Input / siklus laporan"
     status: STABLE_CANDIDATE
     version: "REPORT-BASELINE-PENDING"
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
       - "frontend/pages/Page_Input.html"
-      - "frontend/pages/Page_Laporan.html"
       - "frontend/modules/laporan-input/laporan-input.js"
-      - "frontend/modules/laporan/laporan-list.js"
-      - "frontend/modules/laporan/laporan-loading-state.js"
-      - "supabase/functions/ipsrs-api/index.ts"
+      - "frontend/modules/laporan-input/form-input-ui.js"
+      - "frontend/modules/laporan-input/keyboard-scroll.js"
+      - "frontend/modules/laporan-input/riwayat-edit.js"
+      - "frontend/modules/laporan-input/lhi-draft-autosave.js"
+      - "frontend/modules/laporan-input/required-fields-ui.js"
+      - "frontend/modules/laporan-input/laporan-input.css"
+      - "supabase/functions/ipsrs-api/actions/laporan.ts"
+      - "supabase/functions/ipsrs-api/lib/laporan-data.ts"
     protected_behaviors:
       - "create report"
-      - "view reports"
-      - "edit permissions"
+      - "edit report with version check"
       - "delete/soft-delete safety"
-      - "report filters"
+      - "draft autosave"
     regression_tests:
       - "create-confirmation-reset"
       - "draft-autosave"
       - "edit-save-keeps-draft"
+      - "draft-restore-helpers"
+      - "status-wrapper-reset"
+      - "input-dialogs-before-laporan"
+      - "delete-control-hidden"
+      - "mobile-keyboard-scroll"
+      - "keyboard-scroll-module"
+      - "desktop-save-scroll"
+      - "typing-no-shift"
+      - "ok-after-save-no-bounce"
+      - "report-create-api"
+      - "report-delete-safety"
+      - "edit-version-conflict"
+      - "master-data-load-retry"
+
+  - id: LAPORAN
+    name: "Daftar Laporan, Laporan Saya, ekspor Excel, pengingat laporan lama"
+    status: STABLE_CANDIDATE
+    version: "LAPORAN-2026.12.10.01"
+    baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
+    protected_files:
+      - "frontend/pages/Page_Laporan.html"
+      - "frontend/modules/laporan/laporan-list.js"
+      - "frontend/modules/laporan/laporan-subtab.js"
+      - "frontend/modules/laporan/laporan-loading-state.js"
+      - "frontend/modules/laporan/kartu-laporan.js"
+      - "frontend/modules/laporan/export-laporan-excel.js"
+      - "frontend/modules/laporan/old-report-reminder.js"
+      - "frontend/modules/laporan/laporan.css"
+    protected_behaviors:
+      - "report list and filters"
+      - "Excel export"
+      - "old report reminder"
+      - "open Laporan via bukaLaporan"
+    regression_tests:
       - "report-list-loader"
       - "filter-petugas-no-dashboard"
-      - "delete-control-hidden"
-      - "report-create-api"
-      - "report-edit-permission"
-      - "report-delete-safety"
+      - "excel-export-load"
+      - "excel-export-rendered-only"
+      - "excel-no-duplicate-buttons"
+      - "excel-unit-spare-columns"
+      - "old-report-reminder"
+      - "old-report-reminder-styles"
 
   - id: MASTER
-    name: "Master Area / Item / Category data"
+    name: "Master Area / Item / Kategori"
     status: STABLE_CANDIDATE
     version: "MASTER-BASELINE-PENDING"
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
-      - "frontend/modules/laporan-input/area-kategori-picker.js"
+      - "frontend/modules/master-data/master-data-management.js"
+      - "frontend/modules/master-data/master-item-review.js"
       - "frontend/modules/master-data/tambah-master.js"
-      - "supabase/functions/ipsrs-api/index.ts"
+      - "frontend/modules/master-data/master-data.css"
+      - "frontend/modules/laporan-input/area-kategori-picker.js"
+      - "supabase/functions/ipsrs-api/actions/master-data.ts"
     protected_behaviors:
       - "master area"
       - "master item"
-      - "master category"
+      - "master category view only"
       - "frontend/API/database reconciliation"
     regression_tests:
       - "area-picker-item-baru-preserve"
@@ -168,17 +264,15 @@ modules:
       - "frontend/modules/laporan-input/kategori-spmu.js"
       - "frontend/modules/laporan-input/form-input-ui.js"
       - "frontend/modules/laporan-input/required-fields-ui.js"
-      - "frontend/modules/kategori/kategori-modal.js"
-      - "frontend/pages/Page_Laporan.html"
-      - "frontend/pages/Page_Dashboard.html"
-      - "supabase/functions/ipsrs-api/index.ts"
+      - "supabase/functions/ipsrs-api/lib/kategori.ts"
+      - "supabase/functions/ipsrs-api/lib/laporan-data.ts"
       - "supabase/migrations"
     protected_behaviors:
       - "SPARE PART / MATERIAL / UNIT selection"
       - "BARU / KANIBAL / LAINNYA classification"
       - "mandatory four-field modal data"
+      - "dengan penggantian makes SPMU mandatory"
       - "automatic new-item recap"
-      - "legacy category compatibility"
     regression_tests:
       - "spmu-empty-selectors"
       - "spmu-draft-restore"
@@ -197,7 +291,8 @@ modules:
       - "frontend/index.html"
       - "frontend/sw.js"
       - "frontend/manifest.json"
-      - "frontend/core/config.js"
+      - "frontend/core/pwa.js"
+      - "frontend/logo.png"
     protected_behaviors:
       - "asset versioning"
       - "service worker update"
@@ -207,7 +302,7 @@ modules:
       - "critical-assets"
 
   - id: PERFORMANCE
-    name: "Performance / loading"
+    name: "Kecepatan / pemuatan"
     status: STABLE_CANDIDATE
     version: "PERF-BASELINE-PENDING"
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
@@ -215,7 +310,8 @@ modules:
       - "frontend/index.html"
       - "frontend/core/loader.js"
       - "frontend/core/manifest.js"
-      - "frontend/modules/laporan/laporan-list.js"
+      - "scripts/measure-performance.mjs"
+      - ".github/workflows/ukur-kecepatan.yml"
     protected_behaviors:
       - "startup loading"
       - "dashboard loading"
@@ -226,29 +322,38 @@ modules:
       - "startup-under-3s"
 
   - id: SECURITY
-    name: "Backend authorization / RLS / audit safety"
+    name: "Otorisasi server / RLS / keamanan API"
     status: STABLE_CANDIDATE
     version: "SEC-BASELINE-PENDING"
     baseline_commit: "34f81f6838222dfd2245b4cc48ccba6976c31d87"
     protected_files:
       - "supabase/functions/ipsrs-api/index.ts"
+      - "supabase/functions/ipsrs-api/lib/http.ts"
+      - "supabase/functions/ipsrs-api/lib/dispatch.ts"
+      - "supabase/functions/ipsrs-api/lib/util.ts"
+      - "supabase/functions/ipsrs-api/lib/cache.ts"
+      - "supabase/functions/ipsrs-api/lib/build-info.ts"
+      - "supabase/functions/ipsrs-api/lib/kode-reset.ts"
+      - "supabase/config.toml"
+      - "supabase/functions/ipsrs-api/deno.json"
+      - "supabase/functions/ipsrs-api/deno.lock"
       - "supabase/migrations"
+      - "supabase/schema"
     protected_behaviors:
       - "API authentication"
       - "API authorization"
       - "RLS"
-      - "audit log"
-      - "soft-delete safety"
+      - "origin allow-list"
+      - "safe error messages"
     regression_tests:
       - "escape-html"
       - "direct-db-write-gate"
       - "permission-api-per-role"
       - "rls"
-      - "audit-log"
 
   - id: CONTROL_BOOK
-    name: "Project Control Book / Control Registers"
-    status: STABLE_CANDIDATE  # dikunci sebelumnya; dicabut 06-12-2026 (masa pengembangan)
+    name: "Dokumen induk dan register kendali"
+    status: STABLE_CANDIDATE
     version: "CONTROL-2026.10.04.01"
     baseline_commit: "d415f5e12bec67f0a592515b56b7d72e1127b62a"
     protected_files:
@@ -256,6 +361,9 @@ modules:
       - "LOCK_REGISTER.yaml"
       - "BASELINE_REGISTER.yaml"
       - "REGRESSION_MATRIX.yaml"
+      - "README.md"
+      - "docs/REGISTER_TEMUAN_AUDIT.md"
+      - "docs/LAPORAN_AKHIR_AUDIT.md"
     protected_behaviors:
       - "dokumen induk tunggal MASTER_PROJECT.md"
       - "lock/unlock governance"
@@ -265,89 +373,180 @@ modules:
     regression_tests:
       - "audit-gate"
       - "browser-regression-gate"
-    verification: "Control Book 001-040 completed and committed; future changes require explicit control-system request and must preserve lock/baseline/regression governance."
 
   - id: REKAP
-    name: "Rekap Bulanan / Month Picker"
+    name: "Rekap Bulanan"
     status: STABLE_CANDIDATE
     version: "REKAP-BASELINE-PENDING"
     baseline_commit: "c35f7b83b33d3c80abe070e07ee03544693ec070"
     protected_files:
       - "frontend/pages/Page_Laporan.html"
       - "frontend/modules/rekap/rekap.js"
+      - "frontend/modules/rekap/rekap.css"
+      - "supabase/functions/ipsrs-api/actions/rekap.ts"
+      - "supabase/functions/ipsrs-api/lib/libur.ts"
     protected_behaviors:
       - "monthly recap"
-      - "month picker"
+      - "leave quota 2 days per week"
       - "month display consistency"
     regression_tests:
       - "monthly-recap"
 
   - id: MONITORING
-    name: "Monitoring Staf / Page Online"
+    name: "Monitoring Harian dan Monitoring Petugas"
     status: STABLE_CANDIDATE
     version: "MONITORING-BASELINE-PENDING"
     baseline_commit: "c35f7b83b33d3c80abe070e07ee03544693ec070"
     protected_files:
       - "frontend/pages/Page_Online.html"
+      - "frontend/pages/Page_Laporan.html"
       - "frontend/modules/monitoring/monitoring.js"
+      - "frontend/modules/monitoring/monitoring.css"
       - "frontend/modules/monitoring-petugas/monitoring-petugas.js"
+      - "frontend/modules/monitoring-petugas/monitoring-petugas.css"
+      - "supabase/functions/ipsrs-api/actions/monitoring.ts"
     protected_behaviors:
       - "active staff monitoring"
       - "Page Online rendering"
+      - "staff detail calendar"
     regression_tests:
       - "staff-monitoring"
       - "staff-monitoring-leave-quota"
       - "online-initials-status"
 
+  - id: LHI_FORM_BLOK
+    name: "Disiplin LHI dan Form Blok Aplikasi"
+    status: STABLE_CANDIDATE
+    version: "LHI_FORM_BLOK-2026.12.10.01"
+    baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
+    protected_files:
+      - "frontend/modules/lhi-disiplin/form-blok.js"
+      - "frontend/modules/lhi-disiplin/lhi-discipline-notifications.js"
+      - "frontend/modules/lhi-disiplin/lhi-disiplin.css"
+      - "supabase/functions/ipsrs-api/actions/lhi-disiplin.ts"
+      - "supabase/functions/lhi-block-status/index.ts"
+      - "supabase/functions/lhi-reset-verify/index.ts"
+      - "supabase/functions/lhi-reset-verify/kode-reset.ts"
+      - "supabase/functions/lhi-recovery-exchange/index.ts"
+      - "supabase/functions/lhi-recovery-action/index.ts"
+      - "README-FORM-BLOK-APLIKASI.md"
+      - "backups/2026-12-05"
+    protected_behaviors:
+      - "warnings day 4 to 10"
+      - "individual block day 8"
+      - "global block day 11"
+      - "KA recovery mode"
+      - "grace 120 hours"
+    regression_tests:
+      - "form-blok-server-notice"
+      - "block-screen-styles"
+      - "form-blok-trigger-names"
+      - "discipline-notification-popup"
+      - "recovery-mode-ka"
+
+  - id: SISTEM_INFO
+    name: "Menu logo: Info Sistem dan panel Manajemen"
+    status: STABLE_CANDIDATE
+    version: "SISTEM_INFO-2026.12.10.01"
+    baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
+    protected_files:
+      - "frontend/modules/sistem-info/system-info.js"
+      - "frontend/modules/sistem-info/sistem-info.css"
+      - "supabase/functions/ipsrs-api/actions/sistem-info.ts"
+    protected_behaviors:
+      - "system info from server build"
+      - "management panel hosts module sections"
+    regression_tests:
+      - "menu-logo-system-info"
+
+  - id: CADANGAN
+    name: "Cadangan manual data dan arsip tabel cadangan"
+    status: STABLE_CANDIDATE
+    version: "CADANGAN-2026.12.10.01"
+    baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
+    protected_files:
+      - "frontend/modules/cadangan/cadangan.js"
+      - "frontend/modules/cadangan/cadangan.css"
+      - "supabase/functions/ipsrs-api/actions/cadangan.ts"
+      - "scripts/arsip-cadangan.mjs"
+      - ".github/workflows/arsip-cadangan.yml"
+    protected_behaviors:
+      - "monthly backup reminder"
+      - "one-file backup download"
+      - "backup archive to private storage"
+    regression_tests:
+      - "backup-reminder"
+
   - id: AUDIT_LOG
-    name: "Audit Log / History"
+    name: "Pencatatan jejak audit dan riwayat laporan"
     status: STABLE_CANDIDATE
     version: "AUDIT-BASELINE-PENDING"
     baseline_commit: "c35f7b83b33d3c80abe070e07ee03544693ec070"
     protected_files:
-      - "supabase/functions/ipsrs-api/index.ts"
-      - "supabase/functions/ipsrs-api/actions/jejak-audit.ts"
-      - "frontend/modules/jejak-audit/jejak-audit.js"
-      - "frontend/modules/jejak-audit/jejak-audit.css"
+      - "supabase/functions/ipsrs-api/lib/audit.ts"
       - "supabase/migrations"
     protected_behaviors:
       - "audit log creation"
       - "report history"
       - "delete audit trail"
-      - "KA-only audit trail screen (filter, paging, Excel)"
     regression_tests:
       - "audit-log"
+
+  - id: JEJAK_AUDIT
+    name: "Layar Jejak Audit khusus KA IPSRS"
+    status: STABLE_CANDIDATE
+    version: "JEJAK_AUDIT-2026.12.10.01"
+    baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
+    protected_files:
+      - "frontend/modules/jejak-audit/jejak-audit.js"
+      - "frontend/modules/jejak-audit/jejak-audit.css"
+      - "supabase/functions/ipsrs-api/actions/jejak-audit.ts"
+    protected_behaviors:
+      - "KA-only audit trail screen"
+      - "filter, paging, Excel download"
+      - "download is itself audited"
+    regression_tests:
       - "jejak-audit-screen"
 
   - id: CLOUDFLARE
-    name: "Cloudflare runtime / Worker / assets"
+    name: "Cloudflare Worker / aset"
     status: STABLE_CANDIDATE
     version: "CF-BASELINE-PENDING"
     baseline_commit: "c35f7b83b33d3c80abe070e07ee03544693ec070"
     protected_files:
       - "wrangler.jsonc"
       - ".github/workflows/deploy-production.yml"
+      - "github-pages-redirect/index.html"
     protected_behaviors:
       - "Worker asset serving"
-      - "production Worker deployment"
-      - "GitHub remains backup during migration"
+      - "production Worker deployment only by GitHub after audit"
     regression_tests:
       - "cloudflare-http-smoke"
       - "source-deployment-parity"
 
   - id: CICD
-    name: "CI/CD / Audit Gate"
+    name: "GitHub: audit, uji, pemasangan, pemantauan"
     status: STABLE_CANDIDATE
     version: "CICD-BASELINE-PENDING"
     baseline_commit: "c35f7b83b33d3c80abe070e07ee03544693ec070"
     protected_files:
       - ".github/workflows/ipsrs-audit-gate.yml"
       - ".github/workflows/deploy-production.yml"
+      - ".github/workflows/pantau-produksi.yml"
+      - ".github/workflows/sync-production-schema.yml"
       - "scripts/audit-total.mjs"
+      - "scripts/apply-db-migrations.mjs"
+      - "scripts/export-production-schema.mjs"
+      - "scripts/monitor-production.mjs"
+      - "tests/e2e/app-smoke.spec.mjs"
+      - "playwright.config.mjs"
+      - "docs/contoh-modul"
     protected_behaviors:
       - "audit gate"
       - "browser regression gate"
       - "deployment gate"
+      - "production monitor"
+      - "new module template"
     regression_tests:
       - "audit-gate"
       - "browser-regression-gate"

@@ -39,7 +39,6 @@
       setTimeout(function(){ location.reload(); },400);
     };
   }
-  window.__ipsrsShowLhiRecoveryMode = showLhiRecoveryMode_;
 
   // Simpan markup login asli sebelum layar blokir menggantinya.
   // Reset yang valid wajib memulihkan form yang sama, bukan hanya membuka
