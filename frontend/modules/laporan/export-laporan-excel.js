@@ -5,10 +5,7 @@
   if (window.__IPSRS_EXCEL_EXPORT_V1) return;
   window.__IPSRS_EXCEL_EXPORT_V1 = true;
 
-  // xlsx-js-style: versi SheetJS 0.18.5 yang bisa menulis gaya sel (garis, warna, tebal, rata, lipat teks).
-  const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
-  const XLSX_SRI = 'sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb';
-  let xlsxPromise = null;
+  // Pustaka Excel dimuat lewat fungsi inti muatPustakaExcel (core/app-core.js) agar satu sumber untuk semua modul.
 
   // Dua pilihan susunan kolom (permintaan KA IPSRS 07-12-2026):
   // - COLUMNS_FORM: 17 kolom mengikuti urutan Form Input.
@@ -170,19 +167,7 @@
   }
 
   function loadXlsx() {
-    if (window.XLSX) return Promise.resolve(window.XLSX);
-    if (xlsxPromise) return xlsxPromise;
-    xlsxPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = XLSX_URL;
-      script.integrity = XLSX_SRI;
-      script.crossOrigin = 'anonymous';
-      script.async = true;
-      script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error('Library Excel tidak tersedia.'));
-      script.onerror = () => reject(new Error('Library Excel gagal dimuat.'));
-      document.head.appendChild(script);
-    });
-    return xlsxPromise;
+    return window.muatPustakaExcel();
   }
 
   // Tata letak otomatis: lebar kolom menyesuaikan isi, garis tipis di semua sel,

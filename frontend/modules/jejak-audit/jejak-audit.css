@@ -1,0 +1,30 @@
+/* Gaya modul JEJAK AUDIT (10-12-2026). Semua aturan diawali id milik modul ini, sehingga tidak mengubah
+   tampilan modul lain (Module CSS boundary gate). Warna, huruf, dan jarak memakai variabel css/style.css. */
+#ipsrsJejakAuditSection{ margin-top:var(--sp-4); padding-top:var(--sp-3); border-top:1px solid var(--border); }
+#ipsrsJejakAuditSection h4{ margin:0 0 var(--sp-1); }
+#ipsrsJejakAuditSection .jejak-audit-aksi{ display:flex; gap:var(--sp-2); margin-top:var(--sp-2); }
+
+#jejakAuditModal .modal{ max-width:760px; }
+#jejakAuditModal .jejak-audit-kepala{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); }
+#jejakAuditModal .jejak-audit-tutup{ min-width:40px; min-height:40px; border:none; background:transparent; color:var(--danger); font-size:var(--fs-xl); line-height:1; cursor:pointer; }
+#jejakAuditModal .jejak-audit-saring{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-3) var(--sp-2); align-items:end; }
+#jejakAuditModal .jejak-audit-saring label{ display:flex; flex-direction:column; justify-content:flex-end; gap:var(--sp-1); margin:0; }
+#jejakAuditModal .jejak-audit-saring input,
+#jejakAuditModal .jejak-audit-saring select{ min-height:40px; padding:0 var(--sp-2); border:1.5px solid var(--border); border-radius:var(--radius-sm); font:inherit; color:var(--text); background:var(--card); }
+#jejakAuditModal .jejak-audit-cari{ grid-column:1 / -1; }
+#jejakAuditModal .jejak-audit-aksi{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2); margin:var(--sp-3) 0 var(--sp-2); }
+#jejakAuditModal .jejak-audit-aksi .btn,
+#jejakAuditModal .jejak-audit-halaman .btn{ min-height:40px; }
+#jejakAuditModal .jejak-audit-daftar{ display:flex; flex-direction:column; gap:var(--sp-2); }
+#jejakAuditModal .jejak-audit-kartu{ border:1px solid var(--border); border-radius:var(--radius-sm); padding:var(--sp-2) var(--sp-3); background:var(--bg); }
+#jejakAuditModal .jejak-audit-baris1{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--sp-1); font-size:var(--fs-sm); }
+#jejakAuditModal .jejak-audit-waktu{ color:var(--muted); }
+#jejakAuditModal .jejak-audit-jenis{ font-weight:700; color:var(--primary-dark); }
+#jejakAuditModal .jejak-audit-petugas{ font-weight:700; font-size:var(--fs-base); color:var(--text); margin-top:2px; }
+#jejakAuditModal .jejak-audit-ket{ font-size:var(--fs-sm); color:var(--text); margin-top:2px; overflow-wrap:anywhere; }
+#jejakAuditModal .jejak-audit-rinci{ font-size:var(--fs-xs); color:var(--muted); margin-top:var(--sp-1); overflow-wrap:anywhere; }
+#jejakAuditModal .jejak-audit-halaman{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2); margin-top:var(--sp-3); }
+
+@media (max-width: 480px){
+  #jejakAuditModal .jejak-audit-saring{ grid-template-columns:1fr; }
+}

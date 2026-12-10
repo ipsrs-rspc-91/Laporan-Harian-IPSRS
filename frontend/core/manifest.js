@@ -27,7 +27,7 @@ window.IPSRS_MANIFEST = {
     { module: 'core', src: 'core/hooks.js?v=20261210-PAGAR1' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261209-T16' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
-    { module: 'core', src: 'core/app-core.js?v=20261210-SATU2' },
+    { module: 'core', src: 'core/app-core.js?v=20261210-JA1' },
     { module: 'auth', src: 'modules/auth/auth.js?v=20261210-CU1' },
     { module: 'core', src: 'core/navigation.js?v=20261210-SATU2' },
     { module: 'monitoring-petugas', src: 'modules/monitoring-petugas/monitoring-petugas.js?v=20261210-CU2' },
@@ -63,8 +63,9 @@ window.IPSRS_MANIFEST = {
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [
-    { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261209-T14', tag: 'IPSRS_EXCEL_EXPORT' },
-    { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261209-T13', tag: 'LHI_DRAFT' }
+    { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261210-JA1', tag: 'IPSRS_EXCEL_EXPORT' },
+    { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261209-T13', tag: 'LHI_DRAFT' },
+    { module: 'jejak-audit', src: 'modules/jejak-audit/jejak-audit.js?v=20261210-JA1', tag: 'JEJAK_AUDIT' }
   ],
   // Pustaka grafik untuk Dashboard, dimuat paling akhir.
   // Dari salinan paket npm chart.js 4.4.0 agar sidik jarinya dapat dibuktikan (R20).

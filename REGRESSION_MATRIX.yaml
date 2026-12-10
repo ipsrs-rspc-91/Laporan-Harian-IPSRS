@@ -242,6 +242,9 @@ tests:
     - id: "audit-log"
       status: "PLANNED"
       note: "Butuh database uji non-produksi"
+    - id: "jejak-audit-screen"
+      status: "IMPLEMENTED"
+      spec: "Jejak Audit: KA opens the audit trail, filters, pages, and downloads Excel; others cannot open it"
   PERFORMANCE:
     - id: "weekly-speed"
       status: "GATE"

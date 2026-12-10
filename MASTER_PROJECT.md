@@ -279,7 +279,7 @@ Hak akses akhir ditegakkan oleh fungsi server `ipsrs-api` dan RLS database. Tamp
 | Mengedit laporan sendiri | Ya | Ya | Ya |
 | Mengedit laporan petugas lain | Ya (semua) | Hanya jika pengaturan `ADMINISTRASI_EDIT` AKTIF; tidak untuk laporan KA IPSRS | Hanya jika diberi izin di `edit_permissions`; tidak untuk laporan KA IPSRS |
 | Menghapus laporan (soft delete) | Ya | Tidak | Tidak |
-| Melihat jejak audit | Dicatat otomatis; layar untuk melihatnya belum ada (menunggu keputusan KA IPSRS, Isu terbuka 13) | Sama | Tidak |
+| Melihat jejak audit | Ya (menu logo, Manajemen, Jejak Audit; unduh Excel) | Tidak | Tidak |
 | Melihat dan mengubah pengaturan akses | Lihat dan ubah | Lihat saja | Tidak |
 | Mengatur izin edit | Ya | Tidak | Tidak |
 | Reset password petugas | Ya | Ya | Tidak |
@@ -301,7 +301,7 @@ Berdasarkan kode `ipsrs-api` per 10-12-2026 (fungsi `reportPolicyBatch`, `canVie
 | Daftar laporan terbaru di Dashboard | Semua | Mengikuti aturan Daftar Laporan |
 | Monitoring petugas dan Rekap bulanan | Semua petugas aktif (jumlah hari isi, transaksi, dan laporan belum selesai) | Sama, berupa angka tanpa isi laporan |
 | Kalender dan laporan harian satu petugas | Semua | Mengikuti aturan Daftar Laporan; laporan KA IPSRS tidak ditampilkan |
-| Jejak audit | Dicatat di `audit_log`; belum ada layar untuk melihatnya (Isu terbuka 13) | Tidak ada layar |
+| Jejak audit | Semua catatan, dengan saringan tanggal, petugas, tindakan, dan teks | Tidak |
 | Riwayat Petugas Terblokir | Ya | Tidak |
 
 ---
@@ -324,6 +324,7 @@ Berdasarkan kode `ipsrs-api` per 10-12-2026 (fungsi `reportPolicyBatch`, `canVie
 | LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `modules/lhi-disiplin/` (`form-blok.js`: layar Form Blok, Reset, Mode Pemulihan KA; `lhi-discipline-notifications.js`: notifikasi disiplin), penjadwal database, fungsi `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
 | AUDIT_LOG | Riwayat dan jejak | tabel `audit_log`, `report_history` | Jejak tidak dihapus saat laporan dihapus |
 | SISTEM_INFO | Menu logo: informasi sistem dan manajemen data | `modules/sistem-info/system-info.js` | Khusus KA IPSRS |
+| JEJAK_AUDIT | Layar jejak audit khusus KA IPSRS (keputusan KA 10-12-2026) | `modules/jejak-audit/` (`jejak-audit.js`, `jejak-audit.css`), `ipsrs-api` `actions/jejak-audit.ts`, tampilan database `audit_log_jenis` | Tombol Buka Jejak Audit di menu logo bagian Manajemen; saringan tanggal WIB, petugas, jenis tindakan, teks keterangan; 100 catatan per halaman; unduh Excel maksimal 20.000 baris dan unduhan dicatat (`JEJAK_AUDIT_DIUNDUH`). Hanya membaca |
 | CADANGAN | Cadangan manual data | `modules/cadangan/` (`cadangan.js`, `cadangan.css`), `ipsrs-api` `actions/cadangan.ts` | Khusus KA IPSRS. Tombol Cadangkan Data di menu logo bagian Manajemen; peringatan setelah login bila cadangan terakhir 30 hari atau lebih (sekali sehari per perangkat) |
 | PWA | Instalasi dan cache | `manifest.json`, `sw.js`, `core/pwa.js` | Service worker tidak menyimpan data API |
 | CLOUDFLARE, CICD, SECURITY, PERFORMANCE | Platform | lihat Bagian 3, 4, 9, 16 | |
@@ -348,6 +349,7 @@ Kontrak menjelaskan apa yang dipakai setiap modul dan lewat jalur mana ia terhub
 | `kategori` | tidak ada | tidak ada (kategori baku) | picker area |
 | `lhi-disiplin` | mendengar `login:success` | `apiGetLhiNotifications`, `apiMarkLhiNotificationRead`; fungsi `lhi-block-status`, `lhi-reset-verify`, `lhi-recovery-*` | pemberitahuan server |
 | `sistem-info` | tidak ada | `apiGetSystemInfo` | startup |
+| `jejak-audit` | tidak ada | `apiListStaff`, `apiGetJejakAuditJenis`, `apiGetJejakAudit`, `apiUnduhJejakAudit` | Jejak Audit (buka, saring, halaman, unduh) |
 | `cadangan` | mendengar `login:success` | `apiGetBackupStatus`, `apiExportBackupTable`, `apiRecordBackupDone` | peringatan dan unduh cadangan |
 
 Fungsi inti yang boleh dipakai semua modul: pemanggil API dan sesi (`core/app-core.js`), navigasi dan `goPage` (`core/navigation.js`), periode WIB (`core/periode.js`).
@@ -388,7 +390,7 @@ Kerangka resmi ada di `docs/contoh-modul/` (script, gaya, dan aksi server) dan i
 1. Salin kerangka menjadi `frontend/modules/<nama-modul>/` (dan `supabase/functions/ipsrs-api/actions/<nama-modul>.ts` bila butuh aksi server); ganti kata `contoh` dengan nama modul.
 2. Daftarkan script di `core/manifest.js` dengan `module: '<nama-modul>'` dan penanda versi. Modul yang tidak wajib untuk membuka aplikasi didaftarkan di bagian `optional`.
 3. Daftarkan CSS modul di `index.html` dengan penanda versi. Semua aturan gaya diawali id atau class `<nama-modul>-`.
-4. Aksi server baru: tambahkan `handle<NamaModul>` ke `ACTION_MODULES` di `ipsrs-api/index.ts`, hak akses diperiksa di server, tindakan penting dicatat lewat `audit()`.
+4. Aksi server baru: tambahkan `handle<NamaModul>` ke `ACTION_MODULES` di `ipsrs-api/index.ts`, hak akses diperiksa di server, tindakan penting dicatat lewat `audit()`. Tampilan memanggilnya dengan `authRun('apiNamaAksi', { ... })` (data satu objek), sehingga `core/app-core.js` tidak perlu diubah.
 5. Tabel baru: migrasi dengan RLS aktif; data tidak dibaca langsung dari tampilan.
 6. Perbarui Bagian 6, 6.1, dan 7, tambahkan uji di `tests/e2e/app-smoke.spec.mjs` dan `REGRESSION_MATRIX.yaml`.
 7. Jalankan audit lokal (`node scripts/audit-total.mjs`) dan uji; semua gerbang wajib lolos sebelum dikirim ke GitHub.
@@ -414,7 +416,7 @@ Susunan `ipsrs-api` (dipecah per modul 06-12-2026, perilaku tidak berubah):
 | `lhi-recovery-exchange` | Menerbitkan sesi pemulihan KA IPSRS | false |
 | `lhi-recovery-action` | Aksi pemulihan terbatas (status, mulai kelonggaran) | false |
 
-Aksi utama `ipsrs-api`: laporan (`apiGetReports`, `apiGetReportById`, `apiCreateReport`, `apiUpdateReport`, `apiDeleteReport`, `apiGetReportHistory`), dashboard dan rekap (`apiDashboardStats`, `apiGetMonthlyRecap`, `apiGetOverdueReports`), monitoring (`apiGetStaffMonitoring`, `apiGetStaffDailyStatus`, `apiGetOnlineUsers`), master data (`apiGetMasterData`, `apiManageMasterData`, `apiListMasterItemReviews`, `apiReviewMasterItem`, `apiTambahAreaKerja`, `apiTambahItem`; kategori baku hanya bisa dilihat), akses (`apiGetAccessControl`, `apiSetAccessSetting`, `apiListEditPermissions`, `apiSetEditPermission`, `apiListStaff`, `apiAdminResetPassword`, `apiChangePassword`), sesi (`apiWhoAmI`, `apiRecordLogin`, `apiHeartbeat`, `apiLogout`, `apiGetSystemInfo`), cadangan (`apiGetBackupStatus`, `apiExportBackupTable`, `apiRecordBackupDone`), dan LHI (`apiAdminUnblockLhi`, `apiGetLhiNotifications`, `apiMarkLhiNotificationRead`, `apiGetLhiGraceStatus`, `apiStartLhiGrace`, `apiGetLhiBlockHistory`, `apiPerkuatKodeReset`).
+Aksi utama `ipsrs-api`: laporan (`apiGetReports`, `apiGetReportById`, `apiCreateReport`, `apiUpdateReport`, `apiDeleteReport`, `apiGetReportHistory`), dashboard dan rekap (`apiDashboardStats`, `apiGetMonthlyRecap`, `apiGetOverdueReports`), monitoring (`apiGetStaffMonitoring`, `apiGetStaffDailyStatus`, `apiGetOnlineUsers`), master data (`apiGetMasterData`, `apiManageMasterData`, `apiListMasterItemReviews`, `apiReviewMasterItem`, `apiTambahAreaKerja`, `apiTambahItem`; kategori baku hanya bisa dilihat), akses (`apiGetAccessControl`, `apiSetAccessSetting`, `apiListEditPermissions`, `apiSetEditPermission`, `apiListStaff`, `apiAdminResetPassword`, `apiChangePassword`), sesi (`apiWhoAmI`, `apiRecordLogin`, `apiHeartbeat`, `apiLogout`, `apiGetSystemInfo`), cadangan (`apiGetBackupStatus`, `apiExportBackupTable`, `apiRecordBackupDone`), jejak audit khusus KA (`apiGetJejakAudit`, `apiGetJejakAuditJenis`, `apiUnduhJejakAudit`), dan LHI (`apiAdminUnblockLhi`, `apiGetLhiNotifications`, `apiMarkLhiNotificationRead`, `apiGetLhiGraceStatus`, `apiStartLhiGrace`, `apiGetLhiBlockHistory`, `apiPerkuatKodeReset`).
 
 Saat Mode Blok global aktif, sesi KA IPSRS menjadi **sesi terbatas pemulihan**: hanya aksi sesi, notifikasi, dan menu Hak Akses yang diizinkan; aksi lain ditolak dengan kode `LHI_RECOVERY_ONLY`.
 
@@ -710,6 +712,7 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 | 2026-12-10 | Fitur berbayar dilewati dulu dengan data, alasan, dan status berbayarnya dicatat, lalu dikerjakan pengganti gratis; perlindungan password bocor Supabase (B3, paket Pro) ditunda |
 | 2026-12-10 | Penghapusan tabel cadangan dimajukan ke 10-12 setelah arsip lengkap; arsip disimpan di bucket privat Supabase Storage, bukan GitHub |
 | 2026-12-10 | Cabang main dilindungi aturan GitHub "Lindungi main": tidak bisa dihapus dan tidak bisa ditimpa paksa; tanpa pengecualian akun |
+| 2026-12-10 | Jejak audit dibuatkan layar khusus KA IPSRS (pilihan 1); Administrasi tidak melihat jejak audit |
 | 2026-12-10 | Visi pengembangan: LHI tersusun rapi, tidak tumpang tindih, profesional, dan dapat ditambah modul baru tanpa memengaruhi modul lain; dijaga batas antar modul Bagian 6.2 |
 
 ---
@@ -917,6 +920,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-10 | Batas antar modul (visi KA IPSRS): modul yang gagal dimuat atau error dilewati tanpa menjatuhkan aplikasi (`core/loader.js`, `core/hooks.js`, 2 uji baru); data bersama satu pemilik (`bukaLaporan`, `kosongkanPilihanPetugas`); aturan bilah atas, splash login, dan urutan sub-tab dipindah ke satu file pemilik; 6 gerbang audit baru (Bagian 6.2); kerangka modul baru `docs/contoh-modul`. Commit 84eda99, c47d529, 085589a, cb3d2f4. Uji 61 dari 61 lolos; 80 dari 80 tangkapan layar sama. Gerbang kontrak langsung menemukan 8 isi Bagian 6.1 dan 7 yang usang, kini diperbaiki. |
 | 2026-12-10 | MASTER_PROJECT versi 6.0: isi disamakan dengan kondisi sesudah audit (fungsi server, aksi, kamus data, peta repository, aturan kerja, pengujian, operasional, log keputusan); riwayat diurutkan menurut tanggal. |
 | 2026-12-10 | B3 ditunda karena berbayar (paket Pro Supabase; proyek LHI paket Free). Pengganti gratis: server menolak password baru yang umum, berpola, atau memuat nama/ID login (lib/kata-sandi.ts). |
+| 2026-12-10 | Modul baru Jejak Audit khusus KA IPSRS (keputusan KA): layar di menu logo, Manajemen; aksi server `actions/jejak-audit.ts`; tampilan database `audit_log_jenis` (migrasi `20261210070000`, hanya dibaca server). Modul dibuat dari kerangka resmi tanpa mengubah modul lain. Sekalian: aksi baru cukup dipanggil dengan data satu objek sehingga modul baru tidak perlu mengubah `core/app-core.js`; pemuat pustaka Excel menjadi fungsi inti bersama `muatPustakaExcel` (dipakai Laporan dan Jejak Audit). |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
@@ -936,7 +940,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; latihan pemulihan dari file cadangan manual belum pernah dilakukan.
 11. Selesai 10-12-2026: tabel cadangan lama sudah diarsipkan lalu dihapus (Bagian 8.3).
 12. Pemusnahan data yang melewati masa simpan (Bagian 9.1) belum punya prosedur tertulis; baru diperlukan mulai 2027 untuk data 1 tahun.
-13. Menunggu keputusan KA IPSRS: jejak audit tercatat lengkap di `audit_log`, tetapi belum ada layar untuk melihatnya (aksi lama `apiGetAuditLog` dibuang 10-12-2026 karena tidak pernah dipanggil tampilan). Pilihan: dibuatkan layar (KA saja, atau KA dan Administrasi), atau cukup dibaca dari database bila diperlukan.
+13. Selesai 10-12-2026 (keputusan KA IPSRS: layar khusus KA): modul Jejak Audit di menu logo, Manajemen.
 14. Menunggu keputusan KA IPSRS: jumlah kategori resmi. Database berisi 12 kategori aktif; versi lama dokumen ini menyebut 8.
 15. Pedoman warna (Bagian 11.1) belum dipenuhi kode lama: sekitar 560 kode warna ditulis langsung di file CSS dan 360 pemakaian variabel (10-12-2026). Gaya baru wajib memakai variabel; yang lama dirapikan bertahap tanpa mengubah tampilan.
 
@@ -975,6 +979,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 - Dapat mereset password petugas. Dapat mengedit laporan petugas lain hanya bila pengaturan `ADMINISTRASI_EDIT` diaktifkan KA IPSRS.
 
 **KA IPSRS**
+- **Jejak Audit** (menu logo, Manajemen): melihat siapa melakukan apa dan kapan, menyaring, dan mengunduh Excel.
 - **Hak Akses** (menu akun): mengatur `LAPORAN_TIM`, `ADMINISTRASI_EDIT`, izin edit, reset password, membuka blokir LHI individual, dan melihat Riwayat Petugas Terblokir.
 - **Menu logo:** informasi sistem dan manajemen data.
 - **Cadangan data:** minimal sebulan sekali buka menu logo, Manajemen, lalu tekan Cadangkan Data. File `cadangan-lhi-tanggal.json` tersimpan di folder Download; pindahkan ke hardisk eksternal atau Google Drive. Aplikasi mengingatkan setelah login bila sudah 30 hari belum dicadangkan.

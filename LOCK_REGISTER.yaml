@@ -306,13 +306,18 @@ modules:
     baseline_commit: "c35f7b83b33d3c80abe070e07ee03544693ec070"
     protected_files:
       - "supabase/functions/ipsrs-api/index.ts"
+      - "supabase/functions/ipsrs-api/actions/jejak-audit.ts"
+      - "frontend/modules/jejak-audit/jejak-audit.js"
+      - "frontend/modules/jejak-audit/jejak-audit.css"
       - "supabase/migrations"
     protected_behaviors:
       - "audit log creation"
       - "report history"
       - "delete audit trail"
+      - "KA-only audit trail screen (filter, paging, Excel)"
     regression_tests:
       - "audit-log"
+      - "jejak-audit-screen"
 
   - id: CLOUDFLARE
     name: "Cloudflare runtime / Worker / assets"

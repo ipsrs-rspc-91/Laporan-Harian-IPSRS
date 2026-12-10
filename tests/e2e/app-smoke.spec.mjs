@@ -811,6 +811,63 @@ test('backup reminder asks KA IPSRS to back up and downloads one backup file', a
   expect(calls).toEqual(['apiGetBackupStatus', 'apiGetBackupStatus', 'apiExportBackupTable', 'apiExportBackupTable', 'apiRecordBackupDone']);
 });
 
+// Modul Jejak Audit (10-12-2026, keputusan KA IPSRS: layar khusus KA).
+test('Jejak Audit: KA opens the audit trail, filters, pages, and downloads Excel; others cannot open it', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.bukaJejakAudit === 'function', null, { timeout: 15000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS' });
+    window.__calls = [];
+    window.authRun = async (fn, arg) => {
+      window.__calls.push([fn, arg ? JSON.parse(JSON.stringify(arg)) : null]);
+      if (fn === 'apiListStaff') return { ok: true, data: [{ staff_id: 'S1', nama: 'Petugas Uji' }] };
+      if (fn === 'apiGetJejakAuditJenis') return { ok: true, data: [{ action: 'LOGIN', jumlah: 5 }, { action: 'DELETE_REPORT', jumlah: 1 }] };
+      if (fn === 'apiGetJejakAudit') {
+        const h = arg.halaman || 0;
+        return { ok: true, total: 150, halaman: h, ukuran: 100, data: Array.from({ length: h ? 50 : 100 }, (_v, i) => ({
+          audit_id: i, timestamp: '2026-12-10T01:00:00Z', staff_id: 'S1', action: i === 0 ? 'DELETE_REPORT' : 'LOGIN',
+          report_id: i === 0 ? 'R-1' : null, keterangan: i === 0 ? 'Hapus <b>uji</b>' : '', field_changed: null, old_value: null, new_value: null
+        })) };
+      }
+      if (fn === 'apiUnduhJejakAudit') return { ok: true, data: [{ timestamp: '2026-12-10T01:00:00Z', staff_id: 'S1', action: 'LOGIN' }], saringan: { dari: '2026-12-01', sampai: '2026-12-10' } };
+      return { ok: true };
+    };
+    window.XLSX = { utils: { aoa_to_sheet: (rows) => ({ __rows: rows }), encode_cell: () => 'A1', book_new: () => ({}), book_append_sheet: () => {} },
+      writeFile: (_wb, name) => { window.__file = name; } };
+  });
+  await page.evaluate(() => window.bukaJejakAudit());
+  const modal = page.locator('#jejakAuditModal');
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('.jejak-audit-kartu')).toHaveCount(100);
+  await expect(modal).toContainText('Menampilkan 1 sampai 100 dari 150 catatan');
+  const pertama = modal.locator('.jejak-audit-kartu').first();
+  await expect(pertama).toContainText('Laporan dihapus');
+  await expect(pertama).toContainText('Petugas Uji');
+  await expect(pertama).toContainText('10/12/2026, Pukul 08:00');
+  await expect(pertama).toContainText('Hapus <b>uji</b>');
+  await expect(modal.locator('.jejak-audit-kartu b')).toHaveCount(0);
+  await expect(modal.locator('[data-jejak-aksi] option')).toHaveCount(3);
+  await expect(modal.locator('[data-jejak-sebelum]')).toBeDisabled();
+  await modal.locator('[data-jejak-sesudah]').click();
+  await expect(modal).toContainText('Menampilkan 101 sampai 150 dari 150 catatan');
+  await expect(modal.locator('[data-jejak-sesudah]')).toBeDisabled();
+  await modal.locator('[data-jejak-aksi]').selectOption('LOGIN');
+  await modal.locator('[data-jejak-tampil]').click();
+  await expect(modal).toContainText('Menampilkan 1 sampai 100 dari 150 catatan');
+  await modal.locator('[data-jejak-unduh]').click();
+  await expect.poll(() => page.evaluate(() => window.__file)).toBe('jejak-audit-2026-12-01-sampai-2026-12-10.xlsx');
+  const calls = await page.evaluate(() => window.__calls);
+  const terakhir = calls.filter(c => c[0] === 'apiGetJejakAudit').pop();
+  expect(terakhir[1].aksi).toBe('LOGIN');
+  expect(terakhir[1].halaman).toBe(0);
+  expect(calls.filter(c => c[0] === 'apiUnduhJejakAudit')[0][1].aksi).toBe('LOGIN');
+  await modal.locator('[data-jejak-tutup]').click();
+  await expect(modal).toBeHidden();
+  await page.evaluate(() => { window.getSession = () => ({ role: 'STAF', staff_id: 'S1' }); window.bukaJejakAudit(); });
+  await expect(modal).toBeHidden();
+});
+
 async function mockAuthRun(page, responses){
   await page.evaluate((responses) => {
     window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji' });

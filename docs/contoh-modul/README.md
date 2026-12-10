@@ -15,7 +15,7 @@ Langkah singkat:
 2. Daftarkan script di `frontend/core/manifest.js` dengan `module: '<nama-modul>'` dan penanda versi `?v=YYYYMMDD-NAMA`.
    Modul yang tidak wajib untuk membuka aplikasi didaftarkan di bagian `optional`.
 3. Daftarkan CSS di `frontend/index.html` dengan penanda versi.
-4. Bila ada aksi server: tambahkan `handle<NamaModul>` ke `ACTION_MODULES` di `ipsrs-api/index.ts`.
+4. Bila ada aksi server: tambahkan `handle<NamaModul>` ke `ACTION_MODULES` di `ipsrs-api/index.ts`. Tampilan memanggilnya dengan `authRun('apiNamaAksi', { ... })`; file inti `core/app-core.js` tidak perlu diubah.
 5. Bila ada tabel baru: buat migrasi `supabase/migrations/YYYYMMDDHHMMSS_nama.sql` dengan RLS aktif.
 6. Tambahkan baris modul di MASTER_PROJECT Bagian 6 dan 6.1, aksi baru di Bagian 7, dan uji di `REGRESSION_MATRIX.yaml`.
 7. Jalankan `node scripts/audit-total.mjs`; semua gerbang wajib lolos sebelum dikirim ke GitHub.

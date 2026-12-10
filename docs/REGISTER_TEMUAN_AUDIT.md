@@ -217,7 +217,7 @@ MASTER_PROJECT naik ke versi 6.0: 15 isi yang usang disamakan dengan kode (2 di 
 | B8 | Tinjau tabel dan schema cadangan | SELESAI 10-12 atas persetujuan KA (dimajukan dari jadwal 13-12): arsip 37 tabel, 4952 baris, 0 gagal di bucket privat arsip-cadangan-lhi/arsip-2026-12-10 (38 berkas, sidik jari SHA-256 dicek ulang); migrasi 20261210060000 menghapus 2 schema cadangan dan 19 tabel cadangan (total 37 tabel), dengan pengaman berhenti bila arsip kurang; sebelum dihapus dicek tidak ada view, foreign key, fungsi, atau cron yang memakainya; sisa tabel cadangan 0, migrasi produksi 95 sama dengan repo, potret skema GitHub dimutakhirkan |
 | B9 | Setujui penghapusan 148 branch lama (daftar ditunjukkan dulu) | SELESAI 08-12 (cek ulang: tombol Hapus cabang lama, 146 dihapus, 0 gagal) |
 | B10 | Buat aturan proteksi branch main di GitHub | SELESAI 10-12: ruleset Lindungi main (id 29167899) dipasang KA, status active, target cabang utama, aturan hanya Restrict deletions dan Block force pushes, daftar pengecualian kosong; dicek lewat API GitHub dan pengiriman perubahan biasa ke main tetap lolos |
-| D1 | Layar jejak audit: dibuatkan (KA saja, atau KA dan Administrasi) atau cukup dibaca dari database | MENUNGGU KEPUTUSAN KA (10-12): jejak tetap tercatat di audit_log; MASTER_PROJECT Bagian 5 dan Isu terbuka 13 sudah ditulis sesuai kenyataan |
+| D1 | Layar jejak audit | SELESAI 10-12: keputusan KA pilihan 1 (khusus KA); modul jejak-audit di menu logo, Manajemen; uji baru |
 | D2 | Jumlah kategori resmi: 12 seperti di database atau 8 seperti dokumen lama | MENUNGGU KEPUTUSAN KA (10-12): database 12 kategori aktif; MASTER_PROJECT Bagian 6 dan Isu terbuka 14 |
 
 ## Aturan kerja
