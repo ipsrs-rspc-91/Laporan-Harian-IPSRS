@@ -1,0 +1,261 @@
+-- Kolom tabel schema public
+-- Diekspor otomatis dari produksi Supabase (tcrmlhfsroyhaxdfwyll) oleh scripts/export-production-schema.mjs.
+-- Referensi struktur; perubahan tetap dibuat melalui supabase/migrations.
+
+-- table public.access_settings
+--   key text not null
+--   value text
+--   updated_at timestamp with time zone
+--   updated_by_staff_id text
+--   updated_by_name text
+
+-- table public.audit_log
+--   audit_id bigint not null
+--   timestamp timestamp with time zone not null default now()
+--   username text
+--   staff_id text
+--   action text not null
+--   report_id text
+--   keterangan text
+--   field_changed text
+--   old_value text
+--   new_value text
+--   version_before integer
+--   version_after integer
+
+-- table public.audit_log_jenis
+--   action text
+--   jumlah integer
+--   terakhir timestamp with time zone
+
+-- table public.edit_permissions
+--   permission_id text not null
+--   granted_to_staff_id text
+--   granted_to_staff_name text
+--   target_staff_id text
+--   target_staff_name text
+--   is_active boolean
+--   granted_by_staff_id text
+--   granted_by_name text
+--   created_at timestamp with time zone
+--   updated_at timestamp with time zone
+
+-- table public.lhi_block_history
+--   history_id bigint not null default nextval('lhi_block_history_history_id_seq'::regclass)
+--   staff_id text not null
+--   nama text
+--   bidang text
+--   block_type text not null
+--   blocked_at timestamp with time zone not null
+--   day_number integer
+--   last_input_at timestamp with time zone
+--   incident_id bigint
+--   unblocked_at timestamp with time zone
+--   unblock_method text
+--   unblocked_by_staff_id text
+--   unblocked_by_name text
+--   unblock_until timestamp with time zone
+--   input_within_24h boolean
+--   input_report_id text
+--   validity text not null default 'SAH'::text
+--   source text not null default 'SYSTEM'::text
+--   note text
+--   created_at timestamp with time zone not null default clock_timestamp()
+
+-- table public.lhi_discipline_incidents
+--   incident_id bigint not null default nextval('lhi_discipline_incidents_incident_id_seq'::regclass)
+--   started_at timestamp with time zone not null default now()
+--   deadline_at timestamp with time zone not null
+--   status text not null default 'GRACE'::text
+--   started_by_staff_id text
+--   started_by_name text
+--   completed_at timestamp with time zone
+--   reactivated_at timestamp with time zone
+
+-- table public.lhi_discipline_notifications
+--   notification_id bigint not null default nextval('lhi_discipline_notifications_notification_id_seq'::regclass)
+--   event_key text not null
+--   recipient_staff_id text not null
+--   subject text not null
+--   message text not null
+--   created_at timestamp with time zone not null default now()
+--   read_at timestamp with time zone
+
+-- table public.lhi_discipline_obligations
+--   obligation_id bigint not null default nextval('lhi_discipline_obligations_obligation_id_seq'::regclass)
+--   incident_id bigint not null
+--   staff_id text not null
+--   required_date date not null
+--   completed_at timestamp with time zone
+--   excluded_at timestamp with time zone
+--   snapshot_at timestamp with time zone
+--   last_input_at timestamp with time zone
+--   days_without_input integer
+
+-- table public.lhi_login_attempts
+--   key_hash text not null
+--   window_started_at timestamp with time zone not null
+--   failure_count integer not null
+--   updated_at timestamp with time zone not null default now()
+
+-- table public.lhi_obligation_events
+--   event_id bigint not null default nextval('lhi_obligation_events_event_id_seq'::regclass)
+--   occurred_at timestamp with time zone not null default clock_timestamp()
+--   incident_id bigint not null
+--   obligation_id bigint
+--   staff_id text
+--   event_type text not null
+--   status_before text
+--   status_after text
+--   reason text
+--   actor text not null default 'SYSTEM'::text
+--   report_id text
+
+-- table public.lhi_recovery_challenges
+--   nonce_hash text not null
+--   ip_hash text not null
+--   incident_id bigint not null
+--   created_at timestamp with time zone not null default now()
+--   expires_at timestamp with time zone not null
+--   consumed_at timestamp with time zone
+
+-- table public.lhi_recovery_sessions
+--   session_token_hash text not null
+--   auth_user_id uuid not null
+--   staff_id text not null
+--   staff_name text not null
+--   role text not null
+--   incident_id bigint not null
+--   created_at timestamp with time zone not null default now()
+--   expires_at timestamp with time zone not null
+--   revoked_at timestamp with time zone
+
+-- table public.lhi_reset_attempts
+--   ip_hash text not null
+--   window_started_at timestamp with time zone not null
+--   attempt_count integer not null
+--   updated_at timestamp with time zone not null default now()
+
+-- table public.master_data
+--   id bigint not null
+--   data_type text not null
+--   parent_id bigint
+--   name text not null
+--   sort_order integer not null default 0
+--   is_active boolean not null default true
+--   created_at timestamp with time zone not null default now()
+--   updated_at timestamp with time zone not null default now()
+--   created_by uuid
+--   updated_by uuid
+
+-- table public.master_item_review_queue
+--   review_id bigint not null
+--   master_data_id bigint not null
+--   item_name text not null
+--   area_name text not null
+--   submitted_by_staff_id text
+--   submitted_by_name text
+--   submitted_by_role text
+--   submitted_at timestamp with time zone not null default now()
+--   status text not null default 'MENUNGGU'::text
+--   checked_by_staff_id text
+--   checked_by_name text
+--   checked_at timestamp with time zone
+--   review_note text
+--   updated_at timestamp with time zone not null default now()
+
+-- table public.report_history
+--   history_id bigint not null
+--   report_id text not null
+--   edited_at timestamp with time zone not null default now()
+--   edited_by_username text
+--   edited_by_staff_id text
+--   data_before_json jsonb
+--   data_after_json jsonb
+
+-- table public.reports
+--   report_id text not null
+--   staff_id text not null
+--   nama_snapshot text
+--   bidang_snapshot text
+--   role_snapshot text
+--   tanggal date not null
+--   pelapor text
+--   pukul time without time zone
+--   nolk text
+--   ruang text
+--   masalah_kegiatan text
+--   tindakan text
+--   status text
+--   keterangan text
+--   kategori text
+--   area_kerja text
+--   item text
+--   spare_part_unit text
+--   type text
+--   jumlah numeric
+--   jadwal_kerja text
+--   rencana_kegiatan text
+--   target_pekerjaan text
+--   realisasi_pekerjaan text
+--   hasil_pencapaian text
+--   status_pencapaian text
+--   kendala text
+--   tindak_lanjut text
+--   waktu_mulai time without time zone
+--   waktu_selesai time without time zone
+--   created_at timestamp with time zone not null default now()
+--   updated_at timestamp with time zone not null default now()
+--   created_by_username text
+--   created_by_staff_id text
+--   created_by_name text
+--   created_by_role text
+--   updated_by_staff_id text
+--   updated_by_name text
+--   updated_by_role text
+--   version integer not null default 1
+--   deleted_at timestamp with time zone
+--   deleted_by_staff_id text
+--   deleted_by_name text
+--   delete_reason text
+--   spare_part_unit_kind text
+--   spare_part_unit_status text
+--   unit_status text
+--   unit_name text
+--   unit_type text
+--   unit_jumlah numeric
+--   spare_part_material_status text
+--   spare_part_material text
+--   spare_part_material_type text
+--   spare_part_material_jumlah numeric
+
+-- table public.staff
+--   staff_id text not null
+--   nama text not null
+--   jabatan text
+--   role text not null
+--   bidang text
+--   status text not null default 'Aktif'::text
+--   auth_user_id uuid
+--   created_at timestamp with time zone not null default now()
+--   updated_at timestamp with time zone not null default now()
+--   last_login_at timestamp with time zone
+--   last_seen_at timestamp with time zone
+--   last_login_device text
+--   lhi_manual_unblock_until timestamp with time zone
+--   lhi_discipline_reset_at timestamp with time zone
+--   lhi_access_blocked_at timestamp with time zone
+--   lhi_access_block_reason text
+
+-- table public.staff_dropdown
+--   staff_id text
+--   nama text
+--   jabatan text
+--   role text
+--   bidang text
+--   status text
+
+-- table public.staff_login_alias
+--   alias text not null
+--   staff_id text not null
+--   created_at timestamp with time zone not null default now()

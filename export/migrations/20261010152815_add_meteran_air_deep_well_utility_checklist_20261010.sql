@@ -1,0 +1,1 @@
+begin; update public.master_data set sort_order = sort_order + 1, updated_at = now() where parent_id = 45 and data_type = 'ITEM' and is_active = true and sort_order >= 3; insert into public.master_data (data_type, parent_id, name, sort_order, is_active) values ('ITEM', 45, 'Cek List Meteran Air Deep Well', 3, true); commit;

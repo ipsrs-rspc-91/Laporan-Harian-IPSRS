@@ -1,0 +1,1 @@
+ALTER TABLE public.master_data DROP CONSTRAINT IF EXISTS master_data_data_type_check; ALTER TABLE public.master_data ADD CONSTRAINT master_data_data_type_check CHECK (data_type = ANY (ARRAY['KATEGORI'::text, 'AREA'::text, 'SUBAREA'::text, 'ITEM'::text]));

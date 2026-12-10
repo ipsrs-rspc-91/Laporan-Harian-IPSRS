@@ -1,0 +1,66 @@
+-- Hak akses fungsi dan tabel schema public (anon dan authenticated)
+-- Diekspor otomatis dari produksi Supabase (tcrmlhfsroyhaxdfwyll) oleh scripts/export-production-schema.mjs.
+-- Referensi struktur; perubahan tetap dibuat melalui supabase/migrations.
+
+-- Fungsi: nama(argumen) | security definer | anon boleh jalankan | authenticated boleh jalankan
+-- consume_lhi_recovery_challenge(p_nonce_hash text, p_auth_user_id uuid, p_session_token_hash text) | definer ya | anon - | authenticated -
+-- create_lhi_recovery_challenge(p_nonce_hash text, p_ip_hash text) | definer ya | anon - | authenticated -
+-- enforce_final_report_kategori() | definer - | anon - | authenticated -
+-- get_lhi_grace_status_v2() | definer ya | anon - | authenticated -
+-- guard_report_item_required() | definer - | anon - | authenticated -
+-- lhi_admin_unblock(p_ka_staff_id text, p_target_staff_id text) | definer ya | anon - | authenticated -
+-- lhi_append_only_guard() | definer - | anon - | authenticated -
+-- lhi_day_number(p_staff_id text, p_today date) | definer ya | anon - | authenticated -
+-- lhi_discipline_status_all() | definer ya | anon - | authenticated -
+-- lhi_global_block_triggers() | definer ya | anon - | authenticated -
+-- lhi_guard_discipline_reset_at() | definer - | anon - | authenticated -
+-- lhi_last_valid_input_at(p_staff_id text) | definer ya | anon - | authenticated -
+-- lhi_login_gate(p_ip_hash text, p_name_hash text) | definer ya | anon - | authenticated -
+-- lhi_login_record(p_ip_hash text, p_name_hash text, p_success boolean) | definer ya | anon - | authenticated -
+-- lhi_notifications_for(p_staff_id text, p_since timestamp with time zone) | definer ya | anon - | authenticated -
+-- lhi_numbered_names(p_names text[]) | definer - | anon - | authenticated -
+-- lhi_on_staff_reactivated() | definer ya | anon - | authenticated -
+-- open_lhi_global_grace(p_staff_id text, p_staff_name text) | definer ya | anon - | authenticated -
+-- open_lhi_global_grace_v2(p_recovery_session_token_hash text) | definer ya | anon - | authenticated -
+-- prevent_duplicate_master_item() | definer - | anon - | authenticated -
+-- prevent_kategori_master_mutation() | definer - | anon - | authenticated -
+-- queue_new_master_item_for_review() | definer ya | anon - | authenticated -
+-- register_lhi_reset_attempt(p_ip_hash text) | definer ya | anon - | authenticated -
+-- resolve_login_email(p_name text) | definer ya | anon - | authenticated -
+-- run_lhi_discipline_scheduler() | definer ya | anon - | authenticated -
+-- set_master_data_updated_at() | definer - | anon - | authenticated -
+-- set_report_created_at() | definer - | anon - | authenticated -
+-- set_reports_updated_at() | definer - | anon - | authenticated -
+-- set_staff_updated_at() | definer - | anon - | authenticated -
+-- validate_lhi_recovery_session(p_session_token_hash text, p_action text) | definer ya | anon - | authenticated -
+-- validate_master_data_parent() | definer - | anon - | authenticated -
+
+-- Tabel: nama | RLS | anon baca | anon ubah | authenticated baca | authenticated ubah
+-- access_settings | RLS ya | - | - | ya | -
+-- audit_log | RLS ya | - | - | ya | -
+-- audit_log_jenis | RLS - | - | - | - | -
+-- edit_permissions | RLS ya | - | - | ya | -
+-- lhi_block_history | RLS ya | - | - | - | -
+-- lhi_discipline_incidents | RLS ya | - | - | - | -
+-- lhi_discipline_notifications | RLS ya | - | - | - | -
+-- lhi_discipline_obligations | RLS ya | - | - | - | -
+-- lhi_login_attempts | RLS ya | - | - | - | -
+-- lhi_obligation_events | RLS ya | - | - | - | -
+-- lhi_recovery_challenges | RLS ya | - | - | - | -
+-- lhi_recovery_sessions | RLS ya | - | - | - | -
+-- lhi_reset_attempts | RLS ya | - | - | - | -
+-- master_data | RLS ya | - | - | ya | -
+-- master_item_review_queue | RLS ya | - | - | - | -
+-- report_history | RLS ya | - | - | ya | -
+-- reports | RLS ya | - | - | ya | -
+-- staff | RLS ya | - | - | - | -
+-- staff_dropdown | RLS - | - | - | ya | ya
+-- staff_login_alias | RLS ya | - | - | - | -
+
+-- Fungsi schema private: nama(argumen) | security definer | anon boleh jalankan | authenticated boleh jalankan
+-- private.can_edit_report(p_staff_id text, p_role_snapshot text) | definer ya | anon - | authenticated ya
+-- private.can_view_report(p_staff_id text, p_role_snapshot text) | definer ya | anon - | authenticated ya
+-- private.current_staff_id() | definer ya | anon - | authenticated ya
+-- private.current_staff_role() | definer ya | anon - | authenticated ya
+-- private.prevent_report_owner_change() | definer ya | anon - | authenticated -
+-- private.protect_report_identity() | definer - | anon ya | authenticated ya
