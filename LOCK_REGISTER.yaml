@@ -519,6 +519,18 @@ modules:
       - "trial modules hidden from non-KA accounts until opened"
       - "server rejects trial module actions for accounts not yet allowed"
       - "30 error-free days required before a module becomes permanent"
+  - id: CEK_LIST_UTILITAS
+    name: "Pilihan OK Cek List / OK LHI di Form Input (modul uji coba)"
+    status: TRIAL_UJI_KA
+    version: "CEK_LIST_UTILITAS-2026.12.11.01"
+    baseline_commit: "2f04cf0d072324df9549c2814fc73de3b224e84b"
+    protected_files:
+      - "frontend/modules/cek-list-utilitas/cek-list-utilitas.js"
+      - "frontend/modules/cek-list-utilitas/cek-list-utilitas.css"
+    protected_behaviors:
+      - "choice shown only to accounts allowed by the trial switch"
+      - "Cek List mode fills PEMERIKSAAN / INSPEKSI, LVMDP, LVMDP and locks them"
+      - "normal LHI form unchanged"
     regression_tests:
       - "jejak-audit-screen"
 

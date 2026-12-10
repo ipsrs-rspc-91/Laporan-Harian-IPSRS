@@ -282,6 +282,10 @@ tests:
     - id: "modul-uji-gate"
       status: "IMPLEMENTED"
       spec: "Modul Uji: trial modules stay hidden until the server lists them and device errors are reported once"
+  CEK_LIST_UTILITAS:
+    - id: "cek-list-utilitas-choice"
+      status: "IMPLEMENTED"
+      spec: "Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-filled form or OK LHI for the normal form; others see the normal form"
   CLOUDFLARE:
     - id: "cloudflare-http-smoke"
       status: "GATE"

@@ -25,7 +25,9 @@
   // hakakses:dirender (10-12-2026): panel Hak Akses selesai digambar ulang; payload { wadah } untuk modul yang
   // menumpang kartu di panel itu (contoh: Modul Uji Coba). modulUji:berubah: daftar modul uji yang boleh dipakai
   // akun ini selesai dimuat atau berubah (MASTER_PROJECT Bagian 6.4).
-  const EVENTS = ['login:success', 'masterdata:berubah', 'hakakses:dirender', 'modulUji:berubah'];
+  // forminput:direset (11-12-2026): Form Input selesai dikosongkan untuk laporan baru ({ mode: 'CREATE' }) atau mulai
+  // dipakai mengedit laporan ({ mode: 'EDIT' }); dipakai modul yang menambah bagian di Form Input (Cek List Utilitas).
+  const EVENTS = ['login:success', 'masterdata:berubah', 'hakakses:dirender', 'modulUji:berubah', 'forminput:direset'];
   const extensions = {};
   const listeners = {};
 

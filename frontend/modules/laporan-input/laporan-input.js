@@ -535,6 +535,8 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
     refreshItemOptions();
     setStatusValue('');
     syncDateTimeDisplay_();
+    // Modul lain yang menambah bagian di Form Input ikut mengembalikan bagiannya (contoh: Cek List Utilitas).
+    if(window.IPSRS && IPSRS.hooks) IPSRS.hooks.emit('forminput:direset', { mode: 'CREATE' });
   }
 
   function startCreateReportForm(forceCreate){
@@ -644,6 +646,7 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
 
     const inputPage = document.getElementById('page-input');
     if(inputPage) inputPage.classList.add('edit-mode');
+    if(window.IPSRS && IPSRS.hooks) IPSRS.hooks.emit('forminput:direset', { mode: 'EDIT' });
 
     const title = document.getElementById('inputPageTitle');
     const desc = document.getElementById('inputPageDesc');

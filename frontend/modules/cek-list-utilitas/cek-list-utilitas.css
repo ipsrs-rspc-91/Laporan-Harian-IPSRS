@@ -1,0 +1,17 @@
+/* Gaya modul CEK LIST UTILITAS (pilihan jenis input dan latar biru mode Cek List). */
+#cekListPilihan{margin:6px 0 14px;padding:12px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff}
+#cekListPilihan .cek-list-judul{font-weight:700;margin-bottom:8px}
+#cekListPilihan .cek-list-tombol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#cekListPilihan .cek-list-btn-ceklis{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+#cekListPilihan .cek-list-pesan{color:#b91c1c;font-size:13px;margin-top:6px}
+#cekListPilihan .cek-list-terpilih{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+#cekListPilihan .cek-list-ganti{padding:4px 12px;font-size:13px}
+/* Sebelum jenis input dipilih, bagian form lain disembunyikan. */
+#page-input .card.cek-list-menunggu #cekListPilihan ~ *{display:none !important}
+#page-input .card.cek-list-menunggu .form-grid > :not(:first-child){display:none !important}
+#page-input .card.cek-list-menunggu #btnSaveInput{display:none !important}
+/* Mode Cek List: latar biru, isian otomatis dikunci. */
+#page-input .card.cek-list-aktif{background:#dbeafe;border-color:#93c5fd}
+#page-input .card.cek-list-aktif #KategoriModalTrigger,
+#page-input .card.cek-list-aktif #areaKerjaPicker,
+#page-input .card.cek-list-aktif #Item{pointer-events:none;opacity:.85}

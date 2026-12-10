@@ -123,6 +123,9 @@ test('core hooks: modules extend core functions through official extension point
   expect(described.extensions.loadMonthlyRecap).toEqual(['laporan']);
   expect(described.events['login:success']).toEqual(['hak-akses', 'lhi-disiplin', 'laporan', 'cadangan', 'modul-uji']);
   expect(described.events['hakakses:dirender']).toEqual(['modul-uji']);
+  expect(described.events['modulUji:berubah']).toEqual(['cek-list-utilitas']);
+  expect(described.events['forminput:direset']).toEqual(['cek-list-utilitas']);
+  expect(described.events['masterdata:berubah']).toEqual(['laporan', 'monitoring', 'cek-list-utilitas']);
 });
 
 // Pagar kegagalan modul (10-12-2026): modul yang gagal diunduh atau error saat dijalankan dilewati dan dicatat,
@@ -1324,6 +1327,54 @@ test('Modul Uji: trial modules stay hidden until the server lists them and devic
     kirim('cek-list'); kirim('cek-list'); kirim('dashboard');
   });
   await expect.poll(() => page.evaluate(() => window.__ujiPanggilan.filter(x => x.fn === 'apiCatatErrorModul').map(x => x.data))).toEqual([{ kode: 'cek-list', pesan: 'Uji error (baris 3)' }]);
+});
+
+// Modul uji coba CEK_LIST_UTILITAS (11-12-2026): akun yang diizinkan saklar memilih OK Cek List (form biru,
+// Kategori/Area Kerja/Item otomatis) atau OK LHI (form biasa); akun lain tetap melihat form biasa.
+test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-filled form or OK LHI for the normal form; others see the normal form', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  const masuk = async (modul) => page.evaluate((m) => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' });
+    window.authRun = async (fn) => fn === 'apiModulUjiSaya' ? { ok: true, modul: m } : { ok: true, data: [] };
+    IPSRS.hooks.emit('login:success', {});
+  }, modul);
+  const nilai = () => page.evaluate(() => ['Kategori', 'AreaKerja', 'Item'].map(id => document.getElementById(id).value));
+  const kelas = () => page.evaluate(() => { const k = document.querySelector('#page-input .card'); return { tunggu: k.classList.contains('cek-list-menunggu'), biru: k.classList.contains('cek-list-aktif') }; });
+
+  await masuk([{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }]);
+  await expect(page.locator('#cekListPilihan')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#btnSaveInput')).toBeHidden();
+  await expect(page.locator('#Ruang')).toBeHidden();
+  // Kiri OK Cek List, kanan OK LHI.
+  const kiri = await page.locator('#cekListPilihan [data-cek-list]').nth(0).textContent();
+  const kanan = await page.locator('#cekListPilihan [data-cek-list]').nth(1).textContent();
+  expect([kiri.trim(), kanan.trim()]).toEqual(['OK Cek List', 'OK LHI']);
+  await page.locator('[data-cek-list="CEK_LIST"]').click();
+  await expect(page.locator('#cekListPesan')).toContainText('Isi tanggal dan jam');
+  await page.evaluate(() => { document.getElementById('Tanggal').value = '2026-12-11'; document.getElementById('Pukul').value = '08:00'; });
+  await page.locator('[data-cek-list="CEK_LIST"]').click();
+  expect(await kelas()).toEqual({ tunggu: false, biru: true });
+  expect(await nilai()).toEqual(['PEMERIKSAAN / INSPEKSI', 'LVMDP', 'LVMDP']);
+  await expect(page.locator('#Ruang')).toBeVisible();
+  await expect(page.locator('#btnSaveInput')).toBeVisible();
+  // Ganti pilihan mengosongkan isian otomatis lalu kembali ke pilihan.
+  await page.locator('[data-cek-list="GANTI"]').click();
+  expect(await kelas()).toEqual({ tunggu: true, biru: false });
+  expect((await nilai()).slice(0, 2)).toEqual(['', '']);
+  await page.locator('[data-cek-list="LHI"]').click();
+  expect(await kelas()).toEqual({ tunggu: false, biru: false });
+  expect((await nilai()).slice(0, 2)).toEqual(['', '']);
+  // Setelah form dikosongkan (misalnya sesudah simpan), pilihan muncul lagi.
+  await page.evaluate(() => IPSRS.hooks.emit('forminput:direset', { mode: 'CREATE' }));
+  expect(await kelas()).toEqual({ tunggu: true, biru: false });
+  // Akun yang belum diizinkan saklar tidak melihat pilihan; form biasa tampil utuh.
+  await masuk([]);
+  await expect(page.locator('#cekListPilihan')).toBeHidden({ timeout: 5000 });
+  expect(await kelas()).toEqual({ tunggu: false, biru: false });
+  await expect(page.locator('#btnSaveInput')).toBeVisible();
 });
 
 function fakeJwt_(sub){
