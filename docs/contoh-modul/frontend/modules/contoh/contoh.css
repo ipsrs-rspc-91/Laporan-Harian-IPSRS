@@ -1,0 +1,6 @@
+/* Gaya modul CONTOH. Setiap aturan diawali id atau class milik modul ini (awalan contoh-),
+   sehingga tidak mengubah tombol, jendela, atau elemen modul lain (Module CSS boundary gate).
+   Warna, huruf, dan jarak memakai variabel dari css/style.css, bukan angka atau warna baru. */
+#contohPanel{ padding:var(--sp-3); border:1px solid var(--border); border-radius:var(--radius); background:#fff; }
+#contohPanel .contoh-pesan{ font-size:var(--fs-base); color:var(--text); }
+.contoh-pesan.contoh-galat{ color:var(--danger); }

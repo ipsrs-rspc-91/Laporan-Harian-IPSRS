@@ -670,6 +670,30 @@ if(fs.existsSync(deleteApi) && fs.existsSync(deletePage) && fs.existsSync(delete
     else pass('Shared data single owner gate',penulisWindow.size+' nama global dan '+varInti.length+' variabel inti, masing-masing diubah satu modul pemilik');
   }
 
+  // Kerangka modul baru (docs/contoh-modul) wajib tetap memenuhi aturan batas antar modul.
+  {
+    const dasar=path.join(root,'docs','contoh-modul');
+    const js=readIf(path.join(dasar,'frontend','modules','contoh','contoh.js'));
+    const css=path.join(dasar,'frontend','modules','contoh','contoh.css');
+    const ts=readIf(path.join(dasar,'supabase','functions','ipsrs-api','actions','contoh.ts'));
+    const hooksJs=readIf(path.join(root,'frontend','core','hooks.js'));
+    const sah=new Set([...hooksJs.matchAll(/'([A-Za-z]+(?::[a-z]+)?)'/g)].map(m=>m[1]));
+    const masalah=[];
+    if(!js||!fs.existsSync(css)||!ts) masalah.push('file kerangka tidak lengkap');
+    else{
+      if(!/^\(function\(\)\{/m.test(js)||!/^\}\)\(\);\s*$/m.test(js)) masalah.push('script kerangka tidak dibungkus');
+      if(/window\[[^\]]+\]\s*=|=\s*window\.[A-Za-z_$][\w$]*\s*;/.test(js)) masalah.push('script kerangka menimpa atau menyimpan fungsi global');
+      for(const m of js.matchAll(/hooks\.(?:extend|on)\(\s*'([^']+)'/g)) if(!sah.has(m[1])) masalah.push('jalur resmi tidak dikenal: '+m[1]);
+      for(const m of js.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_$][\w$]*)\s*;/g)) if(!new RegExp('function\\s+'+m[2]+'\\s*\\(').test(js)) masalah.push('window.'+m[1]+' bukan fungsi milik kerangka');
+      const t=fs.readFileSync(css,'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+      for(const m of t.matchAll(/([^{}@]+)\{[^{}]*\}/g)) for(const x of m[1].split(',')){ const depan=x.trim().split(/[\s>+~]/)[0]; if(depan && !/^#contoh|^\.contoh-/.test(depan)) masalah.push('gaya kerangka tanpa awalan modul: '+x.trim()); }
+      const badan=ts.slice(ts.indexOf('Promise<any> {')+14).trim();
+      if(!/^\/\/[^\n]*\n\s*if \(!AKSI\.has\(a\)\) return NOT_HANDLED;/.test(badan)) masalah.push('aksi server kerangka tidak melewatkan aksi milik modul lain di baris pertama');
+    }
+    if(masalah.length) fail('New module template gate','Kerangka modul baru docs/contoh-modul tidak memenuhi aturan: '+masalah.join('; '));
+    else pass('New module template gate','Kerangka modul baru memenuhi aturan batas antar modul (script, gaya, aksi server)');
+  }
+
   // Aksi server: satu aksi satu pemilik, dan daftar aksi di MASTER_PROJECT Bagian 7 sama dengan kode.
   const aksiDir=path.join(root,'supabase','functions','ipsrs-api','actions');
   const aksiServer=new Map();

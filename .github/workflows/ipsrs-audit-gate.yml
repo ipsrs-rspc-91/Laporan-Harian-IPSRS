@@ -41,6 +41,10 @@ jobs:
             echo "Cek tipe ${dir}index.ts"
             (cd "$dir" && deno check --quiet index.ts)
           done
+          # Kerangka aksi server modul baru (docs/contoh-modul) ikut dicek tipe di tempat aslinya, lalu dibuang lagi.
+          cp docs/contoh-modul/supabase/functions/ipsrs-api/actions/contoh.ts supabase/functions/ipsrs-api/actions/__cek_kerangka.ts
+          (cd supabase/functions/ipsrs-api && deno check --quiet actions/__cek_kerangka.ts)
+          rm supabase/functions/ipsrs-api/actions/__cek_kerangka.ts
       - name: Run IPSRS Automated Audit
         env:
           # Commit sebelum kiriman ini, agar semua commit dalam satu kiriman ikut diperiksa.
