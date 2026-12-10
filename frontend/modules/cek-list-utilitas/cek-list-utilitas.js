@@ -10,8 +10,9 @@
  */
 (function(){
   const KODE = 'cek-list-utilitas';
-  // Isian otomatis mode Cek List (keputusan KA IPSRS 11-12-2026; ejaan baku LVMDP).
-  const ISIAN = { Kategori: 'PEMERIKSAAN / INSPEKSI', AreaKerja: 'LVMDP', Item: 'LVMDP' };
+  // Isian otomatis mode Cek List (keputusan KA IPSRS 11-12-2026): memakai Area Kerja dan Item yang sudah ada
+  // di data master, sehingga menyatu dengan laporan ceklis sebelumnya dan muncul di saringan Laporan.
+  const ISIAN = { Kategori: 'PEMERIKSAAN / INSPEKSI', AreaKerja: 'Cek List Utilitas', Item: 'Cek List LVMDP + Gardu PLN + Chiller' };
   const DIKUNCI = ['KategoriModalTrigger', 'areaKerjaPicker', 'Item'];
   let mode = '';   // '' (LHI biasa) atau 'CEK_LIST'
 
