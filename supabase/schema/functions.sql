@@ -129,9 +129,8 @@ CREATE OR REPLACE FUNCTION public.enforce_final_report_kategori()
  SET search_path TO ''
 AS $function$
 DECLARE
-  incoming_category text := upper(regexp_replace(trim(coalesce(NEW.kategori, '')), '[[:space:]]+', ' ', 'g'));
-  canonical_category text;
-  allowed_categories text[] := ARRAY[
+  kategori_masuk text := upper(regexp_replace(trim(coalesce(NEW.kategori, '')), '[[:space:]]+', ' ', 'g'));
+  kategori_resmi text[] := ARRAY[
     'PEMELIHARAAN',
     'PERBAIKAN',
     'PEMERIKSAAN / INSPEKSI',
@@ -147,24 +146,10 @@ DECLARE
   ];
 BEGIN
   IF TG_OP = 'INSERT' OR NEW.kategori IS DISTINCT FROM OLD.kategori THEN
-    canonical_category := CASE incoming_category
-      WHEN 'PEMELIHARAAN RUTIN SESUAI JADWAL' THEN 'PEMELIHARAAN'
-      WHEN 'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT' THEN 'PEMELIHARAAN'
-      WHEN 'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL' THEN 'PEMELIHARAAN'
-      WHEN 'PEMELIHARAAN DILUAR JADWAL RUTIN' THEN 'PEMELIHARAAN'
-      WHEN 'PEMELIHARAAN DI LUAR JADWAL RUTIN' THEN 'PEMELIHARAAN'
-      WHEN 'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT' THEN 'PEMELIHARAAN'
-      WHEN 'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL' THEN 'PEMELIHARAAN'
-      WHEN 'PERBAIKAN SAJA' THEN 'PERBAIKAN'
-      WHEN 'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT' THEN 'PERBAIKAN'
-      WHEN 'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL' THEN 'PERBAIKAN'
-      WHEN 'PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT' THEN 'PERBAIKAN'
-      ELSE incoming_category
-    END;
-    IF canonical_category IS NULL OR NOT (canonical_category = ANY(allowed_categories)) THEN
+    IF NOT (kategori_masuk = ANY(kategori_resmi)) THEN
       RAISE EXCEPTION 'Kategori laporan harus salah satu dari 12 kategori baku IPSRS.';
     END IF;
-    NEW.kategori := canonical_category;
+    NEW.kategori := kategori_masuk;
   END IF;
   RETURN NEW;
 END;
