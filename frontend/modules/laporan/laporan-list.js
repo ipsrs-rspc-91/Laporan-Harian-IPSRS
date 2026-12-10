@@ -60,9 +60,9 @@
   }
 
   function clearSayaStaffFilter_(){
-    adminSelectedStaffId = '';
-    const sel = document.getElementById('adminStaffSelect');
-    if(sel) sel.value = '';
+    // Pilihan petugas milik panel petugas (modul hak-akses); dikosongkan lewat fungsinya.
+    if(typeof window.kosongkanPilihanPetugas === 'function') window.kosongkanPilihanPetugas();
+    else{ const sel = document.getElementById('adminStaffSelect'); if(sel) sel.value = ''; }
   }
 
   function loadReportsBySelectedMonth(){ return IPSRS.hooks.invoke('loadReportsBySelectedMonth', loadReportsBySelectedMonth__core, this, arguments); }

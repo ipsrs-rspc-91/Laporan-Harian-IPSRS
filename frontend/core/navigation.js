@@ -224,11 +224,6 @@
       setTimeout(resetInputScrollTop, 80);
       setTimeout(resetInputScrollTop, 250);
     }
-    if(name !== 'dashboard'){
-      // Batalkan secara logis request Dashboard yang masih berjalan agar
-      // response lama tidak menulis kembali ke DOM setelah pindah halaman.
-      window.__ipsrsDashboardLoadSeq = (window.__ipsrsDashboardLoadSeq || 0) + 1;
-    }
 
     // Laporan adalah SPA/soft-navigation dan panel "Laporan Saya" serta
     // "Daftar Laporan" sengaja memakai DOM yang sama. Karena rawData juga

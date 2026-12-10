@@ -647,6 +647,29 @@ if(fs.existsSync(deleteApi) && fs.existsSync(deletePage) && fs.existsSync(delete
   if(lintas.length) fail('Module CSS boundary gate','Gaya modul mengubah elemen atau class bersama di seluruh aplikasi; awali dengan id atau class milik modul: '+lintas.slice(0,10).join('; '));
   else pass('Module CSS boundary gate','Gaya di '+cssModul.length+' file CSS modul hanya mengenai elemen milik modulnya');
 
+  // Data bersama: setiap nama global (window.X) dan setiap variabel bersama yang dideklarasikan di inti
+  // hanya boleh diubah oleh satu modul pemilik. Modul lain cukup membaca, atau memanggil fungsi pemiliknya.
+  {
+    const jsFrontend=[]; const jelajah=d=>{ if(!fs.existsSync(d)) return; for(const n of fs.readdirSync(d)){ const p2=path.join(d,n); if(fs.statSync(p2).isDirectory()){ if(n!=='vendor') jelajah(p2); } else if(n.endsWith('.js')) jsFrontend.push(p2); } };
+    jelajah(path.join(root,'frontend','core')); jelajah(modDir);
+    const modulDari=f=>{ const r=rel(f); return r.startsWith('frontend/core/')?'core':r.split('/')[2]; };
+    const tanpaKomentar=t=>t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'');
+    const isi=new Map(jsFrontend.map(f=>[f,tanpaKomentar(fs.readFileSync(f,'utf8'))]));
+    const penulisWindow=new Map();
+    for(const [f,t] of isi) for(const m of t.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=(?!=)/g)){ if(!penulisWindow.has(m[1])) penulisWindow.set(m[1],new Set()); penulisWindow.get(m[1]).add(modulDari(f)); }
+    const salahWindow=[...penulisWindow].filter(([,v])=>v.size>1).map(([k,v])=>'window.'+k+' ('+[...v].join(', ')+')');
+    const inti=['app-core.js','navigation.js','periode.js'].map(f=>readIf(path.join(root,'frontend','core',f))).join('\n');
+    const varInti=[...inti.matchAll(/^\s{0,2}(?:let|var) ([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
+    const salahVar=[];
+    for(const v of varInti){
+      const re=new RegExp('(^|[^.\\w$])'+v.replace(/\$/g,'\\$')+'\\s*(=(?!=)|\\+=|-=|\\+\\+|--)','m');
+      const mods=new Set(); for(const [f,t] of isi){ if(modulDari(f)!=='core' && re.test(t)) mods.add(modulDari(f)); }
+      if(mods.size>1) salahVar.push(v+' ('+[...mods].join(', ')+')');
+    }
+    if(salahWindow.length||salahVar.length) fail('Shared data single owner gate','Data bersama diubah lebih dari satu modul; ubah lewat fungsi milik modul pemiliknya: '+[...salahWindow,...salahVar].join('; '));
+    else pass('Shared data single owner gate',penulisWindow.size+' nama global dan '+varInti.length+' variabel inti, masing-masing diubah satu modul pemilik');
+  }
+
   // Aksi server: satu aksi satu pemilik, dan daftar aksi di MASTER_PROJECT Bagian 7 sama dengan kode.
   const aksiDir=path.join(root,'supabase','functions','ipsrs-api','actions');
   const aksiServer=new Map();

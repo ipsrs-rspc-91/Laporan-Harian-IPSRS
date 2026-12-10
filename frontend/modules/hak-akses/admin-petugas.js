@@ -14,6 +14,7 @@
   window.closeAdminResetPasswordModal = closeAdminResetPasswordModal;
   window.doAdminResetPassword = doAdminResetPassword;
   window.selectAdminStaff = selectAdminStaff;
+  window.kosongkanPilihanPetugas = kosongkanPilihanPetugas;
   // ============================================================
   // ADMIN: DAFTAR PETUGAS
   // ============================================================
@@ -223,6 +224,13 @@
     }catch(err){
       setMsg('adminResetPasswordMsg','Error: '+(err&&err.message?err.message:err),true);
     }
+  }
+
+  // Mengosongkan pilihan petugas tanpa memuat ulang daftar (dipakai modul Laporan saat berganti tab).
+  function kosongkanPilihanPetugas(){
+    adminSelectedStaffId = '';
+    const sel = document.getElementById('adminStaffSelect');
+    if(sel) sel.value = '';
   }
 
   function selectAdminStaff(staffId){

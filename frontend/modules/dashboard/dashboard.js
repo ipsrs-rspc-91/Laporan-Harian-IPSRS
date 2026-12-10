@@ -325,8 +325,7 @@
     // Dashboard -> Laporan -> Daftar Laporan:
     // tampilkan seluruh laporan dalam scope hak akses user, lalu filter
     // status "Belum Selesai". Laporan Saya tetap khusus laporan user login.
-    window.__IPSRS_DASHBOARD_UNFINISHED_DRILLDOWN = true;
-    window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = 'daftar';
-    goPage('laporan');
+    if(typeof window.bukaLaporan === 'function') window.bukaLaporan({ tab:'daftar', belumSelesai:true });
+    else goPage('laporan');
   }
 })();

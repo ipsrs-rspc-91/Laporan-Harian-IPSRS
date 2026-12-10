@@ -57,10 +57,8 @@ let _laporanMode;
     const dashboardCategoryTarget = getDashboardCategoryTarget_();
     const preserveDashboardCategory = !!dashboardCategoryTarget;
 
-    // Filter petugas Daftar Laporan.
-    adminSelectedStaffId = '';
-    const adminStaff = document.getElementById('adminStaffSelect');
-    if(adminStaff) adminStaff.value = '';
+    // Filter petugas Daftar Laporan (pilihan petugas milik panel petugas, modul hak-akses).
+    kosongkanPilihanPetugas_();
 
     // Filter Daftar/Laporan Saya.
     const reportFilterIds = [
@@ -191,6 +189,23 @@ let _laporanMode;
     window.__IPSRS_LAPORAN_REQUEST_SEQ = (Number(window.__IPSRS_LAPORAN_REQUEST_SEQ) || 0) + 1;
     rawData = [];
     if(typeof window.__ipsrsClearLaporanApiCache === 'function') window.__ipsrsClearLaporanApiCache();
+  }
+
+  // Satu pintu masuk ke halaman Laporan dari modul lain (10-12-2026). Penanda tujuan dan drill-down Belum Selesai
+  // milik modul Laporan; modul lain tidak lagi menulis penanda window.__IPSRS_* sendiri.
+  //   tab: 'daftar' untuk membuka Daftar Laporan; selain itu mengikuti bawaan (Laporan Saya).
+  //   belumSelesai: true untuk drill-down Belum Selesai dari Dashboard.
+  function bukaLaporan(opsi){
+    const o = opsi || {};
+    window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = o.tab === 'daftar' ? 'daftar' : '';
+    if(o.belumSelesai === true) window.__IPSRS_DASHBOARD_UNFINISHED_DRILLDOWN = true;
+    return goPage('laporan');
+  }
+  window.bukaLaporan = bukaLaporan;
+
+  function kosongkanPilihanPetugas_(){
+    if(typeof window.kosongkanPilihanPetugas === 'function') window.kosongkanPilihanPetugas();
+    else{ const sel = document.getElementById('adminStaffSelect'); if(sel) sel.value = ''; }
   }
 
   function resetLaporanSubTabCache(){

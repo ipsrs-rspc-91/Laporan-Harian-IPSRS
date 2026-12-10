@@ -30,20 +30,8 @@
   let _adminStaffListLoaded = false;
   let _adminStaffListLoading = null;
   let rawData = [];
-  // Drill-down Dashboard -> Laporan. Hanya sebagai sinyal navigasi sementara;
-  // tidak mengubah hak akses/Edit yang sudah ada.
-  window.__IPSRS_DASHBOARD_UNFINISHED_DRILLDOWN = false;
-  // Target tab khusus drill-down Dashboard -> Belum Selesai.
-  // Nilai normal tetap "saya"; hanya drill-down ini yang diarahkan ke Daftar Laporan.
-  window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = '';
-  // Drill-down dari kartu "Belum" pada Daftar Laporan.
-  window.__IPSRS_DAFTAR_UNFINISHED_DRILLDOWN = false;
-  // Drill-down dari kartu "Belum" saat berada di Laporan Saya.
-  // Tetap terbatas pada staff_id user yang sedang login.
-  window.__IPSRS_SAYA_UNFINISHED_DRILLDOWN = false;
-  // Penanda navigasi internal agar drill-down Dashboard tidak di-reset
-  // sebelum loader sempat menerapkan filter "Belum Selesai".
-  window.__IPSRS_LAPORAN_INTERNAL_NAV = false;
+  // Penanda drill-down dan tujuan halaman Laporan (window.__IPSRS_*) milik modul Laporan sejak 10-12-2026;
+  // modul lain membuka Laporan lewat window.bukaLaporan(opsi). Nilai awal tidak perlu: belum ada berarti tidak aktif.
   let statusChartInstance = null;
   // Penanda pilihan "+ Tambah ... Baru" di select AreaKerja dan Item.
   const ADD_NEW_VALUE = '__ADD_NEW__';

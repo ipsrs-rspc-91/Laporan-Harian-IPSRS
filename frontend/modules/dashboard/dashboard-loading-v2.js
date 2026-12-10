@@ -132,6 +132,9 @@
   // Layar memuat Dashboard sebagai perluasan resmi goPage (core/hooks.js).
   IPSRS.hooks.extend('goPage', function(next, name, preserveInputMode){
     if(name !== 'dashboard'){
+      // Batalkan secara logis request Dashboard yang masih berjalan agar response lama tidak
+      // menulis kembali ke layar setelah pindah halaman (dipindah dari core/navigation.js 10-12-2026).
+      window.__ipsrsDashboardLoadSeq = (window.__ipsrsDashboardLoadSeq || 0) + 1;
       hideLoading();
       return next(name, preserveInputMode);
     }

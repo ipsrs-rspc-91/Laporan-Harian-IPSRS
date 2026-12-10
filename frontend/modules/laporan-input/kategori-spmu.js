@@ -61,13 +61,13 @@
 
   function openDashboardNewCategory(kind){
     const target=setDashboardCategoryTarget_(kind);
-    window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = '';
 
     // Set filter sedini mungkin sebelum goPage()/loader async berjalan.
     const kategoriEl = document.getElementById('FilterKategori');
     if(kategoriEl) kategoriEl.value = target==='unit' ? '__DASH_UNIT_BARU__' : '__DASH_SPARE_PART__';
 
-    goPage('laporan');
+    if(typeof window.bukaLaporan === 'function') window.bukaLaporan({});
+    else goPage('laporan');
   }
 
   // Target kategori dari kartu Dashboard; disimpan juga di sessionStorage agar bertahan saat halaman dimuat ulang.
