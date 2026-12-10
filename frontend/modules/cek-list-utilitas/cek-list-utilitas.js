@@ -1,9 +1,11 @@
 /*
  * Modul CEK LIST UTILITAS (11-12-2026, permintaan KA IPSRS). Modul uji coba pertama (MASTER_PROJECT Bagian 6.4):
  * hanya tampil untuk akun yang diizinkan saklar modul uji (tahap awal: hanya KA IPSRS).
- * Setelah tanggal dan jam diisi, petugas memilih: kiri "OK Cek List" atau kanan "OK LHI".
- * - OK LHI: Form Input biasa.
- * - OK Cek List: Form Input yang sama berlatar biru; Kategori, Area Kerja, dan Item terisi otomatis dan dikunci.
+ * Form Input tetap tampil seperti biasa. Di jendela Tanggal & Jam, setelah memilih tanggal lalu jam, tombol OK
+ * diganti dua pilihan: kiri "OK Cek List", kanan "OK LHI".
+ * - OK LHI: tanggal dan jam dipasang, Form Input biasa.
+ * - OK Cek List: tanggal dan jam dipasang, Form Input berlatar biru; Kategori, Area Kerja, dan Item terisi
+ *   otomatis dan dikunci. Untuk kembali ke LHI biasa, buka lagi Tanggal & Jam lalu tekan OK LHI.
  * Laporan tetap disimpan lewat Form Input (apiCreateReport), jadi tetap terhitung sebagai LHI.
  */
 (function(){
@@ -11,7 +13,7 @@
   // Isian otomatis mode Cek List (keputusan KA IPSRS 11-12-2026; ejaan baku LVMDP).
   const ISIAN = { Kategori: 'PEMERIKSAAN / INSPEKSI', AreaKerja: 'LVMDP', Item: 'LVMDP' };
   const DIKUNCI = ['KategoriModalTrigger', 'areaKerjaPicker', 'Item'];
-  let mode = '';   // '' belum dipilih, 'LHI', atau 'CEK_LIST'
+  let mode = '';   // '' (LHI biasa) atau 'CEK_LIST'
 
   function halaman(){ return document.getElementById('page-input'); }
   // Tanda mode dipasang di kartu form, bukan di #page-input: perubahan class #page-input dipakai modul draf
@@ -22,35 +24,36 @@
     return !!(p && typeof window.modulUjiAktif === 'function' && window.modulUjiAktif(KODE) && !p.classList.contains('edit-mode'));
   }
 
-  function pasangBlok(){
-    let blok = document.getElementById('cekListPilihan');
-    if(blok) return blok;
-    const pukul = document.getElementById('Pukul');
-    if(!pukul || !pukul.parentElement) return null;
-    let sesudah = pukul;
-    while(sesudah.nextElementSibling && sesudah.nextElementSibling.classList.contains('smallnote')) sesudah = sesudah.nextElementSibling;
-    blok = document.createElement('div');
-    blok.id = 'cekListPilihan';
-    sesudah.insertAdjacentElement('afterend', blok);
-    blok.addEventListener('click', function(e){
-      const t = e.target.closest('[data-cek-list]');
-      if(t) pilih(t.dataset.cekList);
-    });
-    return blok;
+  // Dua tombol pilihan di kaki jendela jam (kiri OK Cek List, kanan OK LHI); tombol OK asli disembunyikan.
+  function pasangTombol(){
+    const kaki = document.getElementById('datetimeFooterTime');
+    if(!kaki) return null;
+    if(!document.getElementById('cekListTombolPilihan')){
+      const grup = document.createElement('div');
+      grup.id = 'cekListTombolPilihan';
+      grup.innerHTML =
+        '<button type="button" class="btn cek-list-btn-ceklis" data-cek-list="CEK_LIST">OK Cek List</button>' +
+        '<button type="button" class="btn btn-primary cek-list-btn-lhi" data-cek-list="LHI">OK LHI</button>';
+      grup.addEventListener('click', function(e){
+        const t = e.target.closest('[data-cek-list]');
+        if(t) pilih(t.dataset.cekList);
+      });
+      kaki.appendChild(grup);
+    }
+    return kaki;
   }
 
-  function gambarBlok(blok){
-    if(!mode){
-      blok.innerHTML = '<div class="cek-list-judul">Pilih jenis input</div>' +
-        '<div class="cek-list-tombol">' +
-          '<button type="button" class="btn cek-list-btn-ceklis" data-cek-list="CEK_LIST">OK Cek List</button>' +
-          '<button type="button" class="btn btn-primary cek-list-btn-lhi" data-cek-list="LHI">OK LHI</button>' +
-        '</div><div class="cek-list-pesan" id="cekListPesan"></div>';
-    } else {
-      blok.innerHTML = '<div class="cek-list-terpilih">' +
-        '<span>' + (mode === 'CEK_LIST' ? '<b>Mode Cek List Utilitas.</b> Kategori, Area Kerja, dan Item terisi otomatis.' : '<b>Mode LHI</b>') + '</span>' +
-        '<button type="button" class="btn cek-list-ganti" data-cek-list="GANTI">Ganti pilihan</button></div>';
+  function pasangBanner(k){
+    let b = document.getElementById('cekListBanner');
+    if(!b && k){
+      b = document.createElement('div');
+      b.id = 'cekListBanner';
+      b.innerHTML = '<b>Mode Cek List Utilitas.</b> Kategori, Area Kerja, dan Item terisi otomatis. ' +
+        'Untuk kembali ke LHI biasa, buka Tanggal &amp; Jam lalu tekan OK LHI.';
+      const grid = k.querySelector('.form-grid');
+      if(grid) k.insertBefore(b, grid); else k.prepend(b);
     }
+    return b;
   }
 
   function kunci(aktif){
@@ -69,7 +72,6 @@
     if(typeof window.__ipsrsSyncKategoriModalTrigger === 'function') window.__ipsrsSyncKategoriModalTrigger();
     if(typeof window.syncAreaKerjaPicker_ === 'function') window.syncAreaKerjaPicker_();
   }
-
   // Urutan sama dengan saat Form Input diisi untuk mengedit laporan.
   function isiOtomatis(){
     setNilai('Kategori', ISIAN.Kategori);
@@ -87,41 +89,32 @@
   }
 
   function pilih(jenis){
-    if(jenis === 'GANTI'){
-      if(mode === 'CEK_LIST') kosongkanIsian();
-      mode = '';
-      return terapkan();
-    }
-    const tgl = document.getElementById('Tanggal'), jam = document.getElementById('Pukul');
-    if(!tgl || !jam || !tgl.value || !jam.value){
-      const pesan = document.getElementById('cekListPesan');
-      if(pesan) pesan.textContent = 'Isi tanggal dan jam terlebih dahulu.';
-      return;
-    }
-    mode = jenis === 'CEK_LIST' ? 'CEK_LIST' : 'LHI';
+    // Tanggal dan jam dipasang oleh fungsi milik Form Input; bila belum lengkap, jendela tetap terbuka.
+    if(typeof window.applyDateTimePicker !== 'function') return;
+    window.applyDateTimePicker();
+    const latar = document.getElementById('datetimePickerBackdrop');
+    if(latar && !latar.classList.contains('hidden')) return;
+    const sebelumnya = mode;
+    mode = jenis === 'CEK_LIST' ? 'CEK_LIST' : '';
     if(mode === 'CEK_LIST') isiOtomatis();
+    else if(sebelumnya === 'CEK_LIST') kosongkanIsian();
     terapkan();
   }
 
   function terapkan(){
-    const p = halaman();
-    if(!p) return;
-    const blokLama = document.getElementById('cekListPilihan');
+    const kaki = document.getElementById('datetimeFooterTime');
     const k = kartu();
     if(!boleh()){
-      if(blokLama) blokLama.hidden = true;
-      if(k) k.classList.remove('cek-list-menunggu', 'cek-list-aktif');
+      if(kaki) kaki.classList.remove('cek-list-dua-tombol');
+      if(k) k.classList.remove('cek-list-aktif');
+      const b = document.getElementById('cekListBanner'); if(b) b.hidden = true;
       kunci(false);
       return;
     }
-    const blok = pasangBlok();
-    if(!blok) return;
-    blok.hidden = false;
-    gambarBlok(blok);
-    if(k){
-      k.classList.toggle('cek-list-menunggu', !mode);
-      k.classList.toggle('cek-list-aktif', mode === 'CEK_LIST');
-    }
+    const kakiSiap = pasangTombol();
+    if(kakiSiap) kakiSiap.classList.add('cek-list-dua-tombol');
+    if(k) k.classList.toggle('cek-list-aktif', mode === 'CEK_LIST');
+    const b = pasangBanner(k); if(b) b.hidden = mode !== 'CEK_LIST';
     kunci(mode === 'CEK_LIST');
   }
 

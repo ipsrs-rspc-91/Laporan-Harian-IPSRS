@@ -1329,8 +1329,9 @@ test('Modul Uji: trial modules stay hidden until the server lists them and devic
   await expect.poll(() => page.evaluate(() => window.__ujiPanggilan.filter(x => x.fn === 'apiCatatErrorModul').map(x => x.data))).toEqual([{ kode: 'cek-list', pesan: 'Uji error (baris 3)' }]);
 });
 
-// Modul uji coba CEK_LIST_UTILITAS (11-12-2026): akun yang diizinkan saklar memilih OK Cek List (form biru,
-// Kategori/Area Kerja/Item otomatis) atau OK LHI (form biasa); akun lain tetap melihat form biasa.
+// Modul uji coba CEK_LIST_UTILITAS (11-12-2026): Form Input tetap biasa; di jendela Tanggal & Jam, setelah memilih
+// tanggal lalu jam, akun yang diizinkan saklar memilih kiri OK Cek List (form biru, Kategori/Area Kerja/Item otomatis)
+// atau kanan OK LHI (form biasa); akun lain tetap melihat tombol OK biasa.
 test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-filled form or OK LHI for the normal form; others see the normal form', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -1342,39 +1343,51 @@ test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-fil
     IPSRS.hooks.emit('login:success', {});
   }, modul);
   const nilai = () => page.evaluate(() => ['Kategori', 'AreaKerja', 'Item'].map(id => document.getElementById(id).value));
-  const kelas = () => page.evaluate(() => { const k = document.querySelector('#page-input .card'); return { tunggu: k.classList.contains('cek-list-menunggu'), biru: k.classList.contains('cek-list-aktif') }; });
+  const biru = () => page.evaluate(() => document.querySelector('#page-input .card').classList.contains('cek-list-aktif'));
+  const pilihTanggalJam = async () => {
+    await page.evaluate(() => window.openDateTimePicker());
+    await page.locator('#datetimeDays button.datetime-day:not([disabled])').first().click();
+    await page.locator('#datetimeGoTimeBtn').click();
+    await page.locator('#datetimeHour [role="option"]').nth(8).click();
+    await page.locator('#datetimeMinute [role="option"]').nth(1).click();
+  };
 
   await masuk([{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }]);
-  await expect(page.locator('#cekListPilihan')).toBeVisible({ timeout: 5000 });
-  await expect(page.locator('#btnSaveInput')).toBeHidden();
-  await expect(page.locator('#Ruang')).toBeHidden();
-  // Kiri OK Cek List, kanan OK LHI.
-  const kiri = await page.locator('#cekListPilihan [data-cek-list]').nth(0).textContent();
-  const kanan = await page.locator('#cekListPilihan [data-cek-list]').nth(1).textContent();
-  expect([kiri.trim(), kanan.trim()]).toEqual(['OK Cek List', 'OK LHI']);
-  await page.locator('[data-cek-list="CEK_LIST"]').click();
-  await expect(page.locator('#cekListPesan')).toContainText('Isi tanggal dan jam');
-  await page.evaluate(() => { document.getElementById('Tanggal').value = '2026-12-11'; document.getElementById('Pukul').value = '08:00'; });
-  await page.locator('[data-cek-list="CEK_LIST"]').click();
-  expect(await kelas()).toEqual({ tunggu: false, biru: true });
-  expect(await nilai()).toEqual(['PEMERIKSAAN / INSPEKSI', 'LVMDP', 'LVMDP']);
+  await expect(page.locator('#datetimeFooterTime')).toHaveClass(/cek-list-dua-tombol/, { timeout: 5000 });
+  // Form Input tetap tampil seperti biasa sebelum memilih.
   await expect(page.locator('#Ruang')).toBeVisible();
   await expect(page.locator('#btnSaveInput')).toBeVisible();
-  // Ganti pilihan mengosongkan isian otomatis lalu kembali ke pilihan.
-  await page.locator('[data-cek-list="GANTI"]').click();
-  expect(await kelas()).toEqual({ tunggu: true, biru: false });
-  expect((await nilai()).slice(0, 2)).toEqual(['', '']);
+  await pilihTanggalJam();
+  // Di jendela jam: kiri OK Cek List, kanan OK LHI; tombol OK asli tersembunyi.
+  const tombol = page.locator('#cekListTombolPilihan [data-cek-list]');
+  expect((await tombol.allTextContents()).map(x => x.trim())).toEqual(['OK Cek List', 'OK LHI']);
+  await expect(page.locator('#datetimeFooterTime > [onclick="applyDateTimePicker()"]')).toBeHidden();
+  await page.locator('[data-cek-list="CEK_LIST"]').click();
+  await expect(page.locator('#datetimePickerBackdrop')).toHaveClass(/hidden/);
+  expect(await page.evaluate(() => !!document.getElementById('Tanggal').value && !!document.getElementById('Pukul').value)).toBe(true);
+  expect(await biru()).toBe(true);
+  await expect(page.locator('#cekListBanner')).toBeVisible();
+  expect(await nilai()).toEqual(['PEMERIKSAAN / INSPEKSI', 'LVMDP', 'LVMDP']);
+  // Buka lagi Tanggal & Jam lalu OK LHI: kembali ke form biasa dan isian otomatis dikosongkan.
+  await pilihTanggalJam();
   await page.locator('[data-cek-list="LHI"]').click();
-  expect(await kelas()).toEqual({ tunggu: false, biru: false });
+  expect(await biru()).toBe(false);
+  await expect(page.locator('#cekListBanner')).toBeHidden();
   expect((await nilai()).slice(0, 2)).toEqual(['', '']);
-  // Setelah form dikosongkan (misalnya sesudah simpan), pilihan muncul lagi.
+  // Form dikosongkan (misalnya sesudah simpan): mode Cek List berakhir.
+  await pilihTanggalJam();
+  await page.locator('[data-cek-list="CEK_LIST"]').click();
+  expect(await biru()).toBe(true);
   await page.evaluate(() => IPSRS.hooks.emit('forminput:direset', { mode: 'CREATE' }));
-  expect(await kelas()).toEqual({ tunggu: true, biru: false });
-  // Akun yang belum diizinkan saklar tidak melihat pilihan; form biasa tampil utuh.
+  expect(await biru()).toBe(false);
+  // Akun yang belum diizinkan saklar melihat tombol OK biasa.
   await masuk([]);
-  await expect(page.locator('#cekListPilihan')).toBeHidden({ timeout: 5000 });
-  expect(await kelas()).toEqual({ tunggu: false, biru: false });
-  await expect(page.locator('#btnSaveInput')).toBeVisible();
+  await expect(page.locator('#datetimeFooterTime')).not.toHaveClass(/cek-list-dua-tombol/, { timeout: 5000 });
+  await page.evaluate(() => window.openDateTimePicker());
+  await page.locator('#datetimeDays button.datetime-day:not([disabled])').first().click();
+  await page.locator('#datetimeGoTimeBtn').click();
+  await expect(page.locator('#datetimeFooterTime > [onclick="applyDateTimePicker()"]')).toBeVisible();
+  await expect(page.locator('#cekListTombolPilihan')).toBeHidden();
 });
 
 function fakeJwt_(sub){
