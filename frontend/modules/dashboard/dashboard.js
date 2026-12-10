@@ -259,21 +259,19 @@
         // B2 (08-12-2026): belum isi yang masih dalam jatah libur 2 hari per minggu tidak
         // dihitung tidak patuh. Kepatuhan hari ini dihitung dari petugas yang wajib isi hari ini.
         const belum = monData.filter(s => s.status_hari_ini === 'BELUM_ISI').length;
-        const jatahLibur = monData.filter(s => s.status_hari_ini === 'BELUM_ISI_JATAH_LIBUR').length;
         const wajibHariIni = sudah + belum;
         const persen = wajibHariIni > 0 ? Math.round((sudah/wajibHariIni)*100) : 100;
         document.getElementById('statPetugasAktif').innerText = total;
         document.getElementById('statSudahIsiHariIni').innerText = sudah;
         document.getElementById('statBelumIsiHariIni').innerText = belum;
         document.getElementById('statComplianceHariIni').innerText = persen + '%';
-        const catatanLibur = jatahLibur > 0 ? ' ' + jatahLibur + ' petugas belum isi tetapi masih dalam jatah libur 2 hari per minggu.' : '';
         document.getElementById('dashComplianceNote').innerText = (belum > 0
           ? belum + ' petugas belum mengisi laporan hari ini dan jatah liburnya minggu ini sudah habis. Daftarnya ada di Laporan, Monitoring Harian.'
           : (total > 0
               ? 'Semua petugas yang wajib isi hari ini sudah mengisi laporan.'
               : (staffFilter
                   ? 'Petugas yang dipilih tidak berstatus Aktif, jadi tidak dihitung dalam kepatuhan harian.'
-                  : 'Belum ada petugas aktif yang terdaftar.'))) + catatanLibur;
+                  : 'Belum ada petugas aktif yang terdaftar.')));
       }
 
       if(!statsJson || !statsJson.ok){

@@ -1155,7 +1155,8 @@ test('monitoring harian does not count staff still within the 2-day weekly leave
   const summary = page.locator('#monSummaryGrid');
   await expect(summary).toContainText('100%');
   await expect(summary.locator('.stat-card', { hasText: 'Belum Isi Hari Ini' }).locator('.s-value')).toHaveText('0');
-  await expect(page.locator('#monMsg')).toContainText('jatah libur');
+  // Kalimat jumlah petugas dalam jatah libur dihapus atas permintaan KA IPSRS (10-12-2026).
+  await expect(page.locator('#monMsg')).not.toContainText('masih dalam jatah libur');
 });
 
 test('Form Input dialogs exist before the Laporan page is mounted (S7)', async ({ page }) => {
