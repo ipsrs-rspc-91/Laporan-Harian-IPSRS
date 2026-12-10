@@ -73,3 +73,11 @@
 -- staff | RLS ya | - | - | - | -
 -- staff_dropdown | RLS - | - | - | ya | ya
 -- staff_login_alias | RLS ya | - | - | - | -
+
+-- Fungsi schema private: nama(argumen) | security definer | anon boleh jalankan | authenticated boleh jalankan
+-- private.can_edit_report(p_staff_id text, p_role_snapshot text) | definer ya | anon - | authenticated ya
+-- private.can_view_report(p_staff_id text, p_role_snapshot text) | definer ya | anon - | authenticated ya
+-- private.current_staff_id() | definer ya | anon - | authenticated ya
+-- private.current_staff_role() | definer ya | anon - | authenticated ya
+-- private.prevent_report_owner_change() | definer ya | anon - | authenticated -
+-- private.protect_report_identity() | definer - | anon ya | authenticated ya
