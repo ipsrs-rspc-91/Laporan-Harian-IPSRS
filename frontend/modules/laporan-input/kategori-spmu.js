@@ -2,8 +2,6 @@
 (function(){
   // Fungsi yang dipakai file lain atau halaman HTML.
   window.handleKategoriChange = handleKategoriChange;
-  window.isSparePartReportCategory_ = isSparePartReportCategory_;
-  window.isUnitBaruReportCategory_ = isUnitBaruReportCategory_;
   window.isPenggantianCategory_ = isPenggantianCategory_;
   window.openDashboardNewCategory = openDashboardNewCategory;
   window.getDashboardCategoryTarget_ = getDashboardCategoryTarget_;
@@ -30,33 +28,20 @@
     syncSparePartSection();
   }
 
-  // Kategori yang mewajibkan data SPARE PART / MATERIAL. Tiga nama lama (tanpa "/ UNIT") tetap
-  // dikenali agar laporan lama terbaca, walau tidak lagi ditawarkan sebagai pilihan.
-  const KATEGORI_PENGGANTIAN_SPARE_ = new Set([
-    'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-    'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-    'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-    'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-    'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL',
-    'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL'
-  ]);
-  const KATEGORI_PENGGANTIAN_UNIT_ = 'PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT';
+  // Daftar resmi 12 kategori (keputusan KA IPSRS 10-12-2026) tidak punya kategori khusus penggantian. Untuk
+  // PEMELIHARAAN dan PERBAIKAN, petugas menjawab pertanyaan lanjutan di jendela Kategori: "saja" atau
+  // "dengan penggantian spare part / material / unit". Jawaban itu disimpan di kolom tersembunyi
+  // #KategoriPenggantian (bukan sebagai nama kategori), lalu menjadikan data SPMU wajib diisi.
+  const KATEGORI_BERPENGGANTIAN_ = new Set(['PEMELIHARAAN', 'PERBAIKAN']);
 
   function normalizeKategori_(value){
     return String(value || '').trim().replace(/\s+/g, ' ').toUpperCase();
   }
 
-  function isSparePartReportCategory_(value){
-    return KATEGORI_PENGGANTIAN_SPARE_.has(normalizeKategori_(value));
-  }
-
-  function isUnitBaruReportCategory_(value){
-    return normalizeKategori_(value) === KATEGORI_PENGGANTIAN_UNIT_;
-  }
-
   // Kategori yang mewajibkan data SPARE PART / MATERIAL / UNIT (dipakai validasi simpan dan tanda wajib isi).
   function isPenggantianCategory_(value){
-    return isSparePartReportCategory_(value) || isUnitBaruReportCategory_(value);
+    const tanda = document.getElementById('KategoriPenggantian');
+    return KATEGORI_BERPENGGANTIAN_.has(normalizeKategori_(value)) && !!tanda && tanda.value === '1';
   }
 
   function openDashboardNewCategory(kind){

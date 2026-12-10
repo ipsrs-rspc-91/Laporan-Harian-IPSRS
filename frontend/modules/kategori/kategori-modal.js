@@ -6,16 +6,12 @@
 (function(){
   'use strict';
 
+  // Daftar resmi 12 kategori (keputusan KA IPSRS 10-12-2026). PEMELIHARAAN dan PERBAIKAN punya pertanyaan lanjutan
+  // "saja" atau "dengan penggantian spare part / material / unit"; jawabannya disimpan di #KategoriPenggantian,
+  // kategorinya tetap salah satu dari 12 (nama kategori lama tidak dipakai lagi).
   const BASE = 'PEMELIHARAAN';
   const REPAIR = 'PERBAIKAN';
-  const FINAL = {
-    terjadwal_tanpa: 'PEMELIHARAAN RUTIN SESUAI JADWAL',
-    terjadwal_dengan: 'PEMELIHARAAN RUTIN SESUAI JADWAL DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-    luar_tanpa: 'PEMELIHARAAN DILUAR JADWAL RUTIN',
-    luar_dengan: 'PEMELIHARAAN DILUAR JADWAL RUTIN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT',
-    perbaikan_tanpa: 'PERBAIKAN SAJA',
-    perbaikan_dengan: 'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT'
-  };
+  const TEKS_PENGGANTIAN = 'DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT';
 
   // Daftar kategori induk dari data master database (dimuat area-kategori-picker.js setelah login).
   function kategoriIndukList_(){
@@ -61,20 +57,11 @@
       `
         <div class="ipsrs-kat-layout">
           <div class="ipsrs-kat-block green">
-            <button type="button" class="ipsrs-kat-choice" data-kat-direct="terjadwal-tanpa">
+            <button type="button" class="ipsrs-kat-choice" data-kat-direct="tanpa">
               <span class="ipsrs-kat-choice-title">PEMELIHARAAN SAJA</span>
             </button>
-            <button type="button" class="ipsrs-kat-choice" data-kat-direct="terjadwal-dengan">
-              <span class="ipsrs-kat-choice-title">DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT</span>
-            </button>
-          </div>
-
-          <div class="ipsrs-kat-block yellow">
-            <button type="button" class="ipsrs-kat-choice" data-kat-direct="luar-tanpa">
-              <span class="ipsrs-kat-choice-title">PEMELIHARAAN SAJA</span>
-            </button>
-            <button type="button" class="ipsrs-kat-choice" data-kat-direct="luar-dengan">
-              <span class="ipsrs-kat-choice-title">DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT</span>
+            <button type="button" class="ipsrs-kat-choice" data-kat-direct="dengan">
+              <span class="ipsrs-kat-choice-title">PEMELIHARAAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT</span>
             </button>
           </div>
         </div>`
@@ -108,27 +95,19 @@
           if(repair) repair.classList.add('show');
           return;
         }
-        finishKategori(value);
+        finishKategori(value, false);
       });
     }
 
     document.querySelectorAll('[data-kat-direct]').forEach(btn => {
       btn.addEventListener('click', function(){
-        const map = {
-          'terjadwal-tanpa': FINAL.terjadwal_tanpa,
-          'terjadwal-dengan': FINAL.terjadwal_dengan,
-          'luar-tanpa': FINAL.luar_tanpa,
-          'luar-dengan': FINAL.luar_dengan
-        };
-        const value = map[this.dataset.katDirect];
-        if(value) finishKategori(value);
+        finishKategori(BASE, this.dataset.katDirect === 'dengan');
       });
     });
 
     document.querySelectorAll('[data-kat-repair]').forEach(btn => {
       btn.addEventListener('click', function(){
-        const value = this.dataset.katRepair === 'dengan' ? FINAL.perbaikan_dengan : FINAL.perbaikan_tanpa;
-        finishKategori(value);
+        finishKategori(REPAIR, this.dataset.katRepair === 'dengan');
       });
     });
 
@@ -147,15 +126,22 @@
     });
     const sel = document.getElementById('Kategori');
     if(sel) sel.value = '';
+    aturPenggantian_(false);
   }
 
-  function finishKategori(value){
+  function aturPenggantian_(dengan){
+    const tanda = document.getElementById('KategoriPenggantian');
+    if(tanda) tanda.value = dengan ? '1' : '';
+  }
+
+  function finishKategori(value, denganPenggantian){
     ['ipsrsKategoriModal1','ipsrsKategoriModal3'].forEach(id => {
       const el = document.getElementById(id);
       if(el) el.classList.remove('show');
     });
     const sel = document.getElementById('Kategori');
     if(!sel) return;
+    aturPenggantian_(denganPenggantian === true && (value === BASE || value === REPAIR));
     let opt = Array.from(sel.options).find(o => o.value === value);
     if(!opt){
       opt = document.createElement('option');
@@ -165,8 +151,11 @@
     }
     sel.value = value;
     if(typeof window.syncSparePartSection === 'function') window.syncSparePartSection();
+    // Ditandai agar penangkap perubahan di bawah tidak membuka pertanyaan lanjutan lagi untuk pilihan yang sudah selesai.
+    const ubah = new Event('change',{bubbles:true});
+    ubah.__ipsrsKategoriSelesai = true;
     sel.dispatchEvent(new Event('input',{bubbles:true}));
-    sel.dispatchEvent(new Event('change',{bubbles:true}));
+    sel.dispatchEvent(ubah);
     syncKategoriModalTrigger();
   }
 
@@ -176,7 +165,9 @@
     const txt = document.getElementById('KategoriModalTriggerText');
     if(!sel || !btn || !txt) return;
     const value = String(sel.value || '').trim();
-    txt.textContent = value || 'Pilih kategori…';
+    const tanda = document.getElementById('KategoriPenggantian');
+    const dengan = !!value && !!tanda && tanda.value === '1' && (value === BASE || value === REPAIR);
+    txt.textContent = value ? (dengan ? value + ' ' + TEKS_PENGGANTIAN : value) : 'Pilih kategori…';
     btn.setAttribute('aria-expanded','false');
     btn.classList.toggle('ipsrs-required-field', !value && sel.classList.contains('ipsrs-required-field'));
   }
@@ -217,6 +208,8 @@
       const modalChangeHandler = function(event){
         const currentSel = document.getElementById('Kategori');
         if(!currentSel) return;
+        // Pilihan yang sudah selesai di jendela ini, atau draf yang dipulihkan, tidak ditanya ulang.
+        if(event && (event.__ipsrsKategoriSelesai || event.__ipsrsDraftRestore)) return;
 
         const value = String(currentSel.value || '').trim();
         if(value === BASE){

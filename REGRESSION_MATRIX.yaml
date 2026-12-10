@@ -130,7 +130,7 @@ tests:
       spec: "Tambah Kategori is not offered because kategori baku is locked"
     - id: "category-required-fields"
       status: "IMPLEMENTED"
-      spec: "Replacement categories come from one list shared by save validation and required-field marks"
+      spec: "Replacement is a follow-up choice for PEMELIHARAAN and PERBAIKAN shared by save validation and required-field marks"
   MASTER:
     - id: "area-picker-item-baru-preserve"
       status: "IMPLEMENTED"

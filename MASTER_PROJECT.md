@@ -313,7 +313,7 @@ Berdasarkan kode `ipsrs-api` per 10-12-2026 (fungsi `reportPolicyBatch`, `canVie
 | AUTH | Login, sesi | `pages/Page_Login.html`, `modules/auth/` (`auth.js`, `login-fast.js`, `auth.css`), fungsi server `ipsrs-login` | Hak akses akhir ditentukan server, bukan tampilan. Peran: KA_IPSRS, ADMINISTRASI, KASIE, STAF, PETUGAS_SHIFT |
 | HAK_AKSES | Pengaturan hak akses, izin edit, panel petugas, riwayat blokir, kartu Kode Reset | `modules/hak-akses/` (`access-control.js`, `access-policy-ui.js`, `admin-petugas.js`, `hak-akses.css`) | Khusus KA IPSRS (Administrasi sebagian) |
 | REPORT | Input dan siklus laporan | `pages/Page_Input.html`, `modules/laporan-input/` (`laporan-input.js` juga pemilik keadaan form CREATE/EDIT dan daftar kolom INPUT_EDITABLE_IDS; `keyboard-scroll.js`: gulir saat papan ketik muncul; `laporan-input.js`: simpan/edit/hapus dan pemilih tanggal; `form-input-ui.js`, `form-input-layout.js`: tampilan dan gulir; `riwayat-edit.js`; `required-fields-ui.js`; `lhi-draft-autosave.js`; `laporan-input.css`) | Wajib: Tanggal, Item, Masalah/Kegiatan. Draf otomatis tersimpan di perangkat |
-| KAT | Kategori | `modules/kategori/kategori-modal.js`, `modules/laporan-input/area-kategori-picker.js`, `modules/laporan-input/kategori-spmu.js` | Kategori baku dikunci (tidak bisa ditambah dari aplikasi maupun server). Jumlah resmi menunggu keputusan KA IPSRS: database berisi 12 kategori aktif, dokumen lama menyebut 8 (Isu terbuka 14) |
+| KAT | Kategori | `modules/kategori/kategori-modal.js`, `modules/laporan-input/area-kategori-picker.js`, `modules/laporan-input/kategori-spmu.js` | Daftar resmi 12 kategori (keputusan KA IPSRS 10-12-2026): PEMELIHARAAN, PERBAIKAN, PEMERIKSAAN / INSPEKSI, PERMINTAAN LAYANAN, PERTEMUAN / KOORDINASI, ADMINISTRASI / MANAJEMEN, MONITORING, KUNJUNGAN, PENGUJIAN / ANALISA, PELATIHAN, PROYEK / RENOVASI, LAINNYA. Dikunci di database (tidak bisa ditambah, diubah, dihapus) dan pemicu laporan hanya menerima 12 nama ini. PEMELIHARAAN dan PERBAIKAN punya pertanyaan lanjutan "saja" atau "dengan penggantian spare part / material / unit"; jawabannya disimpan di kolom tersembunyi `KategoriPenggantian` dan dikirim sebagai `DenganPenggantian`, yang mewajibkan data SPMU (tampilan dan server). Nama kategori lama (daftar 8) tidak dipakai lagi |
 | MASTER | Area, item, kategori | `modules/master-data/` (data master hanya dari tabel `master_data`; `master-data-management.js`, `master-item-review.js`, `master-data.css`) | Sumber utama tabel `master_data`; data statis hanya cadangan |
 | KESLING | Area KESLING | tabel `master_data` (salinan static-data.js dihapus 09-12-2026) | Umum, Sistem IPAL, Sistem Air Bersih, Sistem Limbah B3 |
 | SPARE_MATERIAL_UNIT | Spare part / material / unit | `modules/laporan-input/kategori-spmu.js`, `modules/laporan-input/form-input-ui.js`, `ipsrs-api` | Klasifikasi SPARE PART / MATERIAL atau UNIT, status BARU / KANIBAL / LAINNYA, nama, tipe, jumlah |
@@ -713,6 +713,7 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 | 2026-12-10 | Penghapusan tabel cadangan dimajukan ke 10-12 setelah arsip lengkap; arsip disimpan di bucket privat Supabase Storage, bukan GitHub |
 | 2026-12-10 | Cabang main dilindungi aturan GitHub "Lindungi main": tidak bisa dihapus dan tidak bisa ditimpa paksa; tanpa pengecualian akun |
 | 2026-12-10 | Jejak audit dibuatkan layar khusus KA IPSRS (pilihan 1); Administrasi tidak melihat jejak audit |
+| 2026-12-10 | Daftar resmi kategori laporan: 12 kategori di database; daftar lama 8 kategori dihapus |
 | 2026-12-10 | Visi pengembangan: LHI tersusun rapi, tidak tumpang tindih, profesional, dan dapat ditambah modul baru tanpa memengaruhi modul lain; dijaga batas antar modul Bagian 6.2 |
 
 ---
@@ -921,6 +922,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-10 | MASTER_PROJECT versi 6.0: isi disamakan dengan kondisi sesudah audit (fungsi server, aksi, kamus data, peta repository, aturan kerja, pengujian, operasional, log keputusan); riwayat diurutkan menurut tanggal. |
 | 2026-12-10 | B3 ditunda karena berbayar (paket Pro Supabase; proyek LHI paket Free). Pengganti gratis: server menolak password baru yang umum, berpola, atau memuat nama/ID login (lib/kata-sandi.ts). |
 | 2026-12-10 | Modul baru Jejak Audit khusus KA IPSRS (keputusan KA): layar di menu logo, Manajemen; aksi server `actions/jejak-audit.ts`; tampilan database `audit_log_jenis` (migrasi `20261210070000`, hanya dibaca server). Modul dibuat dari kerangka resmi tanpa mengubah modul lain. Sekalian: aksi baru cukup dipanggil dengan data satu objek sehingga modul baru tidak perlu mengubah `core/app-core.js`; pemuat pustaka Excel menjadi fungsi inti bersama `muatPustakaExcel` (dipakai Laporan dan Jejak Audit). |
+| 2026-12-10 | Kategori resmi 12 (keputusan KA IPSRS): nama kategori lama daftar 8 dihapus dari tampilan (`kategori-modal.js`, `kategori-spmu.js`, `laporan-list.js`, gaya judul jadwal di `kategori.css`), server (`lib/kategori.ts`, `lib/laporan-data.ts`, `actions/dashboard.ts`), dan pemicu database (migrasi `20261210080000`, kini hanya menerima 12 nama). Pertanyaan lanjutan "dengan penggantian" untuk PEMELIHARAAN dan PERBAIKAN dipertahankan sebagai tanda `DenganPenggantian`, sehingga aturan wajib isi SPMU tetap berjalan. Jendela PEMELIHARAAN kini satu kotak (dua kotak sesuai jadwal dan di luar jadwal tersimpan sama sebagai PEMELIHARAAN). 0 laporan aktif di luar 12 kategori. Uji 62 dari 62 lolos; 76 dari 80 tangkapan layar sama, 4 berbeda hanya jendela PEMELIHARAAN. |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
@@ -941,7 +943,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 11. Selesai 10-12-2026: tabel cadangan lama sudah diarsipkan lalu dihapus (Bagian 8.3).
 12. Pemusnahan data yang melewati masa simpan (Bagian 9.1) belum punya prosedur tertulis; baru diperlukan mulai 2027 untuk data 1 tahun.
 13. Selesai 10-12-2026 (keputusan KA IPSRS: layar khusus KA): modul Jejak Audit di menu logo, Manajemen.
-14. Menunggu keputusan KA IPSRS: jumlah kategori resmi. Database berisi 12 kategori aktif; versi lama dokumen ini menyebut 8.
+14. Selesai 10-12-2026: daftar resmi 12 kategori (Bagian 6, modul KAT); nama kategori lama dihapus dari kode dan database.
 15. Pedoman warna (Bagian 11.1) belum dipenuhi kode lama: sekitar 560 kode warna ditulis langsung di file CSS dan 360 pemakaian variabel (10-12-2026). Gaya baru wajib memakai variabel; yang lama dirapikan bertahap tanpa mengubah tampilan.
 
 ---

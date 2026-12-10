@@ -187,6 +187,7 @@
     setValue('MasalahKegiatan');
     setValue('Tindakan');
     setValue('Keterangan');
+    setValue('KategoriPenggantian');
     setValue('Kategori');
     const kategori = document.getElementById('Kategori');
     if(kategori) kategori.dispatchEvent(restoreChangeEvent_());

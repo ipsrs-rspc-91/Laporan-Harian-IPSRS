@@ -1373,32 +1373,45 @@ test('Keyboard scrolling lives in one module without global state', async ({ pag
   expect(result.ruangInline).toBe('');
 });
 
-test('Replacement categories come from one list shared by save validation and required-field marks', async ({ page }) => {
+// Daftar resmi 12 kategori (keputusan KA IPSRS 10-12-2026): "dengan penggantian" adalah pertanyaan lanjutan untuk
+// PEMELIHARAAN dan PERBAIKAN yang disimpan di #KategoriPenggantian, bukan nama kategori lama.
+test('Replacement is a follow-up choice for PEMELIHARAAN and PERBAIKAN shared by save validation and required-field marks', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => typeof window.isPenggantianCategory_ === 'function' && typeof window.updateSparePartToggleStatus === 'function' && document.getElementById('Kategori'), null, { timeout: 20000 });
+  await page.waitForFunction(() => typeof window.isPenggantianCategory_ === 'function' && typeof window.updateSparePartToggleStatus === 'function'
+    && document.getElementById('Kategori') && document.querySelector('[data-kat-repair="dengan"]'), null, { timeout: 20000 });
   const result = await page.evaluate(() => {
-    const cek = v => window.isPenggantianCategory_(v);
     const kat = document.getElementById('Kategori');
-    const mark = value => {
-      if (![...kat.options].some(o => o.value === value)) kat.add(new Option(value, value));
-      kat.value = value;
+    const tanda = document.getElementById('KategoriPenggantian');
+    const set = (value, dengan) => {
+      if (value && ![...kat.options].some(o => o.value === value)) kat.add(new Option(value, value));
+      kat.value = value; tanda.value = dengan ? '1' : '';
       window.updateSparePartToggleStatus();
       const g = document.querySelector('#page-input .spmu-choice-group');
-      return g.classList.contains('spmu-category-spare') && g.getAttribute('aria-required') === 'true';
+      return { cek: window.isPenggantianCategory_(value), wajib: g.classList.contains('spmu-category-spare') && g.getAttribute('aria-required') === 'true' };
     };
+    const klik = sel => { document.querySelector(sel).click(); return { kategori: kat.value, tanda: tanda.value, teks: document.getElementById('KategoriModalTriggerText').textContent }; };
     return {
-      baru: cek('PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT'),
-      lama: cek('perbaikan  dengan penggantian spare part / material'),
-      unit: cek('PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT'),
-      bukan: cek('PERBAIKAN TANPA PENGGANTIAN SPARE PART / MATERIAL / UNIT'),
-      wajibUnit: mark('PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT'),
-      wajibBukan: mark('PERBAIKAN TANPA PENGGANTIAN SPARE PART / MATERIAL / UNIT'),
-      globalLama: ['SPMU_STATE', '__IPSRS_DASHBOARD_CATEGORY_TARGET'].filter(n => n in window || (() => { try { return eval('typeof ' + n) !== 'undefined'; } catch (_e) { return false; } })()),
+      perbaikanDengan: set('PERBAIKAN', true),
+      perbaikanSaja: set('PERBAIKAN', false),
+      pemeliharaanDengan: set('PEMELIHARAAN', true),
+      lainnyaTandaSisa: set('LAINNYA', true),
+      namaLama: set('PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT', true),
+      jendelaPerbaikanDengan: klik('[data-kat-repair="dengan"]'),
+      jendelaPemeliharaanSaja: klik('[data-kat-direct="tanpa"]'),
+      fungsiLama: ['isSparePartReportCategory_', 'isUnitBaruReportCategory_'].filter(n => typeof window[n] === 'function'),
       panah: document.querySelectorAll('#page-input .spmu-choice-chevron').length
     };
   });
-  expect(result).toEqual({ baru: true, lama: true, unit: true, bukan: false, wajibUnit: true, wajibBukan: false, globalLama: [], panah: 0 });
+  expect(result.perbaikanDengan).toEqual({ cek: true, wajib: true });
+  expect(result.perbaikanSaja).toEqual({ cek: false, wajib: false });
+  expect(result.pemeliharaanDengan).toEqual({ cek: true, wajib: true });
+  expect(result.lainnyaTandaSisa).toEqual({ cek: false, wajib: false });
+  expect(result.namaLama).toEqual({ cek: false, wajib: false });
+  expect(result.jendelaPerbaikanDengan).toEqual({ kategori: 'PERBAIKAN', tanda: '1', teks: 'PERBAIKAN DENGAN PENGGANTIAN SPARE PART / MATERIAL / UNIT' });
+  expect(result.jendelaPemeliharaanSaja).toEqual({ kategori: 'PEMELIHARAAN', tanda: '', teks: 'PEMELIHARAAN' });
+  expect(result.fungsiLama).toEqual([]);
+  expect(result.panah).toBe(0);
 });
 
 test('Restoring a draft renders SPMU with the same rules as the form (S14)', async ({ page }) => {
@@ -1409,33 +1422,36 @@ test('Restoring a draft renders SPMU with the same rules as the form (S14)', asy
     const api = window.__IPSRS_LHI_DRAFT_V1;
     sessionStorage.setItem('ipsrs_session_v1', JSON.stringify({ staff_id: 'TEST-DRAFT-SPMU', nama: 'Petugas Uji' }));
     const kat = document.getElementById('Kategori');
+    const tanda = document.getElementById('KategoriPenggantian');
     const group = document.querySelector('#page-input .spmu-choice-group');
     const S = window.__IPSRS_SPMU_STATE;
-    const run = kategori => {
+    const run = (kategori, dengan) => {
       if (![...kat.options].some(o => o.value === kategori)) kat.add(new Option(kategori, kategori));
-      kat.value = kategori;
+      kat.value = kategori; tanda.value = dengan ? '1' : '';
       document.getElementById('Ruang').value = 'Ruang Uji';
       window.resetSpmuState_();
       S.UNIT = { status: 'BARU', name: 'Pompa', type: 'CR 5', qty: '1' };
       api.saveNow();
       window.resetSpmuState_();
-      kat.value = '';
+      kat.value = ''; tanda.value = '';
       api.restoreNow();
       return {
         wajib: group.classList.contains('spmu-category-spare'),
+        tanda: tanda.value,
         terisi: group.classList.contains('has-unit-value'),
         ringkasan: document.getElementById('spmuUnitSummary').textContent
       };
     };
-    const tanpa = run('PERBAIKAN TANPA PENGGANTIAN SPARE PART / MATERIAL / UNIT');
-    const unit = run('PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT');
+    const tanpa = run('PERBAIKAN', false);
+    const dengan = run('PERBAIKAN', true);
     api.clear();
-    return { tanpa, unit };
+    return { tanpa, dengan };
   });
   expect(result.tanpa.wajib).toBe(false);
-  expect(result.unit.wajib).toBe(true);
-  expect(result.unit.terisi).toBe(true);
-  expect(result.unit.ringkasan).toContain('Pompa');
+  expect(result.dengan.wajib).toBe(true);
+  expect(result.dengan.tanda).toBe('1');
+  expect(result.dengan.terisi).toBe(true);
+  expect(result.dengan.ringkasan).toContain('Pompa');
 });
 
 test('Status wrapper follows the card colour in Edit, and reset clears Kategori and Area labels', async ({ page }) => {

@@ -9,7 +9,7 @@ let _historyLoadedForReportId = null;
 // Satu-satunya daftar kolom isian Form Input (dikunci saat hanya melihat, disimpan oleh draf otomatis).
 const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
   'MasalahKegiatan','Tindakan','SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah','Status',
-  'Kategori','AreaKerja','Item','Keterangan'];
+  'Kategori','KategoriPenggantian','AreaKerja','Item','Keterangan'];
 // Fungsi lain di file ini pribadi milik modul (tidak terlihat dari modul lain).
 (function(){
   // Fungsi yang dipakai file lain atau halaman HTML.
@@ -370,6 +370,8 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
       ...getSpmuPayload_(),
       Status: document.getElementById('Status').value,
       Kategori: document.getElementById('Kategori').value,
+      // Pilihan lanjutan "dengan penggantian spare part / material / unit" (PEMELIHARAAN atau PERBAIKAN).
+      DenganPenggantian: isPenggantianCategory_(document.getElementById('Kategori').value),
       AreaKerja: document.getElementById('AreaKerja').value,
       Item: document.getElementById('Item').value,
       Keterangan: document.getElementById('Keterangan').value.trim()
@@ -522,7 +524,7 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
 
   function resetInputFieldsAfterCreate(){
     // Semua kolom ini hanya ada sekali, di pages/Page_Input.html.
-    ['Tanggal','Pelapor','Pukul','NoLK','Ruang','MasalahKegiatan','Tindakan','SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah','Keterangan','Kategori','AreaKerja'].forEach(id => {
+    ['Tanggal','Pelapor','Pukul','NoLK','Ruang','MasalahKegiatan','Tindakan','SparePartUnitKind','SparePartUnitStatus','SparePartUnit','Type','Jumlah','Keterangan','Kategori','KategoriPenggantian','AreaKerja'].forEach(id => {
       const el = document.getElementById(id);
       if(el) el.value = '';
     });
@@ -773,6 +775,8 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
     setStatusValue(editData.Status || '');
 
     setInputSelectValue('Kategori', editData.Kategori || '');
+    // Pilihan lanjutan tidak disimpan di laporan; saat edit, kotak SPMU wajib bila laporan sudah berisi data SPMU.
+    const penggantianEl = document.getElementById('KategoriPenggantian'); if(penggantianEl) penggantianEl.value = '';
     setInputSelectValue('AreaKerja', editData.AreaKerja || '');
     // Kategori dan kedua sisi SPMU sudah dipulihkan; hitung ulang kelas visual
     // setelah seluruh nilai edit terpasang agar border merah tidak tertinggal.

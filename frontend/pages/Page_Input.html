@@ -183,7 +183,7 @@
       </div>
 
       <label for="Kategori">Kategori</label>
-      <select id="Kategori" aria-hidden="true" tabindex="-1" onchange="handleKategoriChange()"><option value="">Pilih kategori&hellip;</option></select>
+      <select id="Kategori" aria-hidden="true" tabindex="-1" onchange="handleKategoriChange()"><option value="">Pilih kategori&hellip;</option></select><input type="hidden" id="KategoriPenggantian" value="">
       <button type="button" id="KategoriModalTrigger" class="kategori-modal-trigger" aria-haspopup="dialog" aria-expanded="false" onclick="if(typeof window.__ipsrsOpenKategoriModal==='function'){window.__ipsrsOpenKategoriModal();}">
         <span id="KategoriModalTriggerText">Pilih kategori&hellip;</span><span class="kategori-modal-chevron">⌄</span>
       </button>

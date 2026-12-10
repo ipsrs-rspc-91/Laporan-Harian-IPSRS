@@ -151,12 +151,12 @@
         const spareKind=String(r.SparePartMaterialStatus||r.spare_part_material_status||'').trim().toUpperCase();
         const legacyKind=String(r.SparePartUnitKind||r.spare_part_unit_kind||'').trim().toUpperCase();
         const legacyStatus=String(r.SparePartUnitStatus||r.spare_part_unit_status||'').trim().toUpperCase();
-        if(!((spareKind==='BARU') || (legacyKind==='SPARE PART / MATERIAL'&&legacyStatus==='BARU') || isSparePartReportCategory_(r.Kategori))) return false;
+        if(!((spareKind==='BARU') || (legacyKind==='SPARE PART / MATERIAL'&&legacyStatus==='BARU'))) return false;
       }else if(isDashboardUnitFilter){
         const unitStatus=String(r.UnitStatus||r.unit_status||'').trim().toUpperCase();
         const legacyKind=String(r.SparePartUnitKind||r.spare_part_unit_kind||'').trim().toUpperCase();
         const legacyStatus=String(r.SparePartUnitStatus||r.spare_part_unit_status||'').trim().toUpperCase();
-        if(!((unitStatus==='BARU') || (legacyKind==='UNIT'&&legacyStatus==='BARU') || isUnitBaruReportCategory_(r.Kategori))) return false;
+        if(!((unitStatus==='BARU') || (legacyKind==='UNIT'&&legacyStatus==='BARU'))) return false;
       }else if(kategori && r.Kategori !== kategori) return false;
       if(area && r.AreaKerja !== area) return false;
       if(bidang && r.Bidang !== bidang) return false;

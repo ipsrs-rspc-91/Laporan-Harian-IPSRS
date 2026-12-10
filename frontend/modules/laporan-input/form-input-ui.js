@@ -426,10 +426,9 @@
 
     const group=document.querySelector('#sparePartSection .spmu-choice-group');
     const kategoriValue=document.getElementById('Kategori')?.value || '';
-    const spareCategory=isSparePartReportCategory_(kategoriValue);
-    // Temuan S14 (09-12-2026): tanda wajib mengikuti semua kategori penggantian, termasuk
-    // PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT, sama dengan validasi simpan. Dulu hanya kategori spare part.
+    // Tanda wajib mengikuti pilihan "dengan penggantian" (kategori-spmu.js), sama dengan validasi simpan dan server.
     const wajibSpmu=isPenggantianCategory_(kategoriValue);
+    const spareCategory=wajibSpmu;
     if(group){
       group.classList.toggle('has-value',unitHas || spareHas);
       group.classList.toggle('has-unit-value',unitHas);
