@@ -20,6 +20,12 @@ tests:
     - id: "core-hooks"
       status: "IMPLEMENTED"
       spec: "core hooks: modules extend core functions through official extension points"
+    - id: "module-failure-guard"
+      status: "IMPLEMENTED"
+      spec: "Module failure guard: a broken module is skipped and the rest of the app still starts"
+    - id: "hook-guard"
+      status: "IMPLEMENTED"
+      spec: "Hook guard: an extension that throws does not stop the core flow"
   DASH:
     - id: "dashboard-load"
       status: "IMPLEMENTED"

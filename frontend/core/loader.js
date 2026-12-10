@@ -52,16 +52,37 @@
     });
   }
 
+  // Pagar kegagalan modul (10-12-2026): file inti wajib termuat, karena tanpa inti aplikasi tidak bisa jalan.
+  // File modul yang gagal diunduh atau error saat dijalankan dicatat di IPSRS.modulGagal lalu dilewati,
+  // sehingga modul lain dan aplikasi tetap berjalan.
+  const IPSRS = window.IPSRS = window.IPSRS || {};
+  IPSRS.modulGagal = IPSRS.modulGagal || [];
+  function catatGagal(entry, alasan){
+    IPSRS.modulGagal.push({ modul: entry.module || entry.tag || '-', file: entry.src, alasan: String(alasan && alasan.message || alasan) });
+    console.error('[IPSRS_MODUL_GAGAL] Modul '+(entry.module || entry.tag)+' dilewati: '+entry.src, alasan);
+  }
+  function entriDariFile(url){
+    if(!url) return null;
+    const semua = manifest.scripts.concat(manifest.optional);
+    for(const entry of semua){ if(url.indexOf(entry.src.split('?')[0]) !== -1) return entry; }
+    return null;
+  }
+  window.addEventListener('error', function(ev){
+    const entry = entriDariFile(ev && ev.filename);
+    if(entry && entry.module !== 'core') catatGagal(entry, ev.error || ev.message);
+  });
+
   try{
     await Promise.all(Object.entries(initialMounts).map(function(pair){ return fragment(pair[0],pair[1]); }));
     for(const entry of manifest.scripts){
-      await script(entry.src, entry.integrity);
+      if(entry.module === 'core'){ await script(entry.src, entry.integrity); continue; }
+      await script(entry.src, entry.integrity).catch(function(e){ catatGagal(entry, e); });
     }
     window.__ipsrsPageReady.dashboard = fragment('page-dashboard', deferredMounts['page-dashboard']);
     window.__ipsrsPageReady.laporan = fragment('page-laporan', deferredMounts['page-laporan']);
     window.__ipsrsPageReady.online = fragment('page-online', deferredMounts['page-online']);
     for(const entry of manifest.optional){
-      await script(entry.src).catch(function(e){ console.warn('['+entry.tag+'] Module could not be loaded:',e); });
+      await script(entry.src).catch(function(e){ catatGagal(entry, e); });
     }
     Promise.all([window.__ipsrsPageReady.dashboard, window.__ipsrsPageReady.laporan, window.__ipsrsPageReady.online])
       .catch(function(e){ console.warn('Deferred page load:',e); });

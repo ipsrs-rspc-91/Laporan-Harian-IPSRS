@@ -124,6 +124,44 @@ test('core hooks: modules extend core functions through official extension point
   expect(described.events['login:success']).toEqual(['hak-akses', 'lhi-disiplin', 'laporan', 'cadangan']);
 });
 
+// Pagar kegagalan modul (10-12-2026): modul yang gagal diunduh atau error saat dijalankan dilewati dan dicatat,
+// sedangkan aplikasi dan modul lain tetap berjalan.
+test('Module failure guard: a broken module is skipped and the rest of the app still starts', async ({ page }) => {
+  await page.route(/modules\/rekap\/rekap\.js/, route => route.abort());
+  await page.route(/modules\/monitoring\/monitoring\.js/, route => route.fulfill({
+    status: 200, contentType: 'application/javascript', body: "throw new Error('uji modul rusak');"
+  }));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#page-dashboard')).toBeAttached({ timeout: 15000 });
+  await expect(page.locator('#page-laporan')).toBeAttached({ timeout: 15000 });
+  await page.waitForFunction(() => typeof window.loadDashboard === 'function' && window.IPSRS && window.IPSRS.hooks
+    && (window.IPSRS.hooks.describe().events['login:success'] || []).indexOf('cadangan') !== -1, null, { timeout: 15000 });
+  const gagal = await page.evaluate(() => window.IPSRS.modulGagal.map(x => x.modul).sort());
+  expect(gagal).toEqual(['monitoring', 'rekap']);
+  await expect(page.locator('#loginScreen')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.auth-loading-text')).not.toHaveText(/Gagal memuat aplikasi/);
+});
+
+test('Hook guard: an extension that throws does not stop the core flow', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.IPSRS && window.IPSRS.hooks, null, { timeout: 15000 });
+  const hasil = await page.evaluate(async () => {
+    const H = window.IPSRS.hooks;
+    H.extend('renderReportTable', function(){ throw new Error('uji'); }, 'modul-uji');
+    const sinkron = H.invoke('renderReportTable', function(){ return 'inti jalan'; }, null, []);
+    H.extend('authRun', async function(){ throw new Error('uji async'); }, 'modul-uji-async');
+    const asinkron = await H.invoke('authRun', async function(aksi){ return 'api ' + aksi; }, null, ['apiWhoAmI']);
+    let errorInti = '';
+    try { H.invoke('renderReportTable', function(){ throw new Error('inti gagal'); }, null, []); }
+    catch (e) { errorInti = e.message; }
+    return { sinkron, asinkron, errorInti, tercatat: window.IPSRS.perluasanGagal.map(x => x.modul) };
+  });
+  expect(hasil.sinkron).toBe('inti jalan');
+  expect(hasil.asinkron).toBe('api apiWhoAmI');
+  expect(hasil.errorInti).toBe('inti gagal');
+  expect(hasil.tercatat).toEqual(expect.arrayContaining(['modul-uji', 'modul-uji-async']));
+});
+
 test('Excel export module and Daftar Laporan button load without login', async ({ page }) => {
   const runtimeErrors = [];
   page.on('pageerror', error => runtimeErrors.push(error.message));

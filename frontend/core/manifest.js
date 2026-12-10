@@ -24,7 +24,7 @@ window.IPSRS_MANIFEST = {
     // Sidik jari dihitung dari paket npm resmi; bila versi pustaka diganti, sidik jari wajib dihitung ulang.
     { module: 'core', src: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js', integrity: 'sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP' },
     { module: 'core', src: 'core/config.js?v=20261209-LOGIN2' },
-    { module: 'core', src: 'core/hooks.js?v=20261206-MODUL4' },
+    { module: 'core', src: 'core/hooks.js?v=20261210-PAGAR1' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261209-T16' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
     { module: 'core', src: 'core/app-core.js?v=20261210-R13' },
