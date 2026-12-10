@@ -1,0 +1,31 @@
+# Arsip tabel cadangan LHI ke bucket privat Supabase Storage (penutup audit langkah 2, B8).
+# Hanya MEMBACA database; tidak menghapus apa pun. Isi tabel tidak dicetak ke log.
+# Dijalankan manual. Penghapusan tabel cadangan adalah langkah terpisah yang butuh persetujuan KA IPSRS.
+name: Arsip tabel cadangan
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: 'Nama folder arsip (huruf kecil, angka, tanda minus). Kosong berarti arsip-<tanggal WIB>.'
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_PROJECT_REF: tcrmlhfsroyhaxdfwyll
+
+jobs:
+  arsip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Arsipkan dan periksa ulang
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          FOLDER: ${{ github.event.inputs.folder }}
+        run: node scripts/arsip-cadangan.mjs ${FOLDER:+--folder=$FOLDER}
