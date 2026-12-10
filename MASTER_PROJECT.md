@@ -42,7 +42,7 @@ Dokumen ini disusun agar memuat seluruh bagian yang lazim ada pada dokumentasi a
 3. Kebutuhan aplikasi (3.1 Skenario pengguna dan kriteria penerimaan)
 4. Arsitektur dan peran setiap layanan (4.1 Gambar arsitektur, 4.2 Alur kerja utama, 4.3 Strategi solusi)
 5. Peran dan hak akses (5.1 Cakupan data per peran)
-6. Modul aplikasi (6.1 Kontrak modul, 6.2 Batas antar modul, 6.3 Membuat modul baru)
+6. Modul aplikasi (6.1 Kontrak modul, 6.2 Batas antar modul, 6.3 Membuat modul baru, 6.4 Siklus hidup modul baru)
 7. Fungsi server (7.1 Spesifikasi antarmuka ipsrs-api)
 8. Database Supabase (8.1 Migrasi, 8.2 Kamus data, 8.3 Tabel cadangan lama)
 9. Keamanan dan pengelolaan rahasia (9.1 Data pribadi dan masa simpan)
@@ -397,6 +397,26 @@ Kerangka resmi ada di `docs/contoh-modul/` (script, gaya, dan aksi server) dan i
 5. Tabel baru: migrasi dengan RLS aktif; data tidak dibaca langsung dari tampilan.
 6. Perbarui Bagian 6, 6.1, dan 7, tambahkan uji di `tests/e2e/app-smoke.spec.mjs` dan `REGRESSION_MATRIX.yaml`.
 7. Jalankan audit lokal (`node scripts/audit-total.mjs`) dan uji; semua gerbang wajib lolos sebelum dikirim ke GitHub.
+8. Modul baru wajib melalui siklus hidup Bagian 6.4 (mulai dari status Uji KA) sebelum menjadi bagian tetap aplikasi.
+
+### 6.4 Siklus hidup modul baru (keputusan KA IPSRS 10-12-2026)
+
+Tujuan: uji coba dan perbaikan modul baru hanya terjadi di akun KA IPSRS, tidak mengganggu petugas yang sedang menginput LHI. Setiap modul baru diberi saklar modul yang disimpan di database dan diatur KA IPSRS dari menu Hak Akses, bagian **Modul Uji Coba**. Saklar dijaga di tampilan dan di server: aksi server modul menolak akun yang belum berhak walaupun dipanggil langsung.
+
+| Tahap | Siapa yang memakai | Terlihat di Hak Akses, Modul Uji Coba | Pindah ke tahap berikut bila |
+|---|---|---|---|
+| 1. Uji KA (sementara) | Hanya akun KA IPSRS. Petugas lain tidak melihat menu dan tombolnya | Ya, bertanda "Sementara" | KA IPSRS menilai modul sudah berjalan benar. Data uji dihapus dulu (dengan konfirmasi KA karena tidak bisa dibatalkan) |
+| 2. Bertahap | KA IPSRS dan petugas yang dipilih KA | Ya, beserta daftar petugas terpilih | KA IPSRS menilai tidak ada masalah pada petugas terpilih |
+| 3. Semua, masa pemantauan 1 bulan | Semua petugas | Ya, dengan hitungan hari pemantauan (hari ke-N dari 30) | 30 hari berturut-turut tanpa error modul tercatat dan tanpa keluhan, lalu KA IPSRS menyetujui |
+| 4. Tetap (masuk aplikasi utama) | Semua petugas | Tidak lagi | Tahap akhir |
+
+Ketentuan:
+1. Selama tahap 1 sampai 3, KA IPSRS dapat mengembalikan modul ke tahap 1 seketika tanpa pemasangan ulang aplikasi. Pengembalian ke tahap 1 atau perbaikan besar mengulang hitungan pemantauan dari hari ke-1; perbaikan kecil tidak.
+2. "Lancar" diukur, bukan dirasakan: error modul di perangkat (`IPSRS.modulGagal`, `IPSRS.perluasanGagal`) dan error aksi server modul dikirim ke server dan dihitung per hari. Aplikasi menampilkan pengingat kepada KA IPSRS saat modul sudah 30 hari lancar dan siap dipindah ke aplikasi utama.
+3. Pemindahan ke tahap 4 dilakukan atas persetujuan KA IPSRS: pemeriksaan saklar dibuang dari kode, modul dicatat sebagai modul resmi di Bagian 6, 6.1, dan `LOCK_REGISTER.yaml`, lalu modul hilang dari daftar Modul Uji Coba. Setelah itu KA IPSRS dapat menguji modul berikutnya; beberapa modul boleh berada di tahap uji pada waktu yang sama.
+4. Selama tahap 1, data modul disimpan di tabel modul sendiri dan tidak masuk hitungan Laporan, Dashboard, Rekap, maupun kepatuhan petugas lain.
+5. Modul uji tidak boleh mengubah file bersama (inti aplikasi dan modul lain); hanya boleh menambah file dan tabel baru. Aturan ini dijaga gerbang audit GitHub.
+6. Status: aturan disetujui 10-12-2026; saklar modul dan daftar Modul Uji Coba belum dibangun (dikerjakan sebelum modul pertama, Cek List Utilitas).
 
 ---
 
@@ -929,6 +949,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 
 | 2026-12-10 | Cek ulang menyeluruh (permintaan KA IPSRS): 47 gaya tertulis di HTML/script dipindah ke file CSS pemiliknya (932 elemen, 0 beda gaya); 3 aturan CSS dan 2 fungsi global tak terpakai dibuang; tanggal hari ini, format waktu WIB, dan pemeriksaan KA disatukan di inti (12 salinan); LOCK_REGISTER disusun ulang 23 modul (27 file tanpa pemilik, 6 modul hilang). Posisi modul: saringan Laporan dan Monitoring, pilihan petugas Dashboard, dan penanda kartu Dashboard pindah ke modul pemiliknya; 2 bug ikut terbetulkan ("Semua area" hilang dan pilihan kartu Dashboard terhapus setelah data master dimuat); 21 panggilan inti ke modul memakai pemanggil aman. Pagar baru: Module ownership, Core-to-module call; pagar data bersama diperketat. 65 uji lolos, 80 potret layar identik. Server kini benar-benar menolak sumber/status SPMU di luar 4 nilai resmi (pemeriksanya dulu tidak pernah dipanggil). Rincian di register C1 sampai C10. Commit `4056fe1`, `c0d2aaf` |
 | 2026-12-10 | Keterangan "Masih dalam jatah libur" di kartu Monitoring Petugas dihapus atas permintaan KA IPSRS (membingungkan); kartu tetap menampilkan Total 0 LHI tanpa warna peringatan. Atas permintaan yang sama, semua teks jatah libur dihapus dari tampilan: kalimat di Monitoring Harian dan Dashboard, label status kartu Monitoring Harian (kini Belum Isi abu-abu), pilihan saringan "Jatah libur" (saringan Belum isi kini mencakupnya), catatan Rekap, dan keterangan kalender detail petugas. Hitungan tetap 2 hari libur per minggu (Senin sampai Minggu) di server |
+| 2026-12-10 | Siklus hidup modul baru ditetapkan KA IPSRS (Bagian 6.4): Uji KA (sementara, terlihat di Hak Akses), Bertahap, Semua dengan pemantauan 1 bulan, lalu Tetap (masuk aplikasi utama dan hilang dari daftar uji). Modul pertama yang direncanakan: Cek List Utilitas |
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
 ---
