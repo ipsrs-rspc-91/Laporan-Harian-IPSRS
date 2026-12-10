@@ -38,3 +38,7 @@
 #accessBg .access-history th{text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
 #accessBg .access-history td{padding:6px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 #accessBg .access-history-invalid{color:#94a3b8}
+/* Kartu Kode Reset (temuan R13, cek ulang 10-12-2026). */
+#accessBg .access-kode-reset-row{display:flex;gap:8px;margin-top:8px}
+#accessBg .access-kode-reset-row input{flex:1;min-width:0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;letter-spacing:.2em}
+

@@ -1,9 +1,33 @@
 // Bagian dari fungsi server ipsrs-api. Dipecah per modul 06-12-2026 tanpa mengubah perilaku.
-// Aksi: apiGetLhiNotifications, apiMarkLhiNotificationRead, apiGetLhiGraceStatus, apiStartLhiGrace, apiGetLhiBlockHistory, apiAdminUnblockLhi
+// Aksi: apiPerkuatKodeReset, apiGetLhiNotifications, apiMarkLhiNotificationRead, apiGetLhiGraceStatus, apiStartLhiGrace, apiGetLhiBlockHistory, apiAdminUnblockLhi
 import { fetchAllPages } from "../lib/util.ts";
 import { NOT_HANDLED } from "../lib/dispatch.ts";
+import { audit } from "../lib/audit.ts";
+import { bentukBaru, buatSidikKodeReset, cocokkanKodeReset } from "../lib/kode-reset.ts";
 
 export async function handleLhiDisiplin(a:string,d:any,s:any,db:any,ctx:any,req?:Request):Promise<any>{
+// Temuan R13 (cek ulang 10-12-2026): KA memasukkan kode Reset yang berlaku satu kali; bila cocok dengan simpanan
+// bentuk lama (SHA-256 tanpa garam), kode yang SAMA disimpan ulang dengan garam dan penghitungan lambat.
+// Kode tidak pernah disimpan atau dicatat apa adanya. Percobaan dibatasi seperti layar Reset (8 kali per 15 menit).
+if(a==="apiPerkuatKodeReset"){
+ if(s.role!=="KA_IPSRS")return{ok:false,msg:"Hanya KA IPSRS yang dapat mengelola kode Reset."};
+ const kode=String(d.code||"").trim();
+ const kunci=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
+ const jejak=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(kunci+":perkuat-kode-reset:"+s.staff_id)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+ const {data:rate,error:rateError}=await db.rpc("register_lhi_reset_attempt",{p_ip_hash:jejak});
+ if(rateError||!rate?.allowed)return{ok:false,msg:"Terlalu banyak percobaan. Silakan coba kembali setelah 15 menit."};
+ if(!/^\d{6}$/.test(kode))return{ok:false,msg:"Kode Reset harus 6 digit angka."};
+ const {data:setting,error:se}=await db.from("access_settings").select("value").eq("key","LHI_RESET_CODE_HASH").maybeSingle();
+ if(se)throw se;if(!setting)return{ok:false,msg:"Kode Reset belum terpasang di server."};
+ const tersimpan=String(setting.value||"");
+ const hasil=await cocokkanKodeReset(kode,tersimpan);
+ if(!hasil.cocok){await audit(db,s,"LHI_RESET_CODE_UPGRADE_DENIED",null,"Perkuat kode Reset: kode tidak cocok");return{ok:false,msg:"Kode Reset tidak benar."};}
+ if(!hasil.perluDiperkuat||bentukBaru(tersimpan))return{ok:true,sudahKuat:true,msg:"Kode Reset sudah tersimpan dengan cara yang kuat. Tidak ada yang diubah."};
+ const {data:u,error:ue}=await db.from("access_settings").update({value:await buatSidikKodeReset(kode),updated_at:new Date().toISOString(),updated_by_staff_id:s.staff_id,updated_by_name:s.nama}).eq("key","LHI_RESET_CODE_HASH").eq("value",tersimpan).select("key").maybeSingle();
+ if(ue)throw ue;if(!u)return{ok:false,msg:"Kode Reset baru saja berubah. Muat ulang lalu coba lagi."};
+ await audit(db,s,"LHI_RESET_CODE_UPGRADE",null,"Penyimpanan kode Reset diperkuat (garam dan penghitungan lambat); kode tidak berubah");
+ return{ok:true,msg:"Penyimpanan kode Reset sudah diperkuat. Kode Reset Anda tetap sama."};
+}
 if(a==="apiGetLhiNotifications"){
  const wibToday=new Date(Date.now()+7*3600*1000).toISOString().slice(0,10);
  // Notifikasi hari ini saja (mulai 00.00 WIB). Temuan R11 (cek ulang 10-12-2026): batas bawah 06-12-2026 04.00 WIB

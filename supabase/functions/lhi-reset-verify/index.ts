@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.116.0";
+import { buatSidikKodeReset, cocokkanKodeReset } from "./kode-reset.ts";
 
 const encoder = new TextEncoder();
 
@@ -36,15 +37,6 @@ function response(body: unknown, status: number, cors: Record<string, string>) {
 async function sha256(value: string) {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function constantTimeHexEqual(left: string, right: string) {
-  const a = String(left || "").toLowerCase();
-  const b = String(right || "").toLowerCase();
-  let diff = a.length ^ b.length;
-  const max = Math.max(a.length, b.length);
-  for (let i = 0; i < max; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  return diff === 0 && /^[0-9a-f]{64}$/.test(a) && /^[0-9a-f]{64}$/.test(b);
 }
 
 function randomToken(bytes = 32) {
@@ -101,13 +93,21 @@ Deno.serve(async (req: Request) => {
 
     const { data: setting, error: settingError } = await db
       .from("access_settings").select("value").eq("key", "LHI_RESET_CODE_HASH").maybeSingle();
-    if (settingError || !setting || !/^[0-9a-f]{64}$/i.test(String(setting.value || ""))) {
+    if (settingError || !setting) {
       return response({ ok: false, valid: false, message: "Reset belum dapat diverifikasi oleh server." }, 503, cors);
     }
 
-    const candidate = await sha256(code);
-    if (!constantTimeHexEqual(candidate, String(setting.value))) {
+    // Temuan R13 (cek ulang 10-12-2026): kode Reset kini disimpan dengan garam dan penghitungan lambat.
+    // Bentuk lama (SHA-256 tanpa garam) masih diterima, lalu langsung diperkuat setelah cocok.
+    const hasil = await cocokkanKodeReset(code, String(setting.value || ""));
+    if (!hasil.cocok) {
       return response({ ok: true, valid: false, message: "Kode reset tidak benar." }, 400, cors);
+    }
+    if (hasil.perluDiperkuat) {
+      const { error: upgradeError } = await db.from("access_settings")
+        .update({ value: await buatSidikKodeReset(code), updated_at: new Date().toISOString() })
+        .eq("key", "LHI_RESET_CODE_HASH").eq("value", String(setting.value));
+      if (upgradeError) console.error("[LHI_RESET_CODE_UPGRADE_FAILED]", upgradeError.message);
     }
 
     const challenge = randomToken(32);

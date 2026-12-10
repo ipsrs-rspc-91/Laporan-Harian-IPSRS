@@ -1625,3 +1625,27 @@ test('Master data load failure is retried and then shown on the input form (R19)
   expect(result.pulih).toBe(true);
   expect(result.pesanPulih).toBe('');
 });
+
+test('KA can strengthen the stored Reset code without changing it (R13)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.perkuatKodeReset === 'function', null, { timeout: 20000 });
+  const result = await page.evaluate(async () => {
+    const box = document.createElement('div');
+    box.innerHTML = '<input id="accessKodeReset"><div id="accessKodeResetMsg"></div>';
+    document.body.appendChild(box);
+    const calls = [];
+    window.authRun = async (fn, ...args) => { calls.push([fn, ...args]); return { ok: true, msg: 'Penyimpanan kode Reset sudah diperkuat. Kode Reset Anda tetap sama.' }; };
+    const input = document.getElementById('accessKodeReset'), msg = document.getElementById('accessKodeResetMsg');
+    input.value = '12ab';
+    await window.perkuatKodeReset();
+    const pesanSalah = msg.textContent, panggilSalah = calls.length;
+    input.value = '123456';
+    await window.perkuatKodeReset();
+    return { pesanSalah, panggilSalah, calls, pesan: msg.textContent, kosong: input.value };
+  });
+  expect(result.pesanSalah).toContain('6 digit');
+  expect(result.panggilSalah).toBe(0);
+  expect(result.calls).toEqual([['apiPerkuatKodeReset', '123456']]);
+  expect(result.pesan).toContain('tetap sama');
+  expect(result.kosong).toBe('');
+});

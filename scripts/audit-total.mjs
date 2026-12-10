@@ -256,6 +256,15 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
   fail('LOCK register gate','LOCK_REGISTER.yaml is missing');
 }
 
+// Dua salinan penyimpanan kode Reset wajib sama persis (temuan R13, cek ulang 10-12-2026): fungsi server
+// tidak boleh memakai file dari folder fungsi lain, jadi file ini disalin ke lhi-reset-verify dan ipsrs-api.
+{
+  const a1=path.join(root,'supabase','functions','lhi-reset-verify','kode-reset.ts'), a2=path.join(root,'supabase','functions','ipsrs-api','lib','kode-reset.ts');
+  if(!fs.existsSync(a1)||!fs.existsSync(a2))fail('Reset code storage copies','Salinan kode-reset.ts tidak lengkap');
+  else if(fs.readFileSync(a1,'utf8')!==fs.readFileSync(a2,'utf8'))fail('Reset code storage copies','lhi-reset-verify/kode-reset.ts dan ipsrs-api/lib/kode-reset.ts berbeda');
+  else pass('Reset code storage copies','Dua salinan kode-reset.ts sama persis');
+}
+
 // Pustaka dari CDN wajib berisi sidik jari SRI (temuan R20, cek ulang 10-12-2026): file yang diubah di CDN ditolak browser.
 {
   const files=['frontend/core/manifest.js','frontend/modules/laporan/export-laporan-excel.js','frontend/index.html'];

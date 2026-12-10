@@ -188,6 +188,9 @@ tests:
       status: "IMPLEMENTED"
       spec: "Logout and session expiry still reach the login screen before the Laporan module loads (X3)"
   SECURITY:
+    - id: "reset-code-strengthen"
+      status: "IMPLEMENTED"
+      spec: "KA can strengthen the stored Reset code without changing it (R13)"
     - id: "escape-html"
       status: "IMPLEMENTED"
       spec: "escapeHtml also escapes quotes so text cannot break out of HTML attributes"

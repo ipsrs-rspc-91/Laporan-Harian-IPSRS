@@ -179,7 +179,7 @@ Penutup langkah 1, pembersihan server (10-12): P1 empat aksi server lama tidak d
 |---|---|---|
 | R20 | Pustaka Supabase dan grafik tanpa pemeriksaan keaslian file | SELESAI 10-12 (cek ulang: Supabase dan grafik memakai file paket npm dengan sidik jari SRI; Excel sudah; gerbang audit baru) |
 | R12 | Daftar alamat situs yang diizinkan kosong berarti semua situs lolos | SELESAI 09-12 (cek ulang: diperbaiki lewat R137) |
-| R13 | Kode Reset disimpan tanpa garam | MENUNGGU KA (cek ulang 10-12: butuh KA membuat ulang kode Reset agar bisa disimpan dengan garam) |
+| R13 | Kode Reset disimpan tanpa garam | SELESAI 10-12 di sisi aplikasi, atas keputusan KA (kode tetap 6 digit dan angka lama): PBKDF2-SHA256 600.000 putaran dengan garam acak; bentuk lama tetap diterima lalu otomatis diperkuat saat dipakai di layar Reset atau lewat kartu Kode Reset di Hak Akses (KA memasukkan kode sekali). Menunggu KA memasukkan kode sekali |
 | R8 | Hak lihat diperiksa satu per satu (lambat) | SELESAI (cek ulang 10-12: daftar laporan memakai pemeriksaan sekaligus reportPolicyBatch) |
 | R9 | Daftar pemeriksaan item dibatasi 300 baris tanpa pemberitahuan | SELESAI 10-12 (cek ulang: server mengirim jumlah total; tampilan memberi tahu bila terpotong dan lencana memakai jumlah total) |
 | R10 | Nonaktifkan area dan isinya tidak sekaligus | SELESAI (cek ulang 10-12: server menonaktifkan sub area dan item sekaligus, tercatat di jejak audit) |

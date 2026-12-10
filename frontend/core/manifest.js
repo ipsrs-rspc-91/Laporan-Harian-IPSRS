@@ -27,7 +27,7 @@ window.IPSRS_MANIFEST = {
     { module: 'core', src: 'core/hooks.js?v=20261206-MODUL4' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261209-T16' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
-    { module: 'core', src: 'core/app-core.js?v=20261210-CU2' },
+    { module: 'core', src: 'core/app-core.js?v=20261210-R13' },
     { module: 'auth', src: 'modules/auth/auth.js?v=20261210-CU1' },
     { module: 'core', src: 'core/navigation.js?v=20261210-CU2' },
     { module: 'monitoring-petugas', src: 'modules/monitoring-petugas/monitoring-petugas.js?v=20261210-CU2' },
@@ -52,7 +52,7 @@ window.IPSRS_MANIFEST = {
     { module: 'master-data', src: 'modules/master-data/master-data-management.js?v=20261209-T16' },
     { module: 'kategori', src: 'modules/kategori/kategori-modal.js?v=20261209-T9' },
     { module: 'laporan-input', src: 'modules/laporan-input/required-fields-ui.js?v=20261209-T13' },
-    { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261208-T8' },
+    { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261210-R13' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-policy-ui.js?v=20261208-T8' },
     { module: 'auth', src: 'modules/auth/login-fast.js?v=20261210-CU2' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/lhi-discipline-notifications.js?v=20261209-T16' },
