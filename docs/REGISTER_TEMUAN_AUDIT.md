@@ -198,7 +198,7 @@ Penutup langkah 1, pembersihan server (10-12): P1 empat aksi server lama tidak d
 | No | Yang dibutuhkan | Status |
 |---|---|---|
 | B3 | Aktifkan perlindungan kata sandi bocor di Supabase | DITUNDA 10-12 atas keputusan KA karena BERBAYAR: fitur hanya tersedia di paket Pro Supabase (mulai 25 dolar AS per bulan, menurut supabase.com/pricing 10-12-2026); proyek LHI (organisasi herry.cpt@gmail.com) memakai paket Free, dicek 10-12. Pengganti gratis berjalan: aturan password baru di server (lib/kata-sandi.ts) untuk ganti password dan reset password |
-| B8 | Tinjau 18 tabel dan 2 schema cadangan pada 13-12-2026 | MENUNGGU KA |
+| B8 | Tinjau 18 tabel dan 2 schema cadangan pada 13-12-2026 | MENUNGGU KA (arsip SELESAI 10-12: 37 tabel, 4952 baris, 0 gagal, bucket privat arsip-cadangan-lhi/arsip-2026-12-10, sidik jari SHA-256 dicek ulang; penghapusan menunggu 13-12 dan persetujuan KA) |
 | B9 | Setujui penghapusan 148 branch lama (daftar ditunjukkan dulu) | SELESAI 08-12 (cek ulang: tombol Hapus cabang lama, 146 dihapus, 0 gagal) |
 | B10 | Buat aturan proteksi branch main di GitHub | MENUNGGU KA, langkah manual (10-12): gratis karena repo publik, tetapi akses Claude dan token GitHub tidak boleh mengubah pengaturan repo. Aturan yang disarankan: ruleset untuk cabang bawaan (main) dengan Restrict deletions dan Block force pushes; tanpa wajib pull request agar alur kirim lalu audit tetap berjalan |
 
