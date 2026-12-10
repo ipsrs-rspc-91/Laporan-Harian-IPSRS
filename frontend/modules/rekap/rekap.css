@@ -4,4 +4,3 @@
 #page-laporan .rekap-tombol-muat{ min-width:auto; }
 #page-laporan #rekapSummaryGrid{ margin-bottom:var(--sp-4); }
 #page-laporan .rekap-judul{ margin:0 0 12px; font-size:var(--fs-md); color:var(--primary-dark); }
-#page-laporan .rekap-catatan-libur{ grid-column:1/-1; }

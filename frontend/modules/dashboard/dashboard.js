@@ -266,7 +266,7 @@
         document.getElementById('statBelumIsiHariIni').innerText = belum;
         document.getElementById('statComplianceHariIni').innerText = persen + '%';
         document.getElementById('dashComplianceNote').innerText = (belum > 0
-          ? belum + ' petugas belum mengisi laporan hari ini dan jatah liburnya minggu ini sudah habis. Daftarnya ada di Laporan, Monitoring Harian.'
+          ? belum + ' petugas belum mengisi laporan hari ini. Daftarnya ada di Laporan, Monitoring Harian.'
           : (total > 0
               ? 'Semua petugas yang wajib isi hari ini sudah mengisi laporan.'
               : (staffFilter

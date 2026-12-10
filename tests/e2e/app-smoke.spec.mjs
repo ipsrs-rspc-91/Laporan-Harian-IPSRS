@@ -1151,7 +1151,9 @@ test('monitoring harian does not count staff still within the 2-day weekly leave
   });
   const ok = await page.evaluate(() => window.loadStaffMonitoring());
   expect(ok).toBe(true);
-  await expect(page.locator('#monStaffGrid')).toContainText('Jatah Libur');
+  // Teks jatah libur tidak ditampilkan (permintaan KA IPSRS 10-12-2026); petugas tetap tidak dihitung belum isi.
+  await expect(page.locator('#monStaffGrid')).not.toContainText(/jatah libur/i);
+  await expect(page.locator('#monStaffGrid .staff-monitor-card', { hasText: 'Petugas Uji Libur' })).toContainText('Belum Isi');
   const summary = page.locator('#monSummaryGrid');
   await expect(summary).toContainText('100%');
   await expect(summary.locator('.stat-card', { hasText: 'Belum Isi Hari Ini' }).locator('.s-value')).toHaveText('0');

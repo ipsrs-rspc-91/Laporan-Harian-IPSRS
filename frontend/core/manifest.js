@@ -13,7 +13,7 @@ window.IPSRS_MANIFEST = {
     },
     deferred: {
       'page-dashboard': 'pages/Page_Dashboard.html?v=20261210-CU2',
-      'page-laporan': 'pages/Page_Laporan.html?v=20261210-RAPI1',
+      'page-laporan': 'pages/Page_Laporan.html?v=20261210-LIBUR3',
       'page-online': 'pages/Page_Online.html?v=20261210-RAPI1'
     }
   },
@@ -41,11 +41,11 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan', src: 'modules/laporan/kartu-laporan.js?v=20261210-RAPI2' },
     { module: 'laporan', src: 'modules/laporan/laporan-list.js?v=20261210-POS1' },
     { module: 'laporan', src: 'modules/laporan/laporan-subtab.js?v=20261210-POS1' },
-    { module: 'monitoring', src: 'modules/monitoring/monitoring.js?v=20261210-LIBUR2' },
-    { module: 'rekap', src: 'modules/rekap/rekap.js?v=20261210-RAPI1' },
+    { module: 'monitoring', src: 'modules/monitoring/monitoring.js?v=20261210-LIBUR3' },
+    { module: 'rekap', src: 'modules/rekap/rekap.js?v=20261210-LIBUR3' },
     { module: 'laporan-input', src: 'modules/laporan-input/riwayat-edit.js?v=20261209-T13' },
     { module: 'hak-akses', src: 'modules/hak-akses/admin-petugas.js?v=20261210-POS1' },
-    { module: 'dashboard', src: 'modules/dashboard/dashboard.js?v=20261210-LIBUR2' },
+    { module: 'dashboard', src: 'modules/dashboard/dashboard.js?v=20261210-LIBUR3' },
     { module: 'sistem-info', src: 'modules/sistem-info/system-info.js?v=20261209-T17' },
     { module: 'core', src: 'core/init.js?v=20261210-POS1' },
     { module: 'master-data', src: 'modules/master-data/master-item-review.js?v=20261210-CU2' },

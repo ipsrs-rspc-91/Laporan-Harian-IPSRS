@@ -45,7 +45,8 @@ let _monData;
     const cari = document.getElementById('MonFilterCari').value.trim().toLowerCase();
 
     const view = _monData.filter(s => {
-      if(status && s.status_hari_ini !== status) return false;
+      // "Belum isi" mencakup petugas yang jatah liburnya masih ada (tampil abu-abu, tanpa keterangan jatah libur).
+      if(status === 'BELUM_ISI' ? (s.status_hari_ini !== 'BELUM_ISI' && s.status_hari_ini !== 'BELUM_ISI_JATAH_LIBUR') : (status && s.status_hari_ini !== status)) return false;
       if(bidang && s.bidang !== bidang) return false;
       if(cari && String(s.nama || '').toLowerCase().indexOf(cari) === -1) return false;
       return true;
@@ -110,7 +111,9 @@ let _monData;
       const dotClass = s.status_hari_ini === 'SUDAH_ISI' ? 'sudah' : (s.status_hari_ini === 'BELUM_ISI' ? 'belum' : 'libur');
       const statusLabel = s.status_hari_ini === 'SUDAH_ISI' ? 'Sudah Isi'
         : (s.status_hari_ini === 'BELUM_ISI' ? 'Belum Isi'
-        : s.status_hari_ini === 'BELUM_ISI_JATAH_LIBUR' ? 'Jatah Libur'
+        // Masih dalam jatah libur 2 hari per minggu: tetap tertulis Belum Isi tetapi abu-abu dan tidak dihitung
+        // tidak patuh. Teks "jatah libur" tidak ditampilkan (permintaan KA IPSRS 10-12-2026).
+        : s.status_hari_ini === 'BELUM_ISI_JATAH_LIBUR' ? 'Belum Isi'
         : (s.status_hari_ini === 'BELUM_TERJADI' ? 'Belum Terjadi' : 'Tidak Wajib'));
       const bidang = s.bidang || '-';
       const sdmBadge = s.status !== 'Aktif'
@@ -138,7 +141,7 @@ let _monData;
     });
 
     setMsg('monMsg', 'Menampilkan ' + view.length + ' dari ' + _monData.length + ' staf' +
-      (_monSummary.hari_wajib_terhitung ? ' · ' + _monSummary.hari_wajib_terhitung + ' hari wajib terhitung bulan ini (sudah dikurangi libur 2 hari per minggu)' : ''));
+      (_monSummary.hari_wajib_terhitung ? ' · ' + _monSummary.hari_wajib_terhitung + ' hari wajib terhitung bulan ini' : ''));
   }
 
   // ============================================================
@@ -176,7 +179,8 @@ let _monData;
       const day = document.createElement('div');
       const cls = d.status === 'SUDAH_ISI' ? 'sudah' : (d.status === 'BELUM_ISI' ? 'belum' : (d.status === 'BELUM_TERJADI' ? 'depan' : 'libur'));
       day.className = 'cal-day ' + cls;
-      day.title = formatTanggalDisplay(d.tanggal) + ' \u2014 ' + d.status + (d.jumlah ? ' (' + d.jumlah + ' laporan)' : '');
+      const namaStatus = d.status === 'SUDAH_ISI' ? 'Sudah isi' : (d.status === 'BELUM_TERJADI' ? 'Belum terjadi' : (d.status === 'BELUM_ISI' || d.status === 'BELUM_ISI_JATAH_LIBUR' ? 'Belum isi' : 'Tidak wajib'));
+      day.title = formatTanggalDisplay(d.tanggal) + ', ' + namaStatus + (d.jumlah ? ' (' + d.jumlah + ' laporan)' : '');
       day.innerHTML = '<span class="n">' + parseInt(d.tanggal.split('-')[2], 10) + '</span>';
       cal.appendChild(day);
     });
