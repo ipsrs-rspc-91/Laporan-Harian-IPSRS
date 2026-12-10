@@ -36,7 +36,7 @@ Status: TERBUKA, SELESAI, MENUNGGU KA (butuh keputusan atau tindakan KA IPSRS).
 | 24 | Migrasi baris 1.921 sampai 3.448 | 27 migrasi 31-10 sampai 04-11 | Selesai 09-12-2026 |
 | 25 | Migrasi baris 3.449 sampai 4.343 | 16 migrasi Form Blok 05-12 sampai 08-12 | Selesai 09-12-2026 |
 | 26 | Login lewat server, ipsrs-login | 354 baris | Selesai 09-12-2026 |
-| Cek ulang | Seluruh Tahap 1 sampai 26 | 32 butir terbuka sejak 08-12, 4 temuan baru (X1 sampai X4) | 10-12-2026, lihat catatan cek ulang |
+| Cek ulang | Seluruh Tahap 1 sampai 26 | 32 butir terbuka sejak 08-12, 4 temuan baru (C1 sampai C4) | 10-12-2026, lihat catatan cek ulang |
 
 Peta sisa (dibuat 09-12-2026): 13 draf, tanda wajib, riwayat edit, ekspor Excel; 14 daftar dan kartu laporan; 15 subtab Laporan, laporan.css, pengingat laporan lama; 16 layar blokir, notifikasi disiplin, data master; 17 static-data, tambah master, Monitoring Petugas; 18 Monitoring, Rekap, info sistem; 19 skrip audit dan pemantau, alur kerja GitHub; 20 dan 21 tes otomatis, register kunci, index.html; 22 sampai 26 riwayat migrasi dan fungsi login server. Penutup: bersihkan aksi server yang tidak dipakai, tinjau tabel cadangan 13-12-2026, laporan akhir.
 

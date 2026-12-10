@@ -444,7 +444,7 @@ Daftar kolom lengkap ada di `supabase/schema/tables.sql`. Tabel berikut menjelas
 
 ### 8.3 Tabel cadangan lama
 
-Database produksi masih menyimpan 18 tabel cadangan dan snapshot dari perbaikan sebelumnya (nama berawalan `lhi_*_backup_*`, `*_snapshot_*`, dan `master_data_sipil_backup_20261010`). Tabel ini tidak dipakai aplikasi. Penghapusannya termasuk tindakan yang tidak bisa dibatalkan. Keputusan KA IPSRS 06-12-2026: dibiarkan dulu selama satu minggu; bila pembaruan aplikasi aman, dihapus mulai 13-12-2026 lewat migrasi di GitHub setelah isinya diarsipkan. Arsip tabel yang memuat hash Reset tidak disimpan di GitHub, melainkan diserahkan ke KA IPSRS.
+Seluruh tabel cadangan lama sudah dihapus 10-12-2026 atas persetujuan KA IPSRS (dimajukan dari jadwal 13-12): 2 schema cadangan (`rollback_20260926_1816`, `lhi_stage1_checkpoint_20261102`) dan 19 tabel `*_backup_*` / `*_snapshot_*`, total 37 tabel dan 4.952 baris, lewat migrasi `20261210060000`. Sebelumnya seluruh isi diarsipkan dan dicek ulang (sidik jari SHA-256 dan jumlah baris) ke bucket privat Supabase Storage `arsip-cadangan-lhi/arsip-2026-12-10` (37 berkas dan manifest.json), dengan tombol GitHub "Arsip tabel cadangan" yang hanya membaca database. Arsip tidak disimpan di GitHub karena memuat hash Reset lama. Cadangan sebelum perubahan besar berikutnya dibuat dengan tombol yang sama, bukan tabel baru di database.
 
 ---
 
@@ -668,6 +668,8 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 | 2026-12-06 | Target disetujui: halaman tampil maksimal 3 detik dan aksi 2 detik; kehilangan data maksimal 24 jam (RPO) dan pulih maksimal 4 jam (RTO); penanganan gangguan kritis maksimal 4 jam, tinggi hari yang sama, sedang 1 sampai 3 hari; jadwal peta jalan Desember 2026 sampai Juni 2027 |
 | 2026-12-06 | Masa simpan resmi: laporan, riwayat, jejak audit, dan riwayat blokir 10 tahun; notifikasi LHI dan data login 1 tahun. Cadangan manual minimal sebulan sekali ke hardisk eksternal atau Google Drive, dengan peringatan di aplikasi |
 | 2026-12-06 | 18 tabel cadangan lama dibiarkan dulu; ditinjau 13-12-2026 dan dihapus setelah diarsipkan bila pembaruan aplikasi selama seminggu aman |
+| 2026-12-10 | Penghapusan tabel cadangan dimajukan ke 10-12 setelah arsip lengkap; arsip disimpan di bucket privat Supabase Storage, bukan GitHub |
+| 2026-12-10 | Cabang main dilindungi aturan GitHub "Lindungi main": tidak bisa dihapus dan tidak bisa ditimpa paksa; tanpa pengecualian akun |
 
 ---
 
@@ -740,7 +742,7 @@ Celah pada tabel ini masuk Isu terbuka dan ditutup bertahap sesuai Peta jalan.
 ## 21. Cadangan dan pemulihan
 
 1. **Kode:** setiap commit di GitHub adalah titik pemulihan. Checkpoint penting dicatat di `BASELINE_REGISTER.yaml`.
-2. **Database:** riwayat migrasi di `supabase/migrations`. Sebelum perubahan besar, buat tabel cadangan atau catatan rollback (contoh: `backups/2026-12-05/ROLLBACK-CHECKPOINT.md` beserta tabel `lhi_*_backup_20261205`).
+2. **Database:** riwayat migrasi di `supabase/migrations`. Sebelum perubahan besar, jalankan tombol GitHub "Arsip tabel cadangan" atau buat catatan rollback (contoh: `backups/2026-12-05/ROLLBACK-CHECKPOINT.md`); tabel cadangan di database tidak lagi dipakai sejak 10-12-2026.
 3. **Fungsi server:** kode di `supabase/functions`; versi lama bisa dipasang ulang dari commit sebelumnya.
 4. **Cloudflare:** riwayat deployment Worker; pemasangan ulang dari commit sebelumnya.
 5. Rollback kode, database, dan platform adalah tiga prosedur berbeda. Rollback database hanya atas perintah KA IPSRS.
@@ -860,8 +862,9 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-10 | Tes otomatis tidak lagi memanggil server produksi (R139); semua 55 tes memakai jawaban tiruan status blokir sebagai bawaan. |
 | 2026-12-10 | Penutup audit langkah 1: 4 aksi server lama dibuang, kategori dikunci di server, pemeriksa kategori penggantian server sama dengan tampilan, cek tipe semua fungsi server masuk gerbang audit (P1 sampai P4). |
 | 2026-12-10 | Penutup audit P5 atas persetujuan KA: fungsi server lama ipsrs-bulk-provision-once, ipsrs-auth-bridge, dan ipsrs-link-account (nonaktif sejak 08-12) dihapus dari GitHub dan Supabase; tabel kosong migration_errors dihapus (migrasi 20261210050000). Isi fungsi tetap ada di riwayat GitHub. |
-| 2026-12-10 | Cek ulang Tahap 1 sampai 26 atas permintaan KA: 32 butir lama yang masih terbuka ditinjau dan diselesaikan (kecuali R13 menunggu KA), 4 temuan baru X1 sampai X4. Antara lain: keluar sebelum modul Laporan dimuat, edit bersamaan saling menimpa, bulan bawaan jam London, jumlah bukan angka hilang diam-diam, pesan galat database mentah, Info Sistem ditulis mati, pustaka CDN tanpa SRI, gaya tempel Dashboard. |
+| 2026-12-10 | Cek ulang Tahap 1 sampai 26 atas permintaan KA: 32 butir lama yang masih terbuka ditinjau dan diselesaikan (kecuali R13 menunggu KA), 4 temuan baru C1 sampai C4. Antara lain: keluar sebelum modul Laporan dimuat, edit bersamaan saling menimpa, bulan bawaan jam London, jumlah bukan angka hilang diam-diam, pesan galat database mentah, Info Sistem ditulis mati, pustaka CDN tanpa SRI, gaya tempel Dashboard. |
 | 2026-12-10 | R13 atas keputusan KA: kode Reset tetap 6 digit dan angka lama; penyimpanannya diperkuat (PBKDF2-SHA256 600.000 putaran, garam acak). Kartu Kode Reset di Hak Akses untuk memperkuat sekali; bentuk lama otomatis diperkuat saat dipakai. |
+| 2026-12-10 | Penutup audit: B8 arsip 37 tabel cadangan (4.952 baris, 0 gagal) ke bucket privat lalu dihapus lewat migrasi 20261210060000; R13 kode Reset sudah diperkuat KA (audit no. 8477); B10 ruleset Lindungi main dipasang KA (id 29167899); X1 satu fungsi pengaman teks dan tombol izin Hak Akses memakai data-atribut; X4 gaya 3 modul terakhir pindah ke CSS. Uji 59 dari 59 lolos; 79 dari 80 tangkapan layar sama. |
 | 2026-12-10 | B3 ditunda karena berbayar (paket Pro Supabase; proyek LHI paket Free). Pengganti gratis: server menolak password baru yang umum, berpola, atau memuat nama/ID login (lib/kata-sandi.ts). |
 | 2026-12-09 | Login lewat server (R43): tahap 1 commit c81aca4 memasang tabel staff_login_alias (41 nama panggilan), pembatas percobaan lhi_login_attempts, fungsi resolve_login_email, dan fungsi server ipsrs-login; tahap 2 memindah tampilan ke ipsrs-login dan menghapus daftar nama dari auth.js. Sekaligus memperbaiki S11: login tidak lagi gagal bila halaman yang dimuat belakangan belum siap. 64 nama lama menunjuk akun yang sama; potret layar 64 identik. |
 | 2026-12-09 | Penghapusan 146 cabang lama dijalankan KA IPSRS lewat tombol sekali pakai di GitHub (hasil: dihapus 146, dilewati 0, gagal 0). Cabang tersisa: main dan sync/production-schema. Tombol dan daftarnya dihapus lagi dari repository. |
@@ -883,12 +886,12 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 3. Uji pemulihan penuh (restore database) belum pernah dilatih.
 4. Kunjungan pertama di jaringan 4G lemah masih 3,60 detik (target 3 detik); aksi yang memerlukan login belum diukur karena belum ada akun uji.
 5. Data bersama antar modul tampilan (variabel global seperti sesi dan data laporan) masih dibaca langsung oleh beberapa modul; ke depan sebaiknya disediakan lewat fungsi inti. Tidak mendesak karena audit sudah mencegah penimpaan fungsi.
-6. Branch `main` belum diproteksi dengan pengaturan GitHub (wajib lolos audit sebelum merge); saat ini perlindungan lewat audit otomatis.
+6. Selesai 10-12-2026: branch `main` dilindungi aturan GitHub "Lindungi main" (tidak bisa dihapus atau ditimpa paksa); gerbang mutu tetap audit otomatis sebelum pemasangan.
 7. Celah uji otomatis untuk F-09, F-10, dan F-11, serta uji dengan data server asli (Bagian 19.1); perlu akun uji.
 8. Lingkungan staging belum ada.
 9. Peringatan otomatis saat ini lewat pemberitahuan GitHub (email). Peringatan lewat WhatsApp belum ada.
 10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; latihan pemulihan dari file cadangan manual belum pernah dilakukan.
-11. Ada 18 tabel cadangan lama di database produksi (Bagian 8.3). Sudah diperiksa 06-12-2026: tidak dipakai kode, fungsi, trigger, view, relasi, maupun jadwal. Keputusan KA IPSRS: dibiarkan dulu; ditinjau ulang 13-12-2026 dan dihapus (setelah diarsipkan) bila pembaruan aplikasi selama seminggu terbukti aman.
+11. Selesai 10-12-2026: tabel cadangan lama sudah diarsipkan lalu dihapus (Bagian 8.3).
 12. Pemusnahan data yang melewati masa simpan (Bagian 9.1) belum punya prosedur tertulis; baru diperlukan mulai 2027 untuk data 1 tahun.
 
 ---
