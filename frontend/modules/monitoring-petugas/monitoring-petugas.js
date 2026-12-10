@@ -101,7 +101,7 @@
         // Temuan 09-12-2026: dulu pola pemisah ditulis /\\s+/ (garis miring ganda), sehingga nama tidak pernah
         // terpisah dan inisial hanya 1 huruf. Sekarang 2 huruf dari 2 kata pertama, sesuai maksud kode.
         const initials=String(x.nama||x.staff_id||'?').trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase();
-        const todayCount=Number(l.laporan_hari_ini||0),todayStatus=l.status_hari_ini==='SUDAH_ISI'?'<span class="lhi-done">Total '+todayCount+' LHI</span>':(l.status_hari_ini==='BELUM_TERJADI'?'BELUM TERJADI':(l.status_hari_ini==='BELUM_ISI_JATAH_LIBUR'?'<span>Total 0 LHI</span><small class="online-lhi-note">Masih dalam jatah libur</small>':'<span class="lhi-missing">Total 0 LHI</span>'));
+        const todayCount=Number(l.laporan_hari_ini||0),todayStatus=l.status_hari_ini==='SUDAH_ISI'?'<span class="lhi-done">Total '+todayCount+' LHI</span>':(l.status_hari_ini==='BELUM_TERJADI'?'BELUM TERJADI':(l.status_hari_ini==='BELUM_ISI_JATAH_LIBUR'?'<span>Total 0 LHI</span>':'<span class="lhi-missing">Total 0 LHI</span>'));
         const streak=Number(l.hari_tidak_isi_berturut_turut||0);
         const effectiveStreak=(l.hari_ke!==undefined&&l.hari_ke!==null)?Number(l.hari_ke||0):streak+(l.status_hari_ini==='BELUM_ISI'?1:0);
         const blocked=String(l.status||'').toUpperCase()==='DIBLOKIR_LHI_7_HARI'||!!l.akses_diblokir||effectiveStreak>7;
