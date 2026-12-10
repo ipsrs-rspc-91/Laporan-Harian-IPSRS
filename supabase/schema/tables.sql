@@ -23,6 +23,11 @@
 --   version_before integer
 --   version_after integer
 
+-- table public.audit_log_jenis
+--   action text
+--   jumlah integer
+--   terakhir timestamp with time zone
+
 -- table public.edit_permissions
 --   permission_id text not null
 --   granted_to_staff_id text

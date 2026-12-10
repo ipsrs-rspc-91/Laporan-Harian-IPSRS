@@ -38,6 +38,7 @@
 -- Tabel: nama | RLS | anon baca | anon ubah | authenticated baca | authenticated ubah
 -- access_settings | RLS ya | - | - | ya | -
 -- audit_log | RLS ya | - | - | ya | -
+-- audit_log_jenis | RLS - | - | - | - | -
 -- edit_permissions | RLS ya | - | - | ya | -
 -- lhi_block_history | RLS ya | - | - | - | -
 -- lhi_discipline_incidents | RLS ya | - | - | - | -
