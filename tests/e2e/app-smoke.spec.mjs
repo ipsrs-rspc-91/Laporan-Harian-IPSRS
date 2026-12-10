@@ -121,7 +121,8 @@ test('core hooks: modules extend core functions through official extension point
   expect(described.extensions.loadReportsBySelectedMonth).toEqual(['laporan']);
   expect(described.extensions.loadStaffMonitoring).toEqual(['laporan']);
   expect(described.extensions.loadMonthlyRecap).toEqual(['laporan']);
-  expect(described.events['login:success']).toEqual(['hak-akses', 'lhi-disiplin', 'laporan', 'cadangan']);
+  expect(described.events['login:success']).toEqual(['hak-akses', 'lhi-disiplin', 'laporan', 'cadangan', 'modul-uji']);
+  expect(described.events['hakakses:dirender']).toEqual(['modul-uji']);
 });
 
 // Pagar kegagalan modul (10-12-2026): modul yang gagal diunduh atau error saat dijalankan dilewati dan dicatat,
@@ -1264,6 +1265,65 @@ test('Hak Akses button follows the logged-in account', async ({ page }) => {
   await expect(page.locator('#accessBtn')).toHaveAttribute('hidden', '', { timeout: 5000 });
   const opened = await page.evaluate(() => { window.__ipsrsOpenAccessPanel(); return document.getElementById('accessBg').classList.contains('show'); });
   expect(opened).toBe(false);
+});
+
+// Modul MODUL_UJI (MASTER_PROJECT Bagian 6.4): kartu Modul Uji Coba menumpang di panel Hak Akses lewat
+// peristiwa hakakses:dirender, dan KA memindahkan modul ke tahap berikutnya.
+test('Modul Uji Coba: KA sees the trial module card in Hak Akses and moves a module to the next stage', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsOpenAccessPanel === 'function' && typeof window.modulUjiAktif === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' });
+    window.__ujiPanggilan = [];
+    window.authRun = async (fn, data) => {
+      window.__ujiPanggilan.push({ fn, data });
+      if (fn === 'apiGetAccessControl') return { ok: true, laporan_tim: 'AKTIF', administrasi_edit: 'NONAKTIF', lhi_global_block: 'NONAKTIF' };
+      if (fn === 'apiListStaff') return { ok: true, data: [{ staff_id: 'S1', nama: 'Petugas Satu', role: 'STAF', role_label: 'Staf', status: 'Aktif' }] };
+      if (fn === 'apiGetLhiGraceStatus') return { ok: false };
+      if (fn === 'apiGetModulUji') return { ok: true, hari_target: 30, data: [{ kode: 'cek-list', nama: 'Cek List Utilitas', keterangan: '', tahap: 'UJI_KA', nama_tahap: 'Uji KA', petugas_terpilih: [], error_7_hari: 0, error_terakhir_at: null, hari_lancar: 0, hari_target: 30, siap_tetap: false }] };
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [] };
+      return { ok: true, data: [] };
+    };
+  });
+  page.on('dialog', d => d.accept());
+  await page.evaluate(() => window.__ipsrsOpenAccessPanel());
+  const kartu = page.locator('#modulUjiKartu');
+  await expect(kartu).toContainText('Cek List Utilitas', { timeout: 10000 });
+  await expect(kartu).toContainText('Sementara');
+  await kartu.locator('[data-modul-aksi="bertahap"]').click();
+  await kartu.locator('input[type="checkbox"][value="S1"]').check();
+  await kartu.locator('[data-simpan-pilih]').click();
+  await expect.poll(() => page.evaluate(() => (window.__ujiPanggilan.find(x => x.fn === 'apiSetModulUji') || {}).data)).toEqual({ kode: 'cek-list', tahap: 'BERTAHAP', petugasTerpilih: ['S1'] });
+});
+
+// Modul baru tetap tersembunyi sampai server menyebutnya boleh dipakai akun ini; error modul uji di perangkat
+// dikirim sekali, dan error modul yang tidak sedang diuji tidak dikirim.
+test('Modul Uji: trial modules stay hidden until the server lists them and device errors are reported once', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function', null, { timeout: 20000 });
+  expect(await page.evaluate(() => window.modulUjiAktif('cek-list'))).toBe(false);
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'STAF', staff_id: 'S1', nama: 'Uji', token: 't' });
+    window.__ujiPanggilan = [];
+    window.__ujiBerubah = null;
+    IPSRS.hooks.on('modulUji:berubah', p => { window.__ujiBerubah = p; }, 'uji');
+    window.authRun = async (fn, data) => {
+      window.__ujiPanggilan.push({ fn, data });
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list', tahap: 'BERTAHAP' }] };
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await page.waitForFunction(() => window.modulUjiAktif('cek-list') === true, null, { timeout: 5000 });
+  expect(await page.evaluate(() => window.__ujiBerubah)).toEqual({ modul: ['cek-list'] });
+  await page.evaluate(() => {
+    const kirim = (kode) => window.dispatchEvent(new ErrorEvent('error', { message: 'Uji error', filename: location.origin + '/modules/' + kode + '/a.js', lineno: 3 }));
+    kirim('cek-list'); kirim('cek-list'); kirim('dashboard');
+  });
+  await expect.poll(() => page.evaluate(() => window.__ujiPanggilan.filter(x => x.fn === 'apiCatatErrorModul').map(x => x.data))).toEqual([{ kode: 'cek-list', pesan: 'Uji error (baris 3)' }]);
 });
 
 function fakeJwt_(sub){

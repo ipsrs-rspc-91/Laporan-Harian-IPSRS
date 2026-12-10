@@ -22,6 +22,8 @@ export const BACKUP_TABLES: Record<string, string> = {
   lhi_discipline_notifications: "notification_id",
   lhi_discipline_obligations: "obligation_id",
   lhi_obligation_events: "event_id",
+  modul_uji: "kode",
+  modul_uji_error: "error_id",
 };
 export const BACKUP_SETTING_KEY = "CADANGAN_MANUAL_TERAKHIR";
 export const BACKUP_INTERVAL_DAYS = 30;

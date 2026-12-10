@@ -1,0 +1,13 @@
+/* Gaya modul MODUL UJI (kartu Modul Uji Coba di panel Hak Akses). */
+#modulUjiKartu .modul-uji-baris{border-top:1px solid #e2e8f0;margin-top:12px;padding-top:12px}
+#modulUjiKartu .modul-uji-kepala{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+#modulUjiKartu .modul-uji-tahap{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:#e2e8f0;color:#334155}
+#modulUjiKartu .modul-uji-tahap-uji_ka{background:#fef3c7;color:#92400e}
+#modulUjiKartu .modul-uji-tahap-bertahap{background:#dbeafe;color:#1e40af}
+#modulUjiKartu .modul-uji-tahap-semua{background:#dcfce7;color:#166534}
+#modulUjiKartu .modul-uji-siap{color:#166534;font-weight:700}
+#modulUjiKartu .modul-uji-tombol{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#modulUjiKartu .modul-uji-pilih{margin-top:8px}
+#modulUjiKartu .modul-uji-daftar-staf{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;margin:6px 0 10px;max-height:220px;overflow:auto}
+#modulUjiKartu .modul-uji-daftar-staf label{display:flex;align-items:center;gap:6px;font-weight:400;text-transform:none;margin:0;font-size:13px}
+#modulUjiKartu .modul-uji-kosong{margin-top:10px;color:#64748b;font-size:13px}

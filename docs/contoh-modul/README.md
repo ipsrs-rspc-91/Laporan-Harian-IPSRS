@@ -19,3 +19,5 @@ Langkah singkat:
 5. Bila ada tabel baru: buat migrasi `supabase/migrations/YYYYMMDDHHMMSS_nama.sql` dengan RLS aktif.
 6. Tambahkan baris modul di MASTER_PROJECT Bagian 6 dan 6.1, aksi baru di Bagian 7, dan uji di `REGRESSION_MATRIX.yaml`.
 7. Jalankan `node scripts/audit-total.mjs`; semua gerbang wajib lolos sebelum dikirim ke GitHub.
+8. Pasang saklar modul uji coba (MASTER_PROJECT Bagian 6.4 nomor 7): baris `modul_uji` di migrasi, `modulUjiAktif('<nama-modul>')`
+   di tampilan, dan `jagaModulUji()` di setiap aksi server. Modul mulai di tahap Uji KA (hanya akun KA IPSRS).

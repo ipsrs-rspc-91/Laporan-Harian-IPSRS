@@ -275,6 +275,13 @@ tests:
     - id: "jejak-audit-screen"
       status: "IMPLEMENTED"
       spec: "Jejak Audit: KA opens the audit trail, filters, pages, and downloads Excel; others cannot open it"
+  MODUL_UJI:
+    - id: "modul-uji-card"
+      status: "IMPLEMENTED"
+      spec: "Modul Uji Coba: KA sees the trial module card in Hak Akses and moves a module to the next stage"
+    - id: "modul-uji-gate"
+      status: "IMPLEMENTED"
+      spec: "Modul Uji: trial modules stay hidden until the server lists them and device errors are reported once"
   CLOUDFLARE:
     - id: "cloudflare-http-smoke"
       status: "GATE"

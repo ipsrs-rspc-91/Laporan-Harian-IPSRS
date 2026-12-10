@@ -505,6 +505,20 @@ modules:
       - "KA-only audit trail screen"
       - "filter, paging, Excel download"
       - "download is itself audited"
+  - id: MODUL_UJI
+    name: "Saklar modul uji coba (Uji KA, Bertahap, Semua, Tetap)"
+    status: STABLE_CANDIDATE
+    version: "MODUL_UJI-2026.12.10.01"
+    baseline_commit: "da6149a7209b8e936b554a30ddd378ba23e69095"
+    protected_files:
+      - "frontend/modules/modul-uji/modul-uji.js"
+      - "frontend/modules/modul-uji/modul-uji.css"
+      - "supabase/functions/ipsrs-api/actions/modul-uji.ts"
+      - "supabase/functions/ipsrs-api/lib/modul-uji.ts"
+    protected_behaviors:
+      - "trial modules hidden from non-KA accounts until opened"
+      - "server rejects trial module actions for accounts not yet allowed"
+      - "30 error-free days required before a module becomes permanent"
     regression_tests:
       - "jejak-audit-screen"
 

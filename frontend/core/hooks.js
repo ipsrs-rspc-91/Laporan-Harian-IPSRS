@@ -22,7 +22,10 @@
   const POINTS = ['performLogin','goPage','authRun','canEditReport','applyFilters','renderReportTable','loadReportsBySelectedMonth','loadStaffMonitoring','loadMonthlyRecap'];
   // masterdata:berubah (10-12-2026): data master (kategori, area, item) selesai dimuat, dikosongkan, atau ditambah;
   // setiap modul mengisi pilihan saringannya sendiri dari MASTER_KATEGORI, MASTER_AREA, dan BIDANG_LIST.
-  const EVENTS = ['login:success', 'masterdata:berubah'];
+  // hakakses:dirender (10-12-2026): panel Hak Akses selesai digambar ulang; payload { wadah } untuk modul yang
+  // menumpang kartu di panel itu (contoh: Modul Uji Coba). modulUji:berubah: daftar modul uji yang boleh dipakai
+  // akun ini selesai dimuat atau berubah (MASTER_PROJECT Bagian 6.4).
+  const EVENTS = ['login:success', 'masterdata:berubah', 'hakakses:dirender', 'modulUji:berubah'];
   const extensions = {};
   const listeners = {};
 
