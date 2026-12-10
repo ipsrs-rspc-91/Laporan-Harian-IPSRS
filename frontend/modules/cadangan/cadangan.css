@@ -1,0 +1,10 @@
+/* Modul CADANGAN: bagian Cadangan Data dan pengingat cadangan (khusus KA IPSRS).
+   Audit X4 10-12-2026: sebelumnya disuntikkan dari cadangan.js. */
+#ipsrsBackupSection{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+#ipsrsBackupSection h4{margin:0 0 6px}
+#ipsrsBackupSection .ipsrs-backup-actions{display:flex;gap:var(--sp-2);margin-top:10px}
+#ipsrsBackupSection .ipsrs-backup-actions .btn{min-height:40px}
+#ipsrsBackupReminder .modal{max-width:440px}
+#ipsrsBackupReminder .ipsrs-backup-warn{background:var(--warning-bg);color:var(--text);border-left:4px solid var(--warning);border-radius:var(--radius-sm);padding:10px 12px;margin:10px 0;font-size:var(--fs-base);line-height:1.5}
+#ipsrsBackupReminder .ipsrs-backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-top:12px}
+#ipsrsBackupReminder .ipsrs-backup-actions .btn{min-height:40px}

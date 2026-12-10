@@ -24,10 +24,7 @@
     overlay.setAttribute('aria-live','polite');
     overlay.innerHTML = '<div class="dashboard-loading-card"><div class="dashboard-loading-spinner" aria-hidden="true"></div><div class="dashboard-loading-title">Memuat Dashboard</div><div class="dashboard-loading-text" id="dashboardLoadingText">Menyiapkan dashboard...</div><div class="dashboard-loading-duration" id="dashboardLoadingDuration" style="display:none" aria-hidden="true">⏱ 0,0 detik</div></div>';
 
-    const style = document.createElement('style');
-    style.id = 'dashboardLoadingStyle';
-    style.textContent = '#dashboardLoadingOverlay{position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(255,255,255,.68)}#dashboardLoadingOverlay.show{display:flex}.dashboard-loading-card{min-width:250px;max-width:360px;padding:24px 28px;border:1px solid var(--border,#dbe3e8);border-radius:16px;background:#fff;box-shadow:0 10px 35px rgba(0,0,0,.12);text-align:center;contain:layout paint style}.dashboard-loading-spinner{width:38px;height:38px;margin:0 auto 14px;border:4px solid #dbe7ea;border-top-color:#0f6172;border-radius:50%;animation:dashboardLoadingSpin .8s linear infinite;will-change:transform}.dashboard-loading-title{font-size:16px;font-weight:800;color:#17323a}.dashboard-loading-text{margin-top:6px;font-size:12px;color:#64747a}.dashboard-loading-duration{margin-top:10px;font-size:13px;font-weight:800;color:#0f6172;letter-spacing:.1px}@keyframes dashboardLoadingSpin{to{transform:rotate(360deg)}}@media(max-width:700px){.dashboard-loading-card{min-width:230px;padding:21px 22px}}';
-    document.head.appendChild(style);
+    // Audit X4 (10-12-2026): gaya layar memuat Dashboard ada di modules/dashboard/dashboard.css.
     document.body.appendChild(overlay);
     return overlay;
   }

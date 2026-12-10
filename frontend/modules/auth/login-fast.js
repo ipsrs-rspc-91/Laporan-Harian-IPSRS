@@ -1,12 +1,7 @@
 /* Modul AUTH: tampilan proses login dan Ingat Saya (password terenkripsi). Autentikasi ada di auth.js dan Supabase. */
 (function(){
   if(!window.IPSRS||!IPSRS.hooks||typeof window.performLogin!=='function') return;
-  if(!document.getElementById('ipsrsLoginProgressStyle')){
-    const style=document.createElement('style');
-    style.id='ipsrsLoginProgressStyle';
-    style.textContent='#loginMsg.ipsrs-login-processing{display:flex;align-items:center;justify-content:center;gap:8px;min-height:24px}#loginMsg .ipsrs-login-spinner{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:ipsrsLoginSpin .7s linear infinite}@keyframes ipsrsLoginSpin{to{transform:rotate(360deg)}}#togglePassword:hover{background:rgba(100,116,139,.08)!important}';
-    document.head.appendChild(style);
-  }
+  // Audit X4 (10-12-2026): gaya proses login dipindah ke modules/auth/auth.css.
   window.togglePasswordVisibility=function(){
     const input=document.getElementById('loginPassword'),button=document.getElementById('togglePassword');
     if(!input)return;

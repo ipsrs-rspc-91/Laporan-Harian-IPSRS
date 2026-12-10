@@ -276,3 +276,9 @@
   #loginScreen .login-btn span{margin-left:6px}
   #loginScreen .login-msg{margin-top:7px;font-size:.69rem;min-height:16px}
 }
+
+/* Proses login (spinner di pesan login). Audit X4 10-12-2026: sebelumnya disuntikkan dari login-fast.js. */
+#loginMsg.ipsrs-login-processing{display:flex;align-items:center;justify-content:center;gap:8px;min-height:24px}
+#loginMsg .ipsrs-login-spinner{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:ipsrsLoginSpin .7s linear infinite}
+@keyframes ipsrsLoginSpin{to{transform:rotate(360deg)}}
+#togglePassword:hover{background:rgba(100,116,139,.08)!important}

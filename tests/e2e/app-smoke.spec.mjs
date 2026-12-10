@@ -1571,7 +1571,7 @@ test('Monitoring Petugas: two-letter initials, and a status-only change is re-re
   expect(result.inline).toBe(0);
 });
 
-test('Logout and session expiry still reach the login screen before the Laporan module loads (X3)', async ({ page }) => {
+test('Logout and session expiry still reach the login screen before the Laporan module loads (C3)', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.doLogout === 'function' && typeof window.showLoginScreen === 'function', null, { timeout: 15000 });
   const result = await page.evaluate(() => {

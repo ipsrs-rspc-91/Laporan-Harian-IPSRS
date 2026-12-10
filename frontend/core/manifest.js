@@ -52,14 +52,14 @@ window.IPSRS_MANIFEST = {
     { module: 'master-data', src: 'modules/master-data/master-data-management.js?v=20261209-T16' },
     { module: 'kategori', src: 'modules/kategori/kategori-modal.js?v=20261209-T9' },
     { module: 'laporan-input', src: 'modules/laporan-input/required-fields-ui.js?v=20261209-T13' },
-    { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261210-R13' },
+    { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261210-X1' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-policy-ui.js?v=20261208-T8' },
-    { module: 'auth', src: 'modules/auth/login-fast.js?v=20261210-CU2' },
+    { module: 'auth', src: 'modules/auth/login-fast.js?v=20261210-X4' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/lhi-discipline-notifications.js?v=20261209-T16' },
     { module: 'laporan', src: 'modules/laporan/old-report-reminder.js?v=20261209-T15' },
-    { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20261208-T7' },
+    { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20261210-X4' },
     { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261209-T14' },
-    { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261208-T7' }
+    { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261210-X4' }
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [

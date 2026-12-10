@@ -186,7 +186,7 @@ tests:
       note: "Butuh akun uji khusus non-produksi"
     - id: "logout-before-laporan-module"
       status: "IMPLEMENTED"
-      spec: "Logout and session expiry still reach the login screen before the Laporan module loads (X3)"
+      spec: "Logout and session expiry still reach the login screen before the Laporan module loads (C3)"
   SECURITY:
     - id: "reset-code-strengthen"
       status: "IMPLEMENTED"

@@ -9,14 +9,14 @@
 (function(){
   const NOTICE_ID='ipsrsBackupReminder';
   const SECTION_ID='ipsrsBackupSection';
-  const STYLE_ID='ipsrsBackupStyle';
   let busy=false;
 
   function isKa(){
     const s=typeof getSession==='function'?getSession():null;
     return !!(s&&s.role==='KA_IPSRS');
   }
-  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+  // Audit X1 (10-12-2026): satu fungsi pengaman teks milik inti aplikasi.
+  const esc=escapeHtml;
   function todayWib(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());}
   function formatWib(iso){
     if(!iso)return '';
@@ -29,21 +29,6 @@
     return 'Cadangan terakhir: '+formatWib(st.last_backup_at)+' ('+st.days_since+' hari yang lalu).';
   }
 
-  function installStyle(){
-    if(document.getElementById(STYLE_ID))return;
-    const s=document.createElement('style');
-    s.id=STYLE_ID;
-    s.textContent=
-      '#'+SECTION_ID+'{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}'+
-      '#'+SECTION_ID+' h4{margin:0 0 6px}'+
-      '#'+SECTION_ID+' .ipsrs-backup-actions{display:flex;gap:var(--sp-2);margin-top:10px}'+
-      '#'+SECTION_ID+' .ipsrs-backup-actions .btn{min-height:40px}'+
-      '#'+NOTICE_ID+' .modal{max-width:440px}'+
-      '#'+NOTICE_ID+' .ipsrs-backup-warn{background:var(--warning-bg);color:var(--text);border-left:4px solid var(--warning);border-radius:var(--radius-sm);padding:10px 12px;margin:10px 0;font-size:var(--fs-base);line-height:1.5}'+
-      '#'+NOTICE_ID+' .ipsrs-backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-top:12px}'+
-      '#'+NOTICE_ID+' .ipsrs-backup-actions .btn{min-height:40px}';
-    document.head.appendChild(s);
-  }
 
   // Unduh semua tabel satu per satu, gabungkan menjadi satu file JSON.
   async function runBackup(onProgress){
@@ -85,7 +70,6 @@
   async function renderSection(){
     const panel=document.getElementById('masterDataManagementPanel');
     if(!panel||!isKa())return;
-    installStyle();
     let sec=document.getElementById(SECTION_ID);
     if(!sec){
       sec=document.createElement('div');
@@ -124,7 +108,6 @@
   function closeNotice(){const x=document.getElementById(NOTICE_ID);if(x)x.remove();}
   function showNotice(st){
     closeNotice();
-    installStyle();
     const bg=document.createElement('div');
     bg.id=NOTICE_ID;
     bg.className='modal-bg show';
