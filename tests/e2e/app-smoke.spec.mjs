@@ -1360,7 +1360,7 @@ test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-fil
   await pilihTanggalJam();
   // Di jendela jam: kiri OK Cek List, kanan OK LHI; tombol OK asli tersembunyi.
   const tombol = page.locator('#cekListTombolPilihan [data-cek-list]');
-  expect((await tombol.allTextContents()).map(x => x.trim())).toEqual(['OK Cek List', 'OK LHI']);
+  expect((await tombol.allTextContents()).map(x => x.trim())).toEqual(['OK [Cek List]', 'OK [LHI]']);
   await expect(page.locator('#datetimeFooterTime > [onclick="applyDateTimePicker()"]')).toBeHidden();
   await page.locator('[data-cek-list="CEK_LIST"]').click();
   await expect(page.locator('#datetimePickerBackdrop')).toHaveClass(/hidden/);

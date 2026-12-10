@@ -2,7 +2,7 @@
  * Modul CEK LIST UTILITAS (11-12-2026, permintaan KA IPSRS). Modul uji coba pertama (MASTER_PROJECT Bagian 6.4):
  * hanya tampil untuk akun yang diizinkan saklar modul uji (tahap awal: hanya KA IPSRS).
  * Form Input tetap tampil seperti biasa. Di jendela Tanggal & Jam, setelah memilih tanggal lalu jam, tombol OK
- * diganti dua pilihan: kiri "OK Cek List", kanan "OK LHI".
+ * diganti dua pilihan: kiri "OK [Cek List]" (teks dan garis biru), kanan "OK [LHI]" (teks dan garis hijau); Batal bergaris kuning.
  * - OK LHI: tanggal dan jam dipasang, Form Input biasa.
  * - OK Cek List: tanggal dan jam dipasang, Form Input berlatar biru; Kategori, Area Kerja, dan Item terisi
  *   otomatis dan dikunci. Untuk kembali ke LHI biasa, buka lagi Tanggal & Jam lalu tekan OK LHI.
@@ -33,8 +33,8 @@
       const grup = document.createElement('div');
       grup.id = 'cekListTombolPilihan';
       grup.innerHTML =
-        '<button type="button" class="btn cek-list-btn-ceklis" data-cek-list="CEK_LIST">OK Cek List</button>' +
-        '<button type="button" class="btn btn-primary cek-list-btn-lhi" data-cek-list="LHI">OK LHI</button>';
+        '<button type="button" class="btn cek-list-btn-ceklis" data-cek-list="CEK_LIST">OK [Cek List]</button>' +
+        '<button type="button" class="btn cek-list-btn-lhi" data-cek-list="LHI">OK [LHI]</button>';
       grup.addEventListener('click', function(e){
         const t = e.target.closest('[data-cek-list]');
         if(t) pilih(t.dataset.cekList);

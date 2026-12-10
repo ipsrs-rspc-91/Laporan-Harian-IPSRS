@@ -961,6 +961,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-11 | Modul uji coba pertama Cek List Utilitas (permintaan KA IPSRS): setelah tanggal dan jam ada pilihan kiri OK Cek List (Form Input biru; Kategori PEMERIKSAAN / INSPEKSI, Area Kerja LVMDP, Item LVMDP otomatis dan dikunci) dan kanan OK LHI (form biasa). Tahap Uji KA, hanya akun KA IPSRS. Peristiwa baru `forminput:direset` dari Form Input |
 | 2026-12-11 | Cek List Utilitas diubah sesuai penjelasan KA IPSRS: Form Input tetap tampil biasa; dua tombol pilihan (kiri OK Cek List, kanan OK LHI) dipindah ke jendela Tanggal & Jam menggantikan tombol OK pada langkah jam |
 | 2026-12-11 | Isian otomatis mode Cek List diganti ke Area Kerja dan Item yang sudah ada di data master (Cek List Utilitas; Cek List LVMDP + Gardu PLN + Chiller), keputusan KA IPSRS, menggantikan area baru LVMDP |
+| 2026-12-11 | Tombol jendela jam mode Cek List diganti label dan warnanya (permintaan KA IPSRS): OK [Cek List] teks dan garis biru, OK [LHI] teks dan garis hijau, Batal garis kuning; tanpa warna latar tombol |
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
 ---
