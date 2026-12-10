@@ -7,7 +7,7 @@
 |---|---|
 | **Repository** | `ipsrs-rspc-91/Laporan-Harian-IPSRS`, branch `main` |
 | **Pemilik / pemberi keputusan** | KA IPSRS |
-| **Versi dokumen** | 6.0 (10-12-2026) |
+| **Versi dokumen** | 6.1 (10-12-2026) |
 | **Tahap proyek** | Pengembangan. Tidak ada modul yang dikunci sampai aplikasi stabil 6 bulan (paling cepat 06-06-2027). |
 
 Dokumen pendamping yang tetap terpisah:
@@ -310,15 +310,16 @@ Berdasarkan kode `ipsrs-api` per 10-12-2026 (fungsi `reportPolicyBatch`, `canVie
 
 | ID | Modul | File utama | Catatan penting |
 |---|---|---|---|
+| CORE | Inti aplikasi | `frontend/core/` (`app-core.js`, `navigation.js`, `periode.js`, `init.js`, `hooks.js`, `loader.js`, `manifest.js`, `config.js`, `pwa.js`), `css/style.css`, `css/shell.css`, `index.html` | Sesi, pemanggil API, navigasi, periode WIB, jalur resmi antar modul, pemuat. Fungsi bersama: `todayLocalISO()` (tanggal hari ini WIB), `formatWaktuWib(nilai, ringkas)`, `isKaIpsrs()`, `muatPustakaExcel()`, `panggilModul_(nama, ...)` |
 | AUTH | Login, sesi | `pages/Page_Login.html`, `modules/auth/` (`auth.js`, `login-fast.js`, `auth.css`), fungsi server `ipsrs-login` | Hak akses akhir ditentukan server, bukan tampilan. Peran: KA_IPSRS, ADMINISTRASI, KASIE, STAF, PETUGAS_SHIFT |
 | HAK_AKSES | Pengaturan hak akses, izin edit, panel petugas, riwayat blokir, kartu Kode Reset | `modules/hak-akses/` (`access-control.js`, `access-policy-ui.js`, `admin-petugas.js`, `hak-akses.css`) | Khusus KA IPSRS (Administrasi sebagian) |
 | REPORT | Input dan siklus laporan | `pages/Page_Input.html`, `modules/laporan-input/` (`laporan-input.js` juga pemilik keadaan form CREATE/EDIT dan daftar kolom INPUT_EDITABLE_IDS; `keyboard-scroll.js`: gulir saat papan ketik muncul; `laporan-input.js`: simpan/edit/hapus dan pemilih tanggal; `form-input-ui.js`, `form-input-layout.js`: tampilan dan gulir; `riwayat-edit.js`; `required-fields-ui.js`; `lhi-draft-autosave.js`; `laporan-input.css`) | Wajib: Tanggal, Item, Masalah/Kegiatan. Draf otomatis tersimpan di perangkat |
 | KAT | Kategori | `modules/kategori/kategori-modal.js`, `modules/laporan-input/area-kategori-picker.js`, `modules/laporan-input/kategori-spmu.js` | Daftar resmi 12 kategori (keputusan KA IPSRS 10-12-2026): PEMELIHARAAN, PERBAIKAN, PEMERIKSAAN / INSPEKSI, PERMINTAAN LAYANAN, PERTEMUAN / KOORDINASI, ADMINISTRASI / MANAJEMEN, MONITORING, KUNJUNGAN, PENGUJIAN / ANALISA, PELATIHAN, PROYEK / RENOVASI, LAINNYA. Dikunci di database (tidak bisa ditambah, diubah, dihapus) dan pemicu laporan hanya menerima 12 nama ini. PEMELIHARAAN dan PERBAIKAN punya pertanyaan lanjutan "saja" atau "dengan penggantian spare part / material / unit"; jawabannya disimpan di kolom tersembunyi `KategoriPenggantian` dan dikirim sebagai `DenganPenggantian`, yang mewajibkan data SPMU (tampilan dan server). Nama kategori lama (daftar 8) tidak dipakai lagi |
-| MASTER | Area, item, kategori | `modules/master-data/` (data master hanya dari tabel `master_data`; `master-data-management.js`, `master-item-review.js`, `master-data.css`) | Sumber utama tabel `master_data`; data statis hanya cadangan |
+| MASTER | Area, item, kategori | `modules/master-data/` (data master hanya dari tabel `master_data`; isi data master di layar hanya diubah `area-kategori-picker.js`, modul lain memakai fungsinya `appendAreaKerjaOption` dan `tambahItemMaster_`; `master-data-management.js`, `master-item-review.js`, `master-data.css`) | Sumber utama tabel `master_data`; data statis hanya cadangan |
 | KESLING | Area KESLING | tabel `master_data` (salinan static-data.js dihapus 09-12-2026) | Umum, Sistem IPAL, Sistem Air Bersih, Sistem Limbah B3 |
 | SPARE_MATERIAL_UNIT | Spare part / material / unit | `modules/laporan-input/kategori-spmu.js`, `modules/laporan-input/form-input-ui.js`, `ipsrs-api` | Klasifikasi SPARE PART / MATERIAL atau UNIT, status BARU / KANIBAL / LAINNYA, nama, tipe, jumlah |
 | LAPORAN | Daftar laporan, Laporan Saya, pengingat laporan lama | `pages/Page_Laporan.html`, `modules/laporan/` (`laporan-list.js`: satu-satunya pemuat data, filter, tabel; `laporan-loading-state.js`, `export-laporan-excel.js`, `old-report-reminder.js`) | Visibilitas ditentukan server |
-| REKAP | Rekap bulanan | `modules/rekap/rekap.js` (ditampilkan di `pages/Page_Laporan.html`) | Periode mengikuti WIB |
+| REKAP | Rekap bulanan | `modules/rekap/rekap.js`, `modules/rekap/rekap.css` (ditampilkan di `pages/Page_Laporan.html`) | Periode mengikuti WIB |
 | DASH | Dashboard | `pages/Page_Dashboard.html`, `modules/dashboard/` (`dashboard.js`, `dashboard-loading-v2.js`, `dashboard.css`) | KPI, drill-down Belum Selesai, tabel spare part/unit, tampilan mobile tanpa geser samping |
 | MONITORING | Monitoring Harian (sub-tab Laporan) dan Monitoring Petugas | Monitoring Harian: `modules/monitoring/monitoring.js`, `monitoring.css`. Monitoring Petugas: `pages/Page_Online.html`, `modules/monitoring-petugas/monitoring-petugas.js` (dipindah dari `core/navigation.js` 08-12-2026) | Hanya petugas aktif; menampilkan hari ke-N LHI |
 | LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `modules/lhi-disiplin/` (`form-blok.js`: layar Form Blok, Reset, Mode Pemulihan KA; `lhi-discipline-notifications.js`: notifikasi disiplin), penjadwal database, fungsi `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
@@ -329,7 +330,7 @@ Berdasarkan kode `ipsrs-api` per 10-12-2026 (fungsi `reportPolicyBatch`, `canVie
 | PWA | Instalasi dan cache | `manifest.json`, `sw.js`, `core/pwa.js` | Service worker tidak menyimpan data API |
 | CLOUDFLARE, CICD, SECURITY, PERFORMANCE | Platform | lihat Bagian 3, 4, 9, 16 | |
 
-Kondisi kode (10-12-2026): 13 modul di `frontend/modules/<modul>/` dan inti di `frontend/core/` (`app.js` lama sudah dipecah 06-12-2026). Setiap script modul dibungkus sehingga fungsinya pribadi; hanya fungsi yang dipakai file lain, halaman HTML, atau uji yang dibuka lewat `window`. Modul tidak boleh menimpa fungsi modul lain; perubahan alur hanya lewat `core/hooks.js`. Audit otomatis menegakkan keduanya (Module isolation gate dan Module privacy gate). Fungsi server `ipsrs-api` juga sudah dipecah per modul (Bagian 7).
+Kondisi kode (10-12-2026): 14 modul di `frontend/modules/<modul>/` dan inti di `frontend/core/` (`app.js` lama sudah dipecah 06-12-2026). Setiap script modul dibungkus sehingga fungsinya pribadi; hanya fungsi yang dipakai file lain, halaman HTML, atau uji yang dibuka lewat `window`. Modul tidak boleh menimpa fungsi modul lain; perubahan alur hanya lewat `core/hooks.js`. Audit otomatis menegakkan keduanya (Module isolation gate dan Module privacy gate). Fungsi server `ipsrs-api` juga sudah dipecah per modul (Bagian 7).
 
 ### 6.1 Kontrak modul
 
@@ -378,7 +379,9 @@ Visi KA IPSRS (10-12-2026): LHI tersusun rapi, tidak tumpang tindih, profesional
 | Error perluasan tidak menghentikan alur inti | `core/hooks.js`: bila perluasan sebuah modul error, error dicatat di `IPSRS.perluasanGagal` atas nama modulnya lalu alur inti tetap dijalankan; error dari alur inti sendiri tetap diteruskan | Uji "Hook guard" |
 | Tidak menimpa fungsi modul lain | Perubahan alur hanya lewat `IPSRS.hooks.extend` dan `IPSRS.hooks.on` | Module isolation gate |
 | Fungsi modul pribadi | Script modul dibungkus; yang dipakai bersama dibuka lewat `window.nama = nama` | Module privacy gate |
-| Data bersama satu pemilik | Setiap nama global (`window.X`) dan variabel bersama di inti hanya diubah satu modul. Modul lain membaca, atau memanggil fungsi pemiliknya (contoh: `window.bukaLaporan(opsi)` milik modul Laporan, `window.kosongkanPilihanPetugas()` milik panel petugas) | Shared data single owner gate |
+| Data bersama satu pemilik | Setiap nama global (`window.X`) dan variabel bersama di inti hanya diubah satu modul, termasuk menambah atau menghapus isinya (`push`, `splice`, isi indeks). Modul lain membaca, atau memanggil fungsi pemiliknya (contoh: `window.bukaLaporan(opsi)` milik modul Laporan, `window.kosongkanPilihanPetugas()` milik panel petugas). Bila data master berubah, pemiliknya mengumumkan peristiwa `masterdata:berubah` dan setiap modul mengisi pilihan di halamannya sendiri | Shared data single owner gate |
+| Inti tidak bergantung pada modul | Inti memanggil fungsi milik modul hanya lewat `panggilModul_('nama', ...)` atau dengan pemeriksaan `typeof`; bila modulnya gagal dimuat, langkah itu dilewati dan dicatat | Core-to-module call gate |
+| Setiap file punya modul pemilik | Setiap file aplikasi, fungsi server, skrip, alur GitHub, dan uji terdaftar di `LOCK_REGISTER.yaml` (23 modul); grup `REGRESSION_MATRIX.yaml` sama dengan id modul | Module ownership gate |
 | Gaya satu pemilik | Setiap aturan gaya ditulis di satu file saja | CSS single owner gate |
 | Gaya modul tidak mengubah tampilan bersama | Aturan gaya modul diawali id atau class milik modul, bukan class bersama (`.btn`, `.modal`, `.topbar`) atau elemen umum | Module CSS boundary gate |
 | Kontrak modul sesuai kode | Aksi server dan jalur resmi setiap modul di Bagian 6.1, serta daftar aksi Bagian 7, dicocokkan dengan kode | Module contract gate |
@@ -580,7 +583,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 | `frontend/` | Seluruh tampilan aplikasi (dipasang ke Cloudflare) |
 | `frontend/pages/` | Halaman Login, Input, Laporan, Dashboard, Online (dimuat dinamis oleh `index.html`) |
 | `frontend/index.html` | Kerangka halaman saja (markup); memuat `core/manifest.js` dan `core/loader.js` |
-| `frontend/core/` | Inti aplikasi: `manifest.js` (daftar resmi halaman dan modul beserta versi), `loader.js` (pemuat), `hooks.js` (jalur resmi antar modul), `config.js` (konfigurasi publik), `pwa.js` |
+| `frontend/core/` | Inti aplikasi: `manifest.js` (daftar resmi halaman dan modul beserta versi), `loader.js` (pemuat), `hooks.js` (jalur resmi antar modul dan peristiwa `login:success`, `masterdata:berubah`), `config.js` (konfigurasi publik), `pwa.js` |
 | `frontend/modules/<modul>/` | Satu folder per modul: script dan gaya tampilan khusus modul (auth, cadangan, dashboard, hak-akses, kategori, laporan, laporan-input, lhi-disiplin, master-data, monitoring, monitoring-petugas, rekap, sistem-info) |
 | `frontend/core/app-core.js`, `navigation.js`, `periode.js`, `init.js` | Inti aplikasi (dulu bagian `app.js`): sesi, pemanggil API, navigasi, periode, inisialisasi. `init.js` wajib dimuat paling akhir |
 | `frontend/css/` | `style.css` (gaya bersama) dan `shell.css` (kerangka aplikasi) |
@@ -721,7 +724,7 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 ## 19. Pengujian
 
 - **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci dan uji, isolasi modul, fungsi pribadi modul, batas antar modul (Bagian 6.2: data bersama, gaya, kontrak modul, aksi server, kerangka modul baru), keaslian pustaka CDN, pembatas asal fungsi LHI, dan pemotongan data (pengambilan tabel besar wajib dibaca bertahap karena batas server 1.000 baris). Cek tipe semua fungsi server dengan Deno.
-- **Uji browser** (Playwright, 61 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; pagar kegagalan modul dan perluasan; peringatan dan unduh cadangan; Rekap bulanan; Monitoring harian; pengingat laporan lama; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
+- **Uji browser** (Playwright, 65 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; pagar kegagalan modul dan perluasan; peringatan dan unduh cadangan; Rekap bulanan; Monitoring harian; pengingat laporan lama; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server; saringan Laporan saat data master berubah dan kartu Dashboard Spare Part / Unit Baru; menu logo (Info Sistem, Cadangan, Jejak Audit). Daftar dan status di `REGRESSION_MATRIX.yaml`.
 - Uji login per peran dan RLS dengan akun asli belum tersedia; memerlukan akun uji khusus non-produksi.
 - Kegagalan uji memblokir pemasangan.
 
@@ -799,7 +802,7 @@ Celah pada tabel ini masuk Isu terbuka dan ditutup bertahap sesuai Peta jalan.
 
 | Risiko | Dampak | Kemungkinan | Pengendalian saat ini | Tindak lanjut |
 |---|---|---|---|---|
-| Perubahan satu fitur merusak fitur lain | Tinggi | Sedang | Audit otomatis, gerbang batas antar modul, pagar kegagalan modul, dan 61 uji browser | Tambah uji per modul |
+| Perubahan satu fitur merusak fitur lain | Tinggi | Sedang | Audit otomatis, gerbang batas antar modul, pagar kegagalan modul, dan 65 uji browser | Tambah uji per modul |
 | Bagian modul masih berbagi lingkup global | Rendah | Rendah | Struktur per modul, jalur resmi `core/hooks.js`, Module isolation gate, Module privacy gate, Shared data single owner gate | Data bersama yang masih dibaca langsung disediakan lewat fungsi inti (Isu terbuka 5) |
 | Perubahan langsung di Supabase tanpa lewat GitHub | Tinggi | Rendah | Aturan arsitektur dan workflow Sync Production Schema | Cocokkan berkala |
 | Kehilangan data | Kritis | Rendah | Soft delete, riwayat edit, cadangan Supabase | Pastikan jadwal cadangan dan latih pemulihan |
@@ -924,6 +927,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-10 | Modul baru Jejak Audit khusus KA IPSRS (keputusan KA): layar di menu logo, Manajemen; aksi server `actions/jejak-audit.ts`; tampilan database `audit_log_jenis` (migrasi `20261210070000`, hanya dibaca server). Modul dibuat dari kerangka resmi tanpa mengubah modul lain. Sekalian: aksi baru cukup dipanggil dengan data satu objek sehingga modul baru tidak perlu mengubah `core/app-core.js`; pemuat pustaka Excel menjadi fungsi inti bersama `muatPustakaExcel` (dipakai Laporan dan Jejak Audit). |
 | 2026-12-10 | Kategori resmi 12 (keputusan KA IPSRS): nama kategori lama daftar 8 dihapus dari tampilan (`kategori-modal.js`, `kategori-spmu.js`, `laporan-list.js`, gaya judul jadwal di `kategori.css`), server (`lib/kategori.ts`, `lib/laporan-data.ts`, `actions/dashboard.ts`), dan pemicu database (migrasi `20261210080000`, kini hanya menerima 12 nama). Pertanyaan lanjutan "dengan penggantian" untuk PEMELIHARAAN dan PERBAIKAN dipertahankan sebagai tanda `DenganPenggantian`, sehingga aturan wajib isi SPMU tetap berjalan. Jendela PEMELIHARAAN kini satu kotak (dua kotak sesuai jadwal dan di luar jadwal tersimpan sama sebagai PEMELIHARAAN). 0 laporan aktif di luar 12 kategori. Uji 62 dari 62 lolos; 76 dari 80 tangkapan layar sama, 4 berbeda hanya jendela PEMELIHARAAN. |
 
+| 2026-12-10 | Cek ulang menyeluruh (permintaan KA IPSRS): 47 gaya tertulis di HTML/script dipindah ke file CSS pemiliknya (932 elemen, 0 beda gaya); 3 aturan CSS dan 2 fungsi global tak terpakai dibuang; tanggal hari ini, format waktu WIB, dan pemeriksaan KA disatukan di inti (12 salinan); LOCK_REGISTER disusun ulang 23 modul (27 file tanpa pemilik, 6 modul hilang). Posisi modul: saringan Laporan dan Monitoring, pilihan petugas Dashboard, dan penanda kartu Dashboard pindah ke modul pemiliknya; 2 bug ikut terbetulkan ("Semua area" hilang dan pilihan kartu Dashboard terhapus setelah data master dimuat); 21 panggilan inti ke modul memakai pemanggil aman. Pagar baru: Module ownership, Core-to-module call; pagar data bersama diperketat. 65 uji lolos, 80 potret layar identik. Server kini benar-benar menolak sumber/status SPMU di luar 4 nilai resmi (pemeriksanya dulu tidak pernah dipanggil). Rincian di register C1 sampai C10. Commit `4056fe1`, `c0d2aaf` |
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
 ---

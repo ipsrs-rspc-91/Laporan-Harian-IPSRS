@@ -209,6 +209,21 @@ Pemeriksaan keselarasan visi KA (rapi, tidak tumpang tindih, profesional, modul 
 
 MASTER_PROJECT naik ke versi 6.0: 15 isi yang usang disamakan dengan kode (2 di antaranya menunggu keputusan KA, D1 dan D2), log keputusan ditambah 8 baris, riwayat diurutkan menurut tanggal.
 
+## Cek ulang menyeluruh (10-12-2026, permintaan KA IPSRS)
+
+| No | Temuan | Status |
+|---|---|---|
+| C1 | 47 gaya tertulis langsung di halaman dan script | SELESAI (4056fe1): dipindah ke file CSS pemiliknya; 932 elemen dibandingkan, 0 beda gaya |
+| C2 | 3 aturan CSS dan 2 fungsi global tak terpakai; 2 penjaga sekali-jalan bersifat global | SELESAI (4056fe1): dibuang atau dijadikan milik modul |
+| C3 | Tanggal hari ini WIB (4 salinan), format waktu WIB (5), pemeriksaan KA (3) ditulis berulang; tanggal hari ini mengikuti zona waktu perangkat | SELESAI (4056fe1): disatukan di inti (todayLocalISO, formatWaktuWib, isKaIpsrs); tanggal kini selalu WIB |
+| C4 | LOCK_REGISTER usang: 27 file tanpa pemilik, 6 modul tidak terdaftar | SELESAI (4056fe1): disusun ulang 23 modul; gerbang Module ownership |
+| C5 | Saringan Laporan dan Monitoring diisi modul Form Input; bug "Semua area" hilang dan pilihan kartu Dashboard terhapus setelah data master dimuat | SELESAI (c0d2aaf): peristiwa masterdata:berubah, setiap modul mengisi saringannya; 1 uji baru |
+| C6 | Data master diubah langsung oleh modul Tambah Master | SELESAI (c0d2aaf): lewat fungsi pemiliknya; gerbang data bersama kini menghitung push/splice/isi indeks |
+| C7 | Pilihan petugas Dashboard diatur 3 tempat; penanda kartu Dashboard berada di modul Form Input | SELESAI (c0d2aaf): pilihan petugas milik Dashboard, penanda kartu milik Laporan (bukaLaporan); 1 uji baru |
+| C8 | 21 panggilan inti langsung ke fungsi modul (aplikasi bisa error bila modul gagal dimuat) | SELESAI (c0d2aaf): lewat panggilModul_; gerbang Core-to-module call |
+| C9 | Server tidak pernah memeriksa sumber/status SPARE PART / MATERIAL / UNIT: fungsi pemeriksanya ada tetapi tidak dipanggil, dan gerbang audit hanya mencari teks | SELESAI: server menolak nilai selain BARU, KANIBAL, DARI UNIT / RUANGAN LAIN, LAINNYA; gerbang memastikan pemeriksa benar-benar dipanggil. Data produksi diperiksa: 1.399 nilai, semuanya sah |
+| C10 | Server dan database | Diperiksa: 43 aksi server semuanya dipanggil tampilan; 31 fungsi, 17 tabel, 2 tampilan database semuanya dipakai (pemicu, penjadwal, fungsi server) |
+
 ## Menunggu keputusan atau tindakan KA IPSRS
 
 | No | Yang dibutuhkan | Status |

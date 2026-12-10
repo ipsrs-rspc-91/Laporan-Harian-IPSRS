@@ -477,7 +477,9 @@ if(fs.existsSync(inputContractPath) && fs.existsSync(inputAppPath) && fs.existsS
   const backendStatusValues=[
     'BARU','KANIBAL','DARI UNIT / RUANGAN LAIN','LAINNYA'
   ];
-  const statusGate=backendStatusValues.every(x=>api.includes('"'+x+'"'));
+  const statusGate=backendStatusValues.every(x=>api.includes('"'+x+'"'))
+    // Daftar nilai saja tidak cukup: pemeriksanya wajib benar-benar dipanggil saat laporan divalidasi (temuan cek ulang 10-12-2026).
+    && /statusSpmuSah\(p\[k\]\)/.test(api);
   const legacyForbidden=api.includes('"STOK IPSRS"');
   if(!statusGate) fail('SPMU backend status contract','Backend does not preserve the four approved status/source values');
   else if(legacyForbidden) fail('SPMU backend status contract','Forbidden legacy status/source STOK IPSRS is still accepted by backend');
