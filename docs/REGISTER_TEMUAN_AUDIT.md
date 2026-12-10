@@ -193,6 +193,22 @@ Penutup langkah 1, pembersihan server (10-12): P1 empat aksi server lama tidak d
 | B6 | REGRESSION_MATRIX dan LOCK_REGISTER belum memuat uji dan modul baru | SELESAI 09-12 (cek ulang: lewat R126, R127, dan gerbang R128) |
 | B7 | 10 catatan tipe lama di ipsrs-api | SELESAI 10-12 (cek ulang: lewat P4, cek tipe masuk gerbang audit) |
 
+## Batas antar modul (10-12-2026, visi KA IPSRS)
+
+Pemeriksaan keselarasan visi KA (rapi, tidak tumpang tindih, profesional, modul baru tidak memengaruhi modul lain) dengan MASTER_PROJECT dan kode menemukan 7 celah. Semua diselesaikan 10-12:
+
+| No | Celah | Status |
+|---|---|---|
+| V1 | Pemuat berhenti total bila satu file modul gagal diunduh | SELESAI (84eda99): file modul yang gagal dilewati dan dicatat di IPSRS.modulGagal; hanya file inti yang wajib; uji Module failure guard gagal tanpa perbaikan dan lolos sesudahnya |
+| V2 | Error perluasan modul di 9 titik resmi menghentikan alur inti | SELESAI (84eda99): error dicatat di IPSRS.perluasanGagal lalu alur inti tetap jalan; error alur inti tetap diteruskan; 7 skenario uji unit dan uji Hook guard |
+| V3 | 6 penanda global ditulis 2 sampai 4 modul; 1 variabel inti ditulis 2 modul | SELESAI (085589a): Laporan dibuka lewat bukaLaporan milik modul Laporan, pilihan petugas dikosongkan lewat kosongkanPilihanPetugas, penanda muat Dashboard milik Dashboard; gerbang Shared data single owner |
+| V4 | Gaya modul bisa mengubah class bersama; 7 aturan gaya ditulis di dua file | SELESAI (c47d529): bilah atas ke shell.css, splash login ke auth.css, urutan sub-tab ke laporan.css; 0 aturan ganda dari 992; gerbang CSS single owner dan Module CSS boundary; 80 dari 80 tangkapan layar sama |
+| V5 | Kontrak modul ditulis tangan dan tidak dicek | SELESAI (c47d529): gerbang Module contract langsung menemukan 8 isi usang di Bagian 6.1 dan 7, kini diperbaiki; gerbang Server action single owner |
+| V6 | Belum ada panduan dan contoh modul baru | SELESAI (cb3d2f4): kerangka docs/contoh-modul (script, gaya, aksi server), gerbang New module template, cek tipe Deno di GitHub; MASTER_PROJECT Bagian 6.3 |
+| V7 | Belum ada uji aplikasi tetap jalan bila satu modul rusak | SELESAI (84eda99): 2 uji baru, total 61 uji |
+
+MASTER_PROJECT naik ke versi 6.0: 15 isi yang usang disamakan dengan kode (2 di antaranya menunggu keputusan KA, D1 dan D2), log keputusan ditambah 8 baris, riwayat diurutkan menurut tanggal.
+
 ## Menunggu keputusan atau tindakan KA IPSRS
 
 | No | Yang dibutuhkan | Status |
@@ -201,6 +217,8 @@ Penutup langkah 1, pembersihan server (10-12): P1 empat aksi server lama tidak d
 | B8 | Tinjau tabel dan schema cadangan | SELESAI 10-12 atas persetujuan KA (dimajukan dari jadwal 13-12): arsip 37 tabel, 4952 baris, 0 gagal di bucket privat arsip-cadangan-lhi/arsip-2026-12-10 (38 berkas, sidik jari SHA-256 dicek ulang); migrasi 20261210060000 menghapus 2 schema cadangan dan 19 tabel cadangan (total 37 tabel), dengan pengaman berhenti bila arsip kurang; sebelum dihapus dicek tidak ada view, foreign key, fungsi, atau cron yang memakainya; sisa tabel cadangan 0, migrasi produksi 95 sama dengan repo, potret skema GitHub dimutakhirkan |
 | B9 | Setujui penghapusan 148 branch lama (daftar ditunjukkan dulu) | SELESAI 08-12 (cek ulang: tombol Hapus cabang lama, 146 dihapus, 0 gagal) |
 | B10 | Buat aturan proteksi branch main di GitHub | SELESAI 10-12: ruleset Lindungi main (id 29167899) dipasang KA, status active, target cabang utama, aturan hanya Restrict deletions dan Block force pushes, daftar pengecualian kosong; dicek lewat API GitHub dan pengiriman perubahan biasa ke main tetap lolos |
+| D1 | Layar jejak audit: dibuatkan (KA saja, atau KA dan Administrasi) atau cukup dibaca dari database | MENUNGGU KEPUTUSAN KA (10-12): jejak tetap tercatat di audit_log; MASTER_PROJECT Bagian 5 dan Isu terbuka 13 sudah ditulis sesuai kenyataan |
+| D2 | Jumlah kategori resmi: 12 seperti di database atau 8 seperti dokumen lama | MENUNGGU KEPUTUSAN KA (10-12): database 12 kategori aktif; MASTER_PROJECT Bagian 6 dan Isu terbuka 14 |
 
 ## Aturan kerja
 

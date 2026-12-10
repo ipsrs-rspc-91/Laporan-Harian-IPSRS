@@ -7,7 +7,7 @@
 |---|---|
 | **Repository** | `ipsrs-rspc-91/Laporan-Harian-IPSRS`, branch `main` |
 | **Pemilik / pemberi keputusan** | KA IPSRS |
-| **Versi dokumen** | 5.3 (06-12-2026) |
+| **Versi dokumen** | 6.0 (10-12-2026) |
 | **Tahap proyek** | Pengembangan. Tidak ada modul yang dikunci sampai aplikasi stabil 6 bulan (paling cepat 06-06-2027). |
 
 Dokumen pendamping yang tetap terpisah:
@@ -42,7 +42,7 @@ Dokumen ini disusun agar memuat seluruh bagian yang lazim ada pada dokumentasi a
 3. Kebutuhan aplikasi (3.1 Skenario pengguna dan kriteria penerimaan)
 4. Arsitektur dan peran setiap layanan (4.1 Gambar arsitektur, 4.2 Alur kerja utama, 4.3 Strategi solusi)
 5. Peran dan hak akses (5.1 Cakupan data per peran)
-6. Modul aplikasi (6.1 Kontrak modul)
+6. Modul aplikasi (6.1 Kontrak modul, 6.2 Batas antar modul, 6.3 Membuat modul baru)
 7. Fungsi server (7.1 Spesifikasi antarmuka ipsrs-api)
 8. Database Supabase (8.1 Migrasi, 8.2 Kamus data, 8.3 Tabel cadangan lama)
 9. Keamanan dan pengelolaan rahasia (9.1 Data pribadi dan masa simpan)
@@ -236,7 +236,7 @@ Lapisan tampilan (`frontend/`) terdiri dari tiga bagian:
 **Membuka aplikasi dan login**
 1. Pengguna membuka alamat Cloudflare. `index.html` memuat `core/manifest.js`, lalu `core/loader.js` memuat semua file sesuai urutan di daftar resmi.
 2. Sebelum layar login, aplikasi menanyakan `lhi-block-status`. Jika Mode Blok global aktif, layar Form Blok tampil.
-3. Pengguna login. `apiRecordLogin` mencatat login; server memeriksa status petugas dan blokir LHI individual.
+3. Pengguna login lewat fungsi server `ipsrs-login` (nama login dicari di database, percobaan gagal dibatasi). `apiRecordLogin` mencatat login; server memeriksa status petugas dan blokir LHI individual.
 4. `apiWhoAmI` mengembalikan sesi (peran, bidang, mode pemulihan). Peristiwa `login:success` dipancarkan; modul LHI menampilkan notifikasi disiplin dan modul Laporan menampilkan pengingat laporan lama.
 
 **Membuat atau mengedit laporan**
@@ -271,7 +271,7 @@ Mengikuti Bagian 16.
 
 ## 5. Peran dan hak akses
 
-Hak akses akhir ditegakkan oleh fungsi server `ipsrs-api` dan RLS database. Tampilan hanya menyembunyikan tombol. Tabel berikut berdasarkan kode server per 06-12-2026.
+Hak akses akhir ditegakkan oleh fungsi server `ipsrs-api` dan RLS database. Tampilan hanya menyembunyikan tombol. Tabel berikut berdasarkan kode server per 10-12-2026.
 
 | Aksi | KA IPSRS | Administrasi | Kasie / Staf / Petugas Shift |
 |---|---|---|---|
@@ -279,7 +279,7 @@ Hak akses akhir ditegakkan oleh fungsi server `ipsrs-api` dan RLS database. Tamp
 | Mengedit laporan sendiri | Ya | Ya | Ya |
 | Mengedit laporan petugas lain | Ya (semua) | Hanya jika pengaturan `ADMINISTRASI_EDIT` AKTIF; tidak untuk laporan KA IPSRS | Hanya jika diberi izin di `edit_permissions`; tidak untuk laporan KA IPSRS |
 | Menghapus laporan (soft delete) | Ya | Tidak | Tidak |
-| Melihat jejak audit | Ya | Ya | Tidak |
+| Melihat jejak audit | Dicatat otomatis; layar untuk melihatnya belum ada (menunggu keputusan KA IPSRS, Isu terbuka 13) | Sama | Tidak |
 | Melihat dan mengubah pengaturan akses | Lihat dan ubah | Lihat saja | Tidak |
 | Mengatur izin edit | Ya | Tidak | Tidak |
 | Reset password petugas | Ya | Ya | Tidak |
@@ -291,17 +291,17 @@ Hak akses akhir ditegakkan oleh fungsi server `ipsrs-api` dan RLS database. Tamp
 
 ### 5.1 Cakupan data per peran
 
-Berdasarkan kode `ipsrs-api` per 06-12-2026 (fungsi `reportPolicyBatch`, `canViewReport`, `canEditReport`). Keempat menu (Monitoring, Input, Laporan, Dashboard) tampil untuk semua peran; isi datanya dibatasi server seperti berikut.
+Berdasarkan kode `ipsrs-api` per 10-12-2026 (fungsi `reportPolicyBatch`, `canViewReport`, `canEditReport`). Keempat menu (Monitoring, Input, Laporan, Dashboard) tampil untuk semua peran; isi datanya dibatasi server seperti berikut.
 
 | Data | KA IPSRS | Peran lain |
 |---|---|---|
-| Daftar Laporan dan detail laporan | Semua laporan | Laporan sendiri. Laporan petugas lain (selain KA IPSRS) hanya terlihat jika pengaturan `LAPORAN_TIM` AKTIF |
+| Daftar Laporan dan detail laporan | Semua laporan | Laporan sendiri. Laporan petugas lain (selain KA IPSRS) hanya terlihat jika pengaturan `LAPORAN_TIM` AKTIF (bila pengaturan belum ada, dianggap NONAKTIF) |
 | Laporan milik KA IPSRS | Terlihat | Tidak terlihat dan tidak dapat diedit |
 | Angka KPI dan grafik Dashboard | Seluruh laporan aktif bulan terpilih | Sama, karena berupa angka ringkasan tim |
 | Daftar laporan terbaru di Dashboard | Semua | Mengikuti aturan Daftar Laporan |
 | Monitoring petugas dan Rekap bulanan | Semua petugas aktif (jumlah hari isi, transaksi, dan laporan belum selesai) | Sama, berupa angka tanpa isi laporan |
 | Kalender dan laporan harian satu petugas | Semua | Mengikuti aturan Daftar Laporan; laporan KA IPSRS tidak ditampilkan |
-| Jejak audit | Semua | Administrasi: semua kecuali jejak laporan KA IPSRS. Lainnya: tidak |
+| Jejak audit | Dicatat di `audit_log`; belum ada layar untuk melihatnya (Isu terbuka 13) | Tidak ada layar |
 | Riwayat Petugas Terblokir | Ya | Tidak |
 
 ---
@@ -310,25 +310,25 @@ Berdasarkan kode `ipsrs-api` per 06-12-2026 (fungsi `reportPolicyBatch`, `canVie
 
 | ID | Modul | File utama | Catatan penting |
 |---|---|---|---|
-| AUTH | Login, sesi | `pages/Page_Login.html`, `modules/auth/login-fast.js` | Hak akses akhir ditentukan server, bukan tampilan. Peran: KA_IPSRS, ADMINISTRASI, KASIE, STAF, PETUGAS_SHIFT |
-| HAK_AKSES | Pengaturan hak akses, visibilitas, riwayat blokir | `modules/hak-akses/` (`access-control.js`, `access-policy-ui.js`, `access-visibility-fix.js`) | Khusus KA IPSRS (Administrasi sebagian) |
+| AUTH | Login, sesi | `pages/Page_Login.html`, `modules/auth/` (`auth.js`, `login-fast.js`, `auth.css`), fungsi server `ipsrs-login` | Hak akses akhir ditentukan server, bukan tampilan. Peran: KA_IPSRS, ADMINISTRASI, KASIE, STAF, PETUGAS_SHIFT |
+| HAK_AKSES | Pengaturan hak akses, izin edit, panel petugas, riwayat blokir, kartu Kode Reset | `modules/hak-akses/` (`access-control.js`, `access-policy-ui.js`, `admin-petugas.js`, `hak-akses.css`) | Khusus KA IPSRS (Administrasi sebagian) |
 | REPORT | Input dan siklus laporan | `pages/Page_Input.html`, `modules/laporan-input/` (`laporan-input.js` juga pemilik keadaan form CREATE/EDIT dan daftar kolom INPUT_EDITABLE_IDS; `keyboard-scroll.js`: gulir saat papan ketik muncul; `laporan-input.js`: simpan/edit/hapus dan pemilih tanggal; `form-input-ui.js`, `form-input-layout.js`: tampilan dan gulir; `riwayat-edit.js`; `required-fields-ui.js`; `lhi-draft-autosave.js`; `laporan-input.css`) | Wajib: Tanggal, Item, Masalah/Kegiatan. Draf otomatis tersimpan di perangkat |
-| KAT | Kategori | `modules/kategori/kategori-modal.js`, `modules/laporan-input/area-kategori-picker.js`, `modules/laporan-input/kategori-spmu.js` | 8 kategori resmi sesuai keputusan KA IPSRS; dilarang menambah kategori tanpa permintaan |
+| KAT | Kategori | `modules/kategori/kategori-modal.js`, `modules/laporan-input/area-kategori-picker.js`, `modules/laporan-input/kategori-spmu.js` | Kategori baku dikunci (tidak bisa ditambah dari aplikasi maupun server). Jumlah resmi menunggu keputusan KA IPSRS: database berisi 12 kategori aktif, dokumen lama menyebut 8 (Isu terbuka 14) |
 | MASTER | Area, item, kategori | `modules/master-data/` (data master hanya dari tabel `master_data`; `master-data-management.js`, `master-item-review.js`, `master-data.css`) | Sumber utama tabel `master_data`; data statis hanya cadangan |
 | KESLING | Area KESLING | tabel `master_data` (salinan static-data.js dihapus 09-12-2026) | Umum, Sistem IPAL, Sistem Air Bersih, Sistem Limbah B3 |
 | SPARE_MATERIAL_UNIT | Spare part / material / unit | `modules/laporan-input/kategori-spmu.js`, `modules/laporan-input/form-input-ui.js`, `ipsrs-api` | Klasifikasi SPARE PART / MATERIAL atau UNIT, status BARU / KANIBAL / LAINNYA, nama, tipe, jumlah |
 | LAPORAN | Daftar laporan, Laporan Saya, pengingat laporan lama | `pages/Page_Laporan.html`, `modules/laporan/` (`laporan-list.js`: satu-satunya pemuat data, filter, tabel; `laporan-loading-state.js`, `export-laporan-excel.js`, `old-report-reminder.js`) | Visibilitas ditentukan server |
 | REKAP | Rekap bulanan | `modules/rekap/rekap.js` (ditampilkan di `pages/Page_Laporan.html`) | Periode mengikuti WIB |
-| DASH | Dashboard | `pages/Page_Dashboard.html`, `modules/dashboard/dashboard-loading-v2.js` | KPI, drill-down Belum Selesai, tabel spare part/unit, tampilan mobile tanpa geser samping |
+| DASH | Dashboard | `pages/Page_Dashboard.html`, `modules/dashboard/` (`dashboard.js`, `dashboard-loading-v2.js`, `dashboard.css`) | KPI, drill-down Belum Selesai, tabel spare part/unit, tampilan mobile tanpa geser samping |
 | MONITORING | Monitoring Harian (sub-tab Laporan) dan Monitoring Petugas | Monitoring Harian: `modules/monitoring/monitoring.js`, `monitoring.css`. Monitoring Petugas: `pages/Page_Online.html`, `modules/monitoring-petugas/monitoring-petugas.js` (dipindah dari `core/navigation.js` 08-12-2026) | Hanya petugas aktif; menampilkan hari ke-N LHI |
 | LHI_FORM_BLOK | Disiplin LHI dan Form Blok | `modules/lhi-disiplin/` (`form-blok.js`: layar Form Blok, Reset, Mode Pemulihan KA; `lhi-discipline-notifications.js`: notifikasi disiplin), penjadwal database, fungsi `lhi-*` | Aturan lengkap di `README-FORM-BLOK-APLIKASI.md` |
 | AUDIT_LOG | Riwayat dan jejak | tabel `audit_log`, `report_history` | Jejak tidak dihapus saat laporan dihapus |
 | SISTEM_INFO | Menu logo: informasi sistem dan manajemen data | `modules/sistem-info/system-info.js` | Khusus KA IPSRS |
-| CADANGAN | Cadangan manual data | `modules/cadangan/cadangan.js`, `ipsrs-api` `actions/cadangan.ts` | Khusus KA IPSRS. Tombol Cadangkan Data di menu logo bagian Manajemen; peringatan setelah login bila cadangan terakhir 30 hari atau lebih (sekali sehari per perangkat) |
+| CADANGAN | Cadangan manual data | `modules/cadangan/` (`cadangan.js`, `cadangan.css`), `ipsrs-api` `actions/cadangan.ts` | Khusus KA IPSRS. Tombol Cadangkan Data di menu logo bagian Manajemen; peringatan setelah login bila cadangan terakhir 30 hari atau lebih (sekali sehari per perangkat) |
 | PWA | Instalasi dan cache | `manifest.json`, `sw.js`, `core/pwa.js` | Service worker tidak menyimpan data API |
 | CLOUDFLARE, CICD, SECURITY, PERFORMANCE | Platform | lihat Bagian 3, 4, 9, 16 | |
 
-Kondisi kode (06-12-2026): `app.js` sudah dipecah per modul menjadi 18 file (inti di `frontend/core/`, sisanya di `frontend/modules/<modul>/`). Setiap script modul dibungkus sehingga fungsinya pribadi; hanya fungsi yang dipakai file lain, halaman HTML, atau uji yang dibuka lewat `window`. Modul tidak boleh menimpa fungsi modul lain; perubahan alur hanya lewat `core/hooks.js`. Audit otomatis menegakkan keduanya (Module isolation gate dan Module privacy gate). Fungsi server `ipsrs-api` juga sudah dipecah per modul (Bagian 7).
+Kondisi kode (10-12-2026): 13 modul di `frontend/modules/<modul>/` dan inti di `frontend/core/` (`app.js` lama sudah dipecah 06-12-2026). Setiap script modul dibungkus sehingga fungsinya pribadi; hanya fungsi yang dipakai file lain, halaman HTML, atau uji yang dibuka lewat `window`. Modul tidak boleh menimpa fungsi modul lain; perubahan alur hanya lewat `core/hooks.js`. Audit otomatis menegakkan keduanya (Module isolation gate dan Module privacy gate). Fungsi server `ipsrs-api` juga sudah dipecah per modul (Bagian 7).
 
 ### 6.1 Kontrak modul
 
@@ -364,7 +364,34 @@ Penataan kode per modul (08-12-2026). Kode milik satu modul tidak boleh berada d
 - Halaman HTML hanya berisi susunan halaman, tanpa blok gaya (diperiksa 08-12: 0 blok di kelima halaman). Gaya layar login ada di `modules/auth/auth.css`, gaya Monitoring Petugas di `modules/monitoring-petugas/monitoring-petugas.css`, tombol CARI Daftar Laporan di `modules/laporan/laporan.css`. Jendela milik Form Input (berhasil disimpan, Area, Kategori) ada di `pages/Page_Input.html`, bukan di halaman Laporan.
 - Gaya Form Input (7 blok, dulu di `pages/Page_Input.html`) ada di `modules/laporan-input/laporan-input.css`; kontrak tampilan SPMU di audit GitHub memeriksa file itu.
 - Server: `lib/laporan-akses.ts` hanya hak lihat dan edit; isi laporan di `lib/laporan-data.ts`; aturan kategori di `lib/kategori.ts`; jejak audit di `lib/audit.ts`.
-- Bukti tidak ada perubahan tampilan: 64 potret layar (16 keadaan, ukuran HP dan komputer) identik piksel demi piksel sebelum dan sesudah penataan.
+- Bukti tidak ada perubahan tampilan: potret layar (sekarang 80 keadaan, ukuran HP dan komputer) identik piksel demi piksel sebelum dan sesudah penataan.
+
+### 6.2 Batas antar modul (dijaga otomatis)
+
+Visi KA IPSRS (10-12-2026): LHI tersusun rapi, tidak tumpang tindih, profesional, dan dapat ditambah modul baru tanpa memengaruhi modul lain. Batas berikut dijaga audit GitHub; pelanggaran menghentikan pemasangan.
+
+| Batas | Cara kerja | Penjaga |
+|---|---|---|
+| Modul rusak tidak menjatuhkan aplikasi | `core/loader.js`: file modul yang gagal diunduh atau error saat dijalankan dilewati dan dicatat di `IPSRS.modulGagal`; hanya file inti yang wajib termuat | Uji "Module failure guard" |
+| Error perluasan tidak menghentikan alur inti | `core/hooks.js`: bila perluasan sebuah modul error, error dicatat di `IPSRS.perluasanGagal` atas nama modulnya lalu alur inti tetap dijalankan; error dari alur inti sendiri tetap diteruskan | Uji "Hook guard" |
+| Tidak menimpa fungsi modul lain | Perubahan alur hanya lewat `IPSRS.hooks.extend` dan `IPSRS.hooks.on` | Module isolation gate |
+| Fungsi modul pribadi | Script modul dibungkus; yang dipakai bersama dibuka lewat `window.nama = nama` | Module privacy gate |
+| Data bersama satu pemilik | Setiap nama global (`window.X`) dan variabel bersama di inti hanya diubah satu modul. Modul lain membaca, atau memanggil fungsi pemiliknya (contoh: `window.bukaLaporan(opsi)` milik modul Laporan, `window.kosongkanPilihanPetugas()` milik panel petugas) | Shared data single owner gate |
+| Gaya satu pemilik | Setiap aturan gaya ditulis di satu file saja | CSS single owner gate |
+| Gaya modul tidak mengubah tampilan bersama | Aturan gaya modul diawali id atau class milik modul, bukan class bersama (`.btn`, `.modal`, `.topbar`) atau elemen umum | Module CSS boundary gate |
+| Kontrak modul sesuai kode | Aksi server dan jalur resmi setiap modul di Bagian 6.1, serta daftar aksi Bagian 7, dicocokkan dengan kode | Module contract gate |
+| Aksi server satu pemilik | Setiap aksi `ipsrs-api` ditangani satu file di `actions/`; baris pertama setiap modul aksi melewatkan aksi milik modul lain | Server action single owner gate |
+
+### 6.3 Membuat modul baru
+
+Kerangka resmi ada di `docs/contoh-modul/` (script, gaya, dan aksi server) dan ikut diperiksa audit (New module template gate, cek tipe Deno). Langkah:
+1. Salin kerangka menjadi `frontend/modules/<nama-modul>/` (dan `supabase/functions/ipsrs-api/actions/<nama-modul>.ts` bila butuh aksi server); ganti kata `contoh` dengan nama modul.
+2. Daftarkan script di `core/manifest.js` dengan `module: '<nama-modul>'` dan penanda versi. Modul yang tidak wajib untuk membuka aplikasi didaftarkan di bagian `optional`.
+3. Daftarkan CSS modul di `index.html` dengan penanda versi. Semua aturan gaya diawali id atau class `<nama-modul>-`.
+4. Aksi server baru: tambahkan `handle<NamaModul>` ke `ACTION_MODULES` di `ipsrs-api/index.ts`, hak akses diperiksa di server, tindakan penting dicatat lewat `audit()`.
+5. Tabel baru: migrasi dengan RLS aktif; data tidak dibaca langsung dari tampilan.
+6. Perbarui Bagian 6, 6.1, dan 7, tambahkan uji di `tests/e2e/app-smoke.spec.mjs` dan `REGRESSION_MATRIX.yaml`.
+7. Jalankan audit lokal (`node scripts/audit-total.mjs`) dan uji; semua gerbang wajib lolos sebelum dikirim ke GitHub.
 
 ---
 
@@ -375,12 +402,13 @@ Semua kode ada di `supabase/functions/`, pengaturan `verify_jwt` di `supabase/co
 Susunan `ipsrs-api` (dipecah per modul 06-12-2026, perilaku tidak berubah):
 - `index.ts`: pintu utama. Memeriksa sesi dan mode pemulihan, lalu meneruskan aksi ke modulnya.
 - `actions/<modul>.ts`: aksi per modul, yaitu `sesi`, `sistem-info`, `lhi-disiplin`, `laporan`, `monitoring`, `rekap`, `dashboard`, `master-data`, `hak-akses`, `cadangan`. Aksi baru ditulis di file modulnya.
-- `lib/`: fungsi bantu bersama, yaitu `http` (jawaban dan CORS), `util` (periode, label peran, baca semua halaman data), `cache`, `kategori`, `laporan-akses` (aturan lihat dan edit laporan), `laporan-data` (bentuk dan pemeriksaan isi laporan), `audit` (jejak audit), `libur` (jatah libur 2 hari per minggu), `sesi` (pengenalan petugas dan jejak audit), `dispatch`.
+- `lib/`: fungsi bantu bersama, yaitu `http` (jawaban dan CORS), `util` (periode, label peran, baca semua halaman data), `cache`, `kategori`, `laporan-akses` (aturan lihat dan edit laporan), `laporan-data` (bentuk dan pemeriksaan isi laporan), `audit` (jejak audit), `libur` (jatah libur 2 hari per minggu), `sesi` (pengenalan petugas dan jejak audit), `dispatch`, `kata-sandi` (penolakan password baru yang lemah), `kode-reset` (penyimpanan kode Reset PBKDF2), `build-info` (identitas pemasangan, ditulis GitHub saat deploy).
 - Setelah dipasang, GitHub memeriksa bahwa `ipsrs-api` benar-benar berjalan di produksi.
 
 | Fungsi | Tugas | verify_jwt |
 |---|---|---|
 | `ipsrs-api` | API utama aplikasi (laporan, dashboard, master data, monitoring, hak akses, LHI) | false (autentikasi di dalam fungsi) |
+| `ipsrs-login` | Login petugas: nama login dicari di database, pesan dan waktu jawab gagal seragam, percobaan dibatasi | false |
 | `lhi-block-status` | Status blokir global untuk layar awal | false |
 | `lhi-reset-verify` | Verifikasi angka Reset (hash, pembatasan percobaan) | false |
 | `lhi-recovery-exchange` | Menerbitkan sesi pemulihan KA IPSRS | false |
@@ -399,7 +427,7 @@ Penegakan blokir LHI (individual dan global) dilakukan di setiap permintaan ke `
 - **Isi permintaan:** objek JSON dengan `action` (nama aksi, contoh `apiGetReports`) dan `data` (parameter aksi).
 - **Jawaban berhasil:** objek JSON dengan `ok` bernilai benar, ditambah data aksi.
 - **Jawaban gagal:** objek JSON dengan `ok` bernilai salah, `msg` (pesan dalam Bahasa Indonesia untuk pengguna), dan `code` bila perlu ditangani khusus oleh tampilan.
-- **Kode khusus yang ditangani tampilan:** `LHI_RECOVERY_ONLY` (sesi terbatas pemulihan, tampilan membuka Mode Pemulihan). Pesan "sesi tidak valid" membuat tampilan keluar dan meminta login ulang.
+- **Kode khusus yang ditangani tampilan:** `LHI_RECOVERY_ONLY` (sesi terbatas pemulihan, tampilan membuka Mode Pemulihan) dan `VERSI_BENTROK` (laporan sudah diubah orang lain sejak dibuka; simpanan ditolak agar tidak saling menimpa). Pesan "sesi tidak valid" membuat tampilan keluar dan meminta login ulang.
 - **Pemanggilan dari tampilan:** hanya melalui `authRun(namaAksi, ...parameter)` di `core/app-core.js`; modul tidak memanggil `fetch` ke API secara langsung.
 - **Aturan perubahan:** aksi baru ditambahkan di `ipsrs-api` lewat GitHub, dicatat di daftar aksi Bagian 7 dan kontrak modul Bagian 6.1. Mengubah bentuk jawaban aksi yang sudah dipakai harus tetap cocok dengan tampilan lama sampai tampilan diperbarui dalam rilis yang sama.
 
@@ -415,7 +443,7 @@ Penegakan blokir LHI (individual dan global) dilakukan di setiap permintaan ke `
 
 ### 8.1 Migrasi database
 1. Migrasi baru dibuat sebagai file `supabase/migrations/<versi 14 digit>_<nama>.sql` di GitHub.
-2. Setelah audit lolos, GitHub memasangnya ke Supabase lewat `scripts/apply-db-migrations.mjs`: hanya file dengan versi di atas batas `20261206000000` yang belum tercatat di produksi, satu file satu transaksi, lalu versinya dicatat. Jika gagal, tidak ada perubahan sebagian dan pemasangan berhenti.
+2. Setelah audit lolos, GitHub memasangnya ke Supabase lewat `scripts/apply-db-migrations.mjs`: hanya file dengan versi di atas batas `20261206000000` yang belum tercatat di produksi, satu file satu transaksi, lalu versinya dicatat. Jika gagal, tidak ada perubahan sebagian dan pemasangan berhenti. Pemasangan juga berhenti bila produksi memuat migrasi yang tidak ada di GitHub (database diubah di luar GitHub, R130).
 3. File migrasi tidak boleh memuat `BEGIN`/`COMMIT` sendiri.
 4. Migrasi yang sudah terpasang **tidak boleh diubah isinya**; koreksi dibuat sebagai migrasi baru.
 5. Pencocokan GitHub dengan produksi: jalankan workflow **Sync Production Schema** (hanya membaca produksi). Hasilnya dikirim ke branch `sync/production-schema` untuk dibandingkan dengan `supabase/migrations` dan `supabase/schema`.
@@ -441,6 +469,8 @@ Daftar kolom lengkap ada di `supabase/schema/tables.sql`. Tabel berikut menjelas
 | `lhi_block_history` | Riwayat blokir dan pembukaan | | Sumber menu Riwayat Petugas Terblokir |
 | `lhi_recovery_challenges`, `lhi_recovery_sessions`, `lhi_reset_attempts` | Reset dan sesi pemulihan | | Angka Reset disimpan sebagai hash; percobaan dibatasi |
 | `staff_dropdown` | Daftar petugas untuk pilihan | | |
+| `staff_login_alias` | Nama panggilan login petugas | `alias`, `staff_id` | Diubah lewat migrasi; dibaca fungsi `ipsrs-login` |
+| `lhi_login_attempts` | Pembatas percobaan login gagal | `key_hash`, `failure_count`, `window_started_at` | Kunci disimpan sebagai sidik jari, bukan nama atau alamat asli |
 
 ### 8.3 Tabel cadangan lama
 
@@ -454,7 +484,7 @@ Seluruh tabel cadangan lama sudah dihapus 10-12-2026 atas persetujuan KA IPSRS (
 1. Autentikasi memakai Supabase Auth; setiap permintaan ke `ipsrs-api` diverifikasi di server dan dicocokkan dengan data `staff` (status, peran, blokir LHI).
 2. RLS aktif pada tabel aplikasi; akses langsung dari tampilan ke tabel dibatasi.
 3. Rahasia hanya disimpan di tempat penyimpanan rahasia platform, tidak di kode, commit, log, atau dokumen.
-4. Angka Reset Form Blok disimpan sebagai hash di `access_settings` (`LHI_RESET_CODE_HASH`), percobaan dibatasi per alamat.
+4. Angka Reset Form Blok disimpan sebagai sidik jari PBKDF2-SHA256 600.000 putaran dengan garam acak di `access_settings` (`LHI_RESET_CODE_HASH`, R13), percobaan dibatasi per alamat. Password baru petugas yang umum, berpola, atau memuat nama/ID ditolak server (pengganti gratis B3).
 5. Fungsi LHI hanya menerima permintaan dari asal (origin) aplikasi resmi `https://laporan-harian-ipsrs.rspc.workers.dev` (bawaan di kode, R137). Secret `LHI_ALLOWED_ORIGINS` bila diisi menggantikan daftar itu. Pemantau produksi menguji penolakan asal asing setiap kali berjalan.
 6. Setiap tindakan penting tercatat di `audit_log`.
 
@@ -494,7 +524,7 @@ Seluruh tabel cadangan lama sudah dihapus 10-12-2026 atas persetujuan KA IPSRS (
 
 - Worker `laporan-harian-ipsrs`, URL `https://laporan-harian-ipsrs.rspc.workers.dev/`.
 - Pengaturan dari `wrangler.jsonc` (tanpa binding, `compatibility_date` 2026-09-23, assets dari `./frontend`).
-- Dipasang hanya oleh GitHub (wrangler) setelah audit lolos.
+- Dipasang hanya oleh GitHub (wrangler) setelah audit lolos. Pemasang otomatis Cloudflare (Workers Builds) dimatikan 09-12-2026 (R121): pemicunya diarahkan ke cabang `pemasangan-hanya-lewat-github-audit`.
 - Ruang lingkup: hanya Worker `laporan-harian-ipsrs`. Worker lain di akun Cloudflare bukan bagian proyek ini.
 
 ---
@@ -549,10 +579,10 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 | `frontend/pages/` | Halaman Login, Input, Laporan, Dashboard, Online (dimuat dinamis oleh `index.html`) |
 | `frontend/index.html` | Kerangka halaman saja (markup); memuat `core/manifest.js` dan `core/loader.js` |
 | `frontend/core/` | Inti aplikasi: `manifest.js` (daftar resmi halaman dan modul beserta versi), `loader.js` (pemuat), `hooks.js` (jalur resmi antar modul), `config.js` (konfigurasi publik), `pwa.js` |
-| `frontend/modules/<modul>/` | Satu folder per modul: script dan gaya tampilan khusus modul (auth, hak-akses, dashboard, laporan, laporan-input, kategori, master-data, monitoring, rekap, lhi-disiplin, sistem-info) |
+| `frontend/modules/<modul>/` | Satu folder per modul: script dan gaya tampilan khusus modul (auth, cadangan, dashboard, hak-akses, kategori, laporan, laporan-input, lhi-disiplin, master-data, monitoring, monitoring-petugas, rekap, sistem-info) |
 | `frontend/core/app-core.js`, `navigation.js`, `periode.js`, `init.js` | Inti aplikasi (dulu bagian `app.js`): sesi, pemanggil API, navigasi, periode, inisialisasi. `init.js` wajib dimuat paling akhir |
 | `frontend/css/` | `style.css` (gaya bersama) dan `shell.css` (kerangka aplikasi) |
-| `supabase/functions/` | 8 fungsi server (Bagian 7); `ipsrs-api` terdiri dari `index.ts`, `actions/`, dan `lib/` |
+| `supabase/functions/` | 6 fungsi server (Bagian 7); `ipsrs-api` terdiri dari `index.ts`, `actions/`, dan `lib/` |
 | `supabase/migrations/` | Riwayat migrasi database, **persis sama dengan produksi** |
 | `supabase/schema/` | Potret struktur produksi (fungsi, trigger, policy, tabel, cron) untuk pencocokan |
 | `supabase/config.toml` | Pengaturan fungsi server (`verify_jwt`) |
@@ -561,8 +591,10 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 | `scripts/export-production-schema.mjs` | Ekspor struktur produksi (hanya membaca) |
 | `scripts/monitor-production.mjs` | Pemeriksaan produksi untuk Pantau Produksi (hanya membaca) |
 | `scripts/measure-performance.mjs` | Pengukur kecepatan untuk Ukur Kecepatan (hanya membaca) |
+| `scripts/arsip-cadangan.mjs` | Arsip tabel cadangan ke bucket privat Supabase Storage (hanya membaca database) |
 | `tests/e2e/app-smoke.spec.mjs` | Uji browser Playwright |
-| `.github/workflows/` | `ipsrs-audit-gate.yml`, `deploy-production.yml`, `sync-production-schema.yml`, `pantau-produksi.yml`, `ukur-kecepatan.yml` |
+| `.github/workflows/` | `ipsrs-audit-gate.yml`, `deploy-production.yml`, `sync-production-schema.yml`, `pantau-produksi.yml`, `ukur-kecepatan.yml`, `arsip-cadangan.yml` |
+| `docs/` | `REGISTER_TEMUAN_AUDIT.md` (register temuan), `LAPORAN_AKHIR_AUDIT.md`, `contoh-modul/` (kerangka resmi modul baru, Bagian 6.3) |
 | `github-pages-redirect/` | Halaman pengalih GitHub Pages |
 | `backups/2026-12-05/` | Titik pemulihan Form Blok 05-12-2026 (dirujuk `BASELINE_REGISTER.yaml`) |
 | `wrangler.jsonc` | Pengaturan Cloudflare Worker (assets dari `./frontend`) |
@@ -573,7 +605,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 
 1. **Ikuti keputusan KA IPSRS.** Jangan menambah fitur, kategori, istilah, atau perubahan di luar yang diminta.
 2. **Ubah seminimal mungkin.** Satu file bisa dipakai banyak modul; mengubah file bersama tidak berarti boleh mengubah perilaku lain di dalamnya.
-3. **File berisiko tinggi** (dampaknya lintas modul): `frontend/core/*` (terutama `app-core.js`, `navigation.js`, `manifest.js`, `loader.js`, `hooks.js`), `frontend/index.html`, `frontend/css/style.css`, `frontend/modules/master-data/static-data.js`, `frontend/modules/kategori/kategori-modal.js`, `supabase/functions/ipsrs-api/index.ts` dan `lib/`, dan semua migrasi. Petakan dampaknya sebelum mengubah.
+3. **File berisiko tinggi** (dampaknya lintas modul): `frontend/core/*` (terutama `app-core.js`, `navigation.js`, `manifest.js`, `loader.js`, `hooks.js`), `frontend/index.html`, `frontend/css/style.css`, `frontend/css/shell.css`, `frontend/modules/kategori/kategori-modal.js`, `supabase/functions/ipsrs-api/index.ts` dan `lib/`, dan semua migrasi. Petakan dampaknya sebelum mengubah.
 4. **Versi file tampilan wajib dinaikkan** setiap kali isi JS/CSS berubah, agar pengguna tidak memakai file lama: versi file modul di `core/manifest.js`, versi `manifest.js` dan file CSS inti di `index.html`. Audit otomatis menolak perubahan tanpa kenaikan versi.
 5. **Bukti, bukan dugaan.** Setiap klaim "sudah diperbaiki", "sudah dicek", "sudah live" wajib punya bukti: commit, hasil uji, hasil deploy, hasil query, atau log produksi. Jika belum ada bukti, tulis "belum bisa memastikan".
 6. **Jangan menyebut audit "total"** jika ada bagian yang belum diperiksa.
@@ -597,6 +629,7 @@ Selama staging belum ada: uji database dilakukan dalam transaksi yang dibatalkan
 7. **Tidak ada kode mati**: fitur yang dihentikan dihapus dari kode (riwayatnya tetap di GitHub), bukan dinonaktifkan dan dibiarkan.
 8. **Modul baru** dibuat sebagai folder `frontend/modules/<nama-modul>/` berisi script dan gayanya sendiri, dan didaftarkan di `core/manifest.js`.
 9. **Hubungan antar modul hanya lewat jalur resmi** `frontend/core/hooks.js`: `IPSRS.hooks.extend(titik, fungsi, modul)` untuk mengubah alur fungsi inti (titik yang sah: `performLogin`, `goPage`, `authRun`, `canEditReport`, `applyFilters`, `renderReportTable`, `loadReportsBySelectedMonth`, `loadStaffMonitoring`, `loadMonthlyRecap`) dan `IPSRS.hooks.on(peristiwa, fungsi, modul)` untuk bereaksi (peristiwa: `login:success`). Menimpa fungsi global milik modul lain dilarang dan **digagalkan otomatis oleh audit** (Module isolation gate). Titik atau peristiwa baru ditambahkan di `hooks.js` dan dicatat di sini. Script modul wajib dibungkus agar fungsinya pribadi; fungsi yang perlu dipakai bersama dibuka secara tertulis lewat `window.nama = nama` (digagalkan otomatis oleh Module privacy gate bila tidak dibungkus).
+12. **Data bersama satu pemilik:** nama global dan variabel bersama hanya diubah modul pemiliknya; modul lain memanggil fungsi pemilik (Bagian 6.2). Gaya modul diawali id atau class milik modul. Keduanya digagalkan otomatis oleh audit bila dilanggar.
 10. **Penanganan galat:** setiap pemanggilan server memeriksa `ok`; pesan galat untuk pengguna memakai `msg` dari server atau kalimat Bahasa Indonesia yang jelas, tidak menampilkan pesan teknis. Galat tidak boleh didiamkan tanpa jejak.
 11. **Pencatatan:** galat server dicatat dengan `console.error` beserta label yang mudah dicari (contoh `[AUDIT_LOG_FAILED]`) dan dibaca di log fungsi Supabase. Data rahasia dan isi laporan tidak dicatat di log.
 
@@ -668,15 +701,23 @@ Sebuah pekerjaan baru boleh disebut selesai jika semua butir berikut terpenuhi:
 | 2026-12-06 | Target disetujui: halaman tampil maksimal 3 detik dan aksi 2 detik; kehilangan data maksimal 24 jam (RPO) dan pulih maksimal 4 jam (RTO); penanganan gangguan kritis maksimal 4 jam, tinggi hari yang sama, sedang 1 sampai 3 hari; jadwal peta jalan Desember 2026 sampai Juni 2027 |
 | 2026-12-06 | Masa simpan resmi: laporan, riwayat, jejak audit, dan riwayat blokir 10 tahun; notifikasi LHI dan data login 1 tahun. Cadangan manual minimal sebulan sekali ke hardisk eksternal atau Google Drive, dengan peringatan di aplikasi |
 | 2026-12-06 | 18 tabel cadangan lama dibiarkan dulu; ditinjau 13-12-2026 dan dihapus setelah diarsipkan bila pembaruan aplikasi selama seminggu aman |
+| 2026-12-08 | Setiap petugas berhak libur 2 hari per minggu (Senin sampai Minggu); hari libur tidak wajib isi LHI dan tidak menurunkan kepatuhan (B2) |
+| 2026-12-08 | Kategori baku dikunci: tombol dan jendela Tambah Kategori dihapus; kategori tidak bisa ditambah dari aplikasi maupun server |
+| 2026-12-08 | Perbesaran layar dua jari diaktifkan lagi (R28) |
+| 2026-12-09 | Login lewat fungsi server `ipsrs-login` dengan nama login di database (R43); daftar nama login di kode tampilan dihapus (keputusan 1B dibatalkan) |
+| 2026-12-09 | Pemasang otomatis Cloudflare (Workers Builds) dimatikan; pemasangan hanya oleh GitHub setelah audit lolos (R121) |
+| 2026-12-10 | Kode Reset tetap 6 digit dan angka lama; penyimpanannya diperkuat (R13) |
+| 2026-12-10 | Fitur berbayar dilewati dulu dengan data, alasan, dan status berbayarnya dicatat, lalu dikerjakan pengganti gratis; perlindungan password bocor Supabase (B3, paket Pro) ditunda |
 | 2026-12-10 | Penghapusan tabel cadangan dimajukan ke 10-12 setelah arsip lengkap; arsip disimpan di bucket privat Supabase Storage, bukan GitHub |
 | 2026-12-10 | Cabang main dilindungi aturan GitHub "Lindungi main": tidak bisa dihapus dan tidak bisa ditimpa paksa; tanpa pengecualian akun |
+| 2026-12-10 | Visi pengembangan: LHI tersusun rapi, tidak tumpang tindih, profesional, dan dapat ditambah modul baru tanpa memengaruhi modul lain; dijaga batas antar modul Bagian 6.2 |
 
 ---
 
 ## 19. Pengujian
 
-- **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci, isolasi modul (tidak menimpa fungsi modul lain), fungsi pribadi modul, dan pemotongan data (pengambilan tabel besar wajib dibaca bertahap karena batas server 1.000 baris).
-- **Uji browser** (Playwright, 24 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; peringatan dan unduh cadangan; Rekap bulanan; Monitoring harian; pengingat laporan lama; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
+- **Audit statis** (`scripts/audit-total.mjs`): sintaks, rujukan asset, versi cache, rahasia, migrasi, fungsi ganda, register kunci dan uji, isolasi modul, fungsi pribadi modul, batas antar modul (Bagian 6.2: data bersama, gaya, kontrak modul, aksi server, kerangka modul baru), keaslian pustaka CDN, pembatas asal fungsi LHI, dan pemotongan data (pengambilan tabel besar wajib dibaca bertahap karena batas server 1.000 baris). Cek tipe semua fungsi server dengan Deno.
+- **Uji browser** (Playwright, 61 uji di `tests/e2e/app-smoke.spec.mjs`): startup dan asset penting; jalur resmi antar modul; pagar kegagalan modul dan perluasan; peringatan dan unduh cadangan; Rekap bulanan; Monitoring harian; pengingat laporan lama; ekspor Excel; tombol hapus laporan; Dashboard (muat, drill-down Belum Selesai, tabel spare part, mobile); Form Input (gulir keyboard, picker area dan item baru, pilihan spare part/unit, konfirmasi simpan, draf otomatis); tampilan pemberitahuan server. Daftar dan status di `REGRESSION_MATRIX.yaml`.
 - Uji login per peran dan RLS dengan akun asli belum tersedia; memerlukan akun uji khusus non-produksi.
 - Kegagalan uji memblokir pemasangan.
 
@@ -715,7 +756,7 @@ Celah pada tabel ini masuk Isu terbuka dan ditutup bertahap sesuai Peta jalan.
 | Kecepatan aplikasi setiap Senin 03.13 WIB | GitHub, workflow **Ukur Kecepatan LHI** (ringkasan di halaman hasil) |
 
 ### Peringatan otomatis
-- **Pantau Produksi LHI** memeriksa setiap 30 menit: tampilan Cloudflare dapat dibuka, `lhi-block-status` menjawab, `ipsrs-api` berjalan, penjadwal LHI berhasil dalam 20 menit terakhir, dan tidak ada fungsi database SECURITY DEFINER yang dapat dipanggil tanpa melalui server. Bila ada gangguan, GitHub membuat pemberitahuan (issue berlabel `gangguan-produksi`) yang menyebut akun KA IPSRS sehingga terkirim ke email KA IPSRS. Pemberitahuan ditutup otomatis saat produksi pulih.
+- **Pantau Produksi LHI** memeriksa setiap 30 menit: tampilan Cloudflare dapat dibuka, `lhi-block-status` menjawab, `ipsrs-api` berjalan, penjadwal LHI berhasil dalam 20 menit terakhir, tidak ada fungsi database SECURITY DEFINER yang dapat dipanggil tanpa melalui server, `ipsrs-login` menjawab dari alamat aplikasi resmi, dan menolak alamat asing. Bila ada gangguan, GitHub membuat pemberitahuan (issue berlabel `gangguan-produksi`) yang menyebut akun KA IPSRS sehingga terkirim ke email KA IPSRS. Pemberitahuan ditutup otomatis saat produksi pulih.
 - **Pemasangan gagal** (audit tidak lolos atau pemasangan ke Cloudflare, GitHub Pages, atau Supabase gagal) juga membuat pemberitahuan yang sama.
 
 ### Tingkat gangguan (disetujui KA IPSRS 06-12-2026)
@@ -754,8 +795,8 @@ Celah pada tabel ini masuk Isu terbuka dan ditutup bertahap sesuai Peta jalan.
 
 | Risiko | Dampak | Kemungkinan | Pengendalian saat ini | Tindak lanjut |
 |---|---|---|---|---|
-| Perubahan satu fitur merusak fitur lain | Tinggi | Sedang | Audit otomatis dan 19 uji browser | Tambah uji per modul |
-| Bagian modul masih berbagi lingkup global | Sedang | Sedang | Struktur per modul, jalur resmi `core/hooks.js`, Module isolation gate, uji otomatis | Lanjutkan pemisahan fungsi pribadi tiap modul |
+| Perubahan satu fitur merusak fitur lain | Tinggi | Sedang | Audit otomatis, gerbang batas antar modul, pagar kegagalan modul, dan 61 uji browser | Tambah uji per modul |
+| Bagian modul masih berbagi lingkup global | Rendah | Rendah | Struktur per modul, jalur resmi `core/hooks.js`, Module isolation gate, Module privacy gate, Shared data single owner gate | Data bersama yang masih dibaca langsung disediakan lewat fungsi inti (Isu terbuka 5) |
 | Perubahan langsung di Supabase tanpa lewat GitHub | Tinggi | Rendah | Aturan arsitektur dan workflow Sync Production Schema | Cocokkan berkala |
 | Kehilangan data | Kritis | Rendah | Soft delete, riwayat edit, cadangan Supabase | Pastikan jadwal cadangan dan latih pemulihan |
 | Token bocor | Tinggi | Rendah | Token di penyimpanan rahasia | Tinjau token setiap 6 bulan |
@@ -799,6 +840,14 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-06 | GitHub ditegakkan kembali sebagai kode utama: kode 3 fungsi LHI disalin ke repo, riwayat migrasi disamakan persis dengan produksi, pemasangan database otomatis dari GitHub, potret struktur produksi |
 | 2026-12-06 | Semua kunci modul dicabut selama tahap pengembangan; dokumen kontrol digabung menjadi dokumen ini |
 | 2026-12-06 | Monitoring Petugas: "LHI hari ini" menjadi "Isi LHI hari ini" dan "Hari sudah isi bulan ini" menjadi "Isi LHI bulan ini", keduanya hanya menampilkan "Total N LHI" dengan judul 11 px (permintaan KA IPSRS) |
+| 2026-12-06 | Monitoring Petugas: label LOGIN AKTIF menjadi AKUN AKTIF (LOGIN DIBLOKIR menjadi AKUN DIBLOKIR); "Tanpa input LHI" menjadi "Hari tanpa input LHI" beserta waktu input terakhir; kartu petugas terblokir di ponsel tidak lagi mendesak nama |
+| 2026-12-06 | Pengaman tambahan: uji Rekap, Monitoring, dan pengingat laporan lama; uji keyboard Form Input distabilkan; Ukur Kecepatan LHI mingguan; Pantau Produksi LHI setiap 30 menit dan pemberitahuan pemasangan gagal |
+| 2026-12-06 | Masa simpan data ditetapkan KA IPSRS (laporan 10 tahun) dan fitur Cadangan Data: tombol unduh cadangan dan peringatan bulanan agar cadangan disimpan di hardisk eksternal atau Google Drive |
+| 2026-12-06 | Tahap modular 4: 110 fungsi dan variabel modul menjadi pribadi; penanda muat Laporan pindah ke jalur resmi; audit menambah Module privacy gate (commit `d3c8fe3`) |
+| 2026-12-06 | `ipsrs-api` dipecah per modul (`actions/`, `lib/`), pemeriksaan tipe sama dengan sebelumnya, pemasangan dicek berjalan di produksi (commit `cbd39a8`); diperiksa KA IPSRS di ponsel pukul 19.00 WIB: login, laporan, monitoring, rekap, dashboard, hak akses, dan penanda muat normal |
+| 2026-12-06 | Master Projek versi 5.0: tabel kesesuaian kaidah, panduan singkat pengguna, batasan dan asumsi, skenario pengguna dan kriteria penerimaan, strategi solusi, spesifikasi API, data pribadi dan masa simpan, pedoman desain tampilan, penanganan galat, penomoran rilis, pembagian tanggung jawab |
+| 2026-12-06 | Master Projek versi 4.0: gambar arsitektur, alur kerja utama, cakupan data per peran, kontrak modul, kamus data, kriteria selesai, dan keterlacakan kebutuhan ke uji; koreksi aturan versi file dan daftar aksi server |
+| 2026-12-06 | Tampilan ponsel: tombol Refresh dan Download di Laporan tidak lagi bertumpuk; bilah atas (logo, menu, akun, keluar) menjadi satu baris (`css/shell.css`, `modules/laporan/laporan.css`) |
 | 2026-12-07 | Monitoring Petugas: "Hari belum isi bulan ini" menjadi "Hari sudah / belum isi LHI bulan ini" berisi "Sudah N hari | Belum N hari" dalam satu baris selebar kartu, judul 11 px (permintaan KA IPSRS) |
 | 2026-12-07 | Monitoring Petugas: "Hari tanpa input LHI" menjadi "Input LHI Terakhir" berisi tanggal dan pukul input terakhir (dd/mm/yyyy, Pukul jj:mm) lalu "Hari ke-N/7 (7 hari blokir)" (permintaan KA IPSRS) |
 | 2026-12-07 | Form Input di komputer: setelah Item dipilih atau Status diklik, halaman bergeser sekali sampai tombol Simpan Laporan terlihat, kolom Item tetap di layar; tampilan HP tidak berubah (permintaan KA IPSRS) |
@@ -810,14 +859,6 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-07 | Keamanan: hak publik atas enam fungsi database LHI berhak penuh (antara lain `lhi_admin_unblock`, yang dapat membuka blokir tanpa login) dicabut; Pantau Produksi kini juga memeriksa agar tidak ada fungsi seperti itu yang terbuka lagi |
 | 2026-12-07 | Perbaikan Pengingat Laporan IPSRS: server hanya membaca 1.000 laporan terbaru sehingga laporan belum selesai sebelum 19-10-2026 tidak tampil (9 dari 22). Kini server mengambil hanya laporan yang belum Selesai dan membaca semua halaman |
 | 2026-12-07 | Monitoring Petugas: kotak "Hari sudah / belum isi LHI bulan ini" diganti "Belum selesai" (jumlah laporan berstatus belum selesai dari semua bulan dan umur yang paling lama), karena hari libur mingguan membuat angka "belum isi" tampak seperti lalai (keputusan KA IPSRS) |
-| 2026-12-06 | Monitoring Petugas: label LOGIN AKTIF menjadi AKUN AKTIF (LOGIN DIBLOKIR menjadi AKUN DIBLOKIR); "Tanpa input LHI" menjadi "Hari tanpa input LHI" beserta waktu input terakhir; kartu petugas terblokir di ponsel tidak lagi mendesak nama |
-| 2026-12-06 | Pengaman tambahan: uji Rekap, Monitoring, dan pengingat laporan lama; uji keyboard Form Input distabilkan; Ukur Kecepatan LHI mingguan; Pantau Produksi LHI setiap 30 menit dan pemberitahuan pemasangan gagal |
-| 2026-12-06 | Masa simpan data ditetapkan KA IPSRS (laporan 10 tahun) dan fitur Cadangan Data: tombol unduh cadangan dan peringatan bulanan agar cadangan disimpan di hardisk eksternal atau Google Drive |
-| 2026-12-06 | Tahap modular 4: 110 fungsi dan variabel modul menjadi pribadi; penanda muat Laporan pindah ke jalur resmi; audit menambah Module privacy gate (commit `d3c8fe3`) |
-| 2026-12-06 | `ipsrs-api` dipecah per modul (`actions/`, `lib/`), pemeriksaan tipe sama dengan sebelumnya, pemasangan dicek berjalan di produksi (commit `cbd39a8`); diperiksa KA IPSRS di ponsel pukul 19.00 WIB: login, laporan, monitoring, rekap, dashboard, hak akses, dan penanda muat normal |
-| 2026-12-06 | Master Projek versi 5.0: tabel kesesuaian kaidah, panduan singkat pengguna, batasan dan asumsi, skenario pengguna dan kriteria penerimaan, strategi solusi, spesifikasi API, data pribadi dan masa simpan, pedoman desain tampilan, penanganan galat, penomoran rilis, pembagian tanggung jawab |
-| 2026-12-06 | Master Projek versi 4.0: gambar arsitektur, alur kerja utama, cakupan data per peran, kontrak modul, kamus data, kriteria selesai, dan keterlacakan kebutuhan ke uji; koreksi aturan versi file dan daftar aksi server |
-| 2026-12-06 | Tampilan ponsel: tombol Refresh dan Download di Laporan tidak lagi bertumpuk; bilah atas (logo, menu, akun, keluar) menjadi satu baris (`css/shell.css`, `modules/laporan/laporan.css`) |
 | 2026-12-07 | Download Excel di Laporan memunculkan pilihan: Sesuai Form Input (17 kolom, urutan Form Input) atau Sesuai Database (25 kolom, ditambah Pelapor dan Waktu Diubah); modul `laporan/export-laporan-excel.js`; uji otomatis memeriksa kedua pilihan dan tombol Batal |
 | 2026-12-07 | File Excel unduhan langsung rapi: lebar kolom menyesuaikan isi, garis di semua sel, judul kolom tebal berwarna, baris belang, teks panjang dilipat, filter di judul; library diganti `xlsx-js-style` 1.2.0 (dasar SheetJS 0.18.5 yang sama) dengan pengecekan integritas file |
 | 2026-12-07 | Excel unduhan: kolom Tanggal ditulis dd/mm/yyyy; Waktu Input dan Waktu Diubah ditulis dd/mm/yyyy, Pukul HH:MM (WIB) |
@@ -838,6 +879,12 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-08 | Temuan B2, keputusan KA IPSRS: setiap petugas berhak libur 2 hari per minggu (Senin sampai Minggu). Hari wajib dikurangi jatah libur per minggu; belum isi hari ini yang masih dalam jatah libur berstatus BELUM_ISI_JATAH_LIBUR dan tidak menurunkan kepatuhan. Satu aturan `ipsrs-api/lib/libur.ts` dipakai Monitoring Harian, Rekap Bulanan, Dashboard, dan kartu Monitoring Petugas. Data 1 sampai 8 Desember (21 petugas): kepatuhan 63,1 persen cara lama, 84,5 persen cara baru; uji baru |
 | 2026-12-08 | Penataan kode per modul pada baris 1 sampai 4.063 (permintaan KA IPSRS): kode milik modul dipindah keluar dari file inti (app-core 572 menjadi 364 baris, navigation 434 menjadi 295, periode 154 menjadi 99, style.css 961 menjadi 214), modul baru `monitoring-petugas`, 5 file gaya modul, server dipisah ke `laporan-data.ts` dan `audit.ts`, kategori tidak lagi saling memanggil dengan hak akses, kode mati mode perawatan dan 11 class tak terpakai dihapus. 64 potret layar identik sebelum dan sesudah; uji jalur resmi diperbarui |
 | 2026-12-08 | Temuan R28, keputusan KA IPSRS: perbesaran layar dua jari diaktifkan lagi (batas maximum-scale dicabut dari index.html). Huruf kolom isian 16 piksel khusus iPhone/iPad agar layar tidak membesar sendiri saat mengetik; Android dan komputer tidak berubah (64 potret identik) |
+| 2026-12-08 | Perapian GitHub atas persetujuan KA IPSRS: 146 cabang lama dihapus setelah diarsipkan (arsip-cabang-lama-LHI-20261208.bundle, 148 cabang, disimpan KA IPSRS); cabang yang dipertahankan hanya main dan sync/production-schema (dipakai workflow ekspor skema). 26 usulan perubahan (PR) draf lama ditutup. Info Sistem tidak lagi menunjuk titik rollback Oktober yang usang; cara rollback sekarang: revert commit di main lewat GitHub, riwayat versi juga ada di Cloudflare. |
+| 2026-12-08 | Audit Tahap 8 (baris 5.076 sampai 6.075): Filter Petugas Daftar Laporan tidak lagi memuat Dashboard di belakang layar (S10); access-visibility-fix.js dihapus karena menggandakan laporan-subtab.js dan penyaring server (R54); kartu laporan pindah ke modules/laporan/kartu-laporan.js (R52); panel Hak Akses: label izin edit diperbaiki, KA tidak muncul di pilihan, tombol mengikuti akun yang login, gaya pindah ke modules/hak-akses/hak-akses.css (R56 sampai R61); daftar nama login di auth.js diberi catatan (R43, keputusan KA 1B). Potret layar 63 identik, 1 beda efek buram (maksimal 2 tingkat warna). |
+| 2026-12-08 | Audit Tahap 7 (baris 4.059 sampai 5.058): grafik status Dashboard kini muncul lagi setelah periode kosong (S9); pengingat cadangan dicek ulang sebelum tampil dan penanda lama dibuang (R46, R47); variabel dan gaya mati dibuang (R48, R51); keterangan grafik satu fungsi (R50); format Unit Baru lewat parameter (R49); catatan Ingat Saya dan pemilik login diperbaiki (R44, R45). Potret layar 64 identik. |
+| 2026-12-08 | Perapian lanjutan Tahap 6: tombol dan jendela Tambah Kategori dihapus dari tampilan (keputusan KA IPSRS, kategori baku dikunci); laporan-input.css 968 menjadi 911 baris (39 deklarasi kalah, 20 aturan class tak terpakai, !important 170 menjadi 136); Pelapor/No LK memakai class umum form-lipat; daftar SUMBER Unit/Spare Part satu tempat; 13 gaya langsung Page_Input pindah ke CSS; tulisan hak lihat Daftar Laporan diperbaiki. Potret layar: 48 identik, 16 halaman Laporan beda hanya pada tulisan itu. |
+| 2026-12-08 | Audit Tahap 6 dan penataan: blok gaya Page_Login (sekitar 240 baris), Page_Online (66 baris) dan Page_Laporan (7 baris) dipindah ke CSS modul masing-masing; tiga jendela Form Input dipindah dari Page_Laporan ke Page_Input (S7); password dikosongkan saat keluar tanpa Ingat Saya (S8); filter Status Monitoring Harian diberi pilihan Jatah libur (R39); gaya pemeliharaan yang tidak dipakai dihapus (R37). Potret layar 48 dari 64 identik; 16 sisanya karena jendela berhasil disimpan kini terpasang sejak awal (dijelaskan di register). |
+| 2026-12-08 | Audit Tahap 5 dan penataan: 7 blok gaya di `pages/Page_Input.html` (sekitar 880 baris) dipindah ke `modules/laporan-input/laporan-input.css` dengan urutan tetap; Page_Input dari 1.159 menjadi 278 baris. Kontrak SPMU di `scripts/audit-total.mjs` kini membaca halaman dan file gaya (diuji: menolak saat aturan dirusak). 64 potret identik |
 | 2026-12-09 | Audit Tahap 9 (baris 5.787 sampai 6.786), commit 576a40c: kategori baku satu sumber dari data master (R66); gaya jendela Kategori ke modules/kategori/kategori.css dan gaya pemilih Area ke laporan-input.css (R63, R67); kode mati jendela Kategori dan pemilih kategori lama dibuang (R68, R71, R72); kartu Belum Selesai tidak lagi membuka Laporan dua kali (S12); pesan kepatuhan petugas tidak aktif (R64). Harness potret ditambah 4 keadaan (3 jendela Kategori, pemilih Area): 80 potret identik. |
 | 2026-12-09 | Audit Tahap 10 (baris 6.525 sampai 7.524): gulir papan ketik disatukan di modules/laporan-input/keyboard-scroll.js dan form-input-layout.js dihapus (R73); login ulang di tab yang sama tidak lagi menggandakan pilihan Bidang dan Area (S13); pemuat data kustom yang tidak pernah dipanggil dan CUSTOM_ITEMS_BY_AREA dibuang (R74); tanda Ruangan yang tidak pernah terlihat dibuang (R75); pengisi Kategori satu fungsi (R76); catatan usang (R77). 80 potret identik (1 beda derau blur pada potret 13). |
 | 2026-12-09 | Audit Tahap 11 (baris 7.808 sampai 8.807): kotak SPMU kini bertanda wajib untuk kategori PENGGANTIAN ATAU PEMASANGAN UNIT / ALAT dan penyimpan draf memakai kode tampilan SPMU utama (S14); daftar kategori penggantian satu sumber di kategori-spmu.js (R79); keadaan SPMU satu nama (R84); kode dan gaya mati dibuang, laporan-input.css 955 menjadi 872 baris (R80 sampai R82); pemeriksaan audit 38 px memeriksa aturan sebenarnya (R83). 80 potret identik dan gaya SPMU terlihat sama di 5 keadaan. |
@@ -858,6 +905,8 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-09 | Audit Tahap 25 (16 migrasi Form Blok 05-12 sampai 08-12): aturan sesuai keputusan KA; hak panggil 12 fungsi pemicu dan format ditutup dari luar (R135, migrasi 20261209150000). |
 | 2026-12-09 | Audit Tahap 26 (login lewat server dan ipsrs-login): bersih; pemeriksaan login di pemantau produksi diperbaiki karena memicu laporan gangguan palsu, dan kini juga membuktikan pembatas asal halaman aktif (R136). |
 | 2026-12-09 | Pembatas asal halaman kelima fungsi LHI ternyata tidak pernah aktif karena secret kosong; kini bawaannya alamat aplikasi resmi di kode dan dijaga gerbang audit (R137). |
+| 2026-12-09 | Login lewat server (R43): tahap 1 commit c81aca4 memasang tabel staff_login_alias (41 nama panggilan), pembatas percobaan lhi_login_attempts, fungsi resolve_login_email, dan fungsi server ipsrs-login; tahap 2 memindah tampilan ke ipsrs-login dan menghapus daftar nama dari auth.js. Sekaligus memperbaiki S11: login tidak lagi gagal bila halaman yang dimuat belakangan belum siap. 64 nama lama menunjuk akun yang sama; potret layar 64 identik. |
+| 2026-12-09 | Penghapusan 146 cabang lama dijalankan KA IPSRS lewat tombol sekali pakai di GitHub (hasil: dihapus 146, dilewati 0, gagal 0). Cabang tersisa: main dan sync/production-schema. Tombol dan daftarnya dihapus lagi dari repository. |
 | 2026-12-10 | Audit yang dibatalkan tidak lagi dilaporkan sebagai pemasangan gagal (R138). Laporan gagal no. 93 dan 94 ditutup atas persetujuan KA. |
 | 2026-12-10 | Tes otomatis tidak lagi memanggil server produksi (R139); semua 55 tes memakai jawaban tiruan status blokir sebagai bawaan. |
 | 2026-12-10 | Penutup audit langkah 1: 4 aksi server lama dibuang, kategori dikunci di server, pemeriksa kategori penggantian server sama dengan tampilan, cek tipe semua fungsi server masuk gerbang audit (P1 sampai P4). |
@@ -865,15 +914,9 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-10 | Cek ulang Tahap 1 sampai 26 atas permintaan KA: 32 butir lama yang masih terbuka ditinjau dan diselesaikan (kecuali R13 menunggu KA), 4 temuan baru C1 sampai C4. Antara lain: keluar sebelum modul Laporan dimuat, edit bersamaan saling menimpa, bulan bawaan jam London, jumlah bukan angka hilang diam-diam, pesan galat database mentah, Info Sistem ditulis mati, pustaka CDN tanpa SRI, gaya tempel Dashboard. |
 | 2026-12-10 | R13 atas keputusan KA: kode Reset tetap 6 digit dan angka lama; penyimpanannya diperkuat (PBKDF2-SHA256 600.000 putaran, garam acak). Kartu Kode Reset di Hak Akses untuk memperkuat sekali; bentuk lama otomatis diperkuat saat dipakai. |
 | 2026-12-10 | Penutup audit: B8 arsip 37 tabel cadangan (4.952 baris, 0 gagal) ke bucket privat lalu dihapus lewat migrasi 20261210060000; R13 kode Reset sudah diperkuat KA (audit no. 8477); B10 ruleset Lindungi main dipasang KA (id 29167899); X1 satu fungsi pengaman teks dan tombol izin Hak Akses memakai data-atribut; X4 gaya 3 modul terakhir pindah ke CSS. Uji 59 dari 59 lolos; 79 dari 80 tangkapan layar sama. |
+| 2026-12-10 | Batas antar modul (visi KA IPSRS): modul yang gagal dimuat atau error dilewati tanpa menjatuhkan aplikasi (`core/loader.js`, `core/hooks.js`, 2 uji baru); data bersama satu pemilik (`bukaLaporan`, `kosongkanPilihanPetugas`); aturan bilah atas, splash login, dan urutan sub-tab dipindah ke satu file pemilik; 6 gerbang audit baru (Bagian 6.2); kerangka modul baru `docs/contoh-modul`. Commit 84eda99, c47d529, 085589a, cb3d2f4. Uji 61 dari 61 lolos; 80 dari 80 tangkapan layar sama. Gerbang kontrak langsung menemukan 8 isi Bagian 6.1 dan 7 yang usang, kini diperbaiki. |
+| 2026-12-10 | MASTER_PROJECT versi 6.0: isi disamakan dengan kondisi sesudah audit (fungsi server, aksi, kamus data, peta repository, aturan kerja, pengujian, operasional, log keputusan); riwayat diurutkan menurut tanggal. |
 | 2026-12-10 | B3 ditunda karena berbayar (paket Pro Supabase; proyek LHI paket Free). Pengganti gratis: server menolak password baru yang umum, berpola, atau memuat nama/ID login (lib/kata-sandi.ts). |
-| 2026-12-09 | Login lewat server (R43): tahap 1 commit c81aca4 memasang tabel staff_login_alias (41 nama panggilan), pembatas percobaan lhi_login_attempts, fungsi resolve_login_email, dan fungsi server ipsrs-login; tahap 2 memindah tampilan ke ipsrs-login dan menghapus daftar nama dari auth.js. Sekaligus memperbaiki S11: login tidak lagi gagal bila halaman yang dimuat belakangan belum siap. 64 nama lama menunjuk akun yang sama; potret layar 64 identik. |
-| 2026-12-09 | Penghapusan 146 cabang lama dijalankan KA IPSRS lewat tombol sekali pakai di GitHub (hasil: dihapus 146, dilewati 0, gagal 0). Cabang tersisa: main dan sync/production-schema. Tombol dan daftarnya dihapus lagi dari repository. |
-| 2026-12-08 | Perapian GitHub atas persetujuan KA IPSRS: 146 cabang lama dihapus setelah diarsipkan (arsip-cabang-lama-LHI-20261208.bundle, 148 cabang, disimpan KA IPSRS); cabang yang dipertahankan hanya main dan sync/production-schema (dipakai workflow ekspor skema). 26 usulan perubahan (PR) draf lama ditutup. Info Sistem tidak lagi menunjuk titik rollback Oktober yang usang; cara rollback sekarang: revert commit di main lewat GitHub, riwayat versi juga ada di Cloudflare. |
-| 2026-12-08 | Audit Tahap 8 (baris 5.076 sampai 6.075): Filter Petugas Daftar Laporan tidak lagi memuat Dashboard di belakang layar (S10); access-visibility-fix.js dihapus karena menggandakan laporan-subtab.js dan penyaring server (R54); kartu laporan pindah ke modules/laporan/kartu-laporan.js (R52); panel Hak Akses: label izin edit diperbaiki, KA tidak muncul di pilihan, tombol mengikuti akun yang login, gaya pindah ke modules/hak-akses/hak-akses.css (R56 sampai R61); daftar nama login di auth.js diberi catatan (R43, keputusan KA 1B). Potret layar 63 identik, 1 beda efek buram (maksimal 2 tingkat warna). |
-| 2026-12-08 | Audit Tahap 7 (baris 4.059 sampai 5.058): grafik status Dashboard kini muncul lagi setelah periode kosong (S9); pengingat cadangan dicek ulang sebelum tampil dan penanda lama dibuang (R46, R47); variabel dan gaya mati dibuang (R48, R51); keterangan grafik satu fungsi (R50); format Unit Baru lewat parameter (R49); catatan Ingat Saya dan pemilik login diperbaiki (R44, R45). Potret layar 64 identik. |
-| 2026-12-08 | Perapian lanjutan Tahap 6: tombol dan jendela Tambah Kategori dihapus dari tampilan (keputusan KA IPSRS, kategori baku dikunci); laporan-input.css 968 menjadi 911 baris (39 deklarasi kalah, 20 aturan class tak terpakai, !important 170 menjadi 136); Pelapor/No LK memakai class umum form-lipat; daftar SUMBER Unit/Spare Part satu tempat; 13 gaya langsung Page_Input pindah ke CSS; tulisan hak lihat Daftar Laporan diperbaiki. Potret layar: 48 identik, 16 halaman Laporan beda hanya pada tulisan itu. |
-| 2026-12-08 | Audit Tahap 6 dan penataan: blok gaya Page_Login (sekitar 240 baris), Page_Online (66 baris) dan Page_Laporan (7 baris) dipindah ke CSS modul masing-masing; tiga jendela Form Input dipindah dari Page_Laporan ke Page_Input (S7); password dikosongkan saat keluar tanpa Ingat Saya (S8); filter Status Monitoring Harian diberi pilihan Jatah libur (R39); gaya pemeliharaan yang tidak dipakai dihapus (R37). Potret layar 48 dari 64 identik; 16 sisanya karena jendela berhasil disimpan kini terpasang sejak awal (dijelaskan di register). |
-| 2026-12-08 | Audit Tahap 5 dan penataan: 7 blok gaya di `pages/Page_Input.html` (sekitar 880 baris) dipindah ke `modules/laporan-input/laporan-input.css` dengan urutan tetap; Page_Input dari 1.159 menjadi 278 baris. Kontrak SPMU di `scripts/audit-total.mjs` kini membaca halaman dan file gaya (diuji: menolak saat aturan dirusak). 64 potret identik |
 
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
@@ -885,7 +928,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 2. Uji login per peran dan RLS dengan akun uji khusus belum tersedia.
 3. Uji pemulihan penuh (restore database) belum pernah dilatih.
 4. Kunjungan pertama di jaringan 4G lemah masih 3,60 detik (target 3 detik); aksi yang memerlukan login belum diukur karena belum ada akun uji.
-5. Data bersama antar modul tampilan (variabel global seperti sesi dan data laporan) masih dibaca langsung oleh beberapa modul; ke depan sebaiknya disediakan lewat fungsi inti. Tidak mendesak karena audit sudah mencegah penimpaan fungsi.
+5. Sejak 10-12-2026 setiap data bersama hanya diubah satu modul pemilik (dijaga audit). Sisanya: beberapa modul masih membaca langsung variabel bersama (contoh `CURRENT_SESSION`, `rawData`, daftar master data); ke depan sebaiknya disediakan lewat fungsi inti. Tidak mendesak.
 6. Selesai 10-12-2026: branch `main` dilindungi aturan GitHub "Lindungi main" (tidak bisa dihapus atau ditimpa paksa); gerbang mutu tetap audit otomatis sebelum pemasangan.
 7. Celah uji otomatis untuk F-09, F-10, dan F-11, serta uji dengan data server asli (Bagian 19.1); perlu akun uji.
 8. Lingkungan staging belum ada.
@@ -893,6 +936,9 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 10. Jadwal dan masa simpan cadangan bawaan Supabase belum dipastikan; latihan pemulihan dari file cadangan manual belum pernah dilakukan.
 11. Selesai 10-12-2026: tabel cadangan lama sudah diarsipkan lalu dihapus (Bagian 8.3).
 12. Pemusnahan data yang melewati masa simpan (Bagian 9.1) belum punya prosedur tertulis; baru diperlukan mulai 2027 untuk data 1 tahun.
+13. Menunggu keputusan KA IPSRS: jejak audit tercatat lengkap di `audit_log`, tetapi belum ada layar untuk melihatnya (aksi lama `apiGetAuditLog` dibuang 10-12-2026 karena tidak pernah dipanggil tampilan). Pilihan: dibuatkan layar (KA saja, atau KA dan Administrasi), atau cukup dibaca dari database bila diperlukan.
+14. Menunggu keputusan KA IPSRS: jumlah kategori resmi. Database berisi 12 kategori aktif; versi lama dokumen ini menyebut 8.
+15. Pedoman warna (Bagian 11.1) belum dipenuhi kode lama: sekitar 560 kode warna ditulis langsung di file CSS dan 360 pemakaian variabel (10-12-2026). Gaya baru wajib memakai variabel; yang lama dirapikan bertahap tanpa mengubah tampilan.
 
 ---
 
@@ -923,10 +969,10 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 3. Menu di bilah atas, dari kiri: Monitoring Petugas, Form Input, Laporan, Dashboard. Tombol merah di kanan untuk keluar; menu akun (ID petugas) untuk ganti password.
 4. **Mengisi laporan:** buka Form Input, isi Tanggal, Item, dan Masalah/Kegiatan (wajib, bergaris merah) serta kolom lain, lalu tekan Simpan dan tunggu konfirmasi. Bila aplikasi tertutup sebelum simpan, isian kembali saat Form Input dibuka.
 5. **Mengedit laporan:** buka Laporan, pilih laporan, lalu edit. Riwayat perubahan tersimpan otomatis.
-6. Isi LHI setiap hari. Tujuh hari kalender berturut-turut tanpa LHI menyebabkan hak akses diblokir (aturan lengkap di README Form Blok).
+6. Isi LHI pada hari kerja. Setiap petugas berhak libur 2 hari per minggu dan tidak wajib mengisi LHI pada hari liburnya. Tujuh hari kalender berturut-turut tanpa LHI menyebabkan hak akses diblokir (aturan lengkap di README Form Blok).
 
 **Administrasi IPSRS**
-- Dapat melihat jejak audit dan mereset password petugas. Dapat mengedit laporan petugas lain hanya bila pengaturan `ADMINISTRASI_EDIT` diaktifkan KA IPSRS.
+- Dapat mereset password petugas. Dapat mengedit laporan petugas lain hanya bila pengaturan `ADMINISTRASI_EDIT` diaktifkan KA IPSRS.
 
 **KA IPSRS**
 - **Hak Akses** (menu akun): mengatur `LAPORAN_TIM`, `ADMINISTRASI_EDIT`, izin edit, reset password, membuka blokir LHI individual, dan melihat Riwayat Petugas Terblokir.
