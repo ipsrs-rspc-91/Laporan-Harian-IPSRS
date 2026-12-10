@@ -1,5 +1,18 @@
 /* Gaya tampilan modul AUTH (layar login). Dipindah dari css/style.css 08-12-2026 (kode per modul), isi aturan tidak diubah.
    Urutan aturan dipertahankan; versi HP ikut dipindah bersama aturan dasarnya. */
+  /* Layar memuat awal (splash). Dipindah dari css/style.css 10-12-2026 (milik modul AUTH). */
+  /* ===================== AUTH LOADING (splash netral sebelum tahu status sesi) ===================== */
+  .auth-loading{
+    height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--sp-3);
+    background:
+      radial-gradient(circle at 15% 15%, rgba(255,255,255,0.10) 0, transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(255,255,255,0.08) 0, transparent 45%),
+      linear-gradient(135deg, var(--primary-dark), var(--primary) 55%, var(--accent-dark));
+  }
+  .auth-loading .login-logo{ animation: authPulse 1.1s ease-in-out infinite; }
+  .auth-loading-text{ color:#fff; font-size:var(--fs-base); font-weight:600; letter-spacing:0.3px; opacity:0.9; }
+  @keyframes authPulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:0.6; transform:scale(0.93); } }
+
   /* ===================== LOGIN SCREEN ===================== */
   #loginScreen{
     height:100%; overflow-y:auto; display:flex; align-items:center; justify-content:center; padding:var(--sp-4);

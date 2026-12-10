@@ -1,9 +1,64 @@
-/* Gaya kerangka aplikasi (topbar, menu pengguna, urutan sub-tab). Dipindah dari index.html. */
-.sub-tabs { display:flex; }
-.sub-tabs .sub-tab[data-subtab="saya"] { order:1; }
-.sub-tabs .sub-tab[data-subtab="monitoring"] { order:2; }
-.sub-tabs .sub-tab[data-subtab="rekap"] { order:3; }
-.sub-tabs .sub-tab[data-subtab="daftar"] { order:4; }
+/* Gaya kerangka aplikasi (bilah atas dan menu pengguna). Dipindah dari index.html. Urutan sub-tab Laporan ada di modules/laporan/laporan.css. */
+/* Bilah atas dan menu pengguna. Dipindah dari css/style.css 10-12-2026 agar aturan kerangka satu tempat
+   (sebelumnya .topbar, .nav-item, dan .topbar-user ditulis di dua file). Isi dan urutan aturan tidak diubah. */
+  .topbar{
+    display:flex; align-items:center; gap:var(--sp-2); flex-wrap:wrap; flex-shrink:0;
+    background:linear-gradient(100deg, var(--primary-dark), var(--primary) 120%);
+    color:#fff; padding:10px 20px; position:relative; z-index:210;
+    box-shadow:0 2px 10px rgba(9,63,80,0.18);
+  }
+
+  .topbar-brand{
+    display:flex; align-items:center; gap:var(--sp-2); background:transparent; border:none; color:#fff;
+    padding:6px 4px; margin-right:auto; text-align:left;
+  }
+  .topbar-brand .logo-box{ width:46px; height:46px; border-radius:13px; background:#fff; padding:var(--sp-1); box-shadow:0 2px 8px rgba(0,0,0,0.18); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .topbar-brand-text h2{ font-size:var(--fs-md); margin:0; line-height:1.25; }
+  .topbar-brand-text span{ font-size:var(--fs-xs); opacity:.75; display:block; }
+
+  .topbar-nav{ display:flex; gap:var(--sp-1); }
+  .nav-item{
+    display:flex; align-items:center; gap:var(--sp-2); background:transparent; color:rgba(255,255,255,0.85);
+    padding:9px 16px; border-radius:11px; font-size:var(--fs-base); font-weight:700;
+  }
+  .nav-item:hover{ background:rgba(255,255,255,0.10); color:#fff; }
+  .nav-item.active{ background:rgba(255,255,255,0.20); color:#fff; }
+  .nav-item .icon{ opacity:.95; }
+
+  .topbar-user{ position:relative; margin-left:var(--sp-1); }
+  .user-chip{
+    display:flex; align-items:center; gap:var(--sp-2); background:rgba(255,255,255,0.12); color:#fff;
+    padding:7px 10px 7px 7px; border-radius:999px; font-size:var(--fs-sm); font-weight:700;
+  }
+  .user-chip:hover{ background:rgba(255,255,255,0.2); }
+  .u-avatar{ background:rgba(255,255,255,0.22); width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:var(--fs-xs); }
+  .u-name{ max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .user-menu{
+    display:none; position:absolute; top:calc(100% + 10px); right:0; background:#fff; color:var(--text);
+    border-radius:var(--radius); box-shadow:var(--shadow-lg); padding:var(--sp-3); width:220px; z-index:220;
+  }
+  .user-menu.show{ display:block; }
+  .user-menu .identity-card{ background:var(--primary-light); border-radius:12px; padding:11px 12px; margin-bottom:var(--sp-2); }
+  .user-menu .identity-card .i-name{ font-size:var(--fs-base); font-weight:700; color:var(--primary-dark); }
+  .user-menu .identity-card .i-meta{ font-size:var(--fs-xs); color:var(--muted); margin-top:var(--sp-1); }
+  .user-menu .btn{ margin-top:var(--sp-1); font-size:var(--fs-sm); padding:9px 12px; }
+
+  .user-menu-backdrop{ display:none; position:fixed; inset:0; z-index:205; }
+  .user-menu-backdrop.show{ display:block; }
+
+  @media (max-width: 980px){
+    .topbar{ padding:9px 12px; }
+    .topbar-brand-text span{ display:none; }
+    .nav-item span{ display:none; }
+    .nav-item{ padding:9px 11px; }
+    .u-name{ display:none; }
+    .user-chip{ padding:var(--sp-2); }
+  }
+  @media (max-width: 480px){
+    .topbar-brand-text{ display:none; }
+  }
+
 .topbar-user { position:relative; margin-left:var(--sp-1); display:flex; align-items:center; gap:8px; flex-shrink:0; }
 .topbar-user .user-chip { flex:0 0 auto; }
 .topbar-user .u-avatar { width:auto; min-width:26px; max-width:72px; flex:0 0 auto; padding:0 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:10px; line-height:26px; }

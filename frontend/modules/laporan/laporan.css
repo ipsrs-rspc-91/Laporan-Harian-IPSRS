@@ -1,6 +1,12 @@
 /* Gaya tampilan modul LAPORAN. Dipindah dari css/style.css 08-12-2026 (kode per modul), isi aturan tidak diubah.
    Urutan aturan dipertahankan; versi HP ikut dipindah bersama aturan dasarnya. */
   /* ===================== SUB-TABS (halaman Laporan) ===================== */
+  /* Urutan sub-tab, dipindah dari css/shell.css 10-12-2026 (milik modul Laporan). */
+  .sub-tabs { display:flex; }
+  .sub-tabs .sub-tab[data-subtab="saya"] { order:1; }
+  .sub-tabs .sub-tab[data-subtab="monitoring"] { order:2; }
+  .sub-tabs .sub-tab[data-subtab="rekap"] { order:3; }
+  .sub-tabs .sub-tab[data-subtab="daftar"] { order:4; }
   .sub-tabs{ display:flex; gap:var(--sp-1); margin-bottom:var(--sp-4); border-bottom:1px solid var(--border); flex-wrap:wrap; }
   .sub-tab{ background:transparent; border:none; border-bottom:2.5px solid transparent; color:var(--muted); padding:10px 4px; margin-right:var(--sp-4); font-size:var(--fs-base); font-weight:700; border-radius:0; }
   .sub-tab:hover{ color:var(--primary-dark); }

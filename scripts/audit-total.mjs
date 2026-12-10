@@ -617,6 +617,80 @@ if(fs.existsSync(deleteApi) && fs.existsSync(deletePage) && fs.existsSync(delete
   else fail('Delete Report RLS contract','Soft-delete migration file not found');
 }else fail('Delete Report safety contract','Required Delete Report files are missing');
 
+// ===================== Batas antar modul (10-12-2026) =====================
+// Visi KA IPSRS: aplikasi rapi, tidak tumpang tindih, dan modul baru tidak memengaruhi modul lain.
+{
+  // Gaya: setiap aturan gaya punya satu file pemilik, dan gaya modul tidak boleh mengubah class bersama.
+  const cssShared=['frontend/css/style.css','frontend/css/shell.css'].map(f=>path.join(root,f)).filter(f=>fs.existsSync(f));
+  const modDir=path.join(root,'frontend','modules');
+  const cssModul=fs.existsSync(modDir)?fs.readdirSync(modDir).flatMap(m=>fs.statSync(path.join(modDir,m)).isDirectory()?fs.readdirSync(path.join(modDir,m)).filter(f=>f.endsWith('.css')).map(f=>path.join(modDir,m,f)):[]):[];
+  const selectorsOf=(f)=>{
+    let t=fs.readFileSync(f,'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+    t=t.replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,'');
+    const out=[]; for(const m of t.matchAll(/([^{}@]+)\{[^{}]*\}/g)) for(const x of m[1].split(',')){ const v=x.trim().replace(/\s+/g,' '); if(v) out.push(v); }
+    return out;
+  };
+  const owner=new Map();
+  for(const f of [...cssShared,...cssModul]) for(const x of new Set(selectorsOf(f))){ if(!owner.has(x)) owner.set(x,new Set()); owner.get(x).add(rel(f)); }
+  const ganda=[...owner].filter(([,v])=>v.size>1).map(([k,v])=>k+' ('+[...v].join(', ')+')');
+  if(ganda.length) fail('CSS single owner gate','Aturan gaya yang sama ditulis di lebih dari satu file: '+ganda.slice(0,10).join('; '));
+  else pass('CSS single owner gate','Setiap aturan gaya hanya ditulis di satu file ('+owner.size+' aturan)');
+  const kelasBersama=new Set(); for(const f of cssShared) for(const x of selectorsOf(f)) for(const m of x.matchAll(/\.([A-Za-z0-9_-]+)/g)) kelasBersama.add(m[1]);
+  const lintas=[];
+  for(const f of cssModul) for(const x of selectorsOf(f)){
+    const depan=x.split(/[\s>+~]/)[0];
+    if(depan.includes('#')) continue;
+    const kelas=[...depan.matchAll(/\.([A-Za-z0-9_-]+)/g)].map(m=>m[1]);
+    const tanpaPengenal=!kelas.length && !depan.includes('[');
+    if(tanpaPengenal || (kelas.length && kelas.every(k=>kelasBersama.has(k)))) lintas.push(rel(f)+': '+x);
+  }
+  if(lintas.length) fail('Module CSS boundary gate','Gaya modul mengubah elemen atau class bersama di seluruh aplikasi; awali dengan id atau class milik modul: '+lintas.slice(0,10).join('; '));
+  else pass('Module CSS boundary gate','Gaya di '+cssModul.length+' file CSS modul hanya mengenai elemen milik modulnya');
+
+  // Aksi server: satu aksi satu pemilik, dan daftar aksi di MASTER_PROJECT Bagian 7 sama dengan kode.
+  const aksiDir=path.join(root,'supabase','functions','ipsrs-api','actions');
+  const aksiServer=new Map();
+  if(fs.existsSync(aksiDir)) for(const f of fs.readdirSync(aksiDir).filter(x=>x.endsWith('.ts'))){
+    for(const m of fs.readFileSync(path.join(aksiDir,f),'utf8').matchAll(/\ba\s*[!=]==\s*"(api[A-Za-z]+)"/g)){ if(!aksiServer.has(m[1])) aksiServer.set(m[1],new Set()); aksiServer.get(m[1]).add(f); }
+  }
+  const aksiGanda=[...aksiServer].filter(([,v])=>v.size>1).map(([k,v])=>k+' ('+[...v].join(', ')+')');
+  if(aksiGanda.length) fail('Server action single owner gate','Aksi server ditangani lebih dari satu modul: '+aksiGanda.join('; '));
+  else pass('Server action single owner gate',aksiServer.size+' aksi server, masing-masing satu file pemilik');
+
+  const master=readIf(path.join(root,'MASTER_PROJECT.md'));
+  const i7=master.indexOf('Aksi utama `ipsrs-api`'), j7=master.indexOf('Saat Mode Blok global aktif');
+  if(i7<0||j7<0) fail('Module contract gate','Daftar aksi ipsrs-api di MASTER_PROJECT Bagian 7 tidak ditemukan');
+  else{
+    const dok7=new Set([...master.slice(i7,j7).matchAll(/api[A-Z][A-Za-z]+/g)].map(m=>m[0]));
+    const kurang7=[...aksiServer.keys()].filter(x=>!dok7.has(x)), lebih7=[...dok7].filter(x=>!aksiServer.has(x));
+    const i6=master.indexOf('### 6.1 Kontrak modul'), j6=master.indexOf('Fungsi inti yang boleh dipakai semua modul');
+    const baris=i6<0||j6<0?[]:[...master.slice(i6,j6).matchAll(/^\| `([a-z0-9-]+)` \|(.*)$/gm)].map(m=>{const c=m[2].split('|'); return {mod:m[1],hooks:c[0]||'',aksi:new Set([...(c[1]||'').matchAll(/api[A-Z][A-Za-z]+/g)].map(x=>x[0]))};});
+    const titik=[...readIf(path.join(root,'frontend','core','hooks.js')).matchAll(/'([A-Za-z]+(?::[a-z]+)?)'/g)].map(m=>m[1]);
+    const salah=[];
+    if(kurang7.length) salah.push('Bagian 7 belum mencatat '+kurang7.join(', '));
+    if(lebih7.length) salah.push('Bagian 7 mencatat aksi yang tidak ada di server: '+lebih7.join(', '));
+    const modul=fs.existsSync(modDir)?fs.readdirSync(modDir).filter(m=>fs.statSync(path.join(modDir,m)).isDirectory()):[];
+    for(const m of modul){
+      const src=fs.readdirSync(path.join(modDir,m)).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(path.join(modDir,m,f),'utf8')).join('\n');
+      const b=baris.find(x=>x.mod===m);
+      if(!b){ salah.push('modul '+m+' belum punya baris di Bagian 6.1'); continue; }
+      const dipakai=new Set([...src.matchAll(/['"`](api[A-Z][A-Za-z]+)['"`]/g)].map(x=>x[1]));
+      const a1=[...dipakai].filter(x=>!b.aksi.has(x)), a2=[...b.aksi].filter(x=>!dipakai.has(x)), a3=[...b.aksi].filter(x=>!aksiServer.has(x));
+      if(a1.length) salah.push(m+' memanggil aksi yang belum dicatat: '+a1.join(', '));
+      if(a2.length) salah.push(m+' mencatat aksi yang tidak dipanggil: '+a2.join(', '));
+      if(a3.length) salah.push(m+' mencatat aksi yang tidak ada di server: '+a3.join(', '));
+      const hookDipakai=new Set([...src.matchAll(/hooks\.(?:extend|on)\(\s*['"]([A-Za-z:]+)['"]/g)].map(x=>x[1]));
+      const hookDicatat=new Set([...b.hooks.matchAll(/`([A-Za-z:]+)`/g)].map(x=>x[1]).filter(x=>titik.includes(x)));
+      const h1=[...hookDipakai].filter(x=>!hookDicatat.has(x)), h2=[...hookDicatat].filter(x=>!hookDipakai.has(x));
+      if(h1.length) salah.push(m+' memakai jalur resmi yang belum dicatat: '+h1.join(', '));
+      if(h2.length) salah.push(m+' mencatat jalur resmi yang tidak dipakai: '+h2.join(', '));
+    }
+    for(const b of baris) if(!modul.includes(b.mod)) salah.push('Bagian 6.1 mencatat modul yang tidak ada: '+b.mod);
+    if(salah.length) fail('Module contract gate','Kontrak modul di MASTER_PROJECT tidak sama dengan kode: '+salah.join('; '));
+    else pass('Module contract gate','Kontrak '+modul.length+' modul (aksi server dan jalur resmi) sama dengan kode; daftar '+aksiServer.size+' aksi Bagian 7 lengkap');
+  }
+}
+
 const md = [
   '# IPSRS Automated Audit Report','',
   'Generated: '+new Date().toISOString(),
