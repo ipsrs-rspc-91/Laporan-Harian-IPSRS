@@ -934,7 +934,7 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 
 ## 25. Isu terbuka
 
-1. Fitur Form Blok yang belum selesai: lihat `README-FORM-BLOK-APLIKASI.md` Bagian 12.
+1. Selesai 10-12-2026: fitur Form Blok tidak punya sisa pekerjaan; kode jendela peringatan lama sudah dibuang pada audit Tahap 0 (`README-FORM-BLOK-APLIKASI.md` Bagian 12).
 2. Uji login per peran dan RLS dengan akun uji khusus belum tersedia.
 3. Uji pemulihan penuh (restore database) belum pernah dilatih.
 4. Kunjungan pertama di jaringan 4G lemah masih 3,60 detik (target 3 detik); aksi yang memerlukan login belum diukur karena belum ada akun uji.

@@ -162,13 +162,13 @@ Sistem mencatat, tanpa menghapus atau menimpa riwayat:
 17. Setiap blokir individual, blokir ulang, dan pemicu blokir global menambah satu baris di riwayat petugas terblokir; pembukaan blokir melengkapi baris yang sama tanpa menghapus data; KA IPSRS dapat melihat jumlah blokir per petugas dan rekap per bulan.
 18. Selama kelonggaran, petugas di luar snapshot yang mencapai hari ke-8 tidak diblokir dan tetap dapat mengisi LHI; setelah kelonggaran berakhir dan belum input, petugas tersebut diblokir pada siklus penjadwal berikutnya.
 
-## 12. Status implementasi (per 06-12-2026 14.30 WIB)
+## 12. Status implementasi (per 06-12-2026 14.30 WIB, dicek ulang 10-12-2026)
 - **Database: BERJALAN.** Penjadwal `run_lhi_discipline_scheduler()` setiap 5 menit. Seluruh migrasi tercatat di `supabase/migrations` dan dipasang oleh GitHub.
 - **Server: BERJALAN.** Penegakan blokir individual dan Mode Blok global pada setiap permintaan; buka blokir 24 jam; hari ke-N di monitoring; notifikasi; **sesi terbatas pemulihan KA IPSRS** saat Mode Blok global (hanya menu Hak Akses untuk Buka Blokir dan Mulai Kelonggaran; aksi lain ditolak dengan kode `LHI_RECOVERY_ONLY`); **riwayat petugas terblokir** (`apiGetLhiBlockHistory`).
 - **Tampilan: BERJALAN.** Jendela Pemberitahuan Disiplin LHI (judul "Peringatan ke-N (hari ke-X)", nama bernomor merah, tampil setiap login, nama hidup, tanpa tanggal, Kirim ke WA); **nama seluruh petugas pemicu di layar Form Blok**; pesan login petugas yang diblokir: "Hak akses aplikasi Anda diblokir karena tidak menginput LHI selama 7 hari kalender berturut-turut. Hubungi KA IPSRS untuk membuka blokir."; layar Mode Pemulihan KA IPSRS; **menu Hak Akses: Riwayat Petugas Terblokir** (jumlah per petugas, rekap per bulan, daftar kejadian).
 - **Keputusan KA IPSRS 06-12-2026:** KA IPSRS dikecualikan dari blokir individual (Bagian 5.8); selama kelonggaran tidak ada blokir individual (Bagian 8).
 - **Uji:** skenario diuji dengan simulasi transaksi yang dibatalkan (blokir hari ke-8, pengecualian KA, kelonggaran tanpa blokir lalu blokir setelah kelonggaran). Uji nyata pertama tahap baru: 07-12-2026 00.01 WIB.
-- **Belum dikerjakan:** pembersihan jendela peringatan lama di `frontend/login-fast.js` (`missed_days >= 9`, tidak aktif).
+- **Sisa pekerjaan: tidak ada.** Jendela peringatan lama di `frontend/login-fast.js` (`missed_days >= 9`, tidak aktif) sudah dibuang pada audit Tahap 0 (commit `d23fe65`); dicek ulang 10-12-2026, sisa di tampilan dan server 0.
 
 ## 13. Tata kelola implementasi
 Sesuai `MASTER_PROJECT.md` Bagian 1: **GitHub adalah kode utama**, Cloudflare adalah hosting tampilan, Supabase adalah tempat data dan runtime. Semua perubahan fungsi database, migrasi, dan Edge Function ditulis dulu di GitHub (`supabase/migrations`, `supabase/functions`), lolos audit, lalu dipasang otomatis oleh GitHub Actions (`scripts/apply-db-migrations.mjs` dan `supabase functions deploy`). Perubahan langsung di Supabase hanya untuk keadaan darurat dengan izin KA IPSRS, dan wajib segera disalin ke GitHub.
