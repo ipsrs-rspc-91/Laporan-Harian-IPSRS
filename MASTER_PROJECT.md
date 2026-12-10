@@ -342,7 +342,7 @@ Kontrak menjelaskan apa yang dipakai setiap modul dan lewat jalur mana ia terhub
 | `hak-akses` | memperluas `canEditReport`; mendengar `login:success` | `apiGetAccessControl`, `apiSetAccessSetting`, `apiListEditPermissions`, `apiSetEditPermission`, `apiListStaff`, `apiAdminResetPassword`, `apiGetLhiGraceStatus`, `apiStartLhiGrace`, `apiGetLhiBlockHistory`, `apiPerkuatKodeReset` | jalur resmi, kartu Kode Reset |
 | `laporan-input` | tidak ada | `apiCreateReport`, `apiUpdateReport`, `apiDeleteReport`, `apiGetReportById`, `apiGetReportHistory`, `apiGetMasterData` | Form Input (8 uji), draf otomatis, tombol hapus |
 | `laporan` | memperluas `loadReportsBySelectedMonth`, `loadStaffMonitoring`, `loadMonthlyRecap` (penanda muat); mendengar `login:success`, `masterdata:berubah` (mengisi saringan sendiri) | `apiGetReports` | ekspor Excel (3 uji) |
-| `rekap` | tidak ada | `apiGetMonthlyRecap` | belum ada |
+| `rekap` | tidak ada | `apiGetMonthlyRecap` | Rekap bulanan (1 uji) |
 | `monitoring` | mendengar `masterdata:berubah` (mengisi saringan Seksi/Tim sendiri) | `apiGetStaffMonitoring`, `apiGetStaffDailyStatus` | Monitoring Harian (2 uji) |
 | `monitoring-petugas` | memperluas `goPage` (muat halaman Monitoring Petugas dan segarkan tiap 30 detik) | `apiGetOnlineUsers`, `apiGetStaffMonitoring`, `apiAdminUnblockLhi` | jalur resmi |
 | `dashboard` | memperluas `goPage` | `apiDashboardStats`, `apiGetStaffMonitoring` | Dashboard (4 uji) |
