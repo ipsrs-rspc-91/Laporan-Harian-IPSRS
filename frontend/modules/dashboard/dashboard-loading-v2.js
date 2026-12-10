@@ -141,6 +141,10 @@
 
     if(navigationBusy) return;
 
+    // Setiap kembali ke Dashboard, pilihan petugas kembali ke "Semua Petugas"; bulan tetap (dulu di core/navigation.js).
+    const dashStaff = document.getElementById('DashStaff');
+    if(dashStaff) dashStaff.value = '';
+
     showLoading('Menyiapkan dashboard...');
     const deadline = Date.now() + 10000;
 

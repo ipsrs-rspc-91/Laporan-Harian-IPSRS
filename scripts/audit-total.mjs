@@ -662,7 +662,9 @@ if(fs.existsSync(deleteApi) && fs.existsSync(deletePage) && fs.existsSync(delete
     const varInti=[...inti.matchAll(/^\s{0,2}(?:let|var) ([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
     const salahVar=[];
     for(const v of varInti){
-      const re=new RegExp('(^|[^.\\w$])'+v.replace(/\$/g,'\\$')+'\\s*(=(?!=)|\\+=|-=|\\+\\+|--)','m');
+      const ev=v.replace(/\$/g,'\\$');
+      // Mengubah termasuk mengisi ulang, menambah, atau menghapus isi daftar (push, splice, VAR[x] = ...).
+      const re=new RegExp('(^|[^.\\w$])'+ev+'(\\s*(=(?!=)|\\+=|-=|\\+\\+|--)|\\s*(\\[[^\\]]*\\]\\s*)?\\.(push|splice|pop|shift|unshift|sort|reverse)\\(|\\s*\\[[^\\]]+\\]\\s*=(?!=))','m');
       const mods=new Set(); for(const [f,t] of isi){ if(modulDari(f)!=='core' && re.test(t)) mods.add(modulDari(f)); }
       if(mods.size>1) salahVar.push(v+' ('+[...mods].join(', ')+')');
     }
@@ -717,6 +719,26 @@ if(fs.existsSync(deleteApi) && fs.existsSync(deletePage) && fs.existsSync(delete
     if(grupAsing.length) salah.push('kelompok REGRESSION_MATRIX bukan id modul: '+grupAsing.join(', '));
     if(salah.length) fail('Module ownership gate',salah.join('; '));
     else pass('Module ownership gate',wajib.length+' file aplikasi masing-masing punya modul pemilik di '+idModul.length+' modul LOCK_REGISTER; '+idDok.length+' modul MASTER_PROJECT tercatat');
+  }
+
+  // Inti aplikasi memanggil fungsi milik modul hanya lewat panggilModul_ atau dengan pemeriksaan typeof, agar
+  // modul yang gagal dimuat tidak membuat inti ikut error (pelengkap pagar kegagalan modul, 10-12-2026).
+  {
+    const milikModul=new Map();
+    if(fs.existsSync(modDir)) for(const m of fs.readdirSync(modDir)){ const d=path.join(modDir,m); if(!fs.statSync(d).isDirectory()) continue;
+      for(const f of fs.readdirSync(d).filter(x=>x.endsWith('.js'))) for(const x of fs.readFileSync(path.join(d,f),'utf8').matchAll(/window\.([A-Za-z_$][\w$]*)\s*=\s*[A-Za-z_$][\w$]*\s*;/g)) milikModul.set(x[1],m); }
+    const coreDir=path.join(root,'frontend','core'), langsung=[];
+    for(const f of fs.readdirSync(coreDir).filter(x=>x.endsWith('.js'))){
+      fs.readFileSync(path.join(coreDir,f),'utf8').split('\n').forEach((l,i)=>{
+        if(/^\s*(\/\/|\*)/.test(l)) return;
+        for(const [n,m] of milikModul){
+          const esc=n.replace(/\$/g,'\\$');
+          if(new RegExp('(^|[^.\\w$\'])'+esc+'\\s*\\(').test(l) && !new RegExp('typeof\\s+(window\\.)?'+esc).test(l) && !new RegExp('function\\s+'+esc).test(l)) langsung.push('core/'+f+':'+(i+1)+' '+n+' (milik '+m+')');
+        }
+      });
+    }
+    if(langsung.length) fail('Core-to-module call gate','Inti memanggil fungsi modul tanpa pengaman; pakai panggilModul_(\'nama\', ...): '+langsung.join('; '));
+    else pass('Core-to-module call gate','Semua panggilan inti ke fungsi modul memakai pemanggil aman');
   }
 
   // Aksi server: satu aksi satu pemilik, dan daftar aksi di MASTER_PROJECT Bagian 7 sama dengan kode.

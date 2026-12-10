@@ -436,4 +436,33 @@
       window.loadReportsBySelectedMonth(false);
     }
   }
+
+  // Saringan Daftar Laporan diisi modul ini sendiri dari data master (cek ulang 10-12-2026; dulu diisi modul
+  // Form Input). Pilihan bawaan halaman (Semua ..., SPARE PART / MATERIAL BARU, UNIT BARU) selalu dipertahankan,
+  // sehingga "Semua area" tidak hilang dan kartu Dashboard Spare Part Baru / Unit Baru tetap bisa menyaring.
+  function isiSaringan_(id, nilai, gagal){
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    const pilihan = sel.value;
+    const bawaan = Array.from(sel.options).filter(o => !o.value || o.value.indexOf('__') === 0);
+    sel.innerHTML = '';
+    if(gagal){ sel.appendChild(new Option('Data master belum tersedia', '')); return; }
+    bawaan.forEach(o => sel.appendChild(o));
+    nilai.forEach(v => sel.appendChild(new Option(v, v)));
+    if(Array.from(sel.options).some(o => o.value === pilihan)) sel.value = pilihan;
+  }
+  function isiSaringanMasterData_(info){
+    const gagal = !!(info && info.gagal);
+    isiSaringan_('FilterKategori', Array.isArray(MASTER_KATEGORI) ? MASTER_KATEGORI : [], gagal);
+    isiSaringan_('FilterArea', Array.isArray(MASTER_AREA) ? MASTER_AREA : [], gagal);
+    isiSaringan_('FilterBidang', BIDANG_LIST, false);
+  }
+  IPSRS.hooks.on('masterdata:berubah', isiSaringanMasterData_, 'laporan');
+  // Halaman Laporan dipasang belakangan; saringannya diisi lagi begitu halaman siap.
+  // Janji halaman siap dibuat pemuat sesudah semua script dijalankan, jadi ditunggu sebentar (paling lama 10 detik).
+  (function tungguHalaman(n){
+    const siap = window.__ipsrsPageReady && window.__ipsrsPageReady.laporan;
+    if(siap){ siap.then(() => isiSaringanMasterData_()).catch(() => {}); return; }
+    if(n < 100) setTimeout(() => tungguHalaman(n + 1), 100);
+  })(0);
 })();

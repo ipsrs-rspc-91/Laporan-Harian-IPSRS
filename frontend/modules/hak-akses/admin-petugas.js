@@ -14,6 +14,7 @@
   window.closeAdminResetPasswordModal = closeAdminResetPasswordModal;
   window.doAdminResetPassword = doAdminResetPassword;
   window.selectAdminStaff = selectAdminStaff;
+  window.daftarPetugasUntukPilihan = daftarPetugasUntukPilihan;
   window.kosongkanPilihanPetugas = kosongkanPilihanPetugas;
   // ============================================================
   // ADMIN: DAFTAR PETUGAS
@@ -112,36 +113,21 @@
     updateAdminResetPasswordButton_();
   }
 
-  function isDashboardStaffForFilter_(st){
-    // Dashboard mengikuti aturan hak & wewenang yang berlaku:
-    // hanya akun KA IPSRS yang tidak ditampilkan sebagai pilihan petugas.
-    // Role lain (ADMINISTRASI, KASIE, STAF, PETUGAS_SHIFT, dll.) tetap tersedia.
-    const role = String(st && (st.role || st.Role || '') || '').trim().toUpperCase();
-    return role !== 'KA_IPSRS';
+  // Daftar petugas aktif (nama dan staff_id, urut nama) untuk pilihan petugas di modul lain, misalnya Dashboard.
+  // Modul lain membaca lewat fungsi ini; daftar petugasnya tetap milik modul ini (cek ulang 10-12-2026).
+  function daftarPetugasUntukPilihan(){
+    return ADMIN_STAFF_LIST
+      .filter(isActiveStaffForFilter_)
+      .map(st => ({ staff_id: st.staff_id, nama: getStaffNameForFilter_(st), role: String(st.role || st.Role || '').trim().toUpperCase() }))
+      .filter(x => x.nama)
+      .sort((a,b) => a.nama.localeCompare(b.nama, 'id', {sensitivity:'base'}));
   }
 
+  // Pilihan petugas Dashboard milik modul Dashboard; modul ini hanya memberi tahu bahwa daftar petugas sudah siap.
   function renderDashStaffSelect(){
-    const sel = document.getElementById('DashStaff');
-    if(!sel) return;
-    const current = sel.value;
-    sel.innerHTML = '<option value="">Semua Petugas</option>';
-    ADMIN_STAFF_LIST
-      .filter(isActiveStaffForFilter_)
-      .filter(isDashboardStaffForFilter_)
-      .sort((a,b) => getStaffNameForFilter_(a).localeCompare(getStaffNameForFilter_(b), 'id', {sensitivity:'base'}))
-      .forEach(st => {
-        const namaPetugas = getStaffNameForFilter_(st);
-        if(!namaPetugas) return;
-        const opt = document.createElement('option');
-        opt.value = st.staff_id;
-        opt.innerText = namaPetugas;
-        sel.appendChild(opt);
-      });
-    // SENGAJA tidak fallback ke adminSelectedStaffId di sini -- itu default
-    // punya panel "Filter Petugas" di tab Laporan (default: diri sendiri).
-    // Dashboard harus tetap default "Semua Petugas" sendiri, independen.
-    sel.value = current || '';
+    if(typeof window.isiPilihanPetugasDashboard === 'function') window.isiPilihanPetugasDashboard();
   }
+
   function selectedAdminStaff_(){
     const staffId=String(adminSelectedStaffId||'').trim();
     if(!staffId) return null;

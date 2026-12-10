@@ -6,6 +6,7 @@
   window.closeAreaItemPicker_ = closeAreaItemPicker_;
   window.populateStaticSelects = populateStaticSelects;
   window.loadMasterDataFromSupabase = loadMasterDataFromSupabase;
+  window.tambahItemMaster_ = tambahItemMaster_;
   window.appendAddNewOption = appendAddNewOption;
   window.appendAreaKerjaOption = appendAreaKerjaOption;
 /*
@@ -431,12 +432,12 @@
     if(typeof window.__ipsrsSyncFieldColors === 'function') window.__ipsrsSyncFieldColors();
   }
 
-  // Mengisi select Kategori (Form Input) dan FilterKategori (Daftar Laporan) dari data master database.
+  // Mengisi select Kategori (Form Input) dari data master database. Saringan halaman lain diisi modul pemiliknya
+  // lewat peristiwa resmi masterdata:berubah (cek ulang 10-12-2026).
   // Pilihan di Form Input dilakukan lewat jendela Kategori (modules/kategori/kategori-modal.js);
   // select native tetap menjadi sumber nilai/validasi.
-  function rebuildKategoriSelects_(selectedKategori='', selectedFilterKategori=''){
+  function rebuildKategoriSelects_(selectedKategori=''){
     const sel=document.getElementById('Kategori');
-    const filter=document.getElementById('FilterKategori');
 
     // Satu sumber: daftar kategori baku dari data master (urutan sort_order database).
     // Detail PEMELIHARAAN/PERBAIKAN dipilih lewat jendela Kategori dan ditambahkan sebagai pilihan saat dipilih.
@@ -451,7 +452,11 @@
       if(selected && names.includes(selected)) el.value=selected;
     };
     fill(sel,'Pilih kategori...',selectedKategori);
-    fill(filter,'Semua Kategori',selectedFilterKategori);
+  }
+
+  // Memberi tahu modul lain bahwa data master berubah (peristiwa resmi core/hooks.js).
+  function umumkanMasterData_(gagal){
+    if(window.IPSRS && IPSRS.hooks) IPSRS.hooks.emit('masterdata:berubah', { lengkap: MASTER_DATA_LOADED === true, gagal: gagal === true });
   }
 
   // Mengganti isi select dengan pilihan pertama (placeholder) yang ada di HTML ditambah daftar nilai.
@@ -471,9 +476,7 @@
     rebuildKategoriSelects_();
     fillSelectKeepFirst_(document.getElementById('AreaKerja'), getPrioritizedAreaList_(MASTER_AREA));
     buildAreaKerjaPicker_();
-    fillSelectKeepFirst_(document.getElementById('FilterArea'), MASTER_AREA);
-    fillSelectKeepFirst_(document.getElementById('FilterBidang'), BIDANG_LIST);
-    fillSelectKeepFirst_(document.getElementById('MonFilterBidang'), BIDANG_LIST);
+    umumkanMasterData_();
   }
   /**
    * MASTER DATA SUPABASE
@@ -487,7 +490,7 @@
     MASTER_ITEMS_BY_AREA = {};
     MASTER_KATEGORI = [];
     MASTER_DATA_LOADED = false;
-    ['Kategori','FilterKategori','AreaKerja','FilterArea','Item'].forEach(id=>{
+    ['Kategori','AreaKerja','Item'].forEach(id=>{
       const sel=document.getElementById(id);
       if(!sel) return;
       const addNew=Array.from(sel.options).find(o=>o.value===ADD_NEW_VALUE);
@@ -500,6 +503,7 @@
     });
     try{ buildAreaKerjaPicker_(); syncAreaKerjaPicker_(); }catch(_e){}
     try{ refreshItemOptions(); }catch(_e){}
+    umumkanMasterData_(true);
   }
 
   async function loadMasterDataFromSupabase(){
@@ -546,10 +550,8 @@
       MASTER_DATA_LOADED = true;
 
       const currentKategori = document.getElementById('Kategori')?.value || '';
-      const currentFilterKategori = document.getElementById('FilterKategori')?.value || '';
       const currentArea = document.getElementById('AreaKerja')?.value || '';
-      const currentFilterArea = document.getElementById('FilterArea')?.value || '';
-      ['AreaKerja','FilterArea'].forEach(id => {
+      ['AreaKerja'].forEach(id => {
         const sel = document.getElementById(id);
         if(!sel) return;
         const addNew = Array.from(sel.options).find(o => o.value === ADD_NEW_VALUE);
@@ -565,14 +567,14 @@
         if(addNew) sel.appendChild(addNew);
         if(id==='AreaKerja') buildAreaKerjaPicker_();
       });
-      rebuildKategoriSelects_(currentKategori, currentFilterKategori);
+      rebuildKategoriSelects_(currentKategori);
       setInputSelectValue('AreaKerja', currentArea);
-      setInputSelectValue('FilterArea', currentFilterArea);
       syncAreaKerjaPicker_();
 
       const currentItem = document.getElementById('Item')?.value || '';
       refreshItemOptions();
       if(currentItem) setInputSelectValue('Item', currentItem);
+      umumkanMasterData_();
       return true;
     }catch(e){
       // Jangan tampilkan data master cadangan lama saat Supabase gagal dimuat.
@@ -627,8 +629,17 @@
     sel.appendChild(opt);
   }
 
+  // Data master milik modul ini; modul lain (tambah-master.js) menambah area atau item lewat fungsi ini,
+  // bukan dengan mengubah MASTER_AREA atau MASTER_ITEMS_BY_AREA langsung (cek ulang 10-12-2026).
+  function sama_(a,b){ return String(a).trim().toLowerCase() === String(b).trim().toLowerCase(); }
   function appendAreaKerjaOption(nama){
-    ['AreaKerja','FilterArea'].forEach(id => insertOptionBeforeAddNew(document.getElementById(id), nama, nama));
+    if(!MASTER_AREA.some(x => sama_(x, nama))) MASTER_AREA.push(nama);
+    insertOptionBeforeAddNew(document.getElementById('AreaKerja'), nama, nama);
+    umumkanMasterData_();
+  }
+  function tambahItemMaster_(area, item){
+    if(!MASTER_ITEMS_BY_AREA[area]) MASTER_ITEMS_BY_AREA[area] = [];
+    if(!MASTER_ITEMS_BY_AREA[area].some(x => sama_(x, item))) MASTER_ITEMS_BY_AREA[area].push(item);
   }
 
 })();

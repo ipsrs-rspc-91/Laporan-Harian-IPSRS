@@ -210,4 +210,23 @@ let _monData;
     });
   }
 
+
+  // Saringan Seksi/Tim Monitoring Harian diisi modul ini sendiri (cek ulang 10-12-2026; dulu diisi modul Form Input).
+  function isiSaringanSeksi_(){
+    const sel = document.getElementById('MonFilterBidang');
+    if(!sel) return;
+    const pilihan = sel.value;
+    const pertama = sel.options[0] && !sel.options[0].value ? sel.options[0] : null;
+    sel.innerHTML = '';
+    if(pertama) sel.appendChild(pertama);
+    BIDANG_LIST.forEach(v => sel.appendChild(new Option(v, v)));
+    if(Array.from(sel.options).some(o => o.value === pilihan)) sel.value = pilihan;
+  }
+  IPSRS.hooks.on('masterdata:berubah', isiSaringanSeksi_, 'monitoring');
+  // Janji halaman siap dibuat pemuat sesudah semua script dijalankan, jadi ditunggu sebentar (paling lama 10 detik).
+  (function tungguHalaman(n){
+    const siap = window.__ipsrsPageReady && window.__ipsrsPageReady.laporan;
+    if(siap){ siap.then(isiSaringanSeksi_).catch(() => {}); return; }
+    if(n < 100) setTimeout(() => tungguHalaman(n + 1), 100);
+  })(0);
 })();

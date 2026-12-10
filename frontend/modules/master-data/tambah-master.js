@@ -44,9 +44,6 @@
     try{
       const json = await authRun('apiTambahAreaKerja', nama, MASTER_AREA);
       if(json && json.ok){
-        if(!MASTER_AREA.some(x => String(x).trim().toLowerCase() === String(json.area).trim().toLowerCase())){
-          MASTER_AREA.push(json.area);
-        }
         appendAreaKerjaOption(json.area);
         document.getElementById('AreaKerja').value = json.area;
         refreshItemOptions();
@@ -249,10 +246,7 @@
       const json = await authRun('apiTambahItem', area, nama, existingForArea, allowSimilar);
       if(json && json.ok){
         hideItemSimilarityPanel_();
-        if(!MASTER_ITEMS_BY_AREA[area]) MASTER_ITEMS_BY_AREA[area] = [];
-        if(!MASTER_ITEMS_BY_AREA[area].some(x => String(x).trim().toLowerCase() === String(json.item).trim().toLowerCase())){
-          MASTER_ITEMS_BY_AREA[area].push(json.item);
-        }
+        tambahItemMaster_(area, json.item);
         refreshItemOptions();
         document.getElementById('Item').value = json.item;
         closeTambahItemModal();

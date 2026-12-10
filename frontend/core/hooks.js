@@ -20,7 +20,9 @@
   if(IPSRS.hooks) return;
 
   const POINTS = ['performLogin','goPage','authRun','canEditReport','applyFilters','renderReportTable','loadReportsBySelectedMonth','loadStaffMonitoring','loadMonthlyRecap'];
-  const EVENTS = ['login:success'];
+  // masterdata:berubah (10-12-2026): data master (kategori, area, item) selesai dimuat, dikosongkan, atau ditambah;
+  // setiap modul mengisi pilihan saringannya sendiri dari MASTER_KATEGORI, MASTER_AREA, dan BIDANG_LIST.
+  const EVENTS = ['login:success', 'masterdata:berubah'];
   const extensions = {};
   const listeners = {};
 

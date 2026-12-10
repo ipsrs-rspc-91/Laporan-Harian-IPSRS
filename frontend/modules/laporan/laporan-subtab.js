@@ -94,10 +94,6 @@ let _laporanMode;
       if(el) el.value = '';
     });
 
-    // Filter petugas Dashboard.
-    const dashStaff = document.getElementById('DashStaff');
-    if(dashStaff) dashStaff.value = '';
-
     // Karena navigasi ini tidak selalu memicu event onchange, render ulang
     // data yang sudah ada agar hasil langsung kembali ke kondisi tanpa filter.
     const activeSubTab = document.querySelector('.sub-tab.active')?.dataset?.subtab || '';
@@ -195,13 +191,43 @@ let _laporanMode;
   // milik modul Laporan; modul lain tidak lagi menulis penanda window.__IPSRS_* sendiri.
   //   tab: 'daftar' untuk membuka Daftar Laporan; selain itu mengikuti bawaan (Laporan Saya).
   //   belumSelesai: true untuk drill-down Belum Selesai dari Dashboard.
+  //   kartuDashboard: 'spare' atau 'unit' untuk kartu Spare Part Baru / Unit Baru di Dashboard.
   function bukaLaporan(opsi){
     const o = opsi || {};
     window.__IPSRS_DASHBOARD_UNFINISHED_TARGET = o.tab === 'daftar' ? 'daftar' : '';
     if(o.belumSelesai === true) window.__IPSRS_DASHBOARD_UNFINISHED_DRILLDOWN = true;
+    if(o.kartuDashboard === 'spare' || o.kartuDashboard === 'unit'){
+      const target = setDashboardCategoryTarget_(o.kartuDashboard);
+      // Saringan dipasang sedini mungkin sebelum goPage dan pemuat data berjalan.
+      const kategoriEl = document.getElementById('FilterKategori');
+      if(kategoriEl) kategoriEl.value = target === 'unit' ? '__DASH_UNIT_BARU__' : '__DASH_SPARE_PART__';
+    }
     return goPage('laporan');
   }
   window.bukaLaporan = bukaLaporan;
+
+  // Penanda kartu Dashboard (Spare Part Baru / Unit Baru) milik modul Laporan (dulu di modul Form Input).
+  // Disimpan juga di sessionStorage agar bertahan saat halaman dimuat ulang.
+  let dashboardCategoryTarget_ = '';
+  function getDashboardCategoryTarget_(){
+    if(dashboardCategoryTarget_==='spare' || dashboardCategoryTarget_==='unit') return dashboardCategoryTarget_;
+    try{
+      const stored=sessionStorage.getItem('ipsrs_dashboard_category_target');
+      return stored==='spare' || stored==='unit' ? stored : '';
+    }catch(e){ return ''; }
+  }
+  function setDashboardCategoryTarget_(kind){
+    const value=kind==='unit' ? 'unit' : 'spare';
+    dashboardCategoryTarget_=value;
+    try{ sessionStorage.setItem('ipsrs_dashboard_category_target',value); }catch(e){}
+    return value;
+  }
+  function clearDashboardCategoryTarget_(){
+    dashboardCategoryTarget_='';
+    try{ sessionStorage.removeItem('ipsrs_dashboard_category_target'); }catch(e){}
+  }
+  window.getDashboardCategoryTarget_ = getDashboardCategoryTarget_;
+  window.clearDashboardCategoryTarget_ = clearDashboardCategoryTarget_;
 
   function kosongkanPilihanPetugas_(){
     if(typeof window.kosongkanPilihanPetugas === 'function') window.kosongkanPilihanPetugas();

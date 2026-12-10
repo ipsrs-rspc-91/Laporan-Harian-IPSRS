@@ -187,7 +187,7 @@
     // Klik menu Form Input biasa selalu membuka mode CREATE baru.
     // Edit memanggil goPage('input', true) agar data laporan tetap terisi.
     if(name === 'input' && !preserveInputMode){
-      startCreateReportForm(true);
+      panggilModul_('startCreateReportForm', true);
 
       // Kategori memakai select tersembunyi + trigger teks terpisah.
       // Setiap kembali ke Form Input dalam mode CREATE, reset nilai internal
@@ -237,27 +237,24 @@
     const leavingLaporan = name !== 'laporan' && wasLaporanActive;
     if(leavingLaporan){
       // Siklus data Laporan diakhiri oleh pemiliknya (laporan-subtab.js).
-      endLaporanDataCycle_();
+      panggilModul_('endLaporanDataCycle_');
     }
     if(name === 'dashboard'){
-      // Setiap kembali ke Dashboard, filter petugas Dashboard selalu kembali
-      // ke "Semua Petugas". Bulan Dashboard tetap dipertahankan.
-      const dashStaff = document.getElementById('DashStaff');
-      if(dashStaff) dashStaff.value = '';
+      // Pilihan petugas Dashboard dikembalikan ke "Semua Petugas" oleh modul Dashboard sendiri
+      // (perluasan goPage di dashboard-loading-v2.js, cek ulang 10-12-2026).
 
       // Filter dari seluruh halaman Laporan juga dibersihkan saat user pindah
       // ke Dashboard. Tidak menyentuh pilihan periode (bulan/tanggal).
-      resetLaporanFilterControls_();
+      panggilModul_('resetLaporanFilterControls_');
 
       // Muat daftar petugas secara lazy saat Dashboard pertama kali dibuka.
       // Tidak menambah beban login; request hanya dijalankan sekali per sesi.
-      loadAdminStaffListIfNeeded();
+      panggilModul_('loadAdminStaffListIfNeeded');
       // Dashboard tetap boleh mulai memuat KPI tanpa menunggu dropdown selesai.
       // Keduanya berjalan paralel agar perpindahan halaman tetap cepat.
       resetLaporanStateIfLoaded_();
-      const statusFilter = document.getElementById('FilterStatus');
-      if(statusFilter && statusFilter.value === '__BELUM_SELESAI__') statusFilter.value = '';
-      loadDashboard();
+      // Saringan status Laporan dikembalikan oleh modul Laporan sendiri (resetLaporanUnfinishedState).
+      panggilModul_('loadDashboard');
     }
     if(name === 'laporan'){
       // Setiap masuk ke menu Laporan dari menu utama harus membuka Laporan Saya.
@@ -267,7 +264,7 @@
       // membuka Daftar Laporan.
       // Siklus data baru dibuat setiap kali masuk dari menu utama.
       // Ini memutus seluruh state bersama rawData dari kunjungan sebelumnya.
-      resetLaporanSubTabCache();
+      panggilModul_('resetLaporanSubTabCache');
 
       // Setiap kembali ke menu Laporan, reset card + FilterBulan ke bulan berjalan.
       // Fragment Laporan tetap terpasang pada SPA, jadi inisialisasi fragment

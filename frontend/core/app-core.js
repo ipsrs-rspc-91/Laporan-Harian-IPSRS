@@ -60,6 +60,15 @@
   // Audit Tahap 2 temuan S5 (08-12-2026): tanda kutip ikut diamankan, karena fungsi ini juga
   // dipakai di dalam atribut (contoh title="..." pada grafik Dashboard). Tanpa ini, teks laporan
   // berisi tanda kutip dapat menyisipkan kode ke halaman orang lain, termasuk KA IPSRS.
+  // Pemanggil aman dari inti ke fungsi milik modul (cek ulang 10-12-2026, pelengkap pagar kegagalan modul).
+  // Bila modul pemiliknya tidak termuat, langkah itu dilewati dan dicatat; inti aplikasi tidak ikut error.
+  function panggilModul_(nama){
+    const fn = window[nama];
+    if(typeof fn === 'function') return fn.apply(null, Array.prototype.slice.call(arguments, 1));
+    console.warn('[IPSRS_MODUL_TIDAK_TERSEDIA] '+nama+' belum tersedia; langkah ini dilewati.');
+    return undefined;
+  }
+
   // Satu pemeriksaan peran KA IPSRS untuk semua modul (cek ulang 10-12-2026; dulu ditulis ulang per modul).
   // Hanya untuk tampilan; hak akses sebenarnya tetap diperiksa server.
   function isKaIpsrs(){
@@ -331,18 +340,18 @@
     const s = getSession();
     if(!s){
       resetLaporanStateIfLoaded_();
-      showLoginScreen('Sesi tidak ditemukan, silakan login kembali.');
+      panggilModul_('showLoginScreen', 'Sesi tidak ditemukan, silakan login kembali.');
       throw new Error('Belum login');
     }
     const json = await gsRun(fnName, ...args);
     if(json && json.ok === false && json.code === 'LHI_RECOVERY_ONLY'){
-      showLhiRecoveryMode_();
+      panggilModul_('showLhiRecoveryMode_');
       return json;
     }
     if(json && json.ok === false && /sesi tidak valid/i.test(json.msg||'')){
       clearSession();
       resetLaporanStateIfLoaded_();
-      showLoginScreen('Sesi berakhir, silakan login kembali.');
+      panggilModul_('showLoginScreen', 'Sesi berakhir, silakan login kembali.');
     }
     return json;
   }

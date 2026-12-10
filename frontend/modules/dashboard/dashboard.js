@@ -328,4 +328,29 @@
     if(typeof window.bukaLaporan === 'function') window.bukaLaporan({ tab:'daftar', belumSelesai:true });
     else goPage('laporan');
   }
+
+  // Pilihan petugas Dashboard (#DashStaff) milik modul ini (cek ulang 10-12-2026; dulu diisi modul Hak Akses dan
+  // disetel ulang modul Laporan serta inti). Daftar petugas dibaca dari panel petugas lewat daftarPetugasUntukPilihan.
+  // Aturan tetap: hanya akun KA IPSRS yang tidak ditampilkan; Dashboard bawaannya "Semua Petugas".
+  function isiPilihanPetugasDashboard(){
+    const sel = document.getElementById('DashStaff');
+    if(!sel || typeof window.daftarPetugasUntukPilihan !== 'function') return;
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Semua Petugas</option>';
+    window.daftarPetugasUntukPilihan().filter(x => x.role !== 'KA_IPSRS').forEach(x => {
+      const opt = document.createElement('option');
+      opt.value = x.staff_id;
+      opt.innerText = x.nama;
+      sel.appendChild(opt);
+    });
+    sel.value = current || '';
+  }
+  window.isiPilihanPetugasDashboard = isiPilihanPetugasDashboard;
+
+  // Kartu Spare Part Baru / Unit Baru membuka Daftar Laporan yang tersaring (dulu ditulis di modul Form Input).
+  function openDashboardNewCategory(kind){
+    if(typeof window.bukaLaporan === 'function') window.bukaLaporan({ kartuDashboard: kind === 'unit' ? 'unit' : 'spare' });
+    else goPage('laporan');
+  }
+  window.openDashboardNewCategory = openDashboardNewCategory;
 })();

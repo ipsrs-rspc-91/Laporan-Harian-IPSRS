@@ -3,9 +3,6 @@
   // Fungsi yang dipakai file lain atau halaman HTML.
   window.handleKategoriChange = handleKategoriChange;
   window.isPenggantianCategory_ = isPenggantianCategory_;
-  window.openDashboardNewCategory = openDashboardNewCategory;
-  window.getDashboardCategoryTarget_ = getDashboardCategoryTarget_;
-  window.clearDashboardCategoryTarget_ = clearDashboardCategoryTarget_;
   window.getSparePartUnitKind_ = getSparePartUnitKind_;
   window.getSpmuModalKind_ = getSpmuModalKind_;
   window.resetSpmuState_ = resetSpmuState_;
@@ -42,40 +39,6 @@
   function isPenggantianCategory_(value){
     const tanda = document.getElementById('KategoriPenggantian');
     return KATEGORI_BERPENGGANTIAN_.has(normalizeKategori_(value)) && !!tanda && tanda.value === '1';
-  }
-
-  function openDashboardNewCategory(kind){
-    const target=setDashboardCategoryTarget_(kind);
-
-    // Set filter sedini mungkin sebelum goPage()/loader async berjalan.
-    const kategoriEl = document.getElementById('FilterKategori');
-    if(kategoriEl) kategoriEl.value = target==='unit' ? '__DASH_UNIT_BARU__' : '__DASH_SPARE_PART__';
-
-    if(typeof window.bukaLaporan === 'function') window.bukaLaporan({});
-    else goPage('laporan');
-  }
-
-  // Target kategori dari kartu Dashboard; disimpan juga di sessionStorage agar bertahan saat halaman dimuat ulang.
-  let dashboardCategoryTarget_ = '';
-
-  function getDashboardCategoryTarget_(){
-    if(dashboardCategoryTarget_==='spare' || dashboardCategoryTarget_==='unit') return dashboardCategoryTarget_;
-    try{
-      const stored=sessionStorage.getItem('ipsrs_dashboard_category_target');
-      return stored==='spare' || stored==='unit' ? stored : '';
-    }catch(e){ return ''; }
-  }
-
-  function setDashboardCategoryTarget_(kind){
-    const value=kind==='unit' ? 'unit' : 'spare';
-    dashboardCategoryTarget_=value;
-    try{ sessionStorage.setItem('ipsrs_dashboard_category_target',value); }catch(e){}
-    return value;
-  }
-
-  function clearDashboardCategoryTarget_(){
-    dashboardCategoryTarget_='';
-    try{ sessionStorage.removeItem('ipsrs_dashboard_category_target'); }catch(e){}
   }
 
   function getSparePartUnitKind_(){

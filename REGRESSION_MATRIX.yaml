@@ -27,6 +27,9 @@ tests:
       status: "IMPLEMENTED"
       spec: "Hook guard: an extension that throws does not stop the core flow"
   DASH:
+    - id: "dashboard-card-new-category"
+      status: "IMPLEMENTED"
+      spec: "Dashboard new-category card opens Laporan with the matching category filter"
     - id: "dashboard-load"
       status: "IMPLEMENTED"
       spec: "dashboard-load"
@@ -141,6 +144,9 @@ tests:
       status: "IMPLEMENTED"
       spec: "Master data load failure is retried and then shown on the input form (R19)"
   LAPORAN:
+    - id: "laporan-filter-master-data"
+      status: "IMPLEMENTED"
+      spec: "Laporan filters keep built-in options when master data changes"
     - id: "excel-export-load"
       status: "IMPLEMENTED"
       spec: "Excel export module and Daftar Laporan button load without login"

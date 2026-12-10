@@ -892,6 +892,41 @@ test('Menu logo: Info Sistem shows server versions and Manajemen hosts the Cadan
   await expect(page.locator('#masterDataManagementPanel > h4')).toHaveCSS('margin-bottom', '8px');
 });
 
+// Cek ulang posisi modul 10-12-2026: saringan Laporan diisi modul Laporan sendiri dari peristiwa masterdata:berubah.
+// Bug A: "Semua area" hilang setelah data master dimuat. Bug B: pilihan kartu Dashboard (__DASH_) ikut terhapus.
+test('Laporan filters keep built-in options when master data changes', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__ipsrsPageReady && window.__ipsrsPageReady.laporan && typeof window.appendAreaKerjaOption === 'function', null, { timeout: 15000 });
+  await page.evaluate(() => window.__ipsrsPageReady.laporan);
+  await page.waitForFunction(() => document.getElementById('FilterArea'), null, { timeout: 10000 });
+  await page.evaluate(() => window.appendAreaKerjaOption('AREA UJI POSISI'));
+  const area = await page.evaluate(() => Array.from(document.getElementById('FilterArea').options).map(o => [o.value, o.text]));
+  expect(area[0]).toEqual(['', 'Semua area']);
+  expect(area.some(o => o[0] === 'AREA UJI POSISI')).toBe(true);
+  const kategori = await page.evaluate(() => Array.from(document.getElementById('FilterKategori').options).map(o => o.value));
+  expect(kategori[0]).toBe('');
+  expect(kategori).toContain('__DASH_SPARE_PART__');
+  expect(kategori).toContain('__DASH_UNIT_BARU__');
+});
+
+// Kartu Spare Part Baru / Unit Baru di Dashboard membuka Laporan lewat pintu tunggal bukaLaporan (modul Laporan).
+test('Dashboard new-category card opens Laporan with the matching category filter', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.openDashboardNewCategory === 'function' && typeof window.bukaLaporan === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.laporan, null, { timeout: 15000 });
+  await page.evaluate(() => window.__ipsrsPageReady.laporan);
+  const hasil = await page.evaluate(() => {
+    let dibuka = null;
+    const asli = window.goPage;
+    window.goPage = (nama) => { dibuka = nama; };
+    try{ window.openDashboardNewCategory('unit'); } finally { window.goPage = asli; }
+    const target = window.getDashboardCategoryTarget_();
+    const nilai = document.getElementById('FilterKategori').value;
+    window.clearDashboardCategoryTarget_();
+    return { dibuka, target, nilai, sisa: window.getDashboardCategoryTarget_() };
+  });
+  expect(hasil).toEqual({ dibuka: 'laporan', target: 'unit', nilai: '__DASH_UNIT_BARU__', sisa: '' });
+});
+
 async function mockAuthRun(page, responses){
   await page.evaluate((responses) => {
     window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji' });

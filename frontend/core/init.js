@@ -13,15 +13,15 @@
     if(window.__ipsrsPageReady) await Promise.allSettled(Object.values(window.__ipsrsPageReady));
     applyIdentityToUI();
     buildMonthOptions();
-    populateStaticSelects();
+    panggilModul_('populateStaticSelects');
     // Inisialisasi login HARUS ringan. Data tambahan dimuat di background/lazy
     // supaya user tidak tertahan di splash screen dan tidak ada navigasi tertunda.
     if(CURRENT_SESSION && CURRENT_SESSION.role === 'KA_IPSRS'){
       // Kategori baku dikunci; tidak ada opsi tambah kategori.
-      appendAddNewOption('AreaKerja', '+ Tambah Area Kerja Baru');
+      panggilModul_('appendAddNewOption', 'AreaKerja', '+ Tambah Area Kerja Baru');
     }
-    refreshItemOptions();
-    setStatusValue('');
+    panggilModul_('refreshItemOptions');
+    panggilModul_('setStatusValue', '');
 
     // Data kustom tidak boleh berebut koneksi dengan proses login/halaman pertama.
     // Mulai sedikit setelah UI aktif; data bawaan tetap langsung tersedia.
@@ -33,9 +33,9 @@
     loadMasterDataWithRetry_().then(() => {
       if(CURRENT_SESSION && CURRENT_SESSION.role === 'KA_IPSRS'){
         // Kategori baku dikunci; tidak ada opsi tambah kategori.
-        appendAddNewOption('AreaKerja', '+ Tambah Area Kerja Baru');
+        panggilModul_('appendAddNewOption', 'AreaKerja', '+ Tambah Area Kerja Baru');
       }
-      refreshItemOptions();
+      panggilModul_('refreshItemOptions');
     }).catch(() => {});
   }
 
@@ -44,7 +44,7 @@
     for(let i=0;i<jeda.length;i++){
       if(jeda[i]) await new Promise(r=>setTimeout(r, jeda[i]));
       let ok=false;
-      try{ ok = await loadMasterDataFromSupabase(); }catch(_e){ ok=false; }
+      try{ ok = await panggilModul_('loadMasterDataFromSupabase'); }catch(_e){ ok=false; }
       if(ok){
         const el=document.getElementById('msgInput');
         if(el && el.innerText===MASTER_DATA_GAGAL_MSG_) setMsg('msgInput','');
@@ -71,13 +71,13 @@
       const response=await fetch(base+'/functions/v1/lhi-block-status',{method:'GET',headers:{'apikey':key},cache:'no-store'});
       const status=await response.json().catch(()=>null);
       if(!response.ok||!status||status.ok!==true){
-        renderLhiGlobalBlockScreen_((status&&status.message)||'Status blokir belum dapat diverifikasi. Login ditahan sementara.');
+        panggilModul_('renderLhiGlobalBlockScreen_', (status&&status.message)||'Status blokir belum dapat diverifikasi. Login ditahan sementara.');
         return;
       }
-      if(status.blocked){renderLhiGlobalBlockScreen_(status.message,status);return;}
-      showLoginScreen();
+      if(status.blocked){panggilModul_('renderLhiGlobalBlockScreen_', status.message,status);return;}
+      panggilModul_('showLoginScreen');
     }catch(_error){
-      renderLhiGlobalBlockScreen_('Status blokir aplikasi belum dapat diverifikasi. Login ditahan sementara. Silakan hubungi KA IPSRS.');
+      panggilModul_('renderLhiGlobalBlockScreen_', 'Status blokir aplikasi belum dapat diverifikasi. Login ditahan sementara. Silakan hubungi KA IPSRS.');
     }
   }
 
@@ -88,5 +88,5 @@
     resetLaporanStateIfLoaded_();
   });
 
-  loadRememberedCredentials();
+  panggilModul_('loadRememberedCredentials');
   checkAuthAndInit();
