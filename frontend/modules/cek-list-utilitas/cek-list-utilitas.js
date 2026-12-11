@@ -8,6 +8,12 @@
  *   otomatis dan dikunci. Untuk kembali ke LHI biasa: tombol "Kembali ke LHI" di kanan judul, atau buka lagi
  *   Tanggal & Jam lalu tekan OK [LHI].
  * Laporan tetap disimpan lewat Form Input (apiCreateReport), jadi tetap terhitung sebagai LHI.
+ * Penjaga agar ronde tidak tercatat lewat form LHI (keputusan KA IPSRS 12-12-2026):
+ * - Lapis 1: Area Kerja "Cek List Utilitas" tidak bisa dipilih di form LHI, hanya lewat OK [Cek List].
+ * - Lapis 2: di form LHI, item yang biasa dipakai ronde dengan kata seperti ceklis / cek rutin memunculkan
+ *   pilihan pindah ke form Cek List sebelum disimpan.
+ * - Lapis 3: minimal 1 cek list ronde per shift (apiCekListShift); peringatan 60 menit sebelum batas shift,
+ *   dan KA IPSRS melihat daftar shift tanpa cek list 7 hari terakhir.
  */
 (function(){
   const KODE = 'cek-list-utilitas';
@@ -88,6 +94,7 @@
   }
   // Urutan sama dengan saat Form Input diisi untuk mengedit laporan.
   function isiOtomatis(){
+    aturAreaCekList(false);
     setNilai('Kategori', ISIAN.Kategori);
     setNilai('AreaKerja', ISIAN.AreaKerja);
     samakanTampilan();
@@ -119,6 +126,8 @@
     const kaki = document.getElementById('datetimeFooterTime');
     const k = kartu();
     if(!boleh()){
+      aturAreaCekList(false);
+      const ps = document.getElementById('cekListShift'); if(ps) ps.hidden = true;
       if(kaki) kaki.classList.remove('cek-list-dua-tombol');
       if(k) k.classList.remove('cek-list-aktif');
       const tk = document.getElementById('cekListKembali'); if(tk) tk.hidden = true;
@@ -132,11 +141,115 @@
     const tk = pasangTombolKembali(); if(tk) tk.hidden = mode !== 'CEK_LIST';
     const kepala = document.querySelector('#page-input .page-header'); if(kepala) kepala.classList.toggle('cek-list-kepala', mode === 'CEK_LIST');
     kunci(mode === 'CEK_LIST');
+    // Lapis 1: di form LHI area Cek List Utilitas dinonaktifkan (pemilih area melewati pilihan nonaktif).
+    aturAreaCekList(mode !== 'CEK_LIST');
+    muatStatusShift();
   }
 
-  IPSRS.hooks.on('modulUji:berubah', terapkan, 'cek-list-utilitas');
-  IPSRS.hooks.on('forminput:direset', function(){ mode = ''; terapkan(); }, 'cek-list-utilitas');
+  // ---------- Lapis 1: Area Kerja ronde hanya lewat form Cek List ----------
+  function aturAreaCekList(kunciArea){
+    const sel = document.getElementById('AreaKerja');
+    if(!sel) return;
+    Array.from(sel.options).forEach(function(o){
+      if(o.value === ISIAN.AreaKerja){
+        o.disabled = !!kunciArea && sel.value !== ISIAN.AreaKerja;
+        if(o.disabled) o.title = 'Ronde cek list diisi lewat tombol OK [Cek List] di jendela Tanggal & Jam.'; else o.removeAttribute('title');
+      }
+    });
+  }
+
+  // ---------- Lapis 2: kenali kebiasaan lama sebelum disimpan sebagai LHI ----------
+  const ITEM_RONDE = ['lvmdp', 'gardu pln', 'panel lvmdp - chiller - garfu pln - pompa dw',
+    'ruang panel lvmdv, meteran gardu pln dan chiller', 'panel lvmdp gedung a', ISIAN.Item.toLowerCase()];
+  const KATA_RONDE = /ce[ck]\s*-?\s*lis|ceklis|check\s*-?\s*list|cek\s+rutin|pengecekan\s+rutin|rutinitas|ronde/i;
+  let lewatiPeriksa = false;
+  function rapikan(v){ return String(v || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function miripRonde(){
+    const item = rapikan((document.getElementById('Item') || {}).value);
+    const ruang = rapikan((document.getElementById('Ruang') || {}).value);
+    const teks = [(document.getElementById('MasalahKegiatan') || {}).value, (document.getElementById('Tindakan') || {}).value].join(' ');
+    const objekRonde = ITEM_RONDE.indexOf(item) >= 0 || /lvmd|gardu|chiller/.test(ruang);
+    return objekRonde && KATA_RONDE.test(teks);
+  }
+  function tampilkanSaranPindah(){
+    let bg = document.getElementById('cekListSaranBg');
+    if(!bg){
+      bg = document.createElement('div');
+      bg.id = 'cekListSaranBg';
+      bg.innerHTML = '<div class="cek-list-saran" role="dialog" aria-modal="true" aria-labelledby="cekListSaranJudul">' +
+        '<div class="cek-list-saran-judul" id="cekListSaranJudul">Ini terlihat seperti ronde cek list</div>' +
+        '<p>Ronde LVMDP, Gardu PLN, dan Chiller dicatat lewat form Cek List agar terhitung pada cek list per shift.</p>' +
+        '<div class="cek-list-saran-tombol">' +
+          '<button type="button" class="btn" data-saran="PINDAH">Pindah ke form Cek List</button>' +
+          '<button type="button" class="btn" data-saran="LHI">Tetap simpan sebagai LHI</button>' +
+        '</div></div>';
+      document.body.appendChild(bg);
+      bg.addEventListener('click', function(e){
+        const t = e.target.closest('[data-saran]');
+        if(e.target === bg){ bg.hidden = true; return; }
+        if(!t) return;
+        bg.hidden = true;
+        if(t.dataset.saran === 'PINDAH'){ mode = 'CEK_LIST'; isiOtomatis(); terapkan(); return; }
+        lewatiPeriksa = true;
+        try{ if(typeof window.saveData === 'function') window.saveData(); } finally { lewatiPeriksa = false; }
+      });
+    }
+    bg.hidden = false;
+  }
+  document.addEventListener('click', function(e){
+    if(!e.target.closest || !e.target.closest('#btnSaveInput')) return;
+    if(lewatiPeriksa || !boleh() || mode === 'CEK_LIST' || !miripRonde()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    tampilkanSaranPindah();
+  }, true);
+
+  // ---------- Lapis 3: minimal 1 cek list per shift ----------
+  let muatShiftBerjalan = null, muatShiftTerakhir = 0;
+  function muatStatusShift(paksa){
+    if(!boleh() || muatShiftBerjalan || typeof window.authRun !== 'function') return;
+    if(!paksa && Date.now() - muatShiftTerakhir < 60000) return;
+    muatShiftTerakhir = Date.now();
+    muatShiftBerjalan = Promise.resolve().then(function(){ return window.authRun('apiCekListShift', {}); })
+      .then(gambarShift, function(){ gambarShift(null); })
+      .then(function(){ muatShiftBerjalan = null; }, function(){ muatShiftBerjalan = null; });
+  }
+  function teksTanggal(iso){ const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
+  function gambarShift(r){
+    const k = kartu();
+    let el = document.getElementById('cekListShift');
+    if(!k || !boleh() || !r || !r.ok){ if(el) el.hidden = true; return; }
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'cekListShift';
+      const grid = k.querySelector('.form-grid');
+      if(grid) k.insertBefore(el, grid); else k.prepend(el);
+    }
+    const isKa = typeof window.isKaIpsrs === 'function' && window.isKaIpsrs();
+    const sh = r.shift || {};
+    let html = '';
+    if(sh.peringatan){
+      html += '<div class="cek-list-shift-peringatan"><b>Shift ' + escapeHtml(sh.nama) + ' (' + escapeHtml(sh.dinas) + ') belum ada cek list ' + escapeHtml(r.item) + '.</b> ' +
+        'Sisa waktu ' + Number(sh.sisa_menit) + ' menit. Isi lewat Tanggal &amp; Jam lalu tekan OK [Cek List].</div>';
+    }
+    const terlewat = Array.isArray(r.terlewat) ? r.terlewat : [];
+    if(isKa && terlewat.length){
+      html += '<details class="cek-list-shift-riwayat"><summary>Shift tanpa cek list ' + Number(r.hari_riwayat) + ' hari terakhir: <b>' + terlewat.length + ' shift</b></summary>' +
+        '<ul>' + terlewat.map(function(x){ return '<li>' + escapeHtml(teksTanggal(x.tanggal)) + ', shift ' + escapeHtml(x.shift) + ' (' + escapeHtml(x.dinas) + ')</li>'; }).join('') + '</ul></details>';
+    }
+    el.innerHTML = html;
+    el.hidden = !html;
+  }
+  setInterval(function(){ if(document.visibilityState === 'visible') muatStatusShift(true); }, 5 * 60000);
+
+  IPSRS.hooks.on('modulUji:berubah', function(){ terapkan(); muatStatusShift(true); }, 'cek-list-utilitas');
+  // Sesudah simpan (atau mulai laporan baru) status shift dimuat ulang karena mungkin ada cek list baru.
+  IPSRS.hooks.on('forminput:direset', function(info){ mode = ''; terapkan(); if(info && info.mode === 'CREATE') muatStatusShift(true); }, 'cek-list-utilitas');
   // Data master dimuat ulang (pilihan Kategori, Area Kerja, Item dibangun ulang): isian otomatis dipasang lagi.
-  IPSRS.hooks.on('masterdata:berubah', function(){ if(mode === 'CEK_LIST' && boleh()) isiOtomatis(); }, 'cek-list-utilitas');
+  IPSRS.hooks.on('masterdata:berubah', function(){
+    if(!boleh()) return;
+    if(mode === 'CEK_LIST') isiOtomatis();
+    aturAreaCekList(mode !== 'CEK_LIST');
+  }, 'cek-list-utilitas');
   terapkan();
 })();

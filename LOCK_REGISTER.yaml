@@ -522,15 +522,18 @@ modules:
   - id: CEK_LIST_UTILITAS
     name: "Pilihan OK Cek List / OK LHI di Form Input (modul uji coba)"
     status: TRIAL_UJI_KA
-    version: "CEK_LIST_UTILITAS-2026.12.11.03"
+    version: "CEK_LIST_UTILITAS-2026.12.12.01"
     baseline_commit: "2f04cf0d072324df9549c2814fc73de3b224e84b"
     protected_files:
       - "frontend/modules/cek-list-utilitas/cek-list-utilitas.js"
       - "frontend/modules/cek-list-utilitas/cek-list-utilitas.css"
+      - "supabase/functions/ipsrs-api/actions/cek-list-utilitas.ts"
     protected_behaviors:
       - "choice buttons in the date and time window shown only to accounts allowed by the trial switch"
       - "Cek List mode fills PEMERIKSAAN / INSPEKSI, Cek List Utilitas, Cek List LVMDP + Gardu PLN + Chiller and locks them"
       - "normal LHI form unchanged"
+      - "ronde area only through Cek List; switch suggested before saving a ronde as LHI"
+      - "at least one ronde cek list per shift (pagi 07:00-13:30, siang 13:30-20:00, malam 20:00-07:00); warning 60 minutes before the shift limit"
     regression_tests:
       - "jejak-audit-screen"
 

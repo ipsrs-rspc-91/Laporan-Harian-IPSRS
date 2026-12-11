@@ -1399,6 +1399,62 @@ test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-fil
   await expect(page.locator('#cekListTombolPilihan')).toBeHidden();
 });
 
+// Penjaga ronde Cek List (keputusan KA IPSRS 12-12-2026): lapis 1 area ronde hanya lewat form Cek List,
+// lapis 2 saran pindah sebelum menyimpan ronde lewat form LHI, lapis 3 peringatan cek list per shift.
+test('Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest switching before saving as LHI, and warn per shift', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' });
+    window.__ujiSimpan = 0;
+    window.saveData = () => { window.__ujiSimpan++; };
+    window.authRun = async (fn) => {
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }] };
+      if (fn === 'apiCekListShift') return { ok: true, item: 'Cek List LVMDP + Gardu PLN + Chiller', hari_riwayat: 7,
+        shift: { nama: 'Pagi', dinas: '07:00-14:00', sisa_menit: 45, peringatan: true, sudah: false },
+        terlewat: [{ tanggal: '2026-12-11', shift: 'Malam', dinas: '20:00-07:30' }] };
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await page.waitForFunction(() => window.modulUjiAktif('cek-list-utilitas'), null, { timeout: 5000 });
+  await page.evaluate(() => { MASTER_ITEMS_BY_AREA['Cek List Utilitas'] = ['Cek List LVMDP + Gardu PLN + Chiller']; window.appendAreaKerjaOption('Cek List Utilitas'); });
+  // Lapis 3: peringatan shift berjalan dan riwayat shift tanpa cek list untuk KA.
+  await expect(page.locator('#cekListShift')).toContainText('Shift Pagi (07:00-14:00) belum ada cek list', { timeout: 5000 });
+  await expect(page.locator('#cekListShift')).toContainText('Shift tanpa cek list 7 hari terakhir: 1 shift');
+  // Lapis 1: di form LHI area ronde tidak bisa dipilih.
+  const areaNonaktif = () => page.evaluate(() => Array.from(document.getElementById('AreaKerja').options).find(o => o.value === 'Cek List Utilitas').disabled);
+  expect(await areaNonaktif()).toBe(true);
+  // Lapis 2: item ronde dengan kata ceklis memunculkan saran sebelum disimpan.
+  await page.evaluate(() => {
+    window.setInputSelectValue('Kategori', 'PEMERIKSAAN / INSPEKSI');
+    window.setInputSelectValue('AreaKerja', 'M.E. ( Kelistrikan )');
+    window.setInputSelectValue('Item', 'LVMDP');
+    document.getElementById('MasalahKegiatan').value = 'ceklis harian';
+  });
+  await page.locator('#btnSaveInput').click();
+  await expect(page.locator('#cekListSaranBg')).toBeVisible();
+  expect(await page.evaluate(() => window.__ujiSimpan)).toBe(0);
+  await page.locator('#cekListSaranBg [data-saran="LHI"]').click();
+  await expect(page.locator('#cekListSaranBg')).toBeHidden();
+  expect(await page.evaluate(() => window.__ujiSimpan)).toBe(1);
+  await page.locator('#btnSaveInput').click();
+  await page.locator('#cekListSaranBg [data-saran="PINDAH"]').click();
+  expect(await page.evaluate(() => window.__ujiSimpan)).toBe(1);
+  expect(await page.evaluate(() => document.querySelector('#page-input .card').classList.contains('cek-list-aktif'))).toBe(true);
+  expect(await page.evaluate(() => ['AreaKerja', 'Item'].map(id => document.getElementById(id).value))).toEqual(['Cek List Utilitas', 'Cek List LVMDP + Gardu PLN + Chiller']);
+  expect(await areaNonaktif()).toBe(false);
+  expect(await page.evaluate(() => document.getElementById('MasalahKegiatan').value)).toBe('ceklis harian');
+  // Perbaikan biasa pada item yang sama tidak memunculkan saran.
+  await page.locator('#cekListKembali').click();
+  await page.evaluate(() => { window.setInputSelectValue('AreaKerja', 'M.E. ( Kelistrikan )'); window.setInputSelectValue('Item', 'LVMDP'); document.getElementById('MasalahKegiatan').value = 'MCB trip, diganti'; });
+  await page.locator('#btnSaveInput').click();
+  await expect(page.locator('#cekListSaranBg')).toBeHidden();
+  expect(await page.evaluate(() => window.__ujiSimpan)).toBe(2);
+});
+
 function fakeJwt_(sub){
   const enc = o => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
   return enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub, aud: 'authenticated', role: 'authenticated', email: 'uji@auth.ipsrs.local', exp: Math.floor(Date.now() / 1000) + 3600 }) + '.c2lnbmF0dXJl';
