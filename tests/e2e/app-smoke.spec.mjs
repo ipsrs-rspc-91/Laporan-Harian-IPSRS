@@ -1374,6 +1374,16 @@ test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-fil
   expect(await biru()).toBe(false);
   await expect(page.locator('#cekListBanner')).toBeHidden();
   expect((await nilai()).slice(0, 2)).toEqual(['', '']);
+  // Tombol Kembali ke LHI di kanan judul: sekali tekan kembali ke form biasa, tanggal dan jam tetap.
+  await pilihTanggalJam();
+  await page.locator('[data-cek-list="CEK_LIST"]').click();
+  await expect(page.locator('#cekListKembali')).toBeVisible();
+  const jamSebelum = await page.evaluate(() => document.getElementById('Pukul').value);
+  await page.locator('#cekListKembali').click();
+  expect(await biru()).toBe(false);
+  await expect(page.locator('#cekListKembali')).toBeHidden();
+  expect((await nilai()).slice(0, 2)).toEqual(['', '']);
+  expect(await page.evaluate(() => document.getElementById('Pukul').value)).toBe(jamSebelum);
   // Form dikosongkan (misalnya sesudah simpan): mode Cek List berakhir.
   await pilihTanggalJam();
   await page.locator('[data-cek-list="CEK_LIST"]').click();

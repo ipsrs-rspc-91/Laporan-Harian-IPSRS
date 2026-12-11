@@ -61,7 +61,7 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261210-RAPI1' },
     { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261210-RAPI2' },
     { module: 'modul-uji', src: 'modules/modul-uji/modul-uji.js?v=20261210-MU1' },
-    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-utilitas.js?v=20261211-CL5' }
+    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-utilitas.js?v=20261211-CL6' }
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [

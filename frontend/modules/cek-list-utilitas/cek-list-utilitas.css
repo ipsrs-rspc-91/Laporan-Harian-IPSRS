@@ -16,3 +16,6 @@
 #page-input .card.cek-list-aktif #KategoriModalTrigger,
 #page-input .card.cek-list-aktif #areaKerjaPicker,
 #page-input .card.cek-list-aktif #Item{pointer-events:none;opacity:.85}
+/* Tombol Kembali ke LHI di kanan judul Input Laporan (teks dan garis hijau, sama dengan OK [LHI]). */
+#page-input .page-header.cek-list-kepala > div:first-child{flex:1 1 240px}
+#cekListKembali{float:right;margin:2px 0 0 10px;padding:6px 14px;font-size:14px;font-weight:700;background:#fff;color:#15803d;border:2px solid #15803d;border-radius:10px;min-height:0}
