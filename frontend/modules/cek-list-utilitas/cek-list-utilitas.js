@@ -48,8 +48,8 @@
   // Tombol "Kembali ke LHI" di kanan judul Input Laporan (permintaan KA IPSRS 11-12-2026):
   // kembali ke form LHI biasa sekali tekan; tanggal, jam, dan isian lain tetap.
   function pasangTombolKembali(){
-    const judul = document.getElementById('inputPageTitle');
-    if(!judul || !judul.parentElement) return null;
+    const kepala = document.querySelector('#page-input .page-header');
+    if(!kepala) return null;
     let t = document.getElementById('cekListKembali');
     if(!t){
       t = document.createElement('button');
@@ -58,7 +58,8 @@
       t.className = 'btn';
       t.textContent = 'Kembali ke LHI';
       t.addEventListener('click', kembaliKeLhi);
-      judul.parentElement.insertBefore(t, judul);
+      // Di layar lebar tombol berdiri di samping penanda nama (rata bawah); di HP di kanan atas judul (lewat CSS).
+      kepala.insertBefore(t, document.getElementById('inputIdentityPill'));
     }
     return t;
   }

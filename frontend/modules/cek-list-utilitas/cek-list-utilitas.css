@@ -15,6 +15,13 @@
 #page-input .card.cek-list-aktif #KategoriModalTrigger,
 #page-input .card.cek-list-aktif #areaKerjaPicker,
 #page-input .card.cek-list-aktif #Item{pointer-events:none;opacity:.85}
-/* Tombol Kembali ke LHI di kanan judul Input Laporan (teks dan garis hijau, sama dengan OK [LHI]). */
-#page-input .page-header.cek-list-kepala > div:first-child{flex:1 1 240px}
-#cekListKembali{float:right;margin:2px 0 0 10px;padding:6px 14px;font-size:14px;font-weight:700;background:#fff;color:#15803d;border:2px solid #15803d;border-radius:10px;min-height:0}
+/* Tombol Kembali ke LHI (teks dan garis hijau, sama dengan OK [LHI]).
+   Layar lebar: di samping penanda nama, rata bawah. HP: kanan atas sejajar judul Input Laporan. */
+#page-input .page-header.cek-list-kepala{position:relative}
+#cekListKembali{margin-left:auto;align-self:flex-end;padding:3px 14px;font-size:13px;line-height:1.4;font-weight:700;background:#fff;color:#15803d;border:2px solid #15803d;border-radius:999px;min-height:0;white-space:nowrap}
+@media (max-width:640px){
+  #cekListKembali{position:absolute;top:0;right:0;margin:0}
+  #cekListKembali{padding:6px 14px;font-size:14px}
+  #page-input .page-header.cek-list-kepala #inputPageTitle,
+  #page-input .page-header.cek-list-kepala #inputPageDesc{padding-right:150px}
+}
