@@ -1,19 +1,16 @@
 // Bagian dari fungsi server ipsrs-api: modul uji coba Cek List Utilitas (MASTER_PROJECT Bagian 6.4).
-// Aksi: apiCekListShift. Minimal 1 cek list ronde LVMDP + Gardu PLN + Chiller pada setiap shift
-// (keputusan KA IPSRS 12-12-2026).
+// Aksi: apiCekListShift. Minimal 1 cek list (item apa pun di area Cek List Utilitas) pada setiap shift
+// (keputusan KA IPSRS 12-12-2026). Peringatan tampil selama shift berjalan belum ada cek list, termasuk saat login.
 // Pembagian waktu shift untuk perhitungan (WIB): jam koordinasi serah terima dihitung untuk shift yang masuk.
 //   Pagi  07:00 sampai 13:30 (dinas 07:00-14:00)
 //   Siang 13:30 sampai 20:00 (dinas 13:30-20:30)
 //   Malam 20:00 sampai 07:00 hari berikutnya (dinas 20:00-07:30), tercatat pada tanggal mulai shift.
-// Peringatan berlaku 60 menit sebelum batas akhir shift bila shift itu belum ada cek list.
 import { NOT_HANDLED } from "../lib/dispatch.ts";
 import { jagaModulUji, catatErrorServerModul } from "../lib/modul-uji.ts";
 import { fetchAllPages } from "../lib/util.ts";
 
 const KODE = "cek-list-utilitas";
 const AREA = "Cek List Utilitas";
-const ITEM = "Cek List LVMDP + Gardu PLN + Chiller";
-const MENIT_PERINGATAN = 60;
 const HARI_RIWAYAT = 7;
 export const SHIFT = [
   { kode: "PAGI", nama: "Pagi", mulai: 420, selesai: 810, dinas: "07:00-14:00" },
@@ -68,10 +65,10 @@ export function hitungStatus(laporan: { tanggal: string; pukul: string }[], now 
     }
   }
   return {
-    item: ITEM,
+    area: AREA,
     shift: { tanggal: berjalan.tanggal, kode: berjalan.kode, nama: shBerjalan.nama, dinas: shBerjalan.dinas,
       hitung: jamMenit(shBerjalan.mulai) + "-" + jamMenit(shBerjalan.selesai), sudah, sisa_menit: sisa,
-      peringatan: !sudah && sisa <= MENIT_PERINGATAN },
+      peringatan: !sudah },
     terlewat, hari_riwayat: HARI_RIWAYAT,
   };
 }
@@ -82,7 +79,7 @@ export async function handleCekListUtilitas(a: string, _d: any, s: any, db: any,
   if (tolak) return tolak;
   try {
     const dari = tambahHari(sekarangWib().tanggal, -(HARI_RIWAYAT + 1));
-    const data = await fetchAllPages(() => db.from("reports").select("tanggal,pukul").eq("area_kerja", AREA).eq("item", ITEM)
+    const data = await fetchAllPages(() => db.from("reports").select("tanggal,pukul").eq("area_kerja", AREA)
       .is("deleted_at", null).gte("tanggal", dari).order("tanggal", { ascending: true }));
     return { ok: true, ...hitungStatus(data || []) };
   } catch (e) {

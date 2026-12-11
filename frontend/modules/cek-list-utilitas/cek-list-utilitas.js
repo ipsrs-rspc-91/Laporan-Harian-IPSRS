@@ -12,8 +12,9 @@
  * - Lapis 1: Area Kerja "Cek List Utilitas" tidak bisa dipilih di form LHI, hanya lewat OK [Cek List].
  * - Lapis 2: di form LHI, item yang biasa dipakai ronde dengan kata seperti ceklis / cek rutin memunculkan
  *   pilihan pindah ke form Cek List sebelum disimpan.
- * - Lapis 3: minimal 1 cek list ronde per shift (apiCekListShift); peringatan 60 menit sebelum batas shift,
- *   dan KA IPSRS melihat daftar shift tanpa cek list 7 hari terakhir.
+ * - Lapis 3: minimal 1 cek list (area Cek List Utilitas) per shift (apiCekListShift). Selama shift berjalan
+ *   belum ada cek list: jendela peringatan saat login (sekali per shift di perangkat ini) dan peringatan di atas
+ *   Form Input. KA IPSRS melihat daftar shift tanpa cek list 7 hari terakhir.
  */
 (function(){
   const KODE = 'cek-list-utilitas';
@@ -206,14 +207,49 @@
 
   // ---------- Lapis 3: minimal 1 cek list per shift ----------
   let muatShiftBerjalan = null, muatShiftTerakhir = 0;
-  function muatStatusShift(paksa){
-    if(!boleh() || muatShiftBerjalan || typeof window.authRun !== 'function') return;
+  function muatStatusShift(paksa, saatLogin){
+    const izin = typeof window.modulUjiAktif === 'function' && window.modulUjiAktif(KODE);
+    if(!izin || muatShiftBerjalan || typeof window.authRun !== 'function') return;
     if(!paksa && Date.now() - muatShiftTerakhir < 60000) return;
     muatShiftTerakhir = Date.now();
     muatShiftBerjalan = Promise.resolve().then(function(){ return window.authRun('apiCekListShift', {}); })
-      .then(gambarShift, function(){ gambarShift(null); })
+      .then(function(r){ gambarShift(r); if(saatLogin) tampilkanPeringatanLogin(r); }, function(){ gambarShift(null); })
       .then(function(){ muatShiftBerjalan = null; }, function(){ muatShiftBerjalan = null; });
   }
+  function teksPeringatan(sh){ return 'Shift ' + sh.nama + ' (' + sh.dinas + ') belum ada cek list utilitas.'; }
+  function teksSisa(menit){ const m = Number(menit) || 0; return m >= 60 ? Math.floor(m / 60) + ' jam ' + (m % 60) + ' menit' : m + ' menit'; }
+
+  // Jendela peringatan saat login: sekali per shift di perangkat ini, selama shift itu belum ada cek list.
+  function tampilkanPeringatanLogin(r){
+    const sh = r && r.ok && r.shift;
+    if(!sh || !sh.peringatan) return;
+    const kunciSesi = 'ipsrs_ceklist_peringatan_' + sh.tanggal + '_' + sh.kode;
+    try{ if(sessionStorage.getItem(kunciSesi)) return; sessionStorage.setItem(kunciSesi, '1'); }catch(_e){}
+    let bg = document.getElementById('cekListLoginBg');
+    if(!bg){
+      bg = document.createElement('div');
+      bg.id = 'cekListLoginBg';
+      document.body.appendChild(bg);
+      bg.addEventListener('click', function(e){
+        const t = e.target.closest('[data-login-ceklis]');
+        if(e.target !== bg && !t) return;
+        bg.hidden = true;
+        if(t && t.dataset.loginCeklis === 'ISI'){
+          if(typeof window.goPage === 'function') window.goPage('input');
+          setTimeout(function(){ if(typeof window.openDateTimePicker === 'function') window.openDateTimePicker(); }, 400);
+        }
+      });
+    }
+    bg.innerHTML = '<div class="cek-list-saran" role="alertdialog" aria-modal="true" aria-labelledby="cekListLoginJudul">' +
+      '<div class="cek-list-saran-judul" id="cekListLoginJudul">Peringatan cek list utilitas</div>' +
+      '<p>' + escapeHtml(teksPeringatan(sh)) + ' Sisa waktu shift ' + escapeHtml(teksSisa(sh.sisa_menit)) + '.</p>' +
+      '<div class="cek-list-saran-tombol">' +
+        '<button type="button" class="btn" data-login-ceklis="ISI">Isi Cek List sekarang</button>' +
+        '<button type="button" class="btn" data-login-ceklis="NANTI">Nanti</button>' +
+      '</div></div>';
+    bg.hidden = false;
+  }
+
   function teksTanggal(iso){ const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
   function gambarShift(r){
     const k = kartu();
@@ -229,8 +265,8 @@
     const sh = r.shift || {};
     let html = '';
     if(sh.peringatan){
-      html += '<div class="cek-list-shift-peringatan"><b>Shift ' + escapeHtml(sh.nama) + ' (' + escapeHtml(sh.dinas) + ') belum ada cek list ' + escapeHtml(r.item) + '.</b> ' +
-        'Sisa waktu ' + Number(sh.sisa_menit) + ' menit. Isi lewat Tanggal &amp; Jam lalu tekan OK [Cek List].</div>';
+      html += '<div class="cek-list-shift-peringatan"><b>' + escapeHtml(teksPeringatan(sh)) + '</b> ' +
+        'Sisa waktu shift ' + escapeHtml(teksSisa(sh.sisa_menit)) + '. Isi lewat Tanggal &amp; Jam lalu tekan OK [Cek List].</div>';
     }
     const terlewat = Array.isArray(r.terlewat) ? r.terlewat : [];
     if(isKa && terlewat.length){
@@ -242,7 +278,8 @@
   }
   setInterval(function(){ if(document.visibilityState === 'visible') muatStatusShift(true); }, 5 * 60000);
 
-  IPSRS.hooks.on('modulUji:berubah', function(){ terapkan(); muatStatusShift(true); }, 'cek-list-utilitas');
+  // Sesudah login: status shift dimuat lebih dulu sebagai pemuatan saat login (memunculkan jendela peringatan).
+  IPSRS.hooks.on('modulUji:berubah', function(){ muatStatusShift(true, true); terapkan(); }, 'cek-list-utilitas');
   // Sesudah simpan (atau mulai laporan baru) status shift dimuat ulang karena mungkin ada cek list baru.
   IPSRS.hooks.on('forminput:direset', function(info){ mode = ''; terapkan(); if(info && info.mode === 'CREATE') muatStatusShift(true); }, 'cek-list-utilitas');
   // Data master dimuat ulang (pilihan Kategori, Area Kerja, Item dibangun ulang): isian otomatis dipasang lagi.

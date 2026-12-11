@@ -1401,7 +1401,7 @@ test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-fil
 
 // Penjaga ronde Cek List (keputusan KA IPSRS 12-12-2026): lapis 1 area ronde hanya lewat form Cek List,
 // lapis 2 saran pindah sebelum menyimpan ronde lewat form LHI, lapis 3 peringatan cek list per shift.
-test('Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest switching before saving as LHI, and warn per shift', async ({ page }) => {
+test('Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest switching before saving as LHI, and warn per shift at login and in Form Input', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
@@ -1412,8 +1412,8 @@ test('Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest s
     window.saveData = () => { window.__ujiSimpan++; };
     window.authRun = async (fn) => {
       if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }] };
-      if (fn === 'apiCekListShift') return { ok: true, item: 'Cek List LVMDP + Gardu PLN + Chiller', hari_riwayat: 7,
-        shift: { nama: 'Pagi', dinas: '07:00-14:00', sisa_menit: 45, peringatan: true, sudah: false },
+      if (fn === 'apiCekListShift') return { ok: true, area: 'Cek List Utilitas', hari_riwayat: 7,
+        shift: { tanggal: '2026-12-12', kode: 'PAGI', nama: 'Pagi', dinas: '07:00-14:00', sisa_menit: 125, peringatan: true, sudah: false },
         terlewat: [{ tanggal: '2026-12-11', shift: 'Malam', dinas: '20:00-07:30' }] };
       return { ok: true, data: [] };
     };
@@ -1421,8 +1421,15 @@ test('Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest s
   });
   await page.waitForFunction(() => window.modulUjiAktif('cek-list-utilitas'), null, { timeout: 5000 });
   await page.evaluate(() => { MASTER_ITEMS_BY_AREA['Cek List Utilitas'] = ['Cek List LVMDP + Gardu PLN + Chiller']; window.appendAreaKerjaOption('Cek List Utilitas'); });
-  // Lapis 3: peringatan shift berjalan dan riwayat shift tanpa cek list untuk KA.
-  await expect(page.locator('#cekListShift')).toContainText('Shift Pagi (07:00-14:00) belum ada cek list', { timeout: 5000 });
+  // Lapis 3: jendela peringatan saat login (sekali per shift), peringatan di Form Input, dan riwayat untuk KA.
+  await expect(page.locator('#cekListLoginBg')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#cekListLoginBg')).toContainText('Shift Pagi (07:00-14:00) belum ada cek list utilitas. Sisa waktu shift 2 jam 5 menit.');
+  await page.locator('#cekListLoginBg [data-login-ceklis="NANTI"]').click();
+  await expect(page.locator('#cekListLoginBg')).toBeHidden();
+  await page.evaluate(() => IPSRS.hooks.emit('login:success', {}));
+  await page.waitForTimeout(400);
+  await expect(page.locator('#cekListLoginBg')).toBeHidden();
+  await expect(page.locator('#cekListShift')).toContainText('Shift Pagi (07:00-14:00) belum ada cek list utilitas.', { timeout: 5000 });
   await expect(page.locator('#cekListShift')).toContainText('Shift tanpa cek list 7 hari terakhir: 1 shift');
   // Lapis 1: di form LHI area ronde tidak bisa dipilih.
   const areaNonaktif = () => page.evaluate(() => Array.from(document.getElementById('AreaKerja').options).find(o => o.value === 'Cek List Utilitas').disabled);

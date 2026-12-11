@@ -522,7 +522,7 @@ modules:
   - id: CEK_LIST_UTILITAS
     name: "Pilihan OK Cek List / OK LHI di Form Input (modul uji coba)"
     status: TRIAL_UJI_KA
-    version: "CEK_LIST_UTILITAS-2026.12.12.01"
+    version: "CEK_LIST_UTILITAS-2026.12.12.02"
     baseline_commit: "2f04cf0d072324df9549c2814fc73de3b224e84b"
     protected_files:
       - "frontend/modules/cek-list-utilitas/cek-list-utilitas.js"
@@ -533,7 +533,7 @@ modules:
       - "Cek List mode fills PEMERIKSAAN / INSPEKSI, Cek List Utilitas, Cek List LVMDP + Gardu PLN + Chiller and locks them"
       - "normal LHI form unchanged"
       - "ronde area only through Cek List; switch suggested before saving a ronde as LHI"
-      - "at least one ronde cek list per shift (pagi 07:00-13:30, siang 13:30-20:00, malam 20:00-07:00); warning 60 minutes before the shift limit"
+      - "at least one Cek List Utilitas report per shift (pagi 07:00-13:30, siang 13:30-20:00, malam 20:00-07:00); warning at login and in Form Input while the running shift has none"
     regression_tests:
       - "jejak-audit-screen"
 
