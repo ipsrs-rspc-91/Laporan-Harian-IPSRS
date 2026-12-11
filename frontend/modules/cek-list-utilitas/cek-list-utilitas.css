@@ -25,3 +25,14 @@
   #page-input .page-header.cek-list-kepala #inputPageTitle,
   #page-input .page-header.cek-list-kepala #inputPageDesc{padding-right:150px}
 }
+/* Layar lebar (lebih dari 600px, sama dengan batas tampilan HP jendela tanggal): tombol dalam satu baris
+   (Batal, OK [Cek List], OK [LHI]) dan jendela jam dibatasi setinggi layar dengan daftar jam/menit yang dapat
+   digulir, sehingga semua tombol langsung terlihat tanpa menggeser halaman (permintaan KA IPSRS 11-12-2026). */
+@media (min-width:601px){
+  #datetimeFooterTime.cek-list-dua-tombol{flex-wrap:nowrap;align-items:stretch}
+  #datetimeFooterTime.cek-list-dua-tombol > button{order:0;flex:0 0 auto;min-width:110px}
+  #datetimeFooterTime.cek-list-dua-tombol #cekListTombolPilihan{order:1;flex:1 1 auto}
+  #datetimePickerBackdrop .datetime-picker-modal:has(#datetimeFooterTime.cek-list-dua-tombol){max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+  #datetimePickerBackdrop .datetime-picker-modal:has(#datetimeFooterTime.cek-list-dua-tombol) .datetime-time-pane{flex:1 1 auto;min-height:0;overflow-y:auto}
+  #datetimePickerBackdrop .datetime-picker-modal:has(#datetimeFooterTime.cek-list-dua-tombol) .datetime-picker-footer{flex-shrink:0}
+}

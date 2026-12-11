@@ -964,6 +964,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-11 | Tombol jendela jam mode Cek List diganti label dan warnanya (permintaan KA IPSRS): OK [Cek List] teks dan garis biru, OK [LHI] teks dan garis hijau, Batal garis kuning; tanpa warna latar tombol |
 | 2026-12-11 | Tombol Kembali ke LHI ditambahkan di kanan judul Input Laporan selama mode Cek List (permintaan KA IPSRS) |
 | 2026-12-11 | Kotak keterangan Mode Cek List Utilitas dihapus (permintaan KA IPSRS); penanda mode cukup latar biru dan tombol Kembali ke LHI |
+| 2026-12-11 | Jendela jam mode Cek List di layar lebar: tombol satu baris (Batal, OK [Cek List], OK [LHI]) dan jendela dibatasi setinggi layar dengan daftar jam/menit dapat digulir, sehingga Batal langsung terlihat (permintaan KA IPSRS) |
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
 ---
