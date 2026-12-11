@@ -10,9 +10,8 @@
 #cekListTombolPilihan .cek-list-btn-ceklis{background:#fff;color:#1d4ed8;border:2px solid #1d4ed8}
 #cekListTombolPilihan .cek-list-btn-lhi{background:#fff;color:#15803d;border:2px solid #15803d}
 #datetimeFooterTime.cek-list-dua-tombol > button{background:#fff;border:2px solid #eab308}
-/* Mode Cek List: latar biru, keterangan mode, isian otomatis dikunci. */
+/* Mode Cek List: latar biru, isian otomatis dikunci (tanpa kotak keterangan, permintaan KA IPSRS 11-12-2026). */
 #page-input .card.cek-list-aktif{background:#dbeafe;border-color:#93c5fd}
-#cekListBanner{margin:0 0 12px;padding:10px 12px;border:1px solid #93c5fd;border-radius:10px;background:#eff6ff;color:#1e3a8a;font-size:13px}
 #page-input .card.cek-list-aktif #KategoriModalTrigger,
 #page-input .card.cek-list-aktif #areaKerjaPicker,
 #page-input .card.cek-list-aktif #Item{pointer-events:none;opacity:.85}

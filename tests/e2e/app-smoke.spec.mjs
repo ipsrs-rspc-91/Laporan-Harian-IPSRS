@@ -1366,13 +1366,12 @@ test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-fil
   await expect(page.locator('#datetimePickerBackdrop')).toHaveClass(/hidden/);
   expect(await page.evaluate(() => !!document.getElementById('Tanggal').value && !!document.getElementById('Pukul').value)).toBe(true);
   expect(await biru()).toBe(true);
-  await expect(page.locator('#cekListBanner')).toBeVisible();
+  await expect(page.locator('#cekListBanner')).toHaveCount(0);
   expect(await nilai()).toEqual(['PEMERIKSAAN / INSPEKSI', 'Cek List Utilitas', 'Cek List LVMDP + Gardu PLN + Chiller']);
   // Buka lagi Tanggal & Jam lalu OK LHI: kembali ke form biasa dan isian otomatis dikosongkan.
   await pilihTanggalJam();
   await page.locator('[data-cek-list="LHI"]').click();
   expect(await biru()).toBe(false);
-  await expect(page.locator('#cekListBanner')).toBeHidden();
   expect((await nilai()).slice(0, 2)).toEqual(['', '']);
   // Tombol Kembali ke LHI di kanan judul: sekali tekan kembali ke form biasa, tanggal dan jam tetap.
   await pilihTanggalJam();

@@ -45,19 +45,6 @@
     return kaki;
   }
 
-  function pasangBanner(k){
-    let b = document.getElementById('cekListBanner');
-    if(!b && k){
-      b = document.createElement('div');
-      b.id = 'cekListBanner';
-      b.innerHTML = '<b>Mode Cek List Utilitas.</b> Kategori, Area Kerja, dan Item terisi otomatis. ' +
-        'Untuk kembali ke LHI biasa, tekan tombol Kembali ke LHI di kanan atas, atau buka Tanggal &amp; Jam lalu tekan OK [LHI].';
-      const grid = k.querySelector('.form-grid');
-      if(grid) k.insertBefore(b, grid); else k.prepend(b);
-    }
-    return b;
-  }
-
   // Tombol "Kembali ke LHI" di kanan judul Input Laporan (permintaan KA IPSRS 11-12-2026):
   // kembali ke form LHI biasa sekali tekan; tanggal, jam, dan isian lain tetap.
   function pasangTombolKembali(){
@@ -133,7 +120,6 @@
     if(!boleh()){
       if(kaki) kaki.classList.remove('cek-list-dua-tombol');
       if(k) k.classList.remove('cek-list-aktif');
-      const b = document.getElementById('cekListBanner'); if(b) b.hidden = true;
       const tk = document.getElementById('cekListKembali'); if(tk) tk.hidden = true;
       const kepala = document.querySelector('#page-input .page-header'); if(kepala) kepala.classList.remove('cek-list-kepala');
       kunci(false);
@@ -142,7 +128,6 @@
     const kakiSiap = pasangTombol();
     if(kakiSiap) kakiSiap.classList.add('cek-list-dua-tombol');
     if(k) k.classList.toggle('cek-list-aktif', mode === 'CEK_LIST');
-    const b = pasangBanner(k); if(b) b.hidden = mode !== 'CEK_LIST';
     const tk = pasangTombolKembali(); if(tk) tk.hidden = mode !== 'CEK_LIST';
     const kepala = document.querySelector('#page-input .page-header'); if(kepala) kepala.classList.toggle('cek-list-kepala', mode === 'CEK_LIST');
     kunci(mode === 'CEK_LIST');
