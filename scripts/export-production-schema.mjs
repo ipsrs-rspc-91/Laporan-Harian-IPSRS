@@ -111,4 +111,23 @@ await writeFile(path.join(out, 'schema', 'privileges.sql'),
   '\n-- Fungsi schema private: nama(argumen) | security definer | anon boleh jalankan | authenticated boleh jalankan\n' +
   fnPrivPrivate.map((f) => `-- private.${f.proname}(${f.args}) | definer ${yn(f.secdef)} | anon ${yn(f.anon)} | authenticated ${yn(f.auth)}`).join('\n') + '\n');
 
+// Audit ulang 12-12-2026: hasil ekspor dikirim ke branch di repo publik. Isi jadwal pg_cron atau badan fungsi bisa
+// memuat kunci (misalnya Authorization: Bearer ... untuk memanggil fungsi server). Ekspor dihentikan sebelum dikirim
+// bila ada pola kunci; nilai kunci tidak pernah dicetak.
+{
+  const { readdir, readFile } = await import('node:fs/promises');
+  const pola = [/sb_secret_[A-Za-z0-9_-]{8,}/, /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/];
+  const temuan = [];
+  for (const sub of ['migrations', 'schema']) {
+    for (const f of await readdir(path.join(out, sub))) {
+      const isi = await readFile(path.join(out, sub, f), 'utf8');
+      if (pola.some((re) => re.test(isi))) temuan.push(`${sub}/${f}`);
+    }
+  }
+  if (temuan.length) {
+    console.error(`❌ Ekspor dihentikan: pola kunci rahasia ditemukan di ${temuan.join(', ')}. Hasil tidak boleh dikirim ke GitHub.`);
+    process.exit(1);
+  }
+}
+
 console.log(`✅ Skema: ${fns.length} fungsi public, ${fnsPrivate.length} fungsi private, ${trg.length} trigger, ${pol.length} policy, ${Object.keys(byTable).length} tabel, ${cron.length} cron.`);

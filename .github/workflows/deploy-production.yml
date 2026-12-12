@@ -209,7 +209,7 @@ jobs:
           set -euo pipefail
           API_URL="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/ipsrs-api"
           headers="$(curl --silent --show-error --dump-header - --output /dev/null --request OPTIONS "$API_URL" \
-            --header 'Origin: https://laporan-harian-ipsrs.pages.dev' \
+            --header 'Origin: https://laporan-harian-ipsrs.rspc.workers.dev' \
             --header 'Access-Control-Request-Method: POST' \
             --header 'Access-Control-Request-Headers: authorization,content-type,apikey')"
           printf '%s\n' "$headers"
