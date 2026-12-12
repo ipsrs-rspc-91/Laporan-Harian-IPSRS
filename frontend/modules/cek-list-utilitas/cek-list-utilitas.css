@@ -2,14 +2,13 @@
 /* Jendela jam: tombol OK asli disembunyikan, diganti kiri OK Cek List dan kanan OK LHI; Batal di baris bawah. */
 #datetimeFooterTime.cek-list-dua-tombol{flex-wrap:wrap}
 #datetimeFooterTime.cek-list-dua-tombol > [onclick="applyDateTimePicker()"]{display:none}
-#datetimeFooterTime.cek-list-dua-tombol > button{order:2;flex:1 1 100%;min-width:0}
+#datetimeFooterTime.cek-list-dua-tombol > button{order:2;flex:1 1 100%;min-width:0;background:#fff;border:2px solid #eab308}
 #datetimeFooterTime #cekListTombolPilihan{display:none}
 #datetimeFooterTime.cek-list-dua-tombol #cekListTombolPilihan{order:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1 1 100%}
 #cekListTombolPilihan button{min-width:0}
-/* Warna hanya pada teks dan garis kotak (permintaan KA IPSRS 11-12-2026): Cek List biru, LHI hijau, Batal garis kuning. */
+/* Warna hanya pada teks dan garis kotak (permintaan KA IPSRS 11-12-2026): Cek List biru, LHI hijau, Batal garis kuning (aturan Batal digabung ke aturan tombol jam di atas). */
 #cekListTombolPilihan .cek-list-btn-ceklis{background:#fff;color:#1d4ed8;border:2px solid #1d4ed8}
 #cekListTombolPilihan .cek-list-btn-lhi{background:#fff;color:#15803d;border:2px solid #15803d}
-#datetimeFooterTime.cek-list-dua-tombol > button{background:#fff;border:2px solid #eab308}
 /* Mode Cek List: latar biru, isian otomatis dikunci (tanpa kotak keterangan, permintaan KA IPSRS 11-12-2026). */
 #page-input .card.cek-list-aktif{background:#dbeafe;border-color:#93c5fd}
 #page-input .card.cek-list-aktif #KategoriModalTrigger,
@@ -20,8 +19,7 @@
 #page-input .page-header.cek-list-kepala{position:relative}
 #cekListKembali{margin-left:auto;align-self:flex-end;padding:3px 14px;font-size:13px;line-height:1.4;font-weight:700;background:#fff;color:#15803d;border:2px solid #15803d;border-radius:999px;min-height:0;white-space:nowrap}
 @media (max-width:640px){
-  #cekListKembali{position:absolute;top:0;right:0;margin:0}
-  #cekListKembali{padding:6px 14px;font-size:14px}
+  #cekListKembali{position:absolute;top:0;right:0;margin:0;padding:6px 14px;font-size:14px}
   #page-input .page-header.cek-list-kepala #inputPageTitle,
   #page-input .page-header.cek-list-kepala #inputPageDesc{padding-right:150px}
 }

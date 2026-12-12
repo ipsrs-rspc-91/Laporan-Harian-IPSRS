@@ -192,15 +192,13 @@
 #ipsrsKategoriModal3 .ipsrs-kat-choice:nth-of-type(2){
   text-align:center;
   justify-content:center;
+  background:#eff6ff;
+  border-color:#93c5fd;
 }
 #ipsrsKategoriModal3 .ipsrs-kat-choice:nth-of-type(2) .ipsrs-kat-choice-title{
   color:#006bd6;
   text-align:center;
   width:100%;
-}
-#ipsrsKategoriModal3 .ipsrs-kat-choice:nth-of-type(2){
-  background:#eff6ff;
-  border-color:#93c5fd;
 }
 #ipsrsKategoriModal3 .ipsrs-kat-choice:nth-of-type(2):hover{
   background:#dbeafe;

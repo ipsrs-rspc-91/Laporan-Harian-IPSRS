@@ -180,7 +180,7 @@
     transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease;
   }
   #page-input .status-choice:hover{
-    border-color:var(--text-muted);
+    border-color:var(--muted);
   }
   #page-input .status-choice-icon{
     font-size:20px;
@@ -339,7 +339,7 @@
     display:none !important;
   }
   #page-input .spmu-choice-summary{
-    color:var(--text-muted);
+    color:var(--muted);
     font-weight:700;
   }
   #page-input .spmu-choice.is-selected .spmu-choice-summary{color:#2563eb;}
@@ -403,15 +403,15 @@
     display:flex; align-items:center; justify-content:space-between; gap:12px;
     text-align:left; font:inherit;
   }
-  #page-input .form-lipat-tombol:hover{border-color:var(--text-muted);}
+  #page-input .form-lipat-tombol:hover{border-color:var(--muted);}
   #page-input .form-lipat-tombol[aria-expanded="true"]{
     border-color:var(--primary);
     border-bottom-left-radius:0; border-bottom-right-radius:0;
   }
   #page-input .form-lipat-isi{display:flex;flex-direction:column;min-width:0;gap:2px;}
   #page-input .form-lipat-judul{font-weight:700;font-size:15px;}
-  #page-input .form-lipat-status{font-size:12px;color:var(--text-muted);font-weight:500;}
-  #page-input .form-lipat-ikon{font-size:23px;line-height:1;flex:none;color:var(--text-muted);}
+  #page-input .form-lipat-status{font-size:12px;color:var(--muted);font-weight:500;}
+  #page-input .form-lipat-ikon{font-size:23px;line-height:1;flex:none;color:var(--muted);}
   #page-input .form-lipat-kolom{
     padding:12px; border:1px solid var(--primary); border-top:0;
     border-bottom-left-radius:var(--radius-sm); border-bottom-right-radius:var(--radius-sm);
@@ -504,7 +504,7 @@
   }
 
 /* ---- Blok gaya 2 dari Page_Input.html ---- */
-#page-input .datetime-combined-input{min-height:48px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;cursor:pointer;color:var(--text-muted);transition:border-color .15s ease,box-shadow .15s ease}
+#page-input .datetime-combined-input{min-height:48px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;cursor:pointer;color:var(--muted);transition:border-color .15s ease,box-shadow .15s ease}
 #page-input .datetime-combined-input:hover,#page-input .datetime-combined-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.08);outline:none}
 #page-input .datetime-combined-input.has-value{color:var(--text);font-weight:600}
 #page-input .datetime-calendar-icon{font-size:21px;color:var(--primary);flex:none}
@@ -526,14 +526,14 @@
 .datetime-picker-close:hover{background:#fee2e2;color:#b91c1c}
 .datetime-month-title{font-weight:800}
 .datetime-week,.datetime-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
-.datetime-week{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.datetime-week{font-size:11px;color:var(--muted);margin-bottom:6px}
 .datetime-day{border:0;background:transparent;border-radius:50%;width:36px;height:36px;justify-self:center;cursor:pointer;color:var(--text);font:inherit}
 .datetime-day:hover{background:#eff6ff}
 .datetime-day.other-month{color:#cbd5e1}
 .datetime-day:disabled{color:#cbd5e1;cursor:not-allowed;background:transparent;text-decoration:line-through}
 .datetime-day.selected{background:#dcfce7;color:#166534;font-weight:800;box-shadow:inset 0 0 0 1px #86efac}
 .datetime-time-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.datetime-time-label{font-size:14px;color:var(--text-muted);margin-bottom:9px;font-weight:700;text-align:center;display:block;width:100%}
+.datetime-time-label{font-size:14px;color:var(--muted);margin-bottom:9px;font-weight:700;text-align:center;display:block;width:100%}
 .datetime-time-select{width:100%;height:auto;border:1px solid var(--border);border-radius:12px;padding:10px;background:#fff;box-sizing:border-box}
 .datetime-time-list{
   display:grid;

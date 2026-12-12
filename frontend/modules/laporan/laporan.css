@@ -2,7 +2,6 @@
    Urutan aturan dipertahankan; versi HP ikut dipindah bersama aturan dasarnya. */
   /* ===================== SUB-TABS (halaman Laporan) ===================== */
   /* Urutan sub-tab, dipindah dari css/shell.css 10-12-2026 (milik modul Laporan). */
-  .sub-tabs { display:flex; }
   .sub-tabs .sub-tab[data-subtab="saya"] { order:1; }
   .sub-tabs .sub-tab[data-subtab="monitoring"] { order:2; }
   .sub-tabs .sub-tab[data-subtab="rekap"] { order:3; }
@@ -136,11 +135,10 @@
   .report-table-view td .pill{ flex:0 0 auto; width:auto; min-width:0; height:auto; min-height:0; box-sizing:border-box; justify-content:center; align-items:center; white-space:nowrap; }
   @media(max-width:760px){.laporan-summary{grid-template-columns:repeat(2,minmax(0,1fr));}}
 
-/* Daftar Laporan selalu satu kolom tegak, juga di layar sempit. */
+/* Daftar Laporan selalu satu kolom tegak, juga di layar sempit. Audit ulang 12-12-2026: aturan grid-column untuk panel
+   ini dihapus (panel tidak memakai grid) dan .sub-tabs{display:flex} yang ditulis dua kali dijadikan satu. */
 #subtab-daftar{display:block !important;width:100%;max-width:100%;box-sizing:border-box;}
 #subtab-daftar > *{width:100%;max-width:100%;box-sizing:border-box;}
-#subtab-daftar > #adminStaffPanel,
-#subtab-daftar > .card{grid-column:1 / -1;}
 #subtab-daftar > #adminStaffPanel{display:block;}
 /* Perbaikan 12-12-2026: aturan display:block !important di atas membuat panel Daftar Laporan tetap tampil
    walau sub-tab lain (Monitoring Harian, Rekap Bulanan, Grafik Cek List) sedang dibuka. */
