@@ -142,6 +142,9 @@
 #subtab-daftar > #adminStaffPanel,
 #subtab-daftar > .card{grid-column:1 / -1;}
 #subtab-daftar > #adminStaffPanel{display:block;}
+/* Perbaikan 12-12-2026: aturan display:block !important di atas membuat panel Daftar Laporan tetap tampil
+   walau sub-tab lain (Monitoring Harian, Rekap Bulanan, Grafik Cek List) sedang dibuka. */
+#subtab-daftar.hidden{display:none !important;}
 
   /* ===================== MOBILE VIEW TOGGLE (TABEL / CARD) ===================== */
   .report-view-area{ min-width:0; }

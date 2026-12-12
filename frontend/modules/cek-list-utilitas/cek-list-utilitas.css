@@ -105,3 +105,5 @@
 #subtab-ceklis .cek-grafik-ringkas{font-size:12px;color:#475569;margin-top:4px}
 #subtab-ceklis .cek-grafik-lewat{color:#b91c1c}
 #subtab-ceklis .cek-grafik-kosong{color:#94a3b8;font-size:13px;padding:24px 0;text-align:center}
+/* Sub-tab Grafik Cek List paling kanan, sesudah Daftar Laporan. */
+#page-laporan .sub-tabs .sub-tab[data-subtab="ceklis"]{order:5}

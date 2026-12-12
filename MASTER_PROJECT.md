@@ -975,6 +975,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-12 | Grafik Cek List dan unduhan Excel cek list (keputusan KA IPSRS, poin 1 sampai 5): sub-tab Grafik Cek List di Laporan, batas maksimal dari KA IPSRS, aksi server `apiCekListData` membaca angka dari Tindakan berformat baku |
 | 2026-12-12 | Cek ulang modul Cek List (permintaan KA IPSRS): ditemukan dan dibetulkan salah baca angka bertitik (1.100 terbaca 1,1); kini koma untuk desimal, titik hanya pemisah ribuan, titik desimal ditolak. Uji alur nyata simpan cek list dengan fungsi simpan asli ditambahkan |
 | 2026-12-12 | Edit laporan cek list dibuka sebagai form Cek List dengan angka lama dan tombol Kembali ke LHI (persetujuan KA IPSRS); peristiwa baru `forminput:terisi` dari Form Input |
+| 2026-12-12 | Perbaikan temuan KA IPSRS (Grafik Cek List tidak tampil): aturan `#subtab-daftar{display:block !important}` (sejak 09-12-2026) membuat panel Daftar Laporan selalu tampil walau sub-tab lain dibuka, sehingga isi Grafik Cek List, Monitoring Harian dan Rekap Bulanan tertimpa daftar laporan di bawahnya; kini `#subtab-daftar.hidden` disembunyikan. Sub-tab Grafik Cek List dipindah ke paling kanan (order 5). Uji Grafik Cek List ditambah pengecekan panel lain tersembunyi dan urutan tab |
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
 ---

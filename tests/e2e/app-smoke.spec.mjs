@@ -1562,12 +1562,21 @@ test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with 
   await expect(tombol).toHaveText('Grafik Cek List', { timeout: 5000 });
   await tombol.click();
   await expect(page.locator('#subtab-ceklis')).toBeVisible();
+  // Hanya panel Grafik Cek List yang tampil; panel Daftar Laporan tidak ikut tampil (temuan KA IPSRS 12-12-2026).
+  await expect(page.locator('#subtab-daftar')).toBeHidden();
+  await expect(page.locator('#subtab-monitoring')).toBeHidden();
+  // Sub-tab Grafik Cek List paling kanan.
+  expect(await page.evaluate(() => { const t = Array.from(document.querySelectorAll('#page-laporan .sub-tab')).filter(b => b.offsetParent); return t.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(b => b.dataset.subtab).pop(); })).toBe('ceklis');
   await expect(page.locator('#cekGrafikInfo')).toContainText('3 cek list');
   await expect(page.locator('#cekGrafikInfo')).toContainText('2 laporan Cek List Utilitas lama');
   await expect(page.locator('#subtab-ceklis .cek-grafik-kartu')).toHaveCount(8);
   await expect(page.locator('#subtab-ceklis .cek-grafik-titik-lewat')).toHaveCount(1);
   await expect(page.locator('[data-parameter="LVMDP.suhuTrafo"]')).toContainText('1 kali melewati batas');
   await expect(page.locator('[data-parameter="CHILLER.tekananPompa"]')).toContainText('belum ada batas');
+  await page.evaluate(() => window.goLaporanSubTab('monitoring'));
+  await expect(page.locator('#subtab-daftar')).toBeHidden();
+  await expect(page.locator('#subtab-ceklis')).toBeHidden();
+  await tombol.click();
   await page.locator('#cekGrafikShift').selectOption('Malam');
   await expect(page.locator('#cekGrafikInfo')).toContainText('1 cek list');
   await page.locator('#cekGrafikShift').selectOption('');
