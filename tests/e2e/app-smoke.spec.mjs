@@ -1173,7 +1173,7 @@ test('escapeHtml also escapes quotes so text cannot break out of HTML attributes
   expect(injected.title).toBe('x" onmouseover="window.__xss=1');
 });
 
-test('monitoring harian does not count staff still within the 2-day weekly leave quota as unfilled', async ({ page }) => {
+test('monitoring harian counts every staff without LHI today as unfilled, while the 2-day weekly leave quota keeps compliance', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.loadStaffMonitoring === 'function' && document.getElementById('monStaffGrid'), null, { timeout: 15000 });
@@ -1183,12 +1183,13 @@ test('monitoring harian does not count staff still within the 2-day weekly leave
   });
   const ok = await page.evaluate(() => window.loadStaffMonitoring());
   expect(ok).toBe(true);
-  // Teks jatah libur tidak ditampilkan (permintaan KA IPSRS 10-12-2026); petugas tetap tidak dihitung belum isi.
+  // Teks jatah libur tidak ditampilkan (permintaan KA IPSRS 10-12-2026). Belum Isi Hari Ini menghitung semua yang
+  // belum ada LHI hari ini (permintaan KA IPSRS 12-12-2026); jatah libur tetap tidak menurunkan kepatuhan (B2).
   await expect(page.locator('#monStaffGrid')).not.toContainText(/jatah libur/i);
   await expect(page.locator('#monStaffGrid .staff-monitor-card', { hasText: 'Petugas Uji Libur' })).toContainText('Belum Isi');
   const summary = page.locator('#monSummaryGrid');
   await expect(summary).toContainText('100%');
-  await expect(summary.locator('.stat-card', { hasText: 'Belum Isi Hari Ini' }).locator('.s-value')).toHaveText('0');
+  await expect(summary.locator('.stat-card', { hasText: 'Belum Isi Hari Ini' }).locator('.s-value')).toHaveText('1');
   // Kalimat jumlah petugas dalam jatah libur dihapus atas permintaan KA IPSRS (10-12-2026).
   await expect(page.locator('#monMsg')).not.toContainText('masih dalam jatah libur');
 });
@@ -2218,6 +2219,26 @@ test('Monitoring Petugas: two-letter initials, and a status-only change is re-re
   expect(result.before).toContain('AKUN AKTIF');
   expect(result.after).toContain('AKUN DIBLOKIR');
   expect(result.inline).toBe(0);
+});
+
+// Temuan KA IPSRS 12-12-2026: kartu Belum isi LHI hari ini harus sama dengan total dikurangi yang sudah isi
+// (21 petugas, 4 sudah isi, tampil 3 karena yang masih dalam jatah libur tidak ikut dihitung).
+test('Monitoring Petugas: Belum isi LHI hari ini counts every staff without LHI today', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadOnlineUsers === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.online, null, { timeout: 20000 });
+  await page.evaluate(() => window.__ipsrsPageReady.online);
+  const teks = await page.evaluate(async () => {
+    CURRENT_SESSION = { staff_id: 'K1', role: 'KA_IPSRS', nama: 'KA' };
+    const status = i => i < 4 ? 'SUDAH_ISI' : (i < 7 ? 'BELUM_ISI' : 'BELUM_ISI_JATAH_LIBUR');
+    const ids = Array.from({ length: 21 }, (_, i) => 'S' + i);
+    window.authRun = async (fn) => fn === 'apiGetOnlineUsers'
+      ? { ok: true, data: ids.map(id => ({ staff_id: id, nama: 'Petugas ' + id, role: 'Staf', online: false, status: 'AKTIF' })) }
+      : { ok: true, data: ids.map((id, i) => ({ staff_id: id, status_hari_ini: status(i), hari_ke: 0 })) };
+    await window.loadOnlineUsers();
+    return [document.getElementById('lhiTodaySummary').textContent, document.getElementById('lhiMissingSummary').textContent];
+  });
+  expect(teks).toEqual(['4 / 21 petugas', '17 petugas']);
 });
 
 test('Logout and session expiry still reach the login screen before the Laporan module loads (C3)', async ({ page }) => {

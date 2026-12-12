@@ -256,10 +256,11 @@
           : [];
         const total = monData.length;
         const sudah = monData.filter(s => s.status_hari_ini === 'SUDAH_ISI').length;
-        // B2 (08-12-2026): belum isi yang masih dalam jatah libur 2 hari per minggu tidak
-        // dihitung tidak patuh. Kepatuhan hari ini dihitung dari petugas yang wajib isi hari ini.
-        const belum = monData.filter(s => s.status_hari_ini === 'BELUM_ISI').length;
-        const wajibHariIni = sudah + belum;
+        // Belum Isi Hari Ini: semua petugas aktif yang belum ada LHI hari ini (permintaan KA IPSRS 12-12-2026,
+        // sesudah teks jatah libur dihapus angka ini harus sama dengan total dikurangi yang sudah isi).
+        // B2 (08-12-2026) tetap: belum isi yang masih dalam jatah libur 2 hari per minggu tidak menurunkan kepatuhan.
+        const belum = monData.filter(s => s.status_hari_ini === 'BELUM_ISI' || s.status_hari_ini === 'BELUM_ISI_JATAH_LIBUR').length;
+        const wajibHariIni = sudah + monData.filter(s => s.status_hari_ini === 'BELUM_ISI').length;
         const persen = wajibHariIni > 0 ? Math.round((sudah/wajibHariIni)*100) : 100;
         document.getElementById('statPetugasAktif').innerText = total;
         document.getElementById('statSudahIsiHariIni').innerText = sudah;

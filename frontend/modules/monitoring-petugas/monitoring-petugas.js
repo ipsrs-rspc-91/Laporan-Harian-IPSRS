@@ -81,7 +81,8 @@
       if(!lhiResult||!lhiResult.ok)throw new Error((lhiResult&&lhiResult.msg)||'Gagal memuat monitoring LHI.');
       const rows=Array.isArray(onlineResult.data)?onlineResult.data:[],lhiRows=Array.isArray(lhiResult.data)?lhiResult.data:[];
       const lhiByStaff=new Map(lhiRows.map(x=>[String(x.staff_id||''),x]));
-      const onlineCount=rows.filter(x=>x.online).length,done=lhiRows.filter(x=>x.status_hari_ini==='SUDAH_ISI').length,missing=lhiRows.filter(x=>x.status_hari_ini==='BELUM_ISI').length;
+      const onlineCount=rows.filter(x=>x.online).length,done=lhiRows.filter(x=>x.status_hari_ini==='SUDAH_ISI').length,missing=lhiRows.filter(x=>x.status_hari_ini==='BELUM_ISI'||x.status_hari_ini==='BELUM_ISI_JATAH_LIBUR').length;// Semua yang belum ada LHI hari ini (permintaan KA IPSRS 12-12-2026)
+
       if(meta)meta.innerText=onlineCount+' online dari '+rows.length+' petugas terpantau';
       const doneEl=document.getElementById('lhiTodaySummary'),missingEl=document.getElementById('lhiMissingSummary');
       if(doneEl)doneEl.innerText=done+' / '+lhiRows.length+' petugas';
