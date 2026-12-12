@@ -27,7 +27,8 @@
   // akun ini selesai dimuat atau berubah (MASTER_PROJECT Bagian 6.4).
   // forminput:direset (11-12-2026): Form Input selesai dikosongkan untuk laporan baru ({ mode: 'CREATE' }) atau mulai
   // dipakai mengedit laporan ({ mode: 'EDIT' }); dipakai modul yang menambah bagian di Form Input (Cek List Utilitas).
-  const EVENTS = ['login:success', 'masterdata:berubah', 'hakakses:dirender', 'modulUji:berubah', 'forminput:direset'];
+  // forminput:terisi (12-12-2026): isian laporan yang diedit selesai dipasang di Form Input ({ mode: 'EDIT', bisaDiedit }).
+  const EVENTS = ['login:success', 'masterdata:berubah', 'hakakses:dirender', 'modulUji:berubah', 'forminput:direset', 'forminput:terisi'];
   const extensions = {};
   const listeners = {};
 

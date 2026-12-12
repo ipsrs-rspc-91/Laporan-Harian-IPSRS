@@ -298,6 +298,9 @@ tests:
     - id: "cek-list-utilitas-simpan-nyata"
       status: "IMPLEMENTED"
       spec: "Cek List Utilitas: end-to-end save sends the standard Cek List report and the form returns to LHI"
+    - id: "cek-list-utilitas-edit"
+      status: "IMPLEMENTED"
+      spec: "Cek List Utilitas: editing a Cek List report reopens the blue Cek List form with the old readings"
   CLOUDFLARE:
     - id: "cloudflare-http-smoke"
       status: "GATE"

@@ -126,6 +126,7 @@ test('core hooks: modules extend core functions through official extension point
   // Modul Cek List Utilitas mendengar dari dua berkasnya: form (cek-list-utilitas.js) dan grafik (cek-list-grafik.js).
   expect(described.events['modulUji:berubah']).toEqual(['cek-list-utilitas', 'cek-list-utilitas']);
   expect(described.events['forminput:direset']).toEqual(['cek-list-utilitas']);
+  expect(described.events['forminput:terisi']).toEqual(['cek-list-utilitas']);
   expect(described.events['masterdata:berubah']).toEqual(['laporan', 'monitoring', 'cek-list-utilitas']);
 });
 
@@ -1631,6 +1632,60 @@ test('Cek List Utilitas: end-to-end save sends the standard Cek List report and 
   await expect(page.locator('#inputPageTitle')).toHaveText('Input Laporan', { timeout: 5000 });
   expect(await page.evaluate(() => document.querySelector('#page-input .card').classList.contains('cek-list-aktif'))).toBe(false);
   expect(await page.evaluate(() => ['Ruang', 'MasalahKegiatan', 'Tindakan'].map(id => document.getElementById(id).readOnly))).toEqual([false, false, false]);
+});
+
+// Edit laporan cek list (12-12-2026): laporan berformat baku dibuka sebagai form Cek List dengan angka lama;
+// Kembali ke LHI menjadikannya LHI biasa; laporan biasa tetap dibuka sebagai edit biasa.
+test('Cek List Utilitas: editing a Cek List report reopens the blue Cek List form with the old readings', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && typeof window.openEditModalForReport === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Herry Hidayat', token: 't' });
+    const laporan = {
+      'LHI-CL-1': { ID: 'LHI-CL-1', report_id: 'LHI-CL-1', CanEdit: true, StaffID: 'KAIPSRS', Petugas: 'Herry Hidayat', Tanggal: '2026-12-12', Pukul: '08:00', Status: 'Selesai',
+        Kategori: 'PEMERIKSAAN / INSPEKSI', AreaKerja: 'Cek List Utilitas', Item: 'Cek List LVMDP + Gardu PLN + Chiller', Ruang: 'Ruang Panel LVMDP',
+        MasalahKegiatan: 'Cek list utilitas: LVMDP', Tindakan: 'LVMDP: Suhu Trafo 82 °C; Suhu Ruangan 30 °C; Ampere Tertinggi 1100 A.', Keterangan: 'Catatan lama', version: 1 },
+      'LHI-BIASA': { ID: 'LHI-BIASA', report_id: 'LHI-BIASA', CanEdit: true, StaffID: 'KAIPSRS', Petugas: 'Herry Hidayat', Tanggal: '2026-12-12', Pukul: '09:00', Status: 'Selesai',
+        Kategori: 'PERBAIKAN', AreaKerja: 'M.E. ( Kelistrikan )', Item: 'LVMDP', Ruang: 'Gedung A', MasalahKegiatan: 'MCB trip', Tindakan: 'Diganti', Keterangan: '', version: 1 }
+    };
+    window.authRun = async (fn, id) => {
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }] };
+      if (fn === 'apiCekListShift') return { ok: true, shift: { peringatan: false, sudah: true }, terlewat: [] };
+      if (fn === 'apiGetReportById') return { ok: true, data: laporan[id] };
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await page.waitForFunction(() => window.modulUjiAktif('cek-list-utilitas'), null, { timeout: 5000 });
+  await page.evaluate(() => { MASTER_ITEMS_BY_AREA['Cek List Utilitas'] = ['Cek List LVMDP + Gardu PLN + Chiller']; window.appendAreaKerjaOption('Cek List Utilitas'); });
+  await page.evaluate(() => window.openEditModalForReport({ ID: 'LHI-CL-1', report_id: 'LHI-CL-1', CanEdit: true }));
+  await expect(page.locator('#inputPageTitle')).toHaveText('Edit Cek List', { timeout: 5000 });
+  const biru = () => page.evaluate(() => document.querySelector('#page-input .card').classList.contains('cek-list-aktif'));
+  expect(await biru()).toBe(true);
+  await expect(page.locator('#cekListIsianStatus')).toHaveText('LVMDP (sudah diisi)');
+  await expect(page.locator('#cekListKembali')).toBeVisible();
+  expect(await page.evaluate(() => ['Ruang', 'MasalahKegiatan', 'Tindakan'].map(id => document.getElementById(id).readOnly))).toEqual([true, true, true]);
+  expect(await page.evaluate(() => document.getElementById('Keterangan').value)).toBe('Catatan lama');
+  // Ubah angka lewat jendela: Tindakan ikut diperbarui dengan format baku.
+  await page.locator('#cekListIsianTombol').click();
+  const j = page.locator('#cekListJendelaBg');
+  await expect(j.locator('[data-nilai="LVMDP.ampereTertinggi"]')).toHaveValue('1100');
+  await j.locator('[data-nilai="LVMDP.suhuTrafo"]').fill('78');
+  await j.locator('[data-jendela-cek="SIMPAN"]').click();
+  expect(await page.evaluate(() => document.getElementById('Tindakan').value)).toBe('LVMDP: Suhu Trafo 78 °C; Suhu Ruangan 30 °C; Ampere Tertinggi 1100 A.');
+  // Kembali ke LHI di mode edit: laporan menjadi LHI biasa; judul edit kembali.
+  await page.locator('#cekListKembali').click();
+  expect(await biru()).toBe(false);
+  await expect(page.locator('#inputPageTitle')).toHaveText('Edit Laporan');
+  expect(await page.evaluate(() => ['Kategori', 'AreaKerja', 'Ruang', 'Tindakan'].map(id => document.getElementById(id).value))).toEqual(['', '', '', '']);
+  // Laporan biasa dibuka sebagai edit biasa.
+  await page.evaluate(() => window.openEditModalForReport({ ID: 'LHI-BIASA', report_id: 'LHI-BIASA', CanEdit: true }));
+  await expect(page.locator('#inputPageTitle')).toHaveText('Edit Laporan', { timeout: 5000 });
+  await page.waitForTimeout(300);
+  expect(await biru()).toBe(false);
+  expect(await page.evaluate(() => document.getElementById('Tindakan').value)).toBe('Diganti');
 });
 
 function fakeJwt_(sub){

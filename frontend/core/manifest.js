@@ -24,7 +24,7 @@ window.IPSRS_MANIFEST = {
     // Sidik jari dihitung dari paket npm resmi; bila versi pustaka diganti, sidik jari wajib dihitung ulang.
     { module: 'core', src: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js', integrity: 'sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP' },
     { module: 'core', src: 'core/config.js?v=20261209-LOGIN2' },
-    { module: 'core', src: 'core/hooks.js?v=20261211-CL1' },
+    { module: 'core', src: 'core/hooks.js?v=20261212-CL19' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261210-RAPI1' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
     { module: 'core', src: 'core/app-core.js?v=20261210-POS1' },
@@ -37,7 +37,7 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan-input', src: 'modules/laporan-input/form-input-ui.js?v=20261210-RAPI1' },
     { module: 'laporan-input', src: 'modules/laporan-input/keyboard-scroll.js?v=20261209-T10' },
     { module: 'master-data', src: 'modules/master-data/tambah-master.js?v=20261210-POS1' },
-    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261211-CL1' },
+    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261212-CL19' },
     { module: 'laporan', src: 'modules/laporan/kartu-laporan.js?v=20261210-RAPI2' },
     { module: 'laporan', src: 'modules/laporan/laporan-list.js?v=20261210-POS1' },
     { module: 'laporan', src: 'modules/laporan/laporan-subtab.js?v=20261210-POS1' },
@@ -61,7 +61,7 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261210-RAPI1' },
     { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261210-RAPI2' },
     { module: 'modul-uji', src: 'modules/modul-uji/modul-uji.js?v=20261210-MU1' },
-    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-utilitas.js?v=20261212-CL18' },
+    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-utilitas.js?v=20261212-CL19' },
     { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-grafik.js?v=20261212-CL17' }
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.

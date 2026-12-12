@@ -799,6 +799,10 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
       petugas.value = editData.Petugas || '';
     }
 
+    // Modul lain yang menambah bagian di Form Input dapat menyesuaikan diri setelah isian edit terpasang
+    // (contoh: laporan Cek List dibuka kembali sebagai form Cek List, 12-12-2026).
+    if(window.IPSRS && IPSRS.hooks) IPSRS.hooks.emit('forminput:terisi', { mode: 'EDIT', bisaDiedit: !!editable });
+
     console.info('[EDIT] Data laporan terbaru dipetakan ke form:', {
       id: resolvedReportId,
       tanggal: editData.Tanggal,

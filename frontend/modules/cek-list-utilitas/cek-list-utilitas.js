@@ -13,6 +13,8 @@
  * (rincian lengkap tetap di logbook manual). Aktif: LVMDP, Chiller. Gardu PLN, Meteran Air, Oksigen Central
  * baru tampil namanya (belum aktif). Ruang, Masalah / Kegiatan, dan Tindakan terisi otomatis dari cek list yang
  * dicentang lalu dikunci (12-12-2026); catatan atau temuan tambahan ditulis di Keterangan.
+ * Edit laporan cek list (12-12-2026): laporan berformat baku dibuka kembali sebagai form Cek List (biru, judul
+ * "Edit Cek List") dengan jendela cek list berisi angka lama; Kembali ke LHI menjadikannya LHI biasa.
  * Penjaga agar ronde tidak tercatat lewat form LHI (keputusan KA IPSRS 12-12-2026):
  * - Lapis 1: Area Kerja "Cek List Utilitas" tidak bisa dipilih di form LHI, hanya lewat OK [Cek List].
  * - Lapis 2: di form LHI, item yang biasa dipakai ronde dengan kata seperti ceklis / cek rutin memunculkan
@@ -28,14 +30,16 @@
   const ISIAN = { Kategori: 'PEMERIKSAAN / INSPEKSI', AreaKerja: 'Cek List Utilitas', Item: 'Cek List LVMDP + Gardu PLN + Chiller' };
   const DIKUNCI = ['KategoriModalTrigger', 'areaKerjaPicker', 'Item'];
   let mode = '';   // '' (LHI biasa) atau 'CEK_LIST'
+  let modeEdit = false;   // sedang mengedit laporan yang dikenali sebagai laporan cek list
 
   function halaman(){ return document.getElementById('page-input'); }
   // Tanda mode dipasang di kartu form, bukan di #page-input: perubahan class #page-input dipakai modul draf
   // otomatis sebagai tanda halaman dibuka lalu memulihkan draf (temuan uji 11-12-2026).
   function kartu(){ const p = halaman(); return p ? p.querySelector('.card') : null; }
+  function sedangEdit(){ const p = halaman(); return !!(p && p.classList.contains('edit-mode')); }
   function boleh(){
     const p = halaman();
-    return !!(p && typeof window.modulUjiAktif === 'function' && window.modulUjiAktif(KODE) && !p.classList.contains('edit-mode'));
+    return !!(p && typeof window.modulUjiAktif === 'function' && window.modulUjiAktif(KODE) && (!p.classList.contains('edit-mode') || modeEdit));
   }
 
   // Dua tombol pilihan di kaki jendela jam (kiri OK Cek List, kanan OK LHI); tombol OK asli disembunyikan.
@@ -86,15 +90,27 @@
   // Judul hanya dikembalikan bila masih berisi judul Cek List, sehingga judul mode edit tidak terganggu.
   const JUDUL = { cekList: 'Input Cek List', cekListDesc: 'Isi cek list utilitas pada shift ini',
     lhi: 'Input Laporan', lhiDesc: 'Isi laporan kegiatan / perbaikan harian ini ' };
+  let judulEditAsli = null;   // judul dan keterangan mode edit sebelum diganti "Edit Cek List"
   function aturJudul(cekList){
     const judul = document.getElementById('inputPageTitle');
     const desc = document.getElementById('inputPageDesc');
+    if(!judul) return;
+    const edit = sedangEdit();
     if(cekList){
-      if(judul) judul.innerText = JUDUL.cekList;
-      if(desc) desc.innerText = JUDUL.cekListDesc;
-    } else if(judul && judul.innerText.trim() === JUDUL.cekList){
+      if(edit){
+        if(!judulEditAsli) judulEditAsli = { judul: judul.innerText, desc: desc ? desc.innerText : '' };
+        judul.innerText = 'Edit Cek List';
+      } else {
+        judul.innerText = JUDUL.cekList;
+        if(desc) desc.innerText = JUDUL.cekListDesc;
+      }
+    } else if(judul.innerText.trim() === JUDUL.cekList){
       judul.innerText = JUDUL.lhi;
       if(desc) desc.innerText = JUDUL.lhiDesc;
+    } else if(judul.innerText.trim() === 'Edit Cek List' && judulEditAsli){
+      judul.innerText = judulEditAsli.judul;
+      if(desc) desc.innerText = judulEditAsli.desc;
+      judulEditAsli = null;
     }
   }
 
@@ -116,6 +132,7 @@
   ];
   let isianCek = null;          // { dicentang: ['LVMDP',...], nilai: { 'LVMDP.suhuTrafo': '45', ... } } setelah disimpan
   let teksOtomatis = { ruang: '', masalah: '', tindakan: '' };
+  let isianAwal = null;         // angka lama dari laporan yang diedit, untuk mengisi jendela bila belum lengkap
   // Penulisan angka cara Indonesia (temuan cek ulang 12-12-2026): koma untuk desimal, titik hanya pemisah ribuan.
   // "1.100" berarti 1100 (bukan 1,1); "26,5" sah; "1.5" ditolak agar tidak salah baca.
   function angkaBaku(v){
@@ -127,7 +144,7 @@
   function ringkasanTindakan(data){
     return DAFTAR_CEK.filter(function(c){ return data.dicentang.indexOf(c.kode) >= 0; }).map(function(c){
       return c.nama.replace('Cek List ', '') + ': ' + c.isian.map(function(f){
-        return f.nama + ' ' + String(data.nilai[c.kode + '.' + f.kode]) + ' ' + f.satuan;
+        return f.nama + ' ' + String(data.nilai[c.kode + '.' + f.kode] == null ? '' : data.nilai[c.kode + '.' + f.kode]) + ' ' + f.satuan;
       }).join('; ') + '.';
     }).join(' ');
   }
@@ -138,6 +155,44 @@
   function ringkasanMasalah(data){
     return 'Cek list utilitas: ' + DAFTAR_CEK.filter(function(c){ return data.dicentang.indexOf(c.kode) >= 0; })
       .map(function(c){ return c.nama.replace('Cek List ', ''); }).join(', ');
+  }
+
+  // Baca angka dari Tindakan berformat baku (sama dengan pembaca di server apiCekListData).
+  function bacaTindakan(teks){
+    const t = String(teks || ''), dicentang = [], nilai = {};
+    DAFTAR_CEK.filter(function(c){ return c.aktif && c.isian.length; }).forEach(function(c){
+      const label = c.nama.replace('Cek List ', '');
+      const bagian = new RegExp('(?:^|[.\\s])' + label + ':\\s*([^.]*)', 'i').exec(t);
+      if(!bagian) return;
+      let ada = false;
+      c.isian.forEach(function(f){
+        const m = new RegExp(f.nama + '\\s+(-?\\d+(?:,\\d+)?)', 'i').exec(bagian[1]);
+        if(m){ nilai[c.kode + '.' + f.kode] = m[1]; ada = true; }
+      });
+      if(ada) dicentang.push(c.kode);
+    });
+    return dicentang.length ? { dicentang: dicentang, nilai: nilai } : null;
+  }
+
+  // Laporan yang dibuka untuk diedit: bila berformat cek list baku, buka sebagai form Cek List.
+  function kenaliEdit(info){
+    const izin = typeof window.modulUjiAktif === 'function' && window.modulUjiAktif(KODE);
+    const area = (document.getElementById('AreaKerja') || {}).value;
+    const data = bacaTindakan((document.getElementById('Tindakan') || {}).value);
+    if(!izin || !info || !info.bisaDiedit || !sedangEdit() || area !== ISIAN.AreaKerja || !data) return;
+    modeEdit = true;
+    mode = 'CEK_LIST';
+    isiOtomatis();
+    // Angka lengkap: langsung dipakai. Belum lengkap: jendela terisi angka lama dan wajib dilengkapi sebelum simpan.
+    const lengkap = data.dicentang.every(function(kode){
+      const c = DAFTAR_CEK.find(function(x){ return x.kode === kode; });
+      return c.isian.every(function(f){ return data.nilai[kode + '.' + f.kode] != null; });
+    });
+    isianAwal = data;
+    isianCek = lengkap ? data : null;
+    if(lengkap) terapkanIsianKeForm();
+    else teksOtomatis = { ruang: '', masalah: '', tindakan: '' };
+    terapkan();
   }
 
   function pasangKolomCekList(){
@@ -184,7 +239,7 @@
         if(isi) isi.hidden = !cb.checked;
       });
     }
-    const data = isianCek || { dicentang: [], nilai: {} };
+    const data = isianCek || isianAwal || { dicentang: [], nilai: {} };
     bg.innerHTML = '<div class="cek-list-jendela" role="dialog" aria-modal="true" aria-labelledby="cekListJendelaJudul">' +
       '<div class="cek-list-jendela-kepala"><div id="cekListJendelaJudul">Cek List Utilitas</div>' +
       '<button type="button" class="cek-list-jendela-tutup" data-jendela-cek="BATAL" aria-label="Tutup">×</button></div>' +
@@ -456,7 +511,7 @@
   function gambarShift(r){
     const k = kartu();
     let el = document.getElementById('cekListShift');
-    if(!k || !boleh() || !r || !r.ok){ if(el) el.hidden = true; return; }
+    if(!k || !boleh() || sedangEdit() || !r || !r.ok){ if(el) el.hidden = true; return; }
     if(!el){
       el = document.createElement('div');
       el.id = 'cekListShift';
@@ -483,8 +538,12 @@
   // Sesudah login: status shift dimuat lebih dulu sebagai pemuatan saat login (memunculkan jendela peringatan).
   IPSRS.hooks.on('modulUji:berubah', function(){ muatStatusShift(true, true); terapkan(); }, 'cek-list-utilitas');
   // Sesudah simpan (atau mulai laporan baru) status shift dimuat ulang karena mungkin ada cek list baru.
+  IPSRS.hooks.on('forminput:terisi', kenaliEdit, 'cek-list-utilitas');
   IPSRS.hooks.on('forminput:direset', function(info){
     mode = '';
+    modeEdit = false;
+    judulEditAsli = null;
+    isianAwal = null;
     isianCek = null; teksOtomatis = { ruang: '', masalah: '', tindakan: '' };
     bukaKunciKolom();
     gambarStatusKolom();
