@@ -322,6 +322,22 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
       ...[...new Set(lockTests)].filter(t=>!ids.includes(t)).map(t=>'regression_tests di LOCK_REGISTER.yaml tidak ada di REGRESSION_MATRIX.yaml: '+t),
       ...[...new Set(lockFiles)].filter(f=>!fs.existsSync(path.join(root,f))).map(f=>'protected_files di LOCK_REGISTER.yaml tidak ada: '+f)
     ];
+    // Audit ulang 12-12-2026: setiap uji di REGRESSION_MATRIX.yaml wajib dirujuk regression_tests modul LOCK_REGISTER
+    // yang namanya sama dengan kelompoknya (dulu 17 uji tidak dirujuk modul mana pun dan 6 salah kelompok).
+    {
+      const ujiModul=new Map();
+      for(const m of lockText.matchAll(/^  - id: ([A-Z_]+)\s*\n([\s\S]*?)(?=^  - id: |(?![\s\S]))/gm)){
+        const t=m[2].match(/    regression_tests:\n((?:      - .+\n)+)/);
+        ujiModul.set(m[1],new Set(t?[...t[1].matchAll(/- (.+)/g)].map(x=>unq(x[1])):[]));
+      }
+      let kelompok='';
+      for(const baris of matrixText.split('\n')){
+        const g=baris.match(/^  ([A-Z_]+):\s*$/); if(g){ kelompok=g[1]; continue; }
+        const i=baris.match(/^\s*- id:\s*(.+)$/); if(!i||!kelompok) continue;
+        const id=unq(i[1]);
+        if(!(ujiModul.get(kelompok)||new Set()).has(id)) problems.push('uji '+id+' (kelompok '+kelompok+') tidak dirujuk regression_tests modul '+kelompok+' di LOCK_REGISTER.yaml');
+      }
+    }
     if(problems.length) fail('Test and lock register gate',problems.join('\n'));
     else pass('Test and lock register gate',titles.length+' uji terdaftar; '+new Set(lockTests).size+' rujukan uji dan '+new Set(lockFiles).size+' file kunci valid');
   }

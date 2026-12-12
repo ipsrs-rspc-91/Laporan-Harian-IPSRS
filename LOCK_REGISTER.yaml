@@ -1,7 +1,7 @@
 version: "1.4"
 project: "Laporan-Harian-IPSRS"
 policy: "locked modules require explicit user approval before behavioral change"
-last_reviewed: "2026-12-10"
+last_reviewed: "2026-12-12"
 
 # KEPUTUSAN KA IPSRS 06-12-2026: aplikasi masih dalam tahap pengembangan, sehingga
 # TIDAK ADA modul yang dikunci (status LOCKED dicabut dari DASH dan CONTROL_BOOK).
@@ -47,6 +47,7 @@ modules:
       - "core-hooks"
       - "module-failure-guard"
       - "hook-guard"
+      - "reminder-queue"
 
   - id: DASH
     name: "Dashboard"
@@ -70,6 +71,7 @@ modules:
       - "dashboard-mobile"
       - "dashboard-empty-period-chart"
       - "dashboard-belum-selesai-once"
+      - "dashboard-card-new-category"
 
   - id: KAT
     name: "Sistem Kategori (12 kategori resmi)"
@@ -94,6 +96,7 @@ modules:
       - "category-modal-flow"
       - "category-locked"
       - "category-required-fields"
+      - "kategori-modal-single-bind"
 
   - id: KESLING
     name: "KESLING area/master-data behavior"
@@ -136,6 +139,7 @@ modules:
       - "logout-clears-password"
       - "logout-before-laporan-module"
       - "login-per-role"
+      - "ganti-password-double-submit-tanggal-required"
 
   - id: HAK_AKSES
     name: "Hak Akses, izin edit, panel petugas, kartu Kode Reset"
@@ -198,6 +202,7 @@ modules:
       - "report-delete-safety"
       - "edit-version-conflict"
       - "master-data-load-retry"
+      - "form-input-double-submit"
 
   - id: LAPORAN
     name: "Daftar Laporan, Laporan Saya, ekspor Excel, pengingat laporan lama"
@@ -227,6 +232,7 @@ modules:
       - "excel-unit-spare-columns"
       - "old-report-reminder"
       - "old-report-reminder-styles"
+      - "laporan-filter-master-data"
 
   - id: MASTER
     name: "Master Area / Item / Kategori"
@@ -413,6 +419,7 @@ modules:
       - "staff-monitoring"
       - "staff-monitoring-leave-quota"
       - "online-initials-status"
+      - "monitoring-petugas-belum-isi"
 
   - id: LHI_FORM_BLOK
     name: "Disiplin LHI dan Form Blok Aplikasi"
@@ -443,6 +450,7 @@ modules:
       - "form-blok-trigger-names"
       - "discipline-notification-popup"
       - "recovery-mode-ka"
+      - "block-screen-retry-restores-login"
 
   - id: SISTEM_INFO
     name: "Menu logo: Info Sistem dan panel Manajemen"
@@ -505,6 +513,8 @@ modules:
       - "KA-only audit trail screen"
       - "filter, paging, Excel download"
       - "download is itself audited"
+    regression_tests:
+      - "jejak-audit-screen"
   - id: MODUL_UJI
     name: "Saklar modul uji coba (Uji KA, Bertahap, Semua, Tetap)"
     status: STABLE_CANDIDATE
@@ -519,9 +529,13 @@ modules:
       - "trial modules hidden from non-KA accounts until opened"
       - "server rejects trial module actions for accounts not yet allowed"
       - "30 error-free days required before a module becomes permanent"
+    regression_tests:
+      - "modul-uji-card"
+      - "modul-uji-gate"
   - id: CEK_LIST_UTILITAS
     name: "Pilihan OK Cek List / OK LHI di Form Input (modul uji coba)"
-    status: TRIAL_UJI_KA
+    # Tahap uji BERTAHAP sejak 12-12-2026 (migrasi 20261212090000): dibuka untuk 8 petugas shift aktif.
+    status: TRIAL_BERTAHAP
     version: "CEK_LIST_UTILITAS-2026.12.12.08"
     baseline_commit: "2f04cf0d072324df9549c2814fc73de3b224e84b"
     protected_files:
@@ -539,7 +553,13 @@ modules:
       - "ronde area only through Cek List; switch suggested before saving a ronde as LHI"
       - "at least one Cek List Utilitas report per shift (pagi 07:00-13:30, siang 13:30-20:00, malam 20:00-07:00); warning at login and in Form Input while the running shift has none"
     regression_tests:
-      - "jejak-audit-screen"
+      - "cek-list-utilitas-choice"
+      - "cek-list-utilitas-ronde-guards"
+      - "cek-list-utilitas-isian"
+      - "cek-list-utilitas-grafik"
+      - "cek-list-utilitas-simpan-nyata"
+      - "cek-list-utilitas-edit"
+      - "cek-list-draft-restore"
 
   - id: CLOUDFLARE
     name: "Cloudflare Worker / aset"
