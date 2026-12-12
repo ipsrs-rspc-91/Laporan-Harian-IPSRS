@@ -60,8 +60,8 @@
 
   <div class="form-grid">
     <div>
-      <label for="TanggalWaktuDisplay">Tanggal &amp; Jam</label>
-      <div id="TanggalWaktuDisplay" class="datetime-combined-input" role="button" tabindex="0" onclick="openDateTimePicker()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDateTimePicker();}">
+      <label id="TanggalWaktuLabel">Tanggal &amp; Jam</label>
+      <div id="TanggalWaktuDisplay" class="datetime-combined-input" role="button" aria-labelledby="TanggalWaktuLabel TanggalWaktuDate TanggalWaktuTime" tabindex="0" onclick="openDateTimePicker()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDateTimePicker();}">
         <span class="datetime-date-part" id="TanggalWaktuDate">Pilih tanggal</span>
         <span class="datetime-separator" aria-hidden="true"></span>
         <span class="datetime-clock-icon" aria-hidden="true">
@@ -269,8 +269,6 @@
 
 </section>
 
-<!-- Jendela milik Form Input (dipindah dari Page_Laporan.html 08-12-2026, temuan S7): halaman Laporan
-     dimuat belakangan, sehingga jendela "berhasil disimpan" bisa belum ada saat laporan disimpan. -->
 
 <!-- ===================== MODAL: TAMBAH AREA KERJA ===================== -->
   <div id="areaModalBg" class="modal-bg">
@@ -288,6 +286,8 @@
   </div>
 
 <!-- ===================== MODAL: KONFIRMASI SIMPAN ===================== -->
+<!-- Jendela milik Form Input (dipindah dari Page_Laporan.html 08-12-2026, temuan S7): halaman Laporan
+     dimuat belakangan, sehingga jendela "berhasil disimpan" bisa belum ada saat laporan disimpan. -->
   <div id="saveSuccessModalBg" class="modal-bg">
     <div class="modal">
       <h3>Laporan berhasil disimpan</h3>

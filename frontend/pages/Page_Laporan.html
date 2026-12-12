@@ -20,15 +20,15 @@
       <summary><span class="filter-summary-icon">☰</span><span>Filter Monitoring Harian</span><span class="filter-summary-arrow">▾</span></summary>
       <div class="filters-bar">
         <div class="f-item">
-          <label>Bulan</label>
+          <label for="MonBulan">Bulan</label>
           <select id="MonBulan" onchange="loadStaffMonitoring()"></select>
         </div>
         <div class="f-item">
-          <label>Tanggal</label>
+          <label for="MonTanggal">Tanggal</label>
           <input type="date" id="MonTanggal" onchange="loadStaffMonitoring()">
         </div>
         <div class="f-item">
-          <label>Status Hari Ini</label>
+          <label for="MonFilterStatus">Status Hari Ini</label>
           <select id="MonFilterStatus" onchange="renderStaffMonitoring()">
             <option value="">Semua status</option>
             <option value="SUDAH_ISI">Sudah isi</option>
@@ -37,13 +37,11 @@
           </select>
         </div>
         <div class="f-item">
-          <label>Seksi/Tim</label>
+          <label for="MonFilterBidang">Seksi/Tim</label>
           <select id="MonFilterBidang" onchange="renderStaffMonitoring()"><option value="">Semua seksi/tim</option></select>
         </div>
-        <!-- Filter "Shift" dihapus (P1 §3.6): konsep Shift sudah dihapus
-             total dari backend, filter ini tidak pernah berfungsi. -->
         <div class="f-item mon-cari-nama">
-          <label>Cari Nama</label>
+          <label for="MonFilterCari">Cari Nama</label>
           <input id="MonFilterCari" placeholder="Cari nama staf..." oninput="renderStaffMonitoring()">
         </div>
       </div>
@@ -63,7 +61,7 @@
   <div class="card rekap-filter-card">
     <div class="filters-bar">
       <div class="f-item">
-        <label>Bulan</label>
+        <label for="RekapBulan">Bulan</label>
         <select id="RekapBulan" onchange="loadMonthlyRecap()"></select>
       </div>
       <div class="f-item rekap-tombol-muat">
@@ -104,7 +102,7 @@
   </div>
 </div>
 
-<!-- ===================== DAFTAR LAPORAN (existing, tidak diubah) ===================== -->
+<!-- ===================== DAFTAR LAPORAN (dipakai juga oleh Laporan Saya) ===================== -->
 <div id="subtab-daftar" class="sub-tab-panel hidden">
   <div class="laporan-summary" id="laporanSummaryGrid">
     <div class="stat-card"><div class="s-value" id="lapTotal">0</div><div class="s-label">Total Laporan</div></div>
@@ -150,11 +148,11 @@
       <summary><span class="filter-summary-icon">☰</span><span>Filter</span><span class="filter-summary-arrow">▾</span></summary>
       <div class="filters-bar lap-filter-isi">
         <div class="f-item">
-          <label>Bulan</label>
+          <label for="FilterBulan">Bulan</label>
           <select id="FilterBulan" onchange="loadReportsBySelectedMonth()"></select>
         </div>
         <div class="f-item">
-          <label>Status</label>
+          <label for="FilterStatus">Status</label>
           <select id="FilterStatus" onchange="applyFilters()">
             <option value="">Semua status</option>
             <option value="Selesai">Selesai</option>
@@ -163,18 +161,17 @@
           </select>
         </div>
         <div class="f-item">
-          <label>Kategori</label>
+          <label for="FilterKategori">Kategori</label>
           <select id="FilterKategori" onchange="applyFilters()"><option value="">Semua kategori</option><option value="__DASH_SPARE_PART__">SPARE PART / MATERIAL BARU</option><option value="__DASH_UNIT_BARU__">UNIT BARU</option></select>
         </div>
         <div class="f-item">
-          <label>Area Kerja</label>
+          <label for="FilterArea">Area Kerja</label>
           <select id="FilterArea" onchange="applyFilters()"><option value="">Semua area</option></select>
         </div>
         <div class="f-item">
-          <label>Seksi/Tim</label>
+          <label for="FilterBidang">Seksi/Tim</label>
           <select id="FilterBidang" onchange="applyFilters()"><option value="">Semua seksi/tim</option></select>
         </div>
-        <!-- Filter "Shift" dihapus (P1 §3.6): konsep Shift sudah dihapus total dari backend. -->
       </div>
     </details>
 
@@ -200,7 +197,7 @@
     </div>
 
     <div class="report-view-area">
-      <!-- Pilihan tampilan hanya muncul di HP. CSS-only: tidak memanggil GAS/JS tambahan. -->
+      <!-- Pilihan tampilan Tabel atau Card hanya muncul di HP, diatur oleh gaya tampilan tanpa kode tambahan. -->
       <span class="report-view-label">Tampilan:</span>
       <input type="radio" id="reportViewTable" name="reportView" checked>
       <label class="report-view-btn" for="reportViewTable" title="Tampilan tabel">

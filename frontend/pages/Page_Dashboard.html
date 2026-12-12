@@ -6,11 +6,11 @@
   </div>
   <div class="filters-bar dash-tanpa-jarak">
     <div class="f-item">
-      <label>Bulan</label>
+      <label for="DashBulan">Bulan</label>
       <select id="DashBulan" onchange="loadDashboard()"></select>
     </div>
     <div class="f-item hidden" id="dashStaffFilterWrap">
-      <label>Petugas</label>
+      <label for="DashStaff">Petugas</label>
       <select id="DashStaff" onchange="loadDashboard()"><option value="">Semua Petugas</option></select>
     </div>
   </div>
@@ -115,7 +115,7 @@
 </div>
 
       
-<!-- Spare Part & Unit Baru: intentionally placed at the bottom to keep primary Dashboard KPIs visible first. -->
+<!-- Spare Part dan Unit Baru sengaja di paling bawah agar angka utama Dashboard terlihat lebih dahulu. -->
 <b class="dash-judul-bagian dash-judul-bagian-blok">SPARE PART / MATERIAL &amp; UNIT BARU</b>
 <div class="stat-grid dash-jarak-2">
   <button type="button" class="stat-card dash-kartu-klik" id="dashSparePartCard" onclick="openDashboardNewCategory('spare')">

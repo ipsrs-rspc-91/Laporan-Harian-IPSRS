@@ -51,7 +51,11 @@
       if(picker) setClass(picker, 'ipsrs-required-field', required);
     }
 
-    const label = document.querySelector('label[for="' + id + '"]');
+    // Tanggal dan Pukul tersembunyi; tandanya dipasang pada judul kotak tanggal-waktu (#TanggalWaktuLabel).
+    // Audit ulang 12-12-2026: dulu dicari label[for="Tanggal"] yang tidak ada, sehingga tanda * tidak pernah tampil.
+    const label = (id === 'Tanggal' || id === 'Pukul')
+      ? document.getElementById('TanggalWaktuLabel')
+      : document.querySelector('label[for="' + id + '"]');
     if(label) setClass(label, 'ipsrs-required-label', required);
   }
 

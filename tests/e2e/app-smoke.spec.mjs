@@ -1711,6 +1711,32 @@ test('Form Input: pressing Simpan twice while saving sends only one report', asy
   expect(hasil).toEqual({ kirim: 1, sedang: true, sesudah: false });
 });
 
+// Audit ulang 12-12-2026: Ganti Password ditekan dua kali hanya mengirim satu permintaan, dan judul Tanggal & Jam
+// mendapat tanda wajib isi seperti kolom wajib lain.
+test('Ganti Password sends one request on double click, and the Tanggal & Jam label shows the required mark', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.doChangePassword === 'function' && document.getElementById('TanggalWaktuLabel') && typeof window.updateRequiredFieldVisuals === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  const hasil = await page.evaluate(async () => {
+    let kirim = 0;
+    window.authRun = async (fn) => {
+      if (fn === 'apiChangePassword') { kirim++; await new Promise(r => setTimeout(r, 300)); return { ok: true }; }
+      return { ok: true, data: [] };
+    };
+    document.getElementById('pwOld').value = 'lama-123x';
+    document.getElementById('pwNew').value = 'baru-456y';
+    const tombol = document.getElementById('pwSimpanBtn');
+    const a = window.doChangePassword();
+    const sedang = tombol.disabled;
+    const b = window.doChangePassword();
+    await Promise.all([a, b]);
+    window.updateRequiredFieldVisuals();
+    return { kirim, sedang, sesudah: tombol.disabled, tandaTanggal: document.getElementById('TanggalWaktuLabel').classList.contains('ipsrs-required-label') };
+  });
+  expect(hasil).toEqual({ kirim: 1, sedang: true, sesudah: false, tandaTanggal: true });
+});
+
 test('Cek List Utilitas: end-to-end save sends the standard Cek List report and the form returns to LHI', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });

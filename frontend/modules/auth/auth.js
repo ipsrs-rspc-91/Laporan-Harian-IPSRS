@@ -193,11 +193,18 @@
   }
   function closePwModal(){ document.getElementById('pwModalBg').classList.remove('show'); }
 
+  // Penahan klik ganda (audit ulang 12-12-2026): klik Simpan kedua dulu dikirim memakai password lama yang sudah
+  // diganti oleh klik pertama, sehingga muncul "Password lama salah" walau penggantian berhasil.
+  let pwSedangDisimpan = false;
   async function doChangePassword(){
+    if(pwSedangDisimpan) return;
     const oldPassword = document.getElementById('pwOld').value;
     const newPassword = document.getElementById('pwNew').value;
     if(!oldPassword || !newPassword){ setMsg('pwMsg','Password lama & baru wajib diisi.', true); return; }
     setMsg('pwMsg','Menyimpan...');
+    pwSedangDisimpan = true;
+    const tombol = document.getElementById('pwSimpanBtn');
+    if(tombol) tombol.disabled = true;
     try{
       const json = await authRun('apiChangePassword', oldPassword, newPassword);
       if(json && json.ok){
@@ -210,6 +217,10 @@
       }
       else setMsg('pwMsg', (json && json.msg) ? json.msg : 'Gagal mengganti password.', true);
     }catch(err){ setMsg('pwMsg', 'Error: ' + (err && err.message ? err.message : err), true); }
+    finally{
+      pwSedangDisimpan = false;
+      if(tombol) tombol.disabled = false;
+    }
   }
 
 

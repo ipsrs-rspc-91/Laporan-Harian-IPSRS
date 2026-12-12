@@ -37,10 +37,16 @@
     const sel = document.getElementById('AreaKerja');
     if(sel.value === ADD_NEW_VALUE) sel.value = '';
   }
+  // Penahan klik ganda (audit ulang 12-12-2026): klik Simpan dua kali dulu mengirim dua permintaan; yang kedua
+  // menulis pesan "sudah ada" ke jendela yang sudah tertutup.
+  let areaSedangDisimpan = false, itemSedangDisimpan = false;
+
   async function simpanAreaBaru(){
+    if(areaSedangDisimpan) return;
     const nama = document.getElementById('areaBaruInput').value.trim();
     if(!nama){ setMsg('areaBaruMsg', 'Nama area kerja wajib diisi.', true); return; }
     setMsg('areaBaruMsg', 'Menyimpan...');
+    areaSedangDisimpan = true;
     try{
       const json = await authRun('apiTambahAreaKerja', nama, MASTER_AREA);
       if(json && json.ok){
@@ -54,6 +60,8 @@
       }
     }catch(err){
       setMsg('areaBaruMsg', 'Error: ' + (err && err.message ? err.message : err), true);
+    }finally{
+      areaSedangDisimpan = false;
     }
   }
 
@@ -236,11 +244,13 @@
     const go=p.querySelector('#itemSimilarityContinue');if(go)go.addEventListener('click',()=>simpanItemBaru(true));
   }
   async function simpanItemBaru(allowSimilar=false){
+    if(itemSedangDisimpan) return;
     const area = document.getElementById('AreaKerja').value;
     const nama = document.getElementById('itemBaruInput').value.trim();
     if(!area){ setMsg('itemBaruMsg', 'Area kerja wajib dipilih.', true); return; }
     if(!nama){ setMsg('itemBaruMsg', 'Nama item wajib diisi.', true); return; }
     setMsg('itemBaruMsg', allowSimilar?'Memeriksa ulang dan menambahkan...':'Memeriksa item yang sama atau mirip...');
+    itemSedangDisimpan = true;
     try{
       const existingForArea = MASTER_ITEMS_BY_AREA[area] || [];
       const json = await authRun('apiTambahItem', area, nama, existingForArea, allowSimilar);
@@ -259,6 +269,8 @@
       }
     }catch(err){
       setMsg('itemBaruMsg', 'Error: ' + (err && err.message ? err.message : err), true);
+    }finally{
+      itemSedangDisimpan = false;
     }
   }
 
