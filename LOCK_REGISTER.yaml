@@ -144,7 +144,7 @@ modules:
   - id: HAK_AKSES
     name: "Hak Akses, izin edit, panel petugas, kartu Kode Reset"
     status: STABLE_CANDIDATE
-    version: "HAK_AKSES-2026.12.10.01"
+    version: "HAK_AKSES-2026.12.13.01"
     baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
     protected_files:
       - "frontend/modules/hak-akses/access-control.js"
