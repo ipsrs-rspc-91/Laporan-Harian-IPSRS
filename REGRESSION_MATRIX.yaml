@@ -291,7 +291,7 @@ tests:
       spec: "Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest switching before saving as LHI, and warn per shift at login and in Form Input"
     - id: "cek-list-utilitas-isian"
       status: "IMPLEMENTED"
-      spec: "Cek List Utilitas: checklist window replaces Pelapor, requires the main readings and fills Tindakan"
+      spec: "Cek List Utilitas: checklist window replaces Pelapor, requires the main readings and fills Ruang, Masalah and Tindakan"
   CLOUDFLARE:
     - id: "cloudflare-http-smoke"
       status: "GATE"
