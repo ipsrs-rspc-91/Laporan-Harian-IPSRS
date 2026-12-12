@@ -6,7 +6,8 @@
 // 3. Fungsi ipsrs-api berjalan (permintaan tanpa login ditolak normal, bukan gagal dimuat).
 // 4. Penjadwal LHI (pg_cron) masih berjalan dan berhasil dalam 20 menit terakhir.
 // 5. Tidak ada fungsi database SECURITY DEFINER yang dapat dipanggil tanpa melalui server.
-// 6. Fungsi login ipsrs-login berjalan dan menolak asal asing (tanpa mencoba login, agar tidak tercatat sebagai percobaan gagal).
+// 6. Tidak ada fungsi database (skema public dan private) yang dapat dipanggil tanpa login.
+// 7. Fungsi login ipsrs-login berjalan dan menolak asal asing (tanpa mencoba login, agar tidak tercatat sebagai percobaan gagal).
 //
 // Env: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF. Hasil ditulis ke monitor-result.json.
 // Keluar dengan kode 1 bila ada pemeriksaan yang gagal.
@@ -90,6 +91,24 @@ await check('Tidak ada fungsi database berhak penuh yang terbuka untuk publik', 
   if (!res.ok || !Array.isArray(rows)) return { ok: false, detail: `Tidak dapat memeriksa (HTTP ${res.status})` };
   const nama = rows[0] && rows[0].nama;
   return { ok: !nama, detail: nama ? `terbuka: ${nama}` : 'semua tertutup' };
+});
+
+// Audit ulang 12-12-2026: peran anon (tanpa login) tidak boleh dapat memanggil fungsi apa pun di skema public dan
+// private, termasuk fungsi pemicu dan fungsi biasa (dulu satu fungsi pemicu di skema private terlewat).
+await check('Tidak ada fungsi database yang dapat dipanggil tanpa login', async () => {
+  if (!token) return { ok: false, detail: 'SUPABASE_ACCESS_TOKEN tidak tersedia' };
+  const sql = `select string_agg(n.nspname||'.'||p.proname, ', ' order by 1) as nama
+    from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    left join pg_depend d on d.objid=p.oid and d.deptype='e'
+    where n.nspname in ('public','private') and d.objid is null and has_function_privilege('anon', p.oid, 'EXECUTE')`;
+  const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query?read_only=true`, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: sql, read_only: true }),
+  });
+  const rows = await res.json().catch(() => null);
+  if (!res.ok || !Array.isArray(rows)) return { ok: false, detail: `Tidak dapat memeriksa (HTTP ${res.status})` };
+  const nama = rows[0] && rows[0].nama;
+  return { ok: !nama, detail: nama ? `dapat dipanggil tanpa login: ${nama}` : 'semua tertutup' };
 });
 
 await check('Fungsi login ipsrs-login berjalan dan hanya menerima asal aplikasi', async () => {
