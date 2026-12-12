@@ -94,10 +94,8 @@
     catch(_e){el.textContent='Status cadangan belum dapat dibaca.';}
   }
 
-  // Peringatan setelah login: tampil sekali per hari di perangkat ini, setelah notifikasi lain ditutup.
-  function otherNoticeOpen(){
-    return !!(document.getElementById('lhiDisciplineNotice')||document.getElementById('ipsrsOldReportReminder'));
-  }
+  // Peringatan setelah login: tampil sekali per hari di perangkat ini, bergantian dengan pengingat lain
+  // (antrean jendela core/hooks.js, 12-12-2026; dulu menunggu dua jendela tertentu ditutup).
   function closeNotice(){const x=document.getElementById(NOTICE_ID);if(x)x.remove();}
   function showNotice(st){
     closeNotice();
@@ -134,11 +132,7 @@
     let st;
     try{st=await authRun('apiGetBackupStatus');}catch(_e){return;}
     if(!st||!st.ok||!st.due)return;
-    let tries=0;
-    const timer=setInterval(function(){
-      tries++;
-      if(otherNoticeOpen()&&tries<120)return;
-      clearInterval(timer);
+    IPSRS.hooks.antreJendela(NOTICE_ID,40,function(){
       // Temuan R47: pengguna bisa sudah keluar atau berganti selama menunggu.
       if(!isKa())return;
       try{
@@ -147,7 +141,7 @@
         localStorage.setItem(key,'1');
       }catch(_e){}
       showNotice(st);
-    },1000);
+    },'cadangan');
   }
 
   IPSRS.hooks.on('login:success',function(){setTimeout(checkReminder,2500);},'cadangan');

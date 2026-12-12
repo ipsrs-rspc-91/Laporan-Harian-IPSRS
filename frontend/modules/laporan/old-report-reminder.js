@@ -101,7 +101,8 @@
         const id=String(r.ID??r.report_id??r.id??[d,r.Ruang,r.Item,r.Pelapor].join('|'));
         unique.set(id,r);
       });
-      if(unique.size)show(Array.from(unique.values()).sort((a,b)=>rowDate(a).localeCompare(rowDate(b))));
+      // Tampil bergantian dengan pengingat lain sesudah login (antrean jendela core/hooks.js, 12-12-2026).
+      if(unique.size){const rows=Array.from(unique.values()).sort((a,b)=>rowDate(a).localeCompare(rowDate(b)));IPSRS.hooks.antreJendela('ipsrsOldReportReminder',30,function(){show(rows);},'laporan');}
     }catch(e){
       console.warn('[IPSRS_OLD_REPORT_REMINDER] Tidak dapat memuat pengingat:',e);
       showCheckError(e&&e.message?e.message:'Terjadi kesalahan saat memeriksa laporan.');

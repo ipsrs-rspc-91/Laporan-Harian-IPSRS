@@ -100,6 +100,32 @@ test('IPSRS critical frontend assets are reachable', async ({ request }) => {
   }
 });
 
+// Antrean jendela pengingat (permintaan KA IPSRS 12-12-2026): pengingat sesudah login tampil bergantian,
+// satu per satu sesuai urutan (Disiplin LHI, Cek List, Laporan lama, Cadangan), tidak bertumpuk.
+test('core hooks: login reminders are queued and shown one at a time in priority order', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.IPSRS && IPSRS.hooks && typeof IPSRS.hooks.antreJendela === 'function', null, { timeout: 20000 });
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', token: 't' });
+    const buat = (id) => () => { const d = document.createElement('div'); d.id = id; d.className = 'uji-jendela'; d.textContent = id; document.body.appendChild(d); };
+    IPSRS.hooks.antreJendela('ujiCadangan', 40, buat('ujiCadangan'), 'uji');
+    IPSRS.hooks.antreJendela('ujiLaporanLama', 30, buat('ujiLaporanLama'), 'uji');
+    IPSRS.hooks.antreJendela('ujiDisiplin', 10, buat('ujiDisiplin'), 'uji');
+    IPSRS.hooks.antreJendela('ujiCekList', 20, () => {}, 'uji');   // memutuskan tidak tampil: giliran dilewati
+  });
+  const terbuka = () => page.evaluate(() => Array.from(document.querySelectorAll('.uji-jendela')).map(x => x.id));
+  await expect.poll(terbuka).toEqual(['ujiDisiplin']);
+  await page.waitForTimeout(600);
+  expect(await terbuka()).toEqual(['ujiDisiplin']);
+  for (const [tutup, berikut] of [['ujiDisiplin', 'ujiLaporanLama'], ['ujiLaporanLama', 'ujiCadangan']]) {
+    await page.evaluate((id) => document.getElementById(id).remove(), tutup);
+    await expect.poll(terbuka).toEqual([berikut]);
+  }
+  await page.evaluate(() => document.getElementById('ujiCadangan').remove());
+  await page.waitForTimeout(500);
+  expect(await terbuka()).toEqual([]);
+});
+
 test('core hooks: modules extend core functions through official extension points', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -2104,6 +2130,10 @@ test('Old-report reminder adds no style tags when shown repeatedly, and its erro
     await window.__ipsrsCheckOldReportReminder();
     await window.__ipsrsCheckOldReportReminder();
     await window.__ipsrsCheckOldReportReminder();
+    // Jendela lewat antrean jendela pengingat (12-12-2026): tampil sesudah jeda singkat, dan hanya satu.
+    for (let i = 0; i < 40 && !document.getElementById('ipsrsOldReportReminder'); i++) await new Promise(r => setTimeout(r, 100));
+    await new Promise(r => setTimeout(r, 400));
+    if (document.querySelectorAll('#ipsrsOldReportReminder').length !== 1) throw new Error('Jendela laporan lama tidak tunggal');
     const box = document.getElementById('ipsrsOldReportReminder');
     const shown = { position: getComputedStyle(box).position, rows: box.querySelectorAll('tbody tr').length };
     box.remove();

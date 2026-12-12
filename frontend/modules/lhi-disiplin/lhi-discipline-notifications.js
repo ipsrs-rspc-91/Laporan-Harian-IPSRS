@@ -41,6 +41,11 @@
     const showKey=loginSeq+'|'+unread.map(x=>x.notification_id).join(',');
     if(showKey===lastShown)return;
     lastShown=showKey;
+    // Tampil bergantian dengan pengingat lain sesudah login (antrean jendela core/hooks.js, 12-12-2026).
+    IPSRS.hooks.antreJendela('lhiDisciplineNotice',10,function(){tampilkan(unread);},'lhi-disiplin');
+  }
+  function tampilkan(unread){
+    if(document.getElementById('lhiDisciplineNotice'))return;
     const bg=document.createElement('div');bg.id='lhiDisciplineNotice';
     bg.innerHTML='<div class="lhi-note-box" role="alertdialog" aria-modal="true"><h3>🔔 Pemberitahuan Disiplin LHI</h3>'+unread.map(x=>'<div class="lhi-note-item" data-id="'+Number(x.notification_id)+'"><div class="lhi-note-title">'+esc(x.subject)+'</div><div class="lhi-note-message">'+fmtMessage(x.message)+'</div></div>').join('')+'<div class="lhi-note-actions"><button type="button" id="lhiNoticeWa" class="lhi-btn-wa">Kirim ke WA</button><button type="button" id="lhiNoticeClose">Saya Mengerti</button></div></div>';
     document.body.appendChild(bg);

@@ -482,8 +482,18 @@
     const sh = r && r.ok && r.shift;
     if(!sh || !sh.peringatan) return;
     // Kunci per petugas (temuan audit 12-12-2026): perangkat dipakai bergantian, petugas berikutnya tetap melihat peringatan.
-    const kunciSesi = 'ipsrs_ceklist_peringatan_' + stafKini() + '_' + sh.tanggal + '_' + sh.kode;
-    try{ if(sessionStorage.getItem(kunciSesi)) return; sessionStorage.setItem(kunciSesi, '1'); }catch(_e){}
+    const staf = stafKini();
+    const kunciSesi = 'ipsrs_ceklist_peringatan_' + staf + '_' + sh.tanggal + '_' + sh.kode;
+    try{ if(sessionStorage.getItem(kunciSesi)) return; }catch(_e){}
+    // Tampil bergantian dengan pengingat lain sesudah login (antrean jendela core/hooks.js, 12-12-2026).
+    IPSRS.hooks.antreJendela('cekListLoginBg', 20, function(){
+      // Saat gilirannya tiba, akun masih sama dan modul masih boleh dipakai.
+      if(stafKini() !== staf || !(typeof window.modulUjiAktif === 'function' && window.modulUjiAktif(KODE))) return;
+      try{ sessionStorage.setItem(kunciSesi, '1'); }catch(_e){}
+      bukaPeringatanLogin(sh);
+    }, 'cek-list-utilitas');
+  }
+  function bukaPeringatanLogin(sh){
     let bg = document.getElementById('cekListLoginBg');
     if(!bg){
       bg = document.createElement('div');

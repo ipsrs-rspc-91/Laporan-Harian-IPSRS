@@ -14,6 +14,12 @@
  * 2. Peristiwa (event) untuk bereaksi setelah sesuatu terjadi:
  *      IPSRS.hooks.on('login:success', function(payload){ ... }, 'laporan');
  *    Daftar peristiwa yang sah ada di EVENTS.
+ *
+ * 3. Antrean jendela pengingat (12-12-2026, permintaan KA IPSRS): jendela yang muncul sendiri sesudah login
+ *    ditampilkan bergantian, satu per satu, tidak bertumpuk:
+ *      IPSRS.hooks.antreJendela('idJendela', urutan, function(){ ...buat jendela... }, 'modul');
+ *    Jendela berikutnya tampil setelah jendela sebelumnya ditutup (dihapus, disembunyikan, atau tidak tampil).
+ *    Urutan bila menunggu bersamaan: 10 Disiplin LHI, 20 Cek List per shift, 30 Laporan lama, 40 Cadangan data.
  */
 (function(){
   const IPSRS = window.IPSRS = window.IPSRS || {};
@@ -72,8 +78,44 @@
     };
   }
 
+  // ---------- Antrean jendela pengingat ----------
+  const JEDA_KUMPUL = 800;   // jendela pertama menunggu sebentar agar pengingat lain yang menyusul ikut diurutkan
+  const JEDA_ANTARA = 350;   // jeda antar jendela agar pergantiannya tidak berkedip
+  const antrean = [];
+  let jendelaAktif = null, nomorAntre = 0, pemeriksa = null, siapSejak = 0;
+  function jendelaTerbuka(id){
+    const el = document.getElementById(id);
+    if(!el || !el.isConnected || el.hidden) return false;
+    try{ return getComputedStyle(el).display !== 'none'; }catch(_e){ return true; }
+  }
+  function adaSesiJendela(){ try{ return typeof window.getSession !== 'function' || !!window.getSession(); }catch(_e){ return false; } }
+  function periksaAntrean(){
+    if(jendelaAktif){
+      if(jendelaTerbuka(jendelaAktif.id)) return;
+      jendelaAktif = null;
+      siapSejak = Date.now() + JEDA_ANTARA;
+    }
+    if(!antrean.length){ clearInterval(pemeriksa); pemeriksa = null; return; }
+    if(Date.now() < siapSejak) return;
+    antrean.sort(function(a, b){ return a.urutan - b.urutan || a.nomor - b.nomor; });
+    const x = antrean.shift();
+    if(!adaSesiJendela()) return;   // sudah keluar: pengingat akun sebelumnya dibuang
+    jendelaAktif = x;
+    try{ x.tampilkan(); }
+    catch(error){ console.warn('[IPSRS_HOOKS] Jendela '+x.id+' milik modul '+x.owner+' gagal ditampilkan:', error); }
+    if(!jendelaTerbuka(x.id)){ jendelaAktif = null; }
+  }
+  function antreJendela(id, urutan, tampilkan, owner){
+    if(typeof tampilkan !== 'function') throw new Error('[IPSRS_HOOKS] tampilkan wajib berupa fungsi: '+id);
+    for(let i = antrean.length - 1; i >= 0; i--) if(antrean[i].id === id) antrean.splice(i, 1);
+    if(!jendelaAktif && !antrean.length && !pemeriksa) siapSejak = Math.max(siapSejak, Date.now() + JEDA_KUMPUL);
+    antrean.push({ id: String(id), urutan: Number(urutan) || 99, tampilkan: tampilkan, owner: owner || 'tanpa-nama', nomor: nomorAntre++ });
+    if(!pemeriksa) pemeriksa = setInterval(periksaAntrean, 150);
+  }
+
   IPSRS.hooks = {
     points: POINTS.slice(),
+    antreJendela: antreJendela,
     events: EVENTS.slice(),
 
     extend: function(point, wrapper, owner){

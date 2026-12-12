@@ -24,7 +24,7 @@ window.IPSRS_MANIFEST = {
     // Sidik jari dihitung dari paket npm resmi; bila versi pustaka diganti, sidik jari wajib dihitung ulang.
     { module: 'core', src: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js', integrity: 'sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP' },
     { module: 'core', src: 'core/config.js?v=20261209-LOGIN2' },
-    { module: 'core', src: 'core/hooks.js?v=20261212-CL19' },
+    { module: 'core', src: 'core/hooks.js?v=20261212-ANTRE1' },
     { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/form-blok.js?v=20261210-RAPI1' },
     // Bagian aplikasi utama (dulu app.js), urutan WAJIB dipertahankan; core/init.js paling akhir.
     { module: 'core', src: 'core/app-core.js?v=20261210-POS1' },
@@ -55,13 +55,13 @@ window.IPSRS_MANIFEST = {
     { module: 'hak-akses', src: 'modules/hak-akses/access-control.js?v=20261210-MU1' },
     { module: 'hak-akses', src: 'modules/hak-akses/access-policy-ui.js?v=20261208-T8' },
     { module: 'auth', src: 'modules/auth/login-fast.js?v=20261210-X4' },
-    { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/lhi-discipline-notifications.js?v=20261210-RAPI1' },
-    { module: 'laporan', src: 'modules/laporan/old-report-reminder.js?v=20261209-T15' },
+    { module: 'lhi-disiplin', src: 'modules/lhi-disiplin/lhi-discipline-notifications.js?v=20261212-ANTRE1' },
+    { module: 'laporan', src: 'modules/laporan/old-report-reminder.js?v=20261212-ANTRE1' },
     { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20261210-POS1' },
     { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261210-RAPI1' },
-    { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261210-RAPI2' },
+    { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261212-ANTRE1' },
     { module: 'modul-uji', src: 'modules/modul-uji/modul-uji.js?v=20261212-AUD1' },
-    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-utilitas.js?v=20261212-AUD1' },
+    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-utilitas.js?v=20261212-ANTRE1' },
     { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-grafik.js?v=20261212-AUD1' }
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
