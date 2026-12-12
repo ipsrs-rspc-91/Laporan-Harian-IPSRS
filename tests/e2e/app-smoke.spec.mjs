@@ -123,7 +123,8 @@ test('core hooks: modules extend core functions through official extension point
   expect(described.extensions.loadMonthlyRecap).toEqual(['laporan']);
   expect(described.events['login:success']).toEqual(['hak-akses', 'lhi-disiplin', 'laporan', 'cadangan', 'modul-uji']);
   expect(described.events['hakakses:dirender']).toEqual(['modul-uji']);
-  expect(described.events['modulUji:berubah']).toEqual(['cek-list-utilitas']);
+  // Modul Cek List Utilitas mendengar dari dua berkasnya: form (cek-list-utilitas.js) dan grafik (cek-list-grafik.js).
+  expect(described.events['modulUji:berubah']).toEqual(['cek-list-utilitas', 'cek-list-utilitas']);
   expect(described.events['forminput:direset']).toEqual(['cek-list-utilitas']);
   expect(described.events['masterdata:berubah']).toEqual(['laporan', 'monitoring', 'cek-list-utilitas']);
 });
