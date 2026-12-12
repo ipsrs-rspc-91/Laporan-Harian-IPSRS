@@ -14,6 +14,7 @@ async function mockUnblockedLhiStatus(page){
 // Tes tidak boleh memanggil server produksi (temuan R139, 10-12-2026): sejak fungsi LHI menolak asal selain
 // aplikasi resmi (R137), panggilan dari alamat tes lokal ditolak dan memunculkan galat. Semua tes memakai
 // jawaban tiruan status blokir ini; tes yang butuh jawaban lain mendaftarkan tiruannya sendiri (yang terakhir dipakai).
+// Audit ulang 12-12-2026: 51 pemanggilan ulang tiruan yang sama di dalam tes dihapus karena sudah dipasang di sini.
 test.beforeEach(async ({ page }) => { await mockUnblockedLhiStatus(page); });
 
 // These tests exercise authenticated app-shell UI without authenticating.
@@ -127,7 +128,6 @@ test('core hooks: login reminders are queued and shown one at a time in priority
 });
 
 test('core hooks: modules extend core functions through official extension points', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.IPSRS && window.IPSRS.hooks && typeof window.goPage === 'function', null, { timeout: 15000 });
   await page.waitForFunction(() => {
@@ -206,7 +206,6 @@ test('Excel export module and Daftar Laporan button load without login', async (
 });
 
 test('Excel export downloads only reports rendered in the current list', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#btnDownloadLaporanExcel')).toBeAttached({ timeout: 10000 });
   await page.waitForFunction(() => document.getElementById('btnDownloadLaporanExcel')?.dataset.exportBound === '1');
@@ -291,7 +290,6 @@ test('Excel export downloads only reports rendered in the current list', async (
 });
 
 test('Individual report rows do not add duplicate Excel buttons', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#btnDownloadLaporanExcel')).toBeAttached({ timeout: 10000 });
   await page.waitForFunction(() => document.getElementById('btnDownloadLaporanExcel')?.dataset.exportBound === '1'
@@ -391,7 +389,6 @@ test('mobile-input-keyboard-scroll-keeps-next-field-visible-checkpoint-mode', as
   page.on('pageerror', error => runtimeErrors.push(error.message));
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
 
   const appShell = page.locator('#appShell');
@@ -452,7 +449,6 @@ test('area picker Item Baru opens modal and preserves selected item when fields 
   const runtimeErrors = [];
   page.on('pageerror', error => runtimeErrors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
   await page.waitForFunction(() => typeof window.buildAreaKerjaPicker_ === 'function', null, { timeout: 10000 });
@@ -507,7 +503,6 @@ test('add-item modal opens from input form when report fields are populated', as
   page.on('pageerror', error => runtimeErrors.push(error.message));
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await exposeAppShellForIsolatedUiTest(page);
 
@@ -569,7 +564,6 @@ test('add-item modal opens from input form when report fields are populated', as
 
 test('area picker stays open and explains when Item Baru is tapped without selecting an area', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
   // Wadah #page-input sudah ada di index.html sebelum skrip dimuat; tunggu pemilih Area benar-benar siap.
@@ -604,7 +598,6 @@ test('direct Area Kerja group selection is retained for Item Baru', async ({ pag
   const runtimeErrors = [];
   page.on('pageerror', error => runtimeErrors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
   // Wadah #page-input sudah ada di index.html sebelum skrip dimuat; tunggu pemilih Area benar-benar siap.
@@ -639,7 +632,6 @@ test('direct Area Kerja group selection is retained for Item Baru', async ({ pag
 
 test('server notice keeps ESTAFET inline and paragraph text justified', async ({ page }) => {
   // Diperiksa dari tampilan yang benar-benar dirender (gaya ada di lhi-disiplin.css sejak 09-12-2026).
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.renderLhiGlobalBlockScreen_ === 'function', null, { timeout: 20000 });
   const r = await page.evaluate(() => {
@@ -656,7 +648,6 @@ test('server notice keeps ESTAFET inline and paragraph text justified', async ({
 });
 
 test('LHI successful CREATE confirmation clears the real input form after OK', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
   await expect(page.locator('#page-laporan')).toBeAttached({ timeout: 10000 });
@@ -813,7 +804,6 @@ test('LHI draft autosave persists locally and isolates each staff member', async
 });
 
 test('backup reminder asks KA IPSRS to back up and downloads one backup file', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ipsrsCheckBackupReminder === 'function', null, { timeout: 15000 });
   await page.evaluate(() => {
@@ -971,7 +961,6 @@ async function mockAuthRun(page, responses){
 }
 
 test('rekap bulanan renders per-staff recap and clears the loading indicator', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.loadMonthlyRecap === 'function' && document.getElementById('rekapStaffBody'), null, { timeout: 15000 });
   await mockAuthRun(page, {
@@ -994,7 +983,6 @@ test('rekap bulanan renders per-staff recap and clears the loading indicator', a
 });
 
 test('monitoring harian counts filled and unfilled staff and clears the loading indicator', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.loadStaffMonitoring === 'function' && document.getElementById('monStaffGrid'), null, { timeout: 15000 });
   const staff = (nama, st) => ({ staff_id: nama, nama, jabatan: 'Teknisi', role_label: 'Staf', bidang: 'ME', status: 'Aktif', status_hari_ini: st, laporan_hari_ini: st === 'SUDAH_ISI' ? 1 : 0, sudah_isi_hari_bulan_ini: 3, belum_isi_hari_bulan_ini: 1, total_transaksi_bulan_ini: 3 });
@@ -1012,7 +1000,6 @@ test('monitoring harian counts filled and unfilled staff and clears the loading 
 });
 
 test('old report reminder lists only unfinished reports aged 25 days or more', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ipsrsCheckOldReportReminder === 'function', null, { timeout: 15000 });
   const iso = d => { const x = new Date(Date.now() - d * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
@@ -1033,7 +1020,6 @@ test('old report reminder lists only unfinished reports aged 25 days or more', a
 
 test('desktop form input scrolls so Simpan is visible after choosing Item, keeping Item on screen', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 640 });
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.goPage === 'function' && document.getElementById('btnSaveInput') && document.documentElement.dataset.desktopSaveScrollBound === '1', null, { timeout: 15000 });
   await page.evaluate(() => {
@@ -1061,7 +1047,6 @@ test('desktop form input scrolls so Simpan is visible after choosing Item, keepi
 
 test('Typing in Ruang does not shift the form (draft notice stays stable)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
   await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1);
@@ -1098,7 +1083,6 @@ test('Typing in Ruang does not shift the form (draft notice stays stable)', asyn
 
 async function openInputAsStaff_(page, viewport) {
   await page.setViewportSize(viewport);
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#page-input')).toBeAttached({ timeout: 10000 });
   await page.waitForFunction(() => typeof window.goPage === 'function' && typeof window.openSaveSuccessModal === 'function' && !!window.__IPSRS_LHI_DRAFT_V1, null, { timeout: 15000 });
@@ -1174,7 +1158,6 @@ test('escapeHtml also escapes quotes so text cannot break out of HTML attributes
 });
 
 test('monitoring harian counts every staff without LHI today as unfilled, while the 2-day weekly leave quota keeps compliance', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.loadStaffMonitoring === 'function' && document.getElementById('monStaffGrid'), null, { timeout: 15000 });
   const staff = (nama, st) => ({ staff_id: nama, nama, jabatan: 'Teknisi', role_label: 'Staf', bidang: 'ME', status: 'Aktif', status_hari_ini: st, laporan_hari_ini: st === 'SUDAH_ISI' ? 1 : 0, sudah_isi_hari_bulan_ini: 3, belum_isi_hari_bulan_ini: 0, total_transaksi_bulan_ini: 3 });
@@ -1212,7 +1195,7 @@ test('Logout without Ingat Saya clears the password field (S8)', async ({ page }
   await page.waitForFunction(() => typeof window.doLogout === 'function' && document.getElementById('loginPassword'), null, { timeout: 15000 });
   const cleared = await page.evaluate(() => {
     try { localStorage.removeItem('ipsrs_remember_v2'); localStorage.removeItem('ipsrs_remember_v1'); } catch (_e) {}
-    const remember = document.getElementById('rememberMe');
+    const remember = document.getElementById('loginRemember');
     if (remember) remember.checked = false;
     document.getElementById('loginPassword').value = 'rahasia-uji';
     window.doLogout();
@@ -1233,7 +1216,6 @@ test('Tambah Kategori is not offered because kategori baku is locked', async ({ 
 });
 
 test('Dashboard status chart returns after an empty period (S9)', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.loadDashboard === 'function' && document.getElementById('statusChart') && document.getElementById('DashBulan'), null, { timeout: 20000 });
   await page.evaluate(() => {
@@ -1265,7 +1247,6 @@ test('Dashboard status chart returns after an empty period (S9)', async ({ page 
 });
 
 test('Filter Petugas Daftar Laporan does not load Dashboard behind Laporan (S10)', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.selectAdminStaff === 'function' && document.getElementById('adminStaffSelect'), null, { timeout: 20000 });
   const result = await page.evaluate(async () => {
@@ -1287,7 +1268,6 @@ test('Filter Petugas Daftar Laporan does not load Dashboard behind Laporan (S10)
 });
 
 test('Hak Akses button follows the logged-in account', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ipsrsOpenAccessPanel === 'function', null, { timeout: 20000 });
   await page.evaluate(() => { window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' }); });
@@ -1302,7 +1282,6 @@ test('Hak Akses button follows the logged-in account', async ({ page }) => {
 // Modul MODUL_UJI (MASTER_PROJECT Bagian 6.4): kartu Modul Uji Coba menumpang di panel Hak Akses lewat
 // peristiwa hakakses:dirender, dan KA memindahkan modul ke tahap berikutnya.
 test('Modul Uji Coba: KA sees the trial module card in Hak Akses and moves a module to the next stage', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ipsrsOpenAccessPanel === 'function' && typeof window.modulUjiAktif === 'function', null, { timeout: 20000 });
   await exposeAppShellForIsolatedUiTest(page);
@@ -1333,7 +1312,6 @@ test('Modul Uji Coba: KA sees the trial module card in Hak Akses and moves a mod
 // Modul baru tetap tersembunyi sampai server menyebutnya boleh dipakai akun ini; error modul uji di perangkat
 // dikirim sekali, dan error modul yang tidak sedang diuji tidak dikirim.
 test('Modul Uji: trial modules stay hidden until the server lists them and device errors are reported once', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function', null, { timeout: 20000 });
   expect(await page.evaluate(() => window.modulUjiAktif('cek-list'))).toBe(false);
@@ -1362,7 +1340,6 @@ test('Modul Uji: trial modules stay hidden until the server lists them and devic
 // tanggal lalu jam, akun yang diizinkan saklar memilih kiri OK Cek List (form biru, Kategori/Area Kerja/Item otomatis)
 // atau kanan OK LHI (form biasa); akun lain tetap melihat tombol OK biasa.
 test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-filled form or OK LHI for the normal form; others see the normal form', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
   await exposeAppShellForIsolatedUiTest(page);
@@ -1433,7 +1410,6 @@ test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-fil
 // Penjaga ronde Cek List (keputusan KA IPSRS 12-12-2026): lapis 1 area ronde hanya lewat form Cek List,
 // lapis 2 saran pindah sebelum menyimpan ronde lewat form LHI, lapis 3 peringatan cek list per shift.
 test('Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest switching before saving as LHI, and warn per shift at login and in Form Input', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
   await exposeAppShellForIsolatedUiTest(page);
@@ -1506,7 +1482,6 @@ test('Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest s
 // Isian cek list (permintaan KA IPSRS 12-12-2026): di mode Cek List kolom Pelapor / No LK diganti kolom
 // Cek List Utilitas; jendela daftar cek list (LVMDP dan Chiller aktif, tiga lainnya belum aktif) dengan angka pokok wajib.
 test('Cek List Utilitas: checklist window replaces Pelapor, requires the main readings and fills Ruang, Masalah and Tindakan', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
   await exposeAppShellForIsolatedUiTest(page);
@@ -1568,7 +1543,6 @@ test('Cek List Utilitas: checklist window replaces Pelapor, requires the main re
 // Grafik Cek List (keputusan KA IPSRS 12-12-2026): sub-tab di Laporan, grafik per angka dengan batas maksimal,
 // titik di atas batas merah, saringan shift, dan unduhan Excel satu kolom per angka.
 test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with limits and downloads Excel', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.laporan, null, { timeout: 20000 });
   await page.evaluate(() => window.__ipsrsPageReady.laporan);
@@ -1635,7 +1609,6 @@ test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with 
 // Audit ulang 12-12-2026: draf Cek List yang dipulihkan kembali menjadi form Cek List (biru, angka terbaca, terkunci),
 // bukan form LHI putih yang Ruang, Masalah, dan Tindakannya bisa diubah.
 test('Cek List Utilitas: a restored Cek List draft reopens the blue Cek List form with its readings', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
   await exposeAppShellForIsolatedUiTest(page);
@@ -1683,7 +1656,6 @@ test('Kategori: opening the Kategori window several times still applies one choi
 
 // Audit ulang 12-12-2026: Simpan ditekan dua kali saat sinyal lambat hanya mengirim satu laporan.
 test('Form Input: pressing Simpan twice while saving sends only one report', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.getElementById('Pukul') && typeof window.saveData === 'function' && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
   await exposeAppShellForIsolatedUiTest(page);
@@ -1714,7 +1686,6 @@ test('Form Input: pressing Simpan twice while saving sends only one report', asy
 // Audit ulang 12-12-2026: Ganti Password ditekan dua kali hanya mengirim satu permintaan, dan judul Tanggal & Jam
 // mendapat tanda wajib isi seperti kolom wajib lain.
 test('Ganti Password sends one request on double click, and the Tanggal & Jam label shows the required mark', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.doChangePassword === 'function' && document.getElementById('TanggalWaktuLabel') && typeof window.updateRequiredFieldVisuals === 'function', null, { timeout: 20000 });
   await exposeAppShellForIsolatedUiTest(page);
@@ -1738,7 +1709,6 @@ test('Ganti Password sends one request on double click, and the Tanggal & Jam la
 });
 
 test('Cek List Utilitas: end-to-end save sends the standard Cek List report and the form returns to LHI', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.saveData === 'function', null, { timeout: 20000 });
   await exposeAppShellForIsolatedUiTest(page);
@@ -1793,7 +1763,6 @@ test('Cek List Utilitas: end-to-end save sends the standard Cek List report and 
 // Edit laporan cek list (12-12-2026): laporan berformat baku dibuka sebagai form Cek List dengan angka lama;
 // Kembali ke LHI menjadikannya LHI biasa; laporan biasa tetap dibuka sebagai edit biasa.
 test('Cek List Utilitas: editing a Cek List report reopens the blue Cek List form with the old readings', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && typeof window.openEditModalForReport === 'function', null, { timeout: 20000 });
   await exposeAppShellForIsolatedUiTest(page);
@@ -1867,7 +1836,6 @@ async function mockSupabaseForLogin_(page, access, whoami){
 }
 
 test('Login goes through ipsrs-login and shows its uniform failure message', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   const sent = [];
   let oldTokenCalls = 0;
   await page.route('**/auth/v1/token**', route => { oldTokenCalls += 1; return route.fulfill({ status: 400, contentType: 'application/json', body: '{}' }); });
@@ -1891,7 +1859,6 @@ test('Login goes through ipsrs-login and shows its uniform failure message', asy
 });
 
 test('Successful server login stores the session from ipsrs-login', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await mockSupabaseForLogin_(page, fakeJwt_('00000000-0000-4000-8000-000000000001'), { uid: '00000000-0000-4000-8000-000000000001', staff: { username: 'KASIE-KESLING', staff_id: 'KASIE-KESLING', nama: 'Uji Kesling', role: 'KASIE', bidang: 'Kesling', role_label: 'Kasie' } });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.performLogin === 'function' && window.supabase, null, { timeout: 20000 });
@@ -1905,7 +1872,6 @@ test('Successful server login stores the session from ipsrs-login', async ({ pag
 });
 
 test('Login still works when Laporan, Dashboard and Online pages load slowly (S11)', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.route(/pages\/Page_(Laporan|Dashboard|Online)\.html/, async route => { await new Promise(r => setTimeout(r, 3000)); return route.continue(); });
   await mockSupabaseForLogin_(page, fakeJwt_('00000000-0000-4000-8000-000000000002'), { uid: '00000000-0000-4000-8000-000000000002', staff: { username: 'SHIFT-01', staff_id: 'SHIFT-01', nama: 'Uji Shift', role: 'PETUGAS_SHIFT' } });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -1921,7 +1887,6 @@ test('Login still works when Laporan, Dashboard and Online pages load slowly (S1
 });
 
 test('Dashboard Belum Selesai card opens Laporan exactly once per click (S12)', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.loadDashboard === 'function' && document.getElementById('dashBelumSelesaiCard'), null, { timeout: 20000 });
   const calls = await page.evaluate(async () => {
@@ -1944,7 +1909,6 @@ test('Dashboard Belum Selesai card opens Laporan exactly once per click (S12)', 
 const KATEGORI_BAKU_ = ['PEMELIHARAAN','PERBAIKAN','PEMERIKSAAN / INSPEKSI','PERMINTAAN LAYANAN','PERTEMUAN / KOORDINASI','ADMINISTRASI / MANAJEMEN','MONITORING','KUNJUNGAN','PENGUJIAN / ANALISA','PELATIHAN','PROYEK / RENOVASI','LAINNYA'];
 
 test('Kategori window follows the master category list and no style is injected by code', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ipsrsOpenKategoriModal === 'function' && typeof window.loadMasterDataFromSupabase === 'function', null, { timeout: 20000 });
   const before = await page.evaluate(() => {
@@ -1977,7 +1941,6 @@ test('Kategori window follows the master category list and no style is injected 
 });
 
 test('Login again in the same tab does not duplicate filter and area options (S13)', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.populateStaticSelects === 'function' && document.getElementById('FilterBidang') && document.getElementById('MonFilterBidang'), null, { timeout: 20000 });
   const counts = await page.evaluate(() => {
@@ -2000,7 +1963,6 @@ test('Login again in the same tab does not duplicate filter and area options (S1
 });
 
 test('Keyboard scrolling lives in one module without global state', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.getKeyboardContent === 'function' && document.getElementById('Ruang') && document.documentElement.dataset.keyboardSmartScrollBound === '1', null, { timeout: 20000 });
   const result = await page.evaluate(() => ({
@@ -2016,7 +1978,6 @@ test('Keyboard scrolling lives in one module without global state', async ({ pag
 // Daftar resmi 12 kategori (keputusan KA IPSRS 10-12-2026): "dengan penggantian" adalah pertanyaan lanjutan untuk
 // PEMELIHARAAN dan PERBAIKAN yang disimpan di #KategoriPenggantian, bukan nama kategori lama.
 test('Replacement is a follow-up choice for PEMELIHARAAN and PERBAIKAN shared by save validation and required-field marks', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.isPenggantianCategory_ === 'function' && typeof window.updateSparePartToggleStatus === 'function'
     && document.getElementById('Kategori') && document.querySelector('[data-kat-repair="dengan"]'), null, { timeout: 20000 });
@@ -2055,7 +2016,6 @@ test('Replacement is a follow-up choice for PEMELIHARAAN and PERBAIKAN shared by
 });
 
 test('Restoring a draft renders SPMU with the same rules as the form (S14)', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1 && typeof window.updateSparePartToggleStatus === 'function', null, { timeout: 20000 });
   const result = await page.evaluate(() => {
@@ -2095,7 +2055,6 @@ test('Restoring a draft renders SPMU with the same rules as the form (S14)', asy
 });
 
 test('Status wrapper follows the card colour in Edit, and reset clears Kategori and Area labels', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.resetInputFieldsAfterCreate === 'function' && typeof window.__ipsrsSyncKategoriModalTrigger === 'function' && document.querySelector('#page-input .status-choice-group'), null, { timeout: 20000 });
   const result = await page.evaluate(() => {
@@ -2125,7 +2084,6 @@ test('Status wrapper follows the card colour in Edit, and reset clears Kategori 
 });
 
 test('Saving an Edit does not delete the new-report draft (S15)', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1 && typeof window.openSaveSuccessModal === 'function', null, { timeout: 20000 });
   const result = await page.evaluate(async () => {
@@ -2165,7 +2123,6 @@ test('Excel export keeps Unit and Spare Part columns separate (S16)', async ({ p
 });
 
 test('Draft restore uses the form display helpers and no injected styles remain', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.__IPSRS_LHI_DRAFT_V1 && typeof window.syncDateTimeDisplay_ === 'function', null, { timeout: 20000 });
   const result = await page.evaluate(() => {
@@ -2195,7 +2152,6 @@ test('Draft restore uses the form display helpers and no injected styles remain'
 });
 
 test('Laporan loader: one request per tab with a short cache, and admin staff filter ignored in Laporan Saya', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.loadReportsBySelectedMonth === 'function' && typeof window.__ipsrsClearLaporanApiCache === 'function' && document.getElementById('FilterBulan') && document.getElementById('reportTableBody'), null, { timeout: 20000 });
   const result = await page.evaluate(async () => {
@@ -2226,7 +2182,6 @@ test('Laporan loader: one request per tab with a short cache, and admin staff fi
 });
 
 test('Old-report reminder adds no style tags when shown repeatedly, and its error toast is styled from CSS', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ipsrsCheckOldReportReminder === 'function' && typeof window.endLaporanDataCycle_ === 'function', null, { timeout: 20000 });
   const result = await page.evaluate(async () => {
@@ -2256,7 +2211,6 @@ test('Old-report reminder adds no style tags when shown repeatedly, and its erro
 
 // Audit ulang 12-12-2026: sesudah blokir dibuka, tombol Periksa Kembali memulihkan form login (dulu layar kosong).
 test('Block screen: Periksa Kembali restores the login form once the server no longer blocks', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   // Tunggu pemeriksaan status saat aplikasi dibuka selesai (layar login tampil), baru layar blokir dipasang.
   await page.waitForFunction(() => typeof window.renderLhiGlobalBlockScreen_ === 'function' && document.getElementById('ipsrsLoginForm') && !document.getElementById('loginScreen').classList.contains('hidden') && document.getElementById('authLoading').classList.contains('hidden'), null, { timeout: 20000 });
@@ -2270,7 +2224,6 @@ test('Block screen: Periksa Kembali restores the login form once the server no l
 
 test('Block screen reset controls are styled on desktop too, and the screen styles end after restore (S17)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.renderLhiGlobalBlockScreen_ === 'function' && typeof window.restoreLhiLoginMarkup_ === 'function', null, { timeout: 20000 });
   const result = await page.evaluate(async () => {
@@ -2289,7 +2242,6 @@ test('Block screen reset controls are styled on desktop too, and the screen styl
 });
 
 test('Master data: kategori is view-only, review badge hides at zero, static-data.js is gone', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ipsrsOpenMasterDataManager === 'function' && typeof window.__ipsrsRefreshMasterReviewCount === 'function', null, { timeout: 20000 });
   const result = await page.evaluate(async () => {
@@ -2316,7 +2268,6 @@ test('Master data: kategori is view-only, review badge hides at zero, static-dat
 });
 
 test('Monitoring Petugas: two-letter initials, and a status-only change is re-rendered', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.loadOnlineUsers === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.online, null, { timeout: 20000 });
   await page.evaluate(() => window.__ipsrsPageReady.online);
@@ -2343,7 +2294,6 @@ test('Monitoring Petugas: two-letter initials, and a status-only change is re-re
 // Temuan KA IPSRS 12-12-2026: kartu Belum isi LHI hari ini harus sama dengan total dikurangi yang sudah isi
 // (21 petugas, 4 sudah isi, tampil 3 karena yang masih dalam jatah libur tidak ikut dihitung).
 test('Monitoring Petugas: Belum isi LHI hari ini counts every staff without LHI today', async ({ page }) => {
-  await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.loadOnlineUsers === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.online, null, { timeout: 20000 });
   await page.evaluate(() => window.__ipsrsPageReady.online);
