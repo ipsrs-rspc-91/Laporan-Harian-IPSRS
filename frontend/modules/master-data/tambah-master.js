@@ -193,7 +193,7 @@
     const candidates=unique.slice(0,8);
     if(!candidates.length){
       p.hidden=false;
-      p.innerHTML='<div class="mirip-judul-ringan">Belum ditemukan item yang sama atau mirip pada area kerja ini. Anda dapat melanjutkan mengetik; pemeriksaan akhir dilakukan saat Simpan.</div>';
+      p.innerHTML='<div class="mirip-judul-ringan">Belum ditemukan item yang sama atau mirip di semua area kerja. Anda dapat melanjutkan mengetik; pemeriksaan akhir dilakukan saat Simpan.</div>';
       return;
     }
     p.innerHTML='<div class="mirip-judul">Item yang sama atau hampir sama — pilih jika sesuai:</div>'+

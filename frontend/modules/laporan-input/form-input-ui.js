@@ -303,23 +303,16 @@
       const first = document.getElementById(missing[0]);
       if(first){
         if(typeof first.setCustomValidity === 'function') first.setCustomValidity('Kolom ini wajib diisi.');
-        first.reportValidity ? first.reportValidity() : first.focus();
+        if(first.reportValidity) first.reportValidity();
         first.focus();
       }
       return;
     }
 
-    // OK menyimpan data hanya untuk sisi yang sedang diedit.
+    // OK menyimpan data hanya untuk sisi yang sedang diedit; menutup jendela sekaligus mengosongkan jenis aktif
+    // dan menyegarkan tampilan (closeSparePartUnitModal), tidak diulang di sini (audit ulang 12-12-2026).
     captureSpmuModalState_();
-    const kindElClear=document.getElementById('SparePartUnitKind');
-    if(kindElClear) kindElClear.value='';
-    updateSparePartToggleStatus();
     closeSparePartUnitModal();
-  }
-
-  function handleSparePartUnitKindChange(){
-    const kind = getSparePartUnitKind_();
-    if(kind === 'UNIT' || kind === 'SPARE PART / MATERIAL') openSparePartUnitModal(kind);
   }
 
   function syncSparePartSection(){

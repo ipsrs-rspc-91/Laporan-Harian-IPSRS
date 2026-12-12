@@ -10,12 +10,7 @@
   // ============================================================
   const SESSION_KEY = 'ipsrs_session_v1';
   const BIDANG_LIST = ['ME', 'Sipil', 'Workshop', 'Elektromedik', 'Kesling', 'Shift'];
-  // CATATAN (P1 §3.6): SHIFT_LIST dihapus. Konsep "Shift" sudah dihapus total
-  // dari backend (lihat komentar "TAHAP 2: Tidak ada lagi shiftFilter" di
-  // Reports.js/Api_Core.js/Api_Staff.js) -- filter Shift di UI tidak pernah
-  // mempengaruhi hasil query, murni dekorasi kosong yang membingungkan
-  // pengguna. PETUGAS_SHIFT di bawah ini tetap ada karena itu nama ROLE, bukan
-  // konsep shift kerja yang sudah dihapus.
+  // Label peran untuk tampilan (PETUGAS_SHIFT adalah nama peran; pembagian shift kerja ada di modul Cek List Utilitas).
   const ROLE_LABELS_CLIENT = {
     KA_IPSRS: 'KA IPSRS',
     ADMINISTRASI: 'Administrasi IPSRS',
@@ -57,9 +52,6 @@
   }
 
 
-  // Audit Tahap 2 temuan S5 (08-12-2026): tanda kutip ikut diamankan, karena fungsi ini juga
-  // dipakai di dalam atribut (contoh title="..." pada grafik Dashboard). Tanpa ini, teks laporan
-  // berisi tanda kutip dapat menyisipkan kode ke halaman orang lain, termasuk KA IPSRS.
   // Pemanggil aman dari inti ke fungsi milik modul (cek ulang 10-12-2026, pelengkap pagar kegagalan modul).
   // Bila modul pemiliknya tidak termuat, langkah itu dilewati dan dicatat; inti aplikasi tidak ikut error.
   function panggilModul_(nama){
@@ -76,6 +68,9 @@
     return !!(s && s.role === 'KA_IPSRS');
   }
 
+  // Audit Tahap 2 temuan S5 (08-12-2026): tanda kutip ikut diamankan, karena fungsi ini juga
+  // dipakai di dalam atribut (contoh title="..." pada grafik Dashboard). Tanpa ini, teks laporan
+  // berisi tanda kutip dapat menyisipkan kode ke halaman orang lain, termasuk KA IPSRS.
   function escapeHtml(str){
     return (str===undefined||str===null?'':String(str))
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -200,8 +195,6 @@
 
     throw new Error('Sesi Supabase tidak ditemukan.');
   }
-
-  function getApiUrl(){ return window.IPSRS_SUPABASE_API_URL || ''; }
 
   async function gsRun(fnName,...args){
     let token=await getFreshSupabaseAccessToken_();

@@ -6,8 +6,9 @@
   function session(){try{return typeof getSession==='function'?getSession():null;}catch(_){return null;}}
   function ensureUI(){
     const s=session();
-    const modal=document.getElementById('masterDataManagementBg');
-    if(!s||s.role!=='KA_IPSRS'){if(modal){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}return;}
+    // Audit ulang 12-12-2026: dulu menutup elemen yang tidak ada (masterDataManagementBg); yang benar jendela Croscek.
+    const modal=document.getElementById('masterItemReviewBg');
+    if(!s||s.role!=='KA_IPSRS'){if(modal)modal.classList.remove('show');return;}
     refreshCount();
   }
   async function refreshCount(){

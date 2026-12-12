@@ -39,7 +39,8 @@
           : '<div class="smallnote">Tidak ada field yang berubah.</div>';
         const row = document.createElement('div');
         row.className = 'riwayat-baris';
-        row.innerHTML = '<div class="riwayat-oleh">' + escapeHtml(h.edited_at) + ' oleh ' + escapeHtml(h.edited_by_username) + ' (' + escapeHtml(h.edited_by_staff_id) + ')</div>' + diffHtml;
+        // Waktu ubah ditampilkan dengan format WIB baku aplikasi (audit ulang 12-12-2026: dulu teks mentah server).
+        row.innerHTML = '<div class="riwayat-oleh">' + escapeHtml(formatWaktuWib(h.edited_at) || h.edited_at) + ' oleh ' + escapeHtml(h.edited_by_username) + ' (' + escapeHtml(h.edited_by_staff_id) + ')</div>' + diffHtml;
         list.appendChild(row);
       });
     }catch(err){

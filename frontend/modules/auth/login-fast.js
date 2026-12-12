@@ -11,7 +11,7 @@
   // Teks dimasukkan sebagai teks biasa, bukan HTML (cek ulang 10-12-2026, sejalan dengan R15).
   function setProgress(el,text){if(!el)return;el.classList.add('ipsrs-login-processing');el.innerHTML='<span class="ipsrs-login-spinner" aria-hidden="true"></span><span></span>';el.lastChild.textContent=String(text||'');}
   function clearProgress(el){if(el)el.classList.remove('ipsrs-login-processing');}
-  function button(){return document.querySelector('#ipsrsLoginForm button[type="submit"],#loginScreen #loginBtn,#loginScreen button[onclick*="doLogin"]');}
+  function button(){return document.getElementById('loginBtn');}
   // Password "Ingat Saya" tidak pernah disimpan plaintext di localStorage,
   // sessionStorage, database aplikasi, atau Supabase.
   // Untuk mendukung refresh/PWA di perangkat yang tidak mendukung PasswordCredential,
@@ -159,10 +159,10 @@
   // Hanya mengisi field; TIDAK memanggil doLogin/performLogin.
   setTimeout(function(){ restoreRememberedPassword_(); },0);
 
-
   // Tampilan proses login sebagai perluasan resmi performLogin (core/hooks.js).
   IPSRS.hooks.extend('performLogin', async function(next,username,password,remember,msgEl,autoMode){
-    if(!username||!password){clearProgress(msgEl);if(msgEl)msgEl.innerText='Username dan password wajib diisi.';return false;}
+    // Isian kosong ditolak oleh performLogin inti (auth.js); tidak diperiksa dua kali di sini (audit ulang 12-12-2026).
+    if(!username||!password) return next(username,password,remember,msgEl,autoMode);
     const b=button(),old=b?b.innerHTML:'',disabled=b?b.disabled:false;
     if(b){b.disabled=true;b.innerHTML='⟳ Memproses...';b.setAttribute('aria-busy','true');}
     setProgress(msgEl,'Memeriksa akun Supabase...');

@@ -44,7 +44,8 @@
     setText('inputIdentityPill', nama + ' \u00b7 ' + roleContextLabel(CURRENT_SESSION));
     document.querySelectorAll('.readonlyPetugas').forEach(el => { el.value = nama; });
 
-    // Prinsip baru: SEMUA peran bisa melihat semua laporan & panel filter petugas.
+    // Panel pilihan petugas tampil untuk semua peran; isi laporan yang boleh dilihat tetap diputuskan server
+    // (aturan Laporan Tim, lib/laporan-akses.ts).
     show('adminStaffPanel');
     show('dashStaffFilterWrap');
     show('dashStaffCard');
@@ -91,8 +92,6 @@
     document.getElementById('userMenuBackdrop').classList.remove('show');
   }
 
-  const PAGE_TITLES = { dashboard:'Dashboard', input:'Input Laporan', laporan:'Laporan', online:'Aktivitas Petugas' };
-
   function stopIpsrsHeartbeat_(){
     if(IPSRS_HEARTBEAT_TIMER){ clearInterval(IPSRS_HEARTBEAT_TIMER); IPSRS_HEARTBEAT_TIMER=null; }
   }
@@ -104,8 +103,6 @@
     beat();
     IPSRS_HEARTBEAT_TIMER=setInterval(beat,60000);
   }
-
-
 
   function ensureDeferredPageReady_(name, timeoutMs){
     const pageId='page-'+String(name||'').trim();
@@ -187,29 +184,9 @@
     // Klik menu Form Input biasa selalu membuka mode CREATE baru.
     // Edit memanggil goPage('input', true) agar data laporan tetap terisi.
     if(name === 'input' && !preserveInputMode){
+      // Form dikosongkan oleh pemiliknya (laporan-input.js: Kategori, Area Kerja, Item, dan teks pemilihnya).
+      // Audit ulang 12-12-2026: salinan pengosongan yang sama di sini dihapus (tumpang tindih dengan modul).
       panggilModul_('startCreateReportForm', true);
-
-      // Kategori memakai select tersembunyi + trigger teks terpisah.
-      // Setiap kembali ke Form Input dalam mode CREATE, reset nilai internal
-      // DAN label picker yang terlihat. Ini mencakup navigasi dari menu lain,
-      // bukan hanya reset setelah laporan berhasil disimpan.
-      const kategori = document.getElementById('Kategori');
-      if(kategori) kategori.value = '';
-      const kategoriText = document.getElementById('KategoriModalTriggerText');
-      if(kategoriText) kategoriText.textContent = 'Pilih kategori…';
-      const kategoriTrigger = document.getElementById('KategoriModalTrigger');
-      if(kategoriTrigger) kategoriTrigger.setAttribute('aria-expanded','false');
-
-      const area = document.getElementById('AreaKerja');
-      if(area) area.value = '';
-      const areaPicker = document.getElementById('areaKerjaPicker');
-      const areaPickerValue = areaPicker ? areaPicker.querySelector('.area-picker-value') : null;
-      if(areaPickerValue) areaPickerValue.textContent = 'Pilih area kerja…';
-
-      // Pastikan opsi Item ikut di-reset setelah Area Kerja dikosongkan.
-      if(typeof refreshItemOptions === 'function') refreshItemOptions();
-      if(typeof window.__ipsrsSyncKategoriModalTrigger === 'function') window.__ipsrsSyncKategoriModalTrigger();
-      if(typeof syncAreaKerjaPicker_ === 'function') syncAreaKerjaPicker_();
 
       // Setiap membuka Form Input dari menu utama selalu kembali ke
       // BAGIAN AWAL/HEADER FORM, bukan posisi scroll terakhir.

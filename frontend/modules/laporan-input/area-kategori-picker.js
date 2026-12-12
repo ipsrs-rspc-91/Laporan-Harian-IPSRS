@@ -419,9 +419,6 @@
     syncAreaKerjaPicker_();
   }
 
-  // Expose picker builder for deterministic UI initialization and regression testing.
-  window.buildAreaKerjaPicker_ = buildAreaKerjaPicker_;
-
   function closeAreaItemPicker_(){
     const bg=document.getElementById('areaItemPickerModalBg');
     if(bg) bg.classList.remove('show');
@@ -518,30 +515,15 @@
         console.error('[IPSRS_MASTER_DATA_INCOMPLETE]', { kategori:kategori.length, areas:areas.length, itemGroups:Object.keys(items).length });
         return false;
       }
-      if(kategori.length){
-        MASTER_KATEGORI = kategori
-          .map(x => ({
-            name: String(x.name || '').trim(),
-            sort_order: Number(x.sort_order ?? 999999),
-            id: Number(x.id ?? 0)
-          }))
-          .filter(x => x.name)
-          .sort((a,b) => a.sort_order - b.sort_order || a.id - b.id)
-          .map(x => x.name);
-      }
-      if(areas.length){
-        // Urutan master HARUS mengikuti sort_order Supabase.
-        // Jangan mengandalkan urutan object/response API.
-        MASTER_AREA = areas
-          .map(x => ({
-            name: String(x.name || '').trim(),
-            sort_order: Number(x.sort_order ?? 999999),
-            id: Number(x.id ?? 0)
-          }))
-          .filter(x => x.name)
-          .sort((a,b) => a.sort_order - b.sort_order || a.id - b.id)
-          .map(x => x.name);
-      }
+      // Urutan master HARUS mengikuti sort_order Supabase, bukan urutan jawaban API. Satu fungsi untuk Kategori dan
+      // Area Kerja (audit ulang 12-12-2026: dulu ditulis dua kali, di dalam syarat yang selalu benar).
+      const urutkan = list => list
+        .map(x => ({ name: String(x.name || '').trim(), sort_order: Number(x.sort_order ?? 999999), id: Number(x.id ?? 0) }))
+        .filter(x => x.name)
+        .sort((a,b) => a.sort_order - b.sort_order || a.id - b.id)
+        .map(x => x.name);
+      MASTER_KATEGORI = urutkan(kategori);
+      MASTER_AREA = urutkan(areas);
       MASTER_ITEMS_BY_AREA = {};
       Object.keys(items).forEach(area => {
         MASTER_ITEMS_BY_AREA[area] = (Array.isArray(items[area]) ? items[area] : [])
@@ -551,22 +533,19 @@
 
       const currentKategori = document.getElementById('Kategori')?.value || '';
       const currentArea = document.getElementById('AreaKerja')?.value || '';
-      ['AreaKerja'].forEach(id => {
-        const sel = document.getElementById(id);
-        if(!sel) return;
-        const addNew = Array.from(sel.options).find(o => o.value === ADD_NEW_VALUE);
-        sel.innerHTML = '';
-        const areasForDisplay = id === 'AreaKerja'
-          ? getPrioritizedAreaList_(MASTER_AREA)
-          : MASTER_AREA;
-        areasForDisplay.forEach(a => {
+      const areaSel = document.getElementById('AreaKerja');
+      if(areaSel){
+        // Pilihan "+ Tambah Area Kerja Baru" (khusus KA) dipertahankan di posisi paling bawah.
+        const addNew = Array.from(areaSel.options).find(o => o.value === ADD_NEW_VALUE);
+        areaSel.innerHTML = '';
+        getPrioritizedAreaList_(MASTER_AREA).forEach(a => {
           const opt = document.createElement('option');
           opt.value = a; opt.innerText = a;
-          sel.appendChild(opt);
+          areaSel.appendChild(opt);
         });
-        if(addNew) sel.appendChild(addNew);
-        if(id==='AreaKerja') buildAreaKerjaPicker_();
-      });
+        if(addNew) areaSel.appendChild(addNew);
+        buildAreaKerjaPicker_();
+      }
       rebuildKategoriSelects_(currentKategori);
       setInputSelectValue('AreaKerja', currentArea);
       syncAreaKerjaPicker_();

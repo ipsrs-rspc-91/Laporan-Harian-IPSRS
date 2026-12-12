@@ -129,10 +129,7 @@
     const content = getKeyboardContent();
     if(!content) return;
 
-    const mobile = window.matchMedia
-      ? window.matchMedia('(max-width: 768px)').matches
-      : true;
-    if(!mobile) return;
+    if(!isMobileInput_()) return;
 
     try{
       const vv = window.visualViewport;
@@ -170,11 +167,7 @@
       // pada .content.
       const rect = field.getBoundingClientRect();
 
-      // Untuk field biasa gunakan jarak 33px dari keyboard seperti sebelumnya.
-      // TINDAKAN sedikit berbeda: setelah keyboard terbuka, Android sering
-      // sudah membuat Tindakan terlihat tetapi terlalu dekat dengan keyboard.
-      // Karena itu Tindakan diarahkan ke posisi yang lebih nyaman (120px dari
-      // batas keyboard), sehingga tetap ada ruang untuk mengetik.
+      // Field biasa: bagian bawahnya 33px di atas keyboard. TINDAKAN memakai posisi khusus di bawah.
       const safeTop = viewportTop + 20;
 
       // TINDAKAN mengikuti posisi visual seperti desain yang diinginkan:
@@ -187,9 +180,7 @@
       // next-field biasa agar perilaku checkpoint Ruang -> Masalah -> Tindakan
       // tidak berubah.
       const tindakanIsActive = keyboardFocusedField && keyboardFocusedField.id === 'Tindakan';
-      // Screenshot pengguna diukur dalam pixel fisik, sedangkan getBoundingClientRect()
-      // memakai CSS pixel. Gunakan ~46.992% tinggi visual viewport agar target tetap
-      // setara secara visual di perangkat DPR tinggi; batasi maksimum 450 CSS px.
+      // Target: 53% tinggi layar yang terlihat, paling jauh 450 CSS px dari atas.
       const TINDAKAN_TARGET_TOP = viewportTop + Math.min(450, Math.round(viewportHeight * 0.53));
 
       let delta;

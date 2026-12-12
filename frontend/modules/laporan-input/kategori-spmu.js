@@ -12,7 +12,7 @@
   window.isSpmuSideComplete_ = isSpmuSideComplete_;
   window.getSpmuPayload_ = getSpmuPayload_;
 /*
- * Modul FORM INPUT: perubahan kategori, target kategori Dashboard, status SPMU (spare part / material / unit).
+ * Modul FORM INPUT: perubahan kategori dan status SPMU (spare part / material / unit).
  * Satu-satunya daftar kategori penggantian di tampilan (09-12-2026). Daftar yang sama di server:
  * supabase/functions/ipsrs-api/lib/kategori.ts (MATERIAL_UNIT_REQUIRED_CATEGORIES).
  * Keadaan SPMU dibagikan ke file lain lewat window.__IPSRS_SPMU_STATE.

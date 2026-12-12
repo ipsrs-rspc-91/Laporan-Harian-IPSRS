@@ -75,6 +75,11 @@
         return;
       }
       if(status.blocked){panggilModul_('renderLhiGlobalBlockScreen_', status.message,status);return;}
+      // Audit ulang 12-12-2026: "Periksa Kembali" di layar blokir sesudah blokir dibuka dulu menampilkan layar kosong,
+      // karena isi layar login sudah diganti layar blokir. Form login dipulihkan lebih dulu.
+      if(screen && !screen.querySelector('#ipsrsLoginForm') && panggilModul_('restoreLhiLoginMarkup_', screen)){
+        panggilModul_('loadRememberedCredentials');
+      }
       panggilModul_('showLoginScreen');
     }catch(_error){
       panggilModul_('renderLhiGlobalBlockScreen_', 'Status blokir aplikasi belum dapat diverifikasi. Login ditahan sementara. Silakan hubungi KA IPSRS.');

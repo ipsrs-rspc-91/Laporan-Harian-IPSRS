@@ -1632,6 +1632,66 @@ test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with 
 
 // Alur nyata Cek List memakai saveData asli (server ditiru): data yang dikirim ke server sesuai standar,
 // angka pokok terbaca kembali oleh format baku, dan form kembali ke Input Laporan sesudah simpan.
+// Audit ulang 12-12-2026: draf Cek List yang dipulihkan kembali menjadi form Cek List (biru, angka terbaca, terkunci),
+// bukan form LHI putih yang Ruang, Masalah, dan Tindakannya bisa diubah.
+test('Cek List Utilitas: a restored Cek List draft reopens the blue Cek List form with its readings', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'PETUGAS_SHIFT', staff_id: 'SHIFT-02', nama: 'Uji', token: 't' });
+    window.authRun = async (fn) => {
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list-utilitas', tahap: 'BERTAHAP' }] };
+      if (fn === 'apiCekListShift') return { ok: true, shift: { peringatan: false, sudah: true }, terlewat: [] };
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await page.waitForFunction(() => window.modulUjiAktif('cek-list-utilitas'), null, { timeout: 5000 });
+  await page.evaluate(() => {
+    MASTER_ITEMS_BY_AREA['Cek List Utilitas'] = ['Cek List LVMDP + Gardu PLN + Chiller']; window.appendAreaKerjaOption('Cek List Utilitas');
+    // Tiru pemulihan draf (lhi-draft-autosave.js): nilai dipasang lalu change bertanda pemulihan dikirim.
+    document.getElementById('Tindakan').value = 'LVMDP: Suhu Trafo 45 °C; Suhu Ruangan 26,5 °C; Ampere Tertinggi 820 A.';
+    document.getElementById('Ruang').value = 'Ruang Panel LVMDP';
+    window.setInputSelectValue('AreaKerja', 'Cek List Utilitas');
+    const ev = new Event('change', { bubbles: true }); ev.__ipsrsDraftRestore = true;
+    document.getElementById('AreaKerja').dispatchEvent(ev);
+  });
+  await expect.poll(() => page.evaluate(() => document.querySelector('#page-input .card').classList.contains('cek-list-aktif'))).toBe(true);
+  expect(await page.evaluate(() => ({ ruang: document.getElementById('Ruang').readOnly, tindakan: document.getElementById('Tindakan').readOnly, status: document.getElementById('cekListIsianStatus').textContent, item: document.getElementById('Item').value }))).toEqual({ ruang: true, tindakan: true, status: 'LVMDP (sudah diisi)', item: 'Cek List LVMDP + Gardu PLN + Chiller' });
+});
+
+// Audit ulang 12-12-2026: Simpan ditekan dua kali saat sinyal lambat hanya mengirim satu laporan.
+test('Form Input: pressing Simpan twice while saving sends only one report', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.getElementById('Pukul') && typeof window.saveData === 'function' && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  const hasil = await page.evaluate(async () => {
+    window.getSession = () => ({ role: 'STAF', staff_id: 'S1', nama: 'Uji', token: 't' });
+    CURRENT_SESSION = window.getSession();
+    let kirim = 0;
+    window.authRun = async (fn) => {
+      if (fn === 'apiCreateReport') { kirim++; await new Promise(r => setTimeout(r, 400)); return { ok: true, id: 'LHI-1' }; }
+      return { ok: true, data: [] };
+    };
+    const isi = { Tanggal: '2026-12-12', Pukul: '08:30', Ruang: 'R1', MasalahKegiatan: 'AC bocor', Tindakan: 'Diperbaiki' };
+    Object.keys(isi).forEach(id => { document.getElementById(id).value = isi[id]; });
+    window.setInputSelectValue('Kategori', 'PERBAIKAN');
+    window.setInputSelectValue('AreaKerja', 'M.E. ( Kelistrikan )');
+    window.setInputSelectValue('Item', 'LVMDP');
+    window.setStatusValue('Selesai');
+    const tombol = document.getElementById('btnSaveInput');
+    const a = window.saveData();
+    const sedang = tombol.disabled;
+    const b = window.saveData();
+    await Promise.all([a, b]);
+    return { kirim, sedang, sesudah: tombol.disabled };
+  });
+  expect(hasil).toEqual({ kirim: 1, sedang: true, sesudah: false });
+});
+
 test('Cek List Utilitas: end-to-end save sends the standard Cek List report and the form returns to LHI', async ({ page }) => {
   await mockUnblockedLhiStatus(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -2147,6 +2207,20 @@ test('Old-report reminder adds no style tags when shown repeatedly, and its erro
   expect(result.shown).toEqual({ position: 'fixed', rows: 1 });
   expect(result.errPosition).toBe('fixed');
   expect(result.errInline).toBeNull();
+});
+
+// Audit ulang 12-12-2026: sesudah blokir dibuka, tombol Periksa Kembali memulihkan form login (dulu layar kosong).
+test('Block screen: Periksa Kembali restores the login form once the server no longer blocks', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  // Tunggu pemeriksaan status saat aplikasi dibuka selesai (layar login tampil), baru layar blokir dipasang.
+  await page.waitForFunction(() => typeof window.renderLhiGlobalBlockScreen_ === 'function' && document.getElementById('ipsrsLoginForm') && !document.getElementById('loginScreen').classList.contains('hidden') && document.getElementById('authLoading').classList.contains('hidden'), null, { timeout: 20000 });
+  await page.evaluate(() => window.renderLhiGlobalBlockScreen_('x', { noncompliant_staff: [{ nama: 'Budi', kewajiban_belum_selesai: 8 }] }));
+  await expect(page.locator('#ipsrsLoginForm')).toHaveCount(0);
+  // Tombol memakai animasi terus-menerus, jadi ditekan lewat elemen langsung (sama dengan uji S17).
+  await page.evaluate(() => document.getElementById('lhiGlobalBlockRetry').click());
+  await expect(page.locator('#ipsrsLoginForm')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('#lhiGlobalBlockRetry')).toHaveCount(0);
 });
 
 test('Block screen reset controls are styled on desktop too, and the screen styles end after restore (S17)', async ({ page }) => {

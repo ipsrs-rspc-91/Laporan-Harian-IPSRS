@@ -6,14 +6,6 @@
   // ============================================================
   // BULAN (dipakai di Dashboard & Laporan)
   // ============================================================
-  /**
-   * Tanggal hari ini dalam format YYYY-MM-DD berdasarkan waktu LOKAL device
-   * (bukan UTC). PENTING: jangan pakai new Date().toISOString().slice(0,10) --
-   * itu bug: toISOString() mengonversi ke UTC dulu, jadi untuk petugas shift
-   * yang membuka form dini hari WIB (00:00-06:59), tanggalnya ikut mundur
-   * jadi "kemarin" (karena WIB = UTC+7, kemarin belum lewat tengah malam UTC).
-   * Akibatnya laporan yang baru dibuat tidak terhitung "hari ini" di monitoring.
-   */
   // Cek ulang 10-12-2026: tanggal hari ini selalu menurut WIB (MASTER_PROJECT NF-02), bukan jam perangkat.
   // Satu fungsi untuk semua modul (dulu ditulis ulang di Cadangan, Jejak Audit, dan Monitoring Petugas).
   function todayLocalISO(){
@@ -74,7 +66,9 @@
   // lama tidak bisa dibuka. Kini semua bulan sejak data pertama (laporan tertua 12-09-2026) sampai bulan ini.
   const BULAN_AWAL_DATA_ = { tahun: 2026, bulan: 8 }; // September 2026 (bulan dihitung dari 0)
   function buildMonthOptions(){
-    const now = new Date();
+    // Bulan berjalan menurut WIB, bukan jam perangkat (audit ulang 12-12-2026).
+    const wib = todayLocalISO().split('-').map(Number);
+    const now = new Date(wib[0], wib[1] - 1, 1);
     const opts = [];
     const jumlahBulan = Math.max(1, (now.getFullYear() - BULAN_AWAL_DATA_.tahun) * 12 + (now.getMonth() - BULAN_AWAL_DATA_.bulan) + 1);
     for(let i=0; i<jumlahBulan; i++){
@@ -101,8 +95,8 @@
     // Kartu bulan Laporan milik modul laporan (modules/laporan/laporan-list.js, dipindah 08-12-2026).
     if(typeof window.buildLaporanCardMonthOptions_ === 'function') window.buildLaporanCardMonthOptions_();
 
-    const tanggalEl = document.getElementById('Tanggal');
-    if(tanggalEl) tanggalEl.value = todayLocalISO();
+    // Tanggal Form Input tidak diisi di sini (audit ulang 12-12-2026): pemiliknya Form Input, yang sengaja
+    // mengosongkannya agar petugas memilih tanggal dan jam sendiri; dulu terisi diam-diam tanpa tampil.
     const monTanggal = document.getElementById('MonTanggal');
     if(monTanggal) monTanggal.value = todayLocalISO();
   }

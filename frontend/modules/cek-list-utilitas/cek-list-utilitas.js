@@ -183,8 +183,14 @@
     modeEdit = true;
     mode = 'CEK_LIST';
     isiOtomatis();
-    // Angka lengkap: langsung dipakai. Belum lengkap: jendela terisi angka lama dan wajib dilengkapi sebelum simpan.
-    const lengkap = data.dicentang.every(function(kode){
+    pasangAngkaLama(data);
+    terapkan();
+  }
+
+  // Angka lama (laporan yang diedit atau draf yang dipulihkan). Lengkap: langsung dipakai. Belum lengkap: jendela
+  // terisi angka lama dan wajib dilengkapi sebelum simpan. Satu fungsi untuk edit dan draf (audit ulang 12-12-2026).
+  function pasangAngkaLama(data){
+    const lengkap = !!data && data.dicentang.every(function(kode){
       const c = DAFTAR_CEK.find(function(x){ return x.kode === kode; });
       return c.isian.every(function(f){ return data.nilai[kode + '.' + f.kode] != null; });
     });
@@ -192,7 +198,6 @@
     isianCek = lengkap ? data : null;
     if(lengkap) terapkanIsianKeForm();
     else teksOtomatis = { ruang: '', masalah: '', tindakan: '' };
-    terapkan();
   }
 
   function pasangKolomCekList(){
@@ -365,6 +370,23 @@
     else if(sebelumnya === 'CEK_LIST') kosongkanIsian();
     terapkan();
   }
+
+  // Draf otomatis yang dipulihkan (audit ulang 12-12-2026): dulu laporan Cek List yang belum disimpan kembali
+  // sebagai form LHI putih dengan Ruang, Masalah, dan Tindakan bisa diubah. Di form LHI, Area Kerja Cek List
+  // Utilitas tidak bisa dipilih (Lapis 1), jadi area itu di luar mode edit berarti isian Cek List: form Cek List
+  // dibuka lagi dan angka dibaca dari Tindakan berformat baku.
+  // Dipanggil hanya saat draf dipulihkan dan saat daftar modul uji selesai dimuat (draf bisa pulih lebih dulu).
+  function pulihkanModeDraf(){
+    if(!boleh() || mode === 'CEK_LIST' || sedangEdit()) return false;
+    if((document.getElementById('AreaKerja') || {}).value !== ISIAN.AreaKerja) return false;
+    mode = 'CEK_LIST';
+    isiOtomatis();
+    pasangAngkaLama(bacaTindakan((document.getElementById('Tindakan') || {}).value));
+    return true;
+  }
+  document.addEventListener('change', function(e){
+    if(e.__ipsrsDraftRestore && e.target && e.target.id === 'AreaKerja') setTimeout(function(){ pulihkanModeDraf(); terapkan(); }, 0);
+  });
 
   function terapkan(){
     const kaki = document.getElementById('datetimeFooterTime');
@@ -564,7 +586,7 @@
     const kini = stafKini();
     if(stafTerakhir !== null && kini !== stafTerakhir){ resetKeadaan(); muatShiftTerakhir = 0; }
     stafTerakhir = kini;
-    muatStatusShift(true, true); terapkan();
+    muatStatusShift(true, true); pulihkanModeDraf(); terapkan();
   }, 'cek-list-utilitas');
   // Sesudah simpan (atau mulai laporan baru) status shift dimuat ulang karena mungkin ada cek list baru.
   IPSRS.hooks.on('forminput:terisi', kenaliEdit, 'cek-list-utilitas');

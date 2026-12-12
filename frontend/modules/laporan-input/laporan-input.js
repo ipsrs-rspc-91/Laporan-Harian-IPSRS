@@ -256,7 +256,8 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
   function openDateTimePicker(){
     const tanggal=document.getElementById('Tanggal'), pukul=document.getElementById('Pukul');
     if(tanggal?.disabled||pukul?.disabled) return;
-    const base=parseDateOnly_(tanggal?.value)||new Date();
+    // Laporan baru: kalender dibuka pada hari ini menurut WIB, bukan jam perangkat (audit ulang 12-12-2026).
+    const base=parseDateOnly_(tanggal?.value)||parseDateOnly_(todayLocalISO());
     _dateTimePickerDate=new Date(base);
     _dateTimePickerMonth=new Date(base.getFullYear(),base.getMonth(),1);
     populateDateTimePickerOptions_();
@@ -442,7 +443,11 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
     return '';
   }
 
+  // Audit ulang 12-12-2026: tombol Simpan yang ditekan dua kali saat sinyal lambat dulu membuat 2 laporan kembar
+  // (tidak ada penahan simpan ganda di tampilan maupun server). Selama simpan berjalan, tekanan berikutnya diabaikan.
+  let _simpanBerjalan = false;
   async function saveData(){
+    if(_simpanBerjalan) return;
     const payload = getInputPayload();
     const missingRequired = getMissingRequiredFields(payload);
     if(missingRequired.length){
@@ -478,6 +483,9 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
       if(!confirmed) return;
     }
     setMsg('msgInput', isEdit ? 'Menyimpan perubahan...' : 'Menyimpan...');
+    _simpanBerjalan = true;
+    const tombolSimpan = document.getElementById('btnSaveInput');
+    if(tombolSimpan){ tombolSimpan.disabled = true; tombolSimpan.setAttribute('aria-busy', 'true'); }
     try{
       const json = isEdit
         ? await authRun('apiUpdateReport', editingReportId, payload, _editingReportVersion)
@@ -497,7 +505,7 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
           _saveSuccessWasEdit = true;
           invalidateLaporanViews();
           startCreateReportForm(true);
-          openSaveSuccessModal('Laporan berhasil disimpan.');
+          openSaveSuccessModal();
         } else {
           invalidateLaporanViews();
           setMsg('msgInput', '');
@@ -512,13 +520,16 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
           } catch (draftClearError) {
             console.warn('[LHI_DRAFT] Gagal membersihkan draft setelah simpan:', draftClearError);
           }
-          openSaveSuccessModal('Laporan berhasil disimpan.');
+          openSaveSuccessModal();
         }
       } else {
         setMsg('msgInput', (json && json.msg) ? json.msg : (isEdit ? 'Gagal menyimpan perubahan.' : 'Gagal menyimpan laporan.'), true);
       }
     }catch(err){
       setMsg('msgInput', 'Error: ' + (err && err.message ? err.message : err), true);
+    }finally{
+      _simpanBerjalan = false;
+      if(tombolSimpan){ tombolSimpan.disabled = false; tombolSimpan.removeAttribute('aria-busy'); }
     }
   }
 
@@ -876,9 +887,9 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
   // status EDIT dari _reportFormMode/_editingReportId.
   let _saveSuccessWasEdit = false;
 
-  function openSaveSuccessModal(msg){
-    const sub = document.getElementById('saveSuccessModalSub');
-    if(sub) sub.innerText = msg || 'Laporan berhasil disimpan.';
+  // Judul jendela tetap "Laporan berhasil disimpan" (pages/Page_Input.html); kolom pesan tambahan tidak ada di halaman,
+  // jadi baris pengisinya dihapus (audit ulang 12-12-2026).
+  function openSaveSuccessModal(){
     document.getElementById('saveSuccessModalBg').classList.add('show');
   }
   function closeSaveSuccessModal(){
