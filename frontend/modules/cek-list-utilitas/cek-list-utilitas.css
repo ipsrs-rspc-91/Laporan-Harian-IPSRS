@@ -54,3 +54,31 @@
 #cekListLoginBg .cek-list-saran-judul{color:#991b1b}
 #cekListLoginBg [data-login-ceklis="ISI"]{background:#fff;color:#1d4ed8;border:2px solid #1d4ed8}
 #cekListLoginBg [data-login-ceklis="NANTI"]{background:#fff;border:2px solid #eab308}
+/* Isian cek list: kolom pengganti Pelapor / No LK dan jendela daftar cek list (permintaan KA IPSRS 12-12-2026). */
+#page-input .card.cek-list-aktif #pelaporLkSection{display:none}
+#cekListIsian{display:none}
+#page-input .card.cek-list-aktif #cekListIsian{display:block}
+#cekListIsian.cek-list-isian-terisi .form-lipat-status{color:#166534;font-weight:700}
+#cekListJendelaBg{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#cekListJendelaBg[hidden]{display:none}
+#cekListJendelaBg .cek-list-jendela{background:#fff;border-radius:16px;width:100%;max-width:480px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(15,23,42,.28)}
+#cekListJendelaBg .cek-list-jendela-kepala{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:16px}
+#cekListJendelaBg .cek-list-jendela-tutup{border:0;border-radius:8px;background:#fef2f2;color:#dc2626;font-size:22px;font-weight:800;line-height:1;padding:6px 10px;cursor:pointer}
+#cekListJendelaBg .cek-list-jendela-isi{padding:12px 16px;overflow-y:auto;flex:1 1 auto;min-height:0}
+#cekListJendelaBg .cek-list-jendela-catatan{margin:0 0 10px;color:#64748b;font-size:13px}
+#cekListJendelaBg .cek-list-baris{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+#cekListJendelaBg .cek-list-baris-nonaktif{background:#f8fafc;color:#94a3b8}
+#cekListJendelaBg .cek-list-centang{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:700;text-transform:none;letter-spacing:0}
+#cekListJendelaBg .cek-list-centang input{width:20px;height:20px;margin:0}
+#cekListJendelaBg .cek-list-centang small{font-weight:400}
+#cekListJendelaBg .cek-list-angka{display:grid;gap:8px;margin-top:10px}
+#cekListJendelaBg .cek-list-angka[hidden]{display:none}
+#cekListJendelaBg .cek-list-angka label{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:#334155}
+#cekListJendelaBg .cek-list-angka-masuk{display:flex;align-items:center;gap:6px}
+#cekListJendelaBg .cek-list-angka-masuk input{width:100%;min-width:0;text-align:right}
+#cekListJendelaBg .cek-list-angka-masuk em{font-style:normal;color:#64748b;min-width:28px}
+#cekListJendelaBg input.cek-list-salah{border-color:#dc2626;background:#fef2f2}
+#cekListJendelaBg .cek-list-jendela-pesan{color:#b91c1c;font-size:13px;min-height:18px}
+#cekListJendelaBg .cek-list-jendela-kaki{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px;border-top:1px solid #e2e8f0}
+#cekListJendelaBg [data-jendela-cek="BATAL"].btn{background:#fff;border:2px solid #eab308}
+#cekListJendelaBg [data-jendela-cek="SIMPAN"]{background:#fff;color:#1d4ed8;border:2px solid #1d4ed8}

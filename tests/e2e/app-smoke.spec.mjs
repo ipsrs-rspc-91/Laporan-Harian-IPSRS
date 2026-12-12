@@ -1464,6 +1464,67 @@ test('Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest s
   expect(await page.evaluate(() => window.__ujiSimpan)).toBe(2);
 });
 
+// Isian cek list (permintaan KA IPSRS 12-12-2026): di mode Cek List kolom Pelapor / No LK diganti kolom
+// Cek List Utilitas; jendela daftar cek list (LVMDP dan Chiller aktif, tiga lainnya belum aktif) dengan angka pokok wajib.
+test('Cek List Utilitas: checklist window replaces Pelapor, requires the main readings and fills Tindakan', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.setInputSelectValue === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' });
+    window.__ujiSimpan = 0;
+    window.saveData = () => { window.__ujiSimpan++; };
+    window.authRun = async (fn) => {
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }] };
+      if (fn === 'apiCekListShift') return { ok: true, shift: { peringatan: false, sudah: true }, terlewat: [] };
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await page.waitForFunction(() => window.modulUjiAktif('cek-list-utilitas'), null, { timeout: 5000 });
+  await page.evaluate(() => window.openDateTimePicker());
+  await page.locator('#datetimeDays button.datetime-day:not([disabled])').first().click();
+  await page.locator('#datetimeGoTimeBtn').click();
+  await page.locator('#datetimeHour [role="option"]').nth(8).click();
+  await page.locator('#datetimeMinute [role="option"]').nth(1).click();
+  await page.locator('[data-cek-list="CEK_LIST"]').click();
+  await expect(page.locator('#pelaporLkSection')).toBeHidden();
+  await expect(page.locator('#cekListIsian')).toBeVisible();
+  await expect(page.locator('#cekListIsianStatus')).toHaveText('Belum diisi');
+  // Simpan sebelum cek list diisi: jendela cek list terbuka dengan pesan, laporan tidak disimpan.
+  await page.locator('#btnSaveInput').click();
+  await expect(page.locator('#cekListJendelaBg')).toBeVisible();
+  await expect(page.locator('#cekListJendelaPesan')).toContainText('Isi cek list utilitas terlebih dahulu');
+  expect(await page.evaluate(() => window.__ujiSimpan)).toBe(0);
+  const jendela = page.locator('#cekListJendelaBg');
+  expect((await jendela.locator('.cek-list-centang span').allTextContents())).toEqual(['Cek List LVMDP', 'Cek List Gardu PLN', 'Cek List Meteran Air', 'Cek List Oksigen Central', 'Cek List Chiller']);
+  expect(await jendela.locator('input[data-cek]:disabled').evaluateAll(xs => xs.map(x => x.dataset.cek))).toEqual(['GARDU', 'AIR', 'OKSIGEN']);
+  await jendela.locator('input[data-cek="LVMDP"]').check();
+  await jendela.locator('[data-nilai="LVMDP.suhuTrafo"]').fill('45');
+  await jendela.locator('[data-nilai="LVMDP.suhuRuangan"]').fill('26,5');
+  await jendela.locator('[data-jendela-cek="SIMPAN"]').click();
+  await expect(page.locator('#cekListJendelaPesan')).toContainText('LVMDP Ampere Tertinggi');
+  await jendela.locator('[data-nilai="LVMDP.ampereTertinggi"]').fill('820');
+  await jendela.locator('input[data-cek="CHILLER"]').check();
+  for (const [k, v] of [['suhuIn', '12'], ['suhuOut', '7'], ['tekananPompa', '40'], ['discharge', '150'], ['suction', '60']]) await jendela.locator('[data-nilai="CHILLER.' + k + '"]').fill(v);
+  await jendela.locator('[data-jendela-cek="SIMPAN"]').click();
+  await expect(jendela).toBeHidden();
+  const form = () => page.evaluate(() => ({ masalah: document.getElementById('MasalahKegiatan').value, tindakan: document.getElementById('Tindakan').value, kunci: document.getElementById('Tindakan').readOnly }));
+  expect(await form()).toEqual({
+    masalah: 'Cek list utilitas: LVMDP, Chiller',
+    tindakan: 'LVMDP: Suhu Trafo 45 °C; Suhu Ruangan 26,5 °C; Ampere Tertinggi 820 A. Chiller: Suhu In 12 °C; Suhu Out 7 °C; Tekanan Pompa 40 psi; Discharge 150 psi; Suction 60 psi.',
+    kunci: true });
+  await expect(page.locator('#cekListIsianStatus')).toHaveText('LVMDP, Chiller (sudah diisi)');
+  await page.locator('#btnSaveInput').click();
+  expect(await page.evaluate(() => window.__ujiSimpan)).toBe(1);
+  // Kembali ke LHI: isian otomatis dihapus dan Tindakan bisa diketik lagi; Pelapor tampil kembali.
+  await page.locator('#cekListKembali').click();
+  expect(await form()).toEqual({ masalah: '', tindakan: '', kunci: false });
+  await expect(page.locator('#pelaporLkSection')).toBeVisible();
+  await expect(page.locator('#cekListIsian')).toBeHidden();
+});
+
 function fakeJwt_(sub){
   const enc = o => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
   return enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub, aud: 'authenticated', role: 'authenticated', email: 'uji@auth.ipsrs.local', exp: Math.floor(Date.now() / 1000) + 3600 }) + '.c2lnbmF0dXJl';
