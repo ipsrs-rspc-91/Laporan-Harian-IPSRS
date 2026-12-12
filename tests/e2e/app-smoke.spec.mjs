@@ -1464,6 +1464,16 @@ test('Cek List Utilitas: ronde guards lock the ronde area to Cek List, suggest s
   await page.locator('#btnSaveInput').click();
   await expect(page.locator('#cekListSaranBg')).toBeHidden();
   expect(await page.evaluate(() => window.__ujiSimpan)).toBe(2);
+  // Temuan audit 12-12-2026: petugas lain di perangkat yang sama tetap melihat peringatan login shift itu.
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'PETUGAS_SHIFT', staff_id: 'PS01', nama: 'Petugas', token: 't2' });
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await expect(page.locator('#cekListLoginBg')).toBeVisible({ timeout: 5000 });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#cekListLoginBg')).toBeHidden();
+  // Sesudah keluar (tanpa sesi) modul uji tidak lagi dianggap aktif, sehingga tidak ada panggilan server tanpa sesi.
+  expect(await page.evaluate(() => { window.getSession = () => null; return window.modulUjiAktif('cek-list-utilitas'); })).toBe(false);
 });
 
 // Isian cek list (permintaan KA IPSRS 12-12-2026): di mode Cek List kolom Pelapor / No LK diganti kolom
@@ -1586,6 +1596,11 @@ test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with 
   expect(aoa[0]).toEqual(['No', 'Tanggal', 'Pukul', 'Shift', 'Petugas', 'LVMDP Suhu Trafo (°C)', 'LVMDP Suhu Ruangan (°C)', 'LVMDP Ampere Tertinggi (A)', 'Chiller Suhu In (°C)', 'Chiller Suhu Out (°C)', 'Chiller Tekanan Pompa (bar)', 'Chiller Discharge (psi)', 'Chiller Suction (psi)', 'Melewati batas', 'Status', 'Keterangan']);
   expect(aoa.length).toBe(4);
   expect(aoa[2][13]).toBe('LVMDP Suhu Trafo 85 °C (batas 80)');
+  // Temuan audit 12-12-2026: tanggal diubah tanpa menekan Tampilkan, unduhan memuat ulang sesuai saringan.
+  await page.evaluate(() => { window.__ujiAoa = null; window.__ujiNamaFile = null; });
+  await page.locator('#cekGrafikDari').fill('2026-12-01');
+  await page.locator('#cekGrafikUnduh').click();
+  await expect.poll(() => page.evaluate(() => window.__ujiNamaFile)).toMatch(/^Cek_List_Utilitas_2026-12-01_sd_/);
 });
 
 // Alur nyata Cek List memakai saveData asli (server ditiru): data yang dikirim ke server sesuai standar,

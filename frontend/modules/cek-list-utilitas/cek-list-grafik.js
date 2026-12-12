@@ -143,7 +143,9 @@
 
   // ---------- Unduhan Excel: satu baris per cek list, satu kolom per angka ----------
   async function unduh(){
-    if(!dataTerakhir) await muat();
+    // Tanggal diubah tanpa menekan Tampilkan: data dimuat ulang agar unduhan sesuai saringan (temuan audit 12-12-2026).
+    const dari = (document.getElementById('cekGrafikDari') || {}).value, sampai = (document.getElementById('cekGrafikSampai') || {}).value;
+    if(!dataTerakhir || dataTerakhir.dari !== dari || dataTerakhir.sampai !== sampai) await muat();
     const r = dataTerakhir;
     if(!r) return;
     const baris = dataTersaring(r);

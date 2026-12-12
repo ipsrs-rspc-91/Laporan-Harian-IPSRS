@@ -8,6 +8,7 @@
 import { NOT_HANDLED } from "../lib/dispatch.ts";
 import { jagaModulUji, catatErrorServerModul } from "../lib/modul-uji.ts";
 import { fetchAllPages } from "../lib/util.ts";
+import { reportPolicyBatch } from "../lib/laporan-akses.ts";
 
 const KODE = "cek-list-utilitas";
 const AREA = "Cek List Utilitas";
@@ -105,7 +106,13 @@ export function bacaTindakan(teks: string) {
   }
   return hasil;
 }
-function tanggalSah(v: any) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : ""; }
+// Tanggal harus nyata (2026-02-31 ditolak) agar tidak menjadi error server yang merusak hitungan hari lancar (audit 12-12-2026).
+function tanggalSah(v: any) {
+  const t = String(v || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return "";
+  const d = new Date(t + "T00:00:00Z");
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === t ? t : "";
+}
 
 export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, _ctx: any, _req?: Request): Promise<any> {
   if (a !== "apiCekListShift" && a !== "apiCekListData") return NOT_HANDLED;
@@ -114,14 +121,18 @@ export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, 
   if (a === "apiCekListData") {
     try {
       const kini = sekarangWib().tanggal;
+      if ((d?.sampai && !tanggalSah(d.sampai)) || (d?.dari && !tanggalSah(d.dari))) return { ok: false, msg: "Tanggal tidak sah." };
       const sampai = tanggalSah(d?.sampai) || kini;
       const dari = tanggalSah(d?.dari) || tambahHari(sampai, -29);
       if (dari > sampai) return { ok: false, msg: "Tanggal awal tidak boleh setelah tanggal akhir." };
       if ((Date.parse(sampai) - Date.parse(dari)) / 86400000 > MAKS_HARI_DATA) return { ok: false, msg: "Rentang paling lama " + MAKS_HARI_DATA + " hari." };
       const laporan = await fetchAllPages(() => db.from("reports")
-        .select("report_id,tanggal,pukul,nama_snapshot,staff_id,status,keterangan,tindakan")
+        .select("report_id,tanggal,pukul,nama_snapshot,staff_id,role_snapshot,status,keterangan,tindakan")
         .eq("area_kerja", AREA).is("deleted_at", null).gte("tanggal", dari).lte("tanggal", sampai)
         .order("tanggal", { ascending: true }).order("pukul", { ascending: true }));
+      // Angka utilitas dipakai bersama, tetapi nama petugas, status, dan keterangan mengikuti hak lihat laporan
+      // (Laporan Tim, laporan KA IPSRS), sama dengan Daftar Laporan (temuan audit 12-12-2026).
+      const hak = await reportPolicyBatch(db, s, laporan);
       const baris: any[] = [];
       let tanpaAngka = 0;
       for (const r of laporan) {
@@ -129,9 +140,11 @@ export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, 
         if (!Object.keys(nilai).length) { tanpaAngka++; continue; }
         const pukul = String(r.pukul || "").slice(0, 5);
         const sh = shiftDari(String(r.tanggal), pukul);
-        baris.push({ report_id: r.report_id, tanggal: r.tanggal, pukul, shift_tanggal: sh.tanggal,
+        const terlihat = hak.visible.has(String(r.report_id || ""));
+        baris.push({ report_id: terlihat ? r.report_id : null, tanggal: r.tanggal, pukul, shift_tanggal: sh.tanggal,
           shift: (SHIFT.find((x) => x.kode === sh.kode) || { nama: sh.kode }).nama,
-          petugas: r.nama_snapshot || r.staff_id || "", status: r.status || "", keterangan: r.keterangan || "", nilai });
+          petugas: terlihat ? (r.nama_snapshot || r.staff_id || "") : "Petugas lain",
+          status: terlihat ? (r.status || "") : "", keterangan: terlihat ? (r.keterangan || "") : "", nilai });
       }
       return { ok: true, dari, sampai, parameter: PARAMETER, data: baris, tanpa_angka: tanpaAngka };
     } catch (e) {
@@ -143,7 +156,10 @@ export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, 
     const dari = tambahHari(sekarangWib().tanggal, -(HARI_RIWAYAT + 1));
     const data = await fetchAllPages(() => db.from("reports").select("tanggal,pukul").eq("area_kerja", AREA)
       .is("deleted_at", null).gte("tanggal", dari).order("tanggal", { ascending: true }));
-    return { ok: true, ...hitungStatus(data || []) };
+    const hasil = hitungStatus(data || []);
+    // Daftar shift terlewat hanya untuk KA IPSRS (temuan audit 12-12-2026: dulu dikirim ke semua akun, hanya disembunyikan di layar).
+    if (s?.role !== "KA_IPSRS") hasil.terlewat = [];
+    return { ok: true, ...hasil };
   } catch (e) {
     await catatErrorServerModul(db, KODE, s, e);
     throw e;

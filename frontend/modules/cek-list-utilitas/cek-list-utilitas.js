@@ -1,6 +1,6 @@
 /*
  * Modul CEK LIST UTILITAS (11-12-2026, permintaan KA IPSRS). Modul uji coba pertama (MASTER_PROJECT Bagian 6.4):
- * hanya tampil untuk akun yang diizinkan saklar modul uji (tahap awal: hanya KA IPSRS).
+ * hanya tampil untuk akun yang diizinkan saklar modul uji (Uji KA 11-12-2026; dibuka untuk petugas shift 12-12-2026 sesudah audit).
  * Form Input tetap tampil seperti biasa. Di jendela Tanggal & Jam, setelah memilih tanggal lalu jam, tombol OK
  * diganti dua pilihan: kiri "OK [Cek List]" (teks dan garis biru), kanan "OK [LHI]" (teks dan garis hijau); Batal bergaris kuning.
  * - OK LHI: tanggal dan jam dipasang, Form Input biasa.
@@ -473,6 +473,7 @@
       .then(function(r){ gambarShift(r); if(saatLogin) tampilkanPeringatanLogin(r); }, function(){ gambarShift(null); })
       .then(function(){ muatShiftBerjalan = null; }, function(){ muatShiftBerjalan = null; });
   }
+  function stafKini(){ try{ const s = typeof window.getSession === 'function' ? window.getSession() : null; return String(s && s.staff_id || ''); }catch(_e){ return ''; } }
   function teksPeringatan(sh){ return 'Shift ' + sh.nama + ' (' + sh.dinas + ') belum ada cek list utilitas.'; }
   function teksSisa(menit){ const m = Number(menit) || 0; return m >= 60 ? Math.floor(m / 60) + ' jam ' + (m % 60) + ' menit' : m + ' menit'; }
 
@@ -480,7 +481,8 @@
   function tampilkanPeringatanLogin(r){
     const sh = r && r.ok && r.shift;
     if(!sh || !sh.peringatan) return;
-    const kunciSesi = 'ipsrs_ceklist_peringatan_' + sh.tanggal + '_' + sh.kode;
+    // Kunci per petugas (temuan audit 12-12-2026): perangkat dipakai bergantian, petugas berikutnya tetap melihat peringatan.
+    const kunciSesi = 'ipsrs_ceklist_peringatan_' + stafKini() + '_' + sh.tanggal + '_' + sh.kode;
     try{ if(sessionStorage.getItem(kunciSesi)) return; sessionStorage.setItem(kunciSesi, '1'); }catch(_e){}
     let bg = document.getElementById('cekListLoginBg');
     if(!bg){
@@ -533,20 +535,31 @@
     el.innerHTML = html;
     el.hidden = !html;
   }
+  // Tombol Esc menutup jendela modul yang sedang terbuka (temuan audit 12-12-2026).
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    ['cekListJendelaBg', 'cekListSaranBg', 'cekListLoginBg'].forEach(function(id){ const bg = document.getElementById(id); if(bg && !bg.hidden) bg.hidden = true; });
+  });
   setInterval(function(){ if(document.visibilityState === 'visible') muatStatusShift(true); }, 5 * 60000);
 
   // Sesudah login: status shift dimuat lebih dulu sebagai pemuatan saat login (memunculkan jendela peringatan).
-  IPSRS.hooks.on('modulUji:berubah', function(){ muatStatusShift(true, true); terapkan(); }, 'cek-list-utilitas');
+  // Akun berganti tanpa muat ulang halaman (temuan audit 12-12-2026): keadaan form akun sebelumnya dibuang.
+  let stafTerakhir = null;
+  function resetKeadaan(){
+    mode = ''; modeEdit = false; judulEditAsli = null; isianAwal = null;
+    isianCek = null; teksOtomatis = { ruang: '', masalah: '', tindakan: '' };
+    bukaKunciKolom(); gambarStatusKolom();
+  }
+  IPSRS.hooks.on('modulUji:berubah', function(){
+    const kini = stafKini();
+    if(stafTerakhir !== null && kini !== stafTerakhir){ resetKeadaan(); muatShiftTerakhir = 0; }
+    stafTerakhir = kini;
+    muatStatusShift(true, true); terapkan();
+  }, 'cek-list-utilitas');
   // Sesudah simpan (atau mulai laporan baru) status shift dimuat ulang karena mungkin ada cek list baru.
   IPSRS.hooks.on('forminput:terisi', kenaliEdit, 'cek-list-utilitas');
   IPSRS.hooks.on('forminput:direset', function(info){
-    mode = '';
-    modeEdit = false;
-    judulEditAsli = null;
-    isianAwal = null;
-    isianCek = null; teksOtomatis = { ruang: '', masalah: '', tindakan: '' };
-    bukaKunciKolom();
-    gambarStatusKolom();
+    resetKeadaan();
     terapkan();
     if(info && info.mode === 'CREATE') muatStatusShift(true);
   }, 'cek-list-utilitas');

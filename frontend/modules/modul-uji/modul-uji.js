@@ -16,7 +16,10 @@
   let staf = [];
 
   // Bawaan aman: selama daftar belum dimuat atau gagal dimuat, modul uji tidak tampil.
-  function modulUjiAktif(kode){ return Object.prototype.hasOwnProperty.call(aktif, String(kode || '')); }
+  // Temuan audit 12-12-2026: sesudah keluar, daftar lama tidak boleh tetap berlaku (pengatur waktu modul lalu memanggil
+  // server tanpa sesi dan menimpa layar login). Tanpa sesi, semua modul uji dianggap tidak aktif.
+  function adaSesi(){ try{ return typeof window.getSession !== 'function' || !!window.getSession(); }catch(_e){ return false; } }
+  function modulUjiAktif(kode){ return adaSesi() && Object.prototype.hasOwnProperty.call(aktif, String(kode || '')); }
 
   async function muatDaftarSaya(){
     try{

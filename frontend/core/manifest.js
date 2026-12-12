@@ -60,9 +60,9 @@ window.IPSRS_MANIFEST = {
     { module: 'dashboard', src: 'modules/dashboard/dashboard-loading-v2.js?v=20261210-POS1' },
     { module: 'laporan', src: 'modules/laporan/laporan-loading-state.js?v=20261210-RAPI1' },
     { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261210-RAPI2' },
-    { module: 'modul-uji', src: 'modules/modul-uji/modul-uji.js?v=20261210-MU1' },
-    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-utilitas.js?v=20261212-CL19' },
-    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-grafik.js?v=20261212-CL17' }
+    { module: 'modul-uji', src: 'modules/modul-uji/modul-uji.js?v=20261212-AUD1' },
+    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-utilitas.js?v=20261212-AUD1' },
+    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-grafik.js?v=20261212-AUD1' }
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [
