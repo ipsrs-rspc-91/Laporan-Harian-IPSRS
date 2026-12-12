@@ -1514,7 +1514,7 @@ test('Cek List Utilitas: checklist window replaces Pelapor, requires the main re
   expect(await form()).toEqual({
     ruang: 'Ruang Panel LVMDP, Area Chiller',
     masalah: 'Cek list utilitas: LVMDP, Chiller',
-    tindakan: 'LVMDP: Suhu Trafo 45 °C; Suhu Ruangan 26,5 °C; Ampere Tertinggi 820 A. Chiller: Suhu In 12 °C; Suhu Out 7 °C; Tekanan Pompa 40 psi; Discharge 150 psi; Suction 60 psi.',
+    tindakan: 'LVMDP: Suhu Trafo 45 °C; Suhu Ruangan 26,5 °C; Ampere Tertinggi 820 A. Chiller: Suhu In 12 °C; Suhu Out 7 °C; Tekanan Pompa 40 bar; Discharge 150 psi; Suction 60 psi.',
     kunci: [true, true, true] });
   await expect(page.locator('#cekListIsianStatus')).toHaveText('LVMDP, Chiller (sudah diisi)');
   await page.locator('#btnSaveInput').click();

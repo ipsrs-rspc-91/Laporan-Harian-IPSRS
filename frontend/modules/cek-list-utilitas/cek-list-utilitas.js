@@ -110,7 +110,7 @@
     { kode: 'CHILLER', nama: 'Cek List Chiller', ruang: 'Area Chiller', aktif: true, isian: [
       { kode: 'suhuIn', nama: 'Suhu In', satuan: '°C' },
       { kode: 'suhuOut', nama: 'Suhu Out', satuan: '°C' },
-      { kode: 'tekananPompa', nama: 'Tekanan Pompa', satuan: 'psi' },
+      { kode: 'tekananPompa', nama: 'Tekanan Pompa', satuan: 'bar' },   // bar (keputusan KA IPSRS 12-12-2026)
       { kode: 'discharge', nama: 'Discharge', satuan: 'psi' },
       { kode: 'suction', nama: 'Suction', satuan: 'psi' } ] }
   ];
