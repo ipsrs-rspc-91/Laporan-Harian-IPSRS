@@ -116,12 +116,18 @@
   ];
   let isianCek = null;          // { dicentang: ['LVMDP',...], nilai: { 'LVMDP.suhuTrafo': '45', ... } } setelah disimpan
   let teksOtomatis = { ruang: '', masalah: '', tindakan: '' };
-  const POLA_ANGKA = /^-?\d+([.,]\d+)?$/;
+  // Penulisan angka cara Indonesia (temuan cek ulang 12-12-2026): koma untuk desimal, titik hanya pemisah ribuan.
+  // "1.100" berarti 1100 (bukan 1,1); "26,5" sah; "1.5" ditolak agar tidak salah baca.
+  function angkaBaku(v){
+    let t = String(v == null ? '' : v).trim().replace(/\s+/g, '');
+    if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '');
+    return /^-?\d+(,\d+)?$/.test(t) ? t : null;
+  }
 
   function ringkasanTindakan(data){
     return DAFTAR_CEK.filter(function(c){ return data.dicentang.indexOf(c.kode) >= 0; }).map(function(c){
       return c.nama.replace('Cek List ', '') + ': ' + c.isian.map(function(f){
-        return f.nama + ' ' + String(data.nilai[c.kode + '.' + f.kode]).replace('.', ',') + ' ' + f.satuan;
+        return f.nama + ' ' + String(data.nilai[c.kode + '.' + f.kode]) + ' ' + f.satuan;
       }).join('; ') + '.';
     }).join(' ');
   }
@@ -213,13 +219,13 @@
       const c = DAFTAR_CEK.find(function(x){ return x.kode === kode; });
       c.isian.forEach(function(f){
         const el = bg.querySelector('[data-nilai="' + kode + '.' + f.kode + '"]');
-        const v = String(el ? el.value : '').trim();
-        el && el.classList.toggle('cek-list-salah', !POLA_ANGKA.test(v));
-        if(!POLA_ANGKA.test(v)) kurang.push(c.nama.replace('Cek List ', '') + ' ' + f.nama);
-        nilai[kode + '.' + f.kode] = v;
+        const v = angkaBaku(el ? el.value : '');
+        el && el.classList.toggle('cek-list-salah', v === null);
+        if(v === null) kurang.push(c.nama.replace('Cek List ', '') + ' ' + f.nama);
+        else nilai[kode + '.' + f.kode] = v;
       });
     });
-    if(kurang.length){ pesan.textContent = 'Isi dengan angka: ' + kurang.join(', ') + '.'; return; }
+    if(kurang.length){ pesan.textContent = 'Isi dengan angka (desimal pakai koma, contoh 26,5): ' + kurang.join(', ') + '.'; return; }
     isianCek = { dicentang: dicentang, nilai: nilai };
     terapkanIsianKeForm();
     bg.hidden = true;

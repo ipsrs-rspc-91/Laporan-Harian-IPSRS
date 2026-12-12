@@ -295,6 +295,9 @@ tests:
     - id: "cek-list-utilitas-grafik"
       status: "IMPLEMENTED"
       spec: "Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with limits and downloads Excel"
+    - id: "cek-list-utilitas-simpan-nyata"
+      status: "IMPLEMENTED"
+      spec: "Cek List Utilitas: end-to-end save sends the standard Cek List report and the form returns to LHI"
   CLOUDFLARE:
     - id: "cloudflare-http-smoke"
       status: "GATE"

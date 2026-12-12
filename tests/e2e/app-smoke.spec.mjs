@@ -1578,6 +1578,61 @@ test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with 
   expect(aoa[2][13]).toBe('LVMDP Suhu Trafo 85 °C (batas 80)');
 });
 
+// Alur nyata Cek List memakai saveData asli (server ditiru): data yang dikirim ke server sesuai standar,
+// angka pokok terbaca kembali oleh format baku, dan form kembali ke Input Laporan sesudah simpan.
+test('Cek List Utilitas: end-to-end save sends the standard Cek List report and the form returns to LHI', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && document.getElementById('Pukul') && typeof window.saveData === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  page.on('dialog', d => d.accept());
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Herry Hidayat', token: 't' });
+    window.__ujiKirim = null;
+    window.authRun = async (fn, payload) => {
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }] };
+      if (fn === 'apiCekListShift') return { ok: true, shift: { peringatan: false, sudah: true }, terlewat: [] };
+      if (fn === 'apiCreateReport') { window.__ujiKirim = payload; return { ok: true, id: 'LHI-UJI-1', data: { ID: 'LHI-UJI-1' } }; }
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await page.waitForFunction(() => window.modulUjiAktif('cek-list-utilitas'), null, { timeout: 5000 });
+  await page.evaluate(() => { MASTER_ITEMS_BY_AREA['Cek List Utilitas'] = ['Cek List LVMDP + Gardu PLN + Chiller']; window.appendAreaKerjaOption('Cek List Utilitas'); });
+  await page.evaluate(() => window.openDateTimePicker());
+  await page.locator('#datetimeDays button.datetime-day:not([disabled])').last().click();
+  await page.locator('#datetimeGoTimeBtn').click();
+  await page.locator('#datetimeHour [role="option"]').nth(8).click();
+  await page.locator('#datetimeMinute [role="option"]').nth(1).click();
+  await page.locator('[data-cek-list="CEK_LIST"]').click();
+  await page.locator('#cekListIsianTombol').click();
+  const j = page.locator('#cekListJendelaBg');
+  await j.locator('input[data-cek="LVMDP"]').check();
+  await j.locator('[data-nilai="LVMDP.suhuTrafo"]').fill('82');
+  await j.locator('[data-nilai="LVMDP.suhuRuangan"]').fill('30');
+  // Titik desimal ditolak (bisa salah baca); titik pemisah ribuan diterima: 1.100 berarti 1100.
+  await j.locator('[data-nilai="LVMDP.ampereTertinggi"]').fill('1.5');
+  await j.locator('[data-jendela-cek="SIMPAN"]').click();
+  await expect(page.locator('#cekListJendelaPesan')).toContainText('LVMDP Ampere Tertinggi');
+  await j.locator('[data-nilai="LVMDP.ampereTertinggi"]').fill('1.100');
+  await j.locator('[data-jendela-cek="SIMPAN"]').click();
+  await expect(j).toBeHidden();
+  await page.evaluate(() => window.setStatusValue('Selesai'));
+  await page.locator('#btnSaveInput').click();
+  await expect.poll(() => page.evaluate(() => window.__ujiKirim && window.__ujiKirim.Kategori)).toBe('PEMERIKSAAN / INSPEKSI');
+  const kirim = await page.evaluate(() => window.__ujiKirim);
+  expect({ Kategori: kirim.Kategori, AreaKerja: kirim.AreaKerja, Item: kirim.Item, Ruang: kirim.Ruang, MasalahKegiatan: kirim.MasalahKegiatan, Tindakan: kirim.Tindakan, Status: kirim.Status }).toEqual({
+    Kategori: 'PEMERIKSAAN / INSPEKSI', AreaKerja: 'Cek List Utilitas', Item: 'Cek List LVMDP + Gardu PLN + Chiller',
+    Ruang: 'Ruang Panel LVMDP', MasalahKegiatan: 'Cek list utilitas: LVMDP',
+    Tindakan: 'LVMDP: Suhu Trafo 82 °C; Suhu Ruangan 30 °C; Ampere Tertinggi 1100 A.', Status: 'Selesai' });
+  expect(kirim.Tanggal).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(kirim.Pukul).toMatch(/^08:\d{2}$/);
+  // Sesudah simpan: form kembali menjadi Input Laporan biasa.
+  await expect(page.locator('#inputPageTitle')).toHaveText('Input Laporan', { timeout: 5000 });
+  expect(await page.evaluate(() => document.querySelector('#page-input .card').classList.contains('cek-list-aktif'))).toBe(false);
+  expect(await page.evaluate(() => ['Ruang', 'MasalahKegiatan', 'Tindakan'].map(id => document.getElementById(id).readOnly))).toEqual([false, false, false]);
+});
+
 function fakeJwt_(sub){
   const enc = o => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
   return enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub, aud: 'authenticated', role: 'authenticated', email: 'uji@auth.ipsrs.local', exp: Math.floor(Date.now() / 1000) + 3600 }) + '.c2lnbmF0dXJl';
