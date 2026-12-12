@@ -19,6 +19,9 @@ function ensureModal(){
 function close(){const bg=document.getElementById('masterDataCrudBg');if(bg){bg.classList.remove('show');bg.setAttribute('aria-hidden','true')}}
 function notify(msg,err=false){const el=document.getElementById('masterCrudNotice');if(el){el.className=err?'msg-err':'modal-sub';el.textContent=msg}}
 async function call(op,type,id,name,parentId,sortOrder,active){return authRun('apiManageMasterData',op,type||'',id??null,name||'',parentId??null,sortOrder??null,active)}
+// Audit ulang 12-12-2026: sesudah tambah, ubah, hapus, atau aktifkan kembali, pilihan Area Kerja dan Item di Form Input
+// dan saringan Laporan ikut diperbarui (dulu baru terlihat sesudah aplikasi dimuat ulang).
+function segarkanMasterAplikasi(){if(typeof window.loadMasterDataFromSupabase==='function')window.loadMasterDataFromSupabase().catch(()=>{})}
 async function load(){
  const body=document.getElementById('masterCrudBody');if(!body)return;body.innerHTML='<div class="modal-sub">Memuat master data...</div>';
  try{const r=await call('LIST');if(!r?.ok)throw new Error(r?.msg||'Master data gagal dimuat.');rows=Array.isArray(r.data)?r.data:[];render()}
@@ -64,7 +67,7 @@ function form(item,areas,subareas){
   if(!name){notify('Nama wajib diisi.',true);return}
   if(needsParent&&!parent){notify('Silakan pilih induk.',true);return}
   busy=true;const submit=body.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Menyimpan...';
-  try{const r=editing?await call('UPDATE',null,item.id,name,parent,order):await call('CREATE',typeOf(kind),null,name,parent,order);if(!r?.ok)throw new Error(r?.msg||'Penyimpanan gagal.');await load()}
+  try{const r=editing?await call('UPDATE',null,item.id,name,parent,order):await call('CREATE',typeOf(kind),null,name,parent,order);if(!r?.ok)throw new Error(r?.msg||'Penyimpanan gagal.');segarkanMasterAplikasi();await load()}
   catch(err){notify(err.message||err,true);submit.disabled=false;submit.textContent=editing?'Simpan perubahan':'Tambah data'}
   finally{busy=false}
  });
@@ -74,7 +77,7 @@ async function setActive(id,active,deleting){
  const prompt=deleting?'Hapus '+label[String(row.data_type||'').toLowerCase()]+' “'+row.name+'”? Data akan dinonaktifkan, bukan dihapus permanen, agar laporan lama tetap aman.':'Aktifkan kembali '+row.name+'?';
  if(!confirm(prompt))return;
  busy=true;
- try{const r=deleting?await call('DELETE',null,Number(id),'',null,null,false):await call('SET_ACTIVE',null,Number(id),'',null,null,active);if(!r?.ok)throw new Error(r?.msg||'Status gagal diubah.');await load()}
+ try{const r=deleting?await call('DELETE',null,Number(id),'',null,null,false):await call('SET_ACTIVE',null,Number(id),'',null,null,active);if(!r?.ok)throw new Error(r?.msg||'Status gagal diubah.');segarkanMasterAplikasi();await load()}
  catch(e){notify(e.message||e,true)}
  finally{busy=false}
 }
@@ -83,5 +86,7 @@ window.__ipsrsOpenMasterDataManager=function(nextKind){
  kind=['kategori','area','subarea','item'].includes(nextKind)?nextKind:'area';showInactive=false;areaFilter='';
  const bg=ensureModal();bg.querySelector('#masterCrudTitle').textContent='Manajemen '+label[kind];bg.querySelector('#masterCrudSub').textContent='Khusus Ka IPSRS · perubahan dicatat di audit log';bg.classList.add('show');bg.setAttribute('aria-hidden','false');load();
 };
-window.addEventListener('focus',()=>{const bg=document.getElementById('masterDataCrudBg');if(bg?.classList.contains('show')&&allowed())load()});
+// Data dimuat ulang saat kembali ke aplikasi, kecuali form tambah/ubah sedang terbuka (audit ulang 12-12-2026:
+// dulu isian form yang sedang diketik hilang ditimpa daftar).
+window.addEventListener('focus',()=>{const bg=document.getElementById('masterDataCrudBg');if(bg?.classList.contains('show')&&allowed()&&!busy&&!document.getElementById('masterCrudForm'))load()});
 })();

@@ -105,8 +105,9 @@ let _laporanMode;
   }
 
   function goLaporanSubTab(name){
-    const loadingName = (name === 'monitoring' || name === 'rekap') ? name : (name === 'daftar' ? 'daftar' : 'saya');
-    if(typeof window.__ipsrsLaporanNavigationStart === 'function') window.__ipsrsLaporanNavigationStart(loadingName);
+    // Penanda muat hanya untuk 4 subtab milik modul ini. Subtab tambahan (Grafik Cek List) memasang penanda sendiri;
+    // dulu ikut memunculkan sekejap "Memuat Laporan Saya" (audit ulang 12-12-2026).
+    if(['saya','monitoring','rekap','daftar'].indexOf(name) >= 0 && typeof window.__ipsrsLaporanNavigationStart === 'function') window.__ipsrsLaporanNavigationStart(name);
     const finishNavigationLoading = function(){
       if(typeof window.__ipsrsLaporanNavigationDone === 'function') window.__ipsrsLaporanNavigationDone();
     };

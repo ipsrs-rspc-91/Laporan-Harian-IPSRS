@@ -89,10 +89,7 @@
       sel.value = opts[0].val;
     });
 
-    // Kartu bulan pada Daftar Laporan adalah pemilih bulan langsung.
-    // Pilihan selalu Januari-Desember pada tahun berjalan dan ditampilkan
-    // singkat: Jan 2026, Feb 2026, ... Des 2026.
-    // Kartu bulan Laporan milik modul laporan (modules/laporan/laporan-list.js, dipindah 08-12-2026).
+    // Kartu bulan pada Daftar Laporan diisi modul Laporan (laporan-list.js, buildLaporanCardMonthOptions_).
     if(typeof window.buildLaporanCardMonthOptions_ === 'function') window.buildLaporanCardMonthOptions_();
 
     // Tanggal Form Input tidak diisi di sini (audit ulang 12-12-2026): pemiliknya Form Input, yang sengaja

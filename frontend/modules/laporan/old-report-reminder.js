@@ -34,11 +34,12 @@
     const t=raw.match(/^(\d{1,2}[:.]\d{2})(?::\d{2})?$/);
     return t?t[1].replace('.',':'):'';
   }
+  // Umur laporan dihitung dari hari ini menurut WIB, bukan jam perangkat (audit ulang 12-12-2026).
   function ageDays(date){
     if(!date)return -1;
     const [y,m,d]=date.split('-').map(Number);
-    const a=Date.UTC(y,m-1,d), b=(()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());})();
-    return Math.floor((b-a)/86400000);
+    const [ty,tm,td]=todayLocalISO().split('-').map(Number);
+    return Math.floor((Date.UTC(ty,tm-1,td)-Date.UTC(y,m-1,d))/86400000);
   }
   function close(){const el=document.getElementById('ipsrsOldReportReminder');if(el)el.remove();}
   function show(rows){
@@ -91,7 +92,8 @@
       const session=typeof window.getSession==='function'?window.getSession():null;
       if(!session)return;
       if(typeof window.__ipsrsFetchOverdueReports!=='function')throw new Error('Modul pengingat belum termuat. Muat ulang aplikasi.');
-      const cutoff=localISO(new Date(Date.now()-MIN_AGE_DAYS*86400000));
+      const [ty,tm,td]=todayLocalISO().split('-').map(Number);
+      const cutoff=localISO(new Date(ty,tm-1,td-MIN_AGE_DAYS));
       const response=await window.__ipsrsFetchOverdueReports(cutoff);
       if(!response||response.ok!==true)throw new Error(response?.msg||'Gagal memuat laporan dari server.');
       const unique=new Map();

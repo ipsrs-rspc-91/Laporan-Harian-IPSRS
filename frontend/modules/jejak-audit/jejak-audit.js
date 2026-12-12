@@ -20,7 +20,13 @@
     OPEN_LHI_GLOBAL_GRACE: 'Kelonggaran dimulai', LHI_GLOBAL_BLOCK_COMPLETED: 'Mode Blok selesai',
     LHI_RESET_CODE_UPGRADE: 'Kode Reset diperkuat', DATA_CORRECTION: 'Koreksi data',
     BACKUP_MANUAL: 'Cadangan data', JEJAK_AUDIT_DIUNDUH: 'Jejak audit diunduh',
-    CHANGE_PASSWORD: 'Ganti password', ADMIN_RESET_PASSWORD: 'Reset password oleh admin'
+    CHANGE_PASSWORD: 'Ganti password', ADMIN_RESET_PASSWORD: 'Reset password oleh admin',
+    // Audit ulang 12-12-2026: tindakan yang dicatat server tetapi belum punya nama Indonesia (dulu tampil sebagai kode).
+    SET_ACCESS_SETTING: 'Pengaturan akses diubah', SET_EDIT_PERMISSION: 'Izin edit diubah',
+    UPDATE_REPORT_DENIED: 'Edit laporan ditolak', LHI_RESET_CODE_UPGRADE_DENIED: 'Penguatan Kode Reset ditolak',
+    MODUL_UJI_DIUBAH: 'Modul uji coba diubah', REACTIVATE_LHI_GLOBAL_BLOCK_TIMEOUT: 'Mode Blok aktif kembali (batas waktu habis)',
+    AUTO_UNBLOCK_LHI_ACCESS_ON_REACTIVATION: 'Blokir dibuka otomatis saat akun diaktifkan',
+    LHI_COUNTER_RESET_ON_REACTIVATION: 'Hitungan LHI diulang saat akun diaktifkan'
   };
   let halaman = 0, total = 0, ukuran = 100, petugas = {}, sibuk = false;
 

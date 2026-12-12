@@ -233,14 +233,9 @@
     // SENGAJA tidak fallback ke adminSelectedStaffId (default punya tab Laporan)
     // -- Dashboard punya pilihan sendiri lewat dropdown #DashStaff, default "Semua Petugas".
     const staffFilter = document.getElementById('DashStaff').value || null;
-    // Dashboard KPI hari ini harus selalu membaca status terbaru.
-    // Cache Monitoring tetap dipakai untuk halaman Laporan, tetapi entry
-    // monitoring untuk tanggal yang sedang ditampilkan di Dashboard
-    // dibersihkan sebelum request agar laporan yang baru masuk tidak tertahan
-    // oleh cache 30 detik.
-    if(typeof window.__ipsrsClearLaporanApiCache === 'function'){
-      window.__ipsrsClearLaporanApiCache('apiGetStaffMonitoring', [bulan, todayLocalISO()]);
-    }
+    // Audit ulang 12-12-2026: pembersihan simpanan "Monitoring 30 detik" milik Laporan dihapus; simpanan itu sudah
+    // tidak ada (Laporan hanya menyimpan daftar laporan), jadi panggilannya tidak membersihkan apa pun. Data KPI hari
+    // ini memakai simpanan Dashboard sendiri yang hanya 3 detik dan dikosongkan setiap laporan disimpan.
     try{
       const [statsJson, monJson] = await getDashboardDataCached_(bulan, staffFilter);
 

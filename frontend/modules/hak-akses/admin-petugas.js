@@ -8,7 +8,6 @@
 (function(){
   // Fungsi yang dipakai file lain atau halaman HTML.
   window.loadAdminStaffListIfNeeded = loadAdminStaffListIfNeeded;
-  window.syncAdminStaffFromReports_ = syncAdminStaffFromReports_;
   window.renderAdminStaffSelect = renderAdminStaffSelect;
   window.openAdminResetPasswordModal = openAdminResetPasswordModal;
   window.closeAdminResetPasswordModal = closeAdminResetPasswordModal;
@@ -47,30 +46,6 @@
     })();
     return _adminStaffListLoading;
   }
-  function syncAdminStaffFromReports_(){
-    const map = {};
-    (Array.isArray(rawData) ? rawData : []).forEach(row => {
-      const staffId = String(row.StaffID || row.staff_id || '').trim();
-      if(!staffId) return;
-      if(!map[staffId]){
-        map[staffId] = {
-          staff_id: staffId,
-          nama: row.Petugas || row.Nama || row.nama || staffId,
-          jabatan: row.Jabatan || row.jabatan || '',
-          role: row.Role || row.role || '',
-          role_label: row.RoleLabel || row.role_label || '',
-          bidang: row.Bidang || row.bidang || '',
-          // shift dihapus (P1 §3.6) -- field ini tidak pernah dikirim backend.
-          status: 'Aktif',
-          total_laporan: 0
-        };
-      }
-      map[staffId].total_laporan++;
-    });
-    ADMIN_STAFF_LIST = Object.keys(map).map(k => map[k]);
-    renderAdminStaffSelect();
-  }
-
   function isActiveStaffForFilter_(st){
     // Hanya petugas aktif yang boleh muncul di dropdown Daftar Laporan.
     // Status yang tidak dikenal tetap dipertahankan untuk kompatibilitas

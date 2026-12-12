@@ -90,15 +90,10 @@
     return m ? m[3] + '/' + m[2] + '/' + m[1] : value;
   }
 
+  // Waktu input dan ubah memakai fungsi WIB inti (formatWaktuWib, core/periode.js) yang juga dipakai kartu laporan
+  // (audit ulang 12-12-2026: dulu salinan perhitungan WIB sendiri).
   function formatWaktu(value) {
-    const text = String(value == null ? '' : value).trim();
-    if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(text)) return formatTanggal(value);
-    const date = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(text) ? text.replace(' ', 'T') : text.replace(' ', 'T') + 'Z');
-    if (isNaN(date.getTime())) return value;
-    const wib = new Date(date.getTime() + 7 * 3600 * 1000);
-    const two = n => String(n).padStart(2, '0');
-    return two(wib.getUTCDate()) + '/' + two(wib.getUTCMonth() + 1) + '/' + wib.getUTCFullYear() +
-      ', Pukul ' + two(wib.getUTCHours()) + ':' + two(wib.getUTCMinutes());
+    return formatWaktuWib(value) || formatTanggal(value);
   }
 
   function cellValue(row, col) {
@@ -136,12 +131,8 @@
   }
 
   function filename(suffix) {
-    const date = new Date();
-    const stamp = [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0')
-    ].join('');
+    // Tanggal nama file menurut WIB, bukan jam perangkat.
+    const stamp = todayLocalISO().replace(/-/g, '');
     return 'Laporan-IPSRS-' + filePart(suffix) + '-' + stamp;
   }
 

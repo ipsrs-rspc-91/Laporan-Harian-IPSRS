@@ -1662,6 +1662,25 @@ test('Cek List Utilitas: a restored Cek List draft reopens the blue Cek List for
   expect(await page.evaluate(() => ({ ruang: document.getElementById('Ruang').readOnly, tindakan: document.getElementById('Tindakan').readOnly, status: document.getElementById('cekListIsianStatus').textContent, item: document.getElementById('Item').value }))).toEqual({ ruang: true, tindakan: true, status: 'LVMDP (sudah diisi)', item: 'Cek List LVMDP + Gardu PLN + Chiller' });
 });
 
+// Audit ulang 12-12-2026: jendela Kategori yang dibuka berkali-kali tidak menggandakan pilihan (dulu satu klik
+// menjalankan pemilihan sebanyak jendela pernah dibuka).
+test('Kategori: opening the Kategori window several times still applies one choice per click', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsOpenKategoriModal === 'function' && document.getElementById('Kategori'), null, { timeout: 20000 });
+  const jumlah = await page.evaluate(() => {
+    MASTER_KATEGORI = ['PEMELIHARAAN', 'PERBAIKAN', 'PEMERIKSAAN / INSPEKSI'];
+    let ubah = 0;
+    document.getElementById('Kategori').addEventListener('change', () => ubah++);
+    for (let i = 0; i < 3; i++) {
+      window.__ipsrsOpenKategoriModal();
+      document.querySelector('[data-kat-root="PEMELIHARAAN"]').click();
+      document.querySelector('[data-kat-direct="tanpa"]').click();
+    }
+    return ubah;
+  });
+  expect(jumlah).toBe(3);
+});
+
 // Audit ulang 12-12-2026: Simpan ditekan dua kali saat sinyal lambat hanya mengirim satu laporan.
 test('Form Input: pressing Simpan twice while saving sends only one report', async ({ page }) => {
   await mockUnblockedLhiStatus(page);

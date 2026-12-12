@@ -386,17 +386,23 @@
     const sel = document.getElementById('lapBulanPicker');
     if(!sel) return;
 
-    const now = new Date();
-    const year = now.getFullYear();
-    const currentMonth = now.getMonth() + 1;
+    // Bulan berjalan menurut WIB (audit ulang 12-12-2026: dulu jam perangkat).
+    const wib = todayLocalISO().split('-').map(Number);
+    const year = wib[0];
+    const currentMonth = wib[1];
 
+    // Januari sampai Desember tahun berjalan, didahului bulan tahun-tahun sebelumnya sejak data pertama
+    // (September 2026). Audit ulang 12-12-2026: dulu hanya tahun berjalan, sehingga mulai Januari 2027 bulan
+    // Desember 2026 dan sebelumnya tidak bisa dipilih dari kartu ini.
     sel.innerHTML = '';
-    for(let month=1; month<=12; month++){
-      const value = year + '-' + String(month).padStart(2,'0');
-      const option = document.createElement('option');
-      option.value = value;
-      option.innerText = NAMA_BULAN_PENDEK_[month-1] + ' ' + year;
-      sel.appendChild(option);
+    for(let y = 2026; y <= year; y++){
+      for(let month = (y === 2026 ? 9 : 1); month <= 12; month++){
+        const value = y + '-' + String(month).padStart(2,'0');
+        const option = document.createElement('option');
+        option.value = value;
+        option.innerText = NAMA_BULAN_PENDEK_[month-1] + ' ' + y;
+        sel.appendChild(option);
+      }
     }
 
     // Setiap kali menu Laporan dibuka, card selalu kembali ke bulan berjalan.

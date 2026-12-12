@@ -6,7 +6,6 @@
   'use strict';
 
   var OVERLAY_ID='ipsrsLaporanLoadingOverlay';
-  var activeName='';
   var safetyTimer=null;
   var loadingTimer=null;
   var loadingStartedAt=0;
@@ -44,7 +43,6 @@
 
   function show(name){
     if(!labels[name]) return;
-    activeName=name;
     var old=getOverlay();
     if(old) old.remove();
     var o=document.createElement('div');
@@ -78,7 +76,6 @@
     if(o) o.remove();
     if(safetyTimer){ clearTimeout(safetyTimer); safetyTimer=null; }
     stopTimer();
-    activeName='';
   }
 
   function showError(name,message){
@@ -160,9 +157,5 @@
     window.__ipsrsLaporanLoadingError=showError;
   }
 
-  function laporanLoadingBoot(){
-    laporanLoadingInstall();
-  }
-
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',laporanLoadingBoot); else laporanLoadingBoot();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',laporanLoadingInstall); else laporanLoadingInstall();
 })();

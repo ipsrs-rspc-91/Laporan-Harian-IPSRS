@@ -151,7 +151,7 @@
   .modal h3{ margin:0 0 4px; font-size:var(--fs-md); color:var(--primary-dark); }
   .modal .modal-sub{ font-size:var(--fs-sm); color:var(--muted); margin-bottom:var(--sp-4); }
   .modal-actions{ display:flex; justify-content:flex-end; gap:var(--sp-2); margin-top:var(--sp-4); }
-  #msgEdit, #pwMsg{ min-height:18px; font-size:var(--fs-sm); font-weight:700; margin-top:var(--sp-2); }
+  #pwMsg{ min-height:18px; font-size:var(--fs-sm); font-weight:700; margin-top:var(--sp-2); }
 
   .msg-ok{ color:var(--success); }
   .msg-err{ color:var(--danger); }

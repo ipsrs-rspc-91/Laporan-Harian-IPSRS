@@ -1,7 +1,7 @@
 /*
  * Modul DASHBOARD: layar memuat Dashboard (overlay dan penghitung waktu).
  * Menjamin Page_Dashboard siap lalu langsung meneruskan navigasi.
- * Chart.js dimuat paralel oleh index.html sehingga tidak lagi menjadi
+ * Chart.js dimuat paralel oleh core/loader.js sehingga tidak lagi menjadi
  * gerbang sebelum request Dashboard dimulai.
  * Tidak mengubah logika data Dashboard.
  */

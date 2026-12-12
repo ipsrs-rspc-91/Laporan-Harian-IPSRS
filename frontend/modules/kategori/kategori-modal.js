@@ -99,13 +99,19 @@
       });
     }
 
+    // Audit ulang 12-12-2026: buildModals dipanggil setiap jendela dibuka, sehingga dulu setiap pembukaan menambah
+    // pemasang klik baru dan satu klik "PEMELIHARAAN SAJA" menjalankan finishKategori berkali-kali. Kini sekali saja.
     document.querySelectorAll('[data-kat-direct]').forEach(btn => {
+      if(btn.dataset.katBound) return;
+      btn.dataset.katBound = '1';
       btn.addEventListener('click', function(){
         finishKategori(BASE, this.dataset.katDirect === 'dengan');
       });
     });
 
     document.querySelectorAll('[data-kat-repair]').forEach(btn => {
+      if(btn.dataset.katBound) return;
+      btn.dataset.katBound = '1';
       btn.addEventListener('click', function(){
         finishKategori(REPAIR, this.dataset.katRepair === 'dengan');
       });
