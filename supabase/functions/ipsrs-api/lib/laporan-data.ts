@@ -10,7 +10,21 @@ export function effectivePayload(old:any,p:any){const e:any={Tanggal:old.tanggal
 // disimpan. Kini ditolak dengan pesan yang menyebut kolomnya. Koma sebagai pemisah desimal tidak diterima karena
 // Number() membacanya sebagai bukan angka.
 export function cekJumlah(p:any){for(const [k,label] of [["UnitJumlah","Jumlah Unit"],["SparePartMaterialJumlah","Jumlah Spare Part / Material"],["Jumlah","Jumlah"]] as const){const v=p?.[k];if(v===""||v==null)continue;const x=Number(v);if(!Number.isFinite(x))return label+" harus berupa angka (pakai titik untuk desimal, contoh 1.5).";if(x<0)return label+" tidak boleh kurang dari 0.";}return null;}
-export function validateReportPayload(p:any){const salahJumlah=cekJumlah(p);if(salahJumlah)return salahJumlah;for(const k of ["Kategori","AreaKerja","Item"])if(String(p[k]||"")==="__ADD_NEW__")return k+" belum boleh menggunakan penanda tambah baru.";const miss=["Tanggal","Item"].filter(k=>!String(p[k]??"").trim());if(!String(p.MasalahKegiatan??"").trim()&&!String(p.RealisasiPekerjaan??"").trim())miss.push("MasalahKegiatan atau RealisasiPekerjaan");if(miss.length)return miss[0]+" wajib diisi.";const unitComplete=!!(String(p.UnitStatus??"").trim()&&String(p.UnitName??"").trim()&&String(p.UnitType??"").trim()&&String(p.UnitJumlah??"").trim());
+export function hariIniWib(now=new Date()){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(now)}
+export function cekTanggalPukul(p:any){
+ const t=String(p?.Tanggal??"").trim().slice(0,10);
+ const d=new Date(t+"T00:00:00Z");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(t)||isNaN(d.getTime())||d.toISOString().slice(0,10)!==t)return"Tanggal tidak valid.";
+ if(t>hariIniWib())return"Tanggal laporan tidak boleh melewati hari ini.";
+ const j=String(p?.Pukul??"").trim();
+ if(j&&!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(j))return"Jam tidak valid.";
+ return null;
+}
+export function validateReportPayload(p:any){const salahJumlah=cekJumlah(p);if(salahJumlah)return salahJumlah;for(const k of ["Kategori","AreaKerja","Item"])if(String(p[k]||"")==="__ADD_NEW__")return k+" belum boleh menggunakan penanda tambah baru.";// Audit ulang 12-12-2026: kolom wajib di server disamakan dengan Form Input (dulu server hanya memeriksa Tanggal,
+// Item, dan Masalah), dan tanggal harus tanggal nyata yang tidak melewati hari ini (WIB).
+const WAJIB:[string,string][]=[["Tanggal","Tanggal"],["Pukul","Jam"],["Ruang","Ruangan"],["Tindakan","Tindakan"],["Status","Status"],["Kategori","Kategori"],["AreaKerja","Area Kerja"],["Item","Item"]];
+const miss=WAJIB.filter(([k])=>!String(p[k]??"").trim()).map(([,n])=>n);if(!String(p.MasalahKegiatan??"").trim()&&!String(p.RealisasiPekerjaan??"").trim())miss.splice(2,0,"Masalah/Kegiatan");if(miss.length)return miss[0]+" wajib diisi.";
+const salahWaktu=cekTanggalPukul(p);if(salahWaktu)return salahWaktu;const unitComplete=!!(String(p.UnitStatus??"").trim()&&String(p.UnitName??"").trim()&&String(p.UnitType??"").trim()&&String(p.UnitJumlah??"").trim());
  const spareComplete=!!(String(p.SparePartMaterialStatus??"").trim()&&String(p.SparePartMaterial??"").trim()&&String(p.SparePartMaterialType??"").trim()&&String(p.SparePartMaterialJumlah??"").trim());
  const unitPartial=!!(String(p.UnitStatus??"").trim()||String(p.UnitName??"").trim()||String(p.UnitType??"").trim()||String(p.UnitJumlah??"").trim());
  const sparePartial=!!(String(p.SparePartMaterialStatus??"").trim()||String(p.SparePartMaterial??"").trim()||String(p.SparePartMaterialType??"").trim()||String(p.SparePartMaterialJumlah??"").trim());

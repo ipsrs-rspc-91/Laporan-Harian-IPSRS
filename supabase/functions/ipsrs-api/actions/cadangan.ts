@@ -7,12 +7,16 @@ import { audit } from "../lib/audit.ts";
 import { NOT_HANDLED } from "../lib/dispatch.ts";
 
 // Tabel yang ikut dicadangkan dan kolom urutannya (agar pembacaan per halaman stabil).
-// Tabel rahasia Reset dan sesi pemulihan sengaja tidak ikut.
+// Tabel rahasia Reset, percobaan login/Reset, dan sesi pemulihan sengaja tidak ikut.
 export const BACKUP_TABLES: Record<string, string> = {
   reports: "report_id",
   report_history: "history_id",
   audit_log: "audit_id",
   staff: "staff_id",
+  // Audit ulang 12-12-2026: nama login petugas (41 baris) dulu tidak ikut dicadangkan, sehingga pemulihan dari cadangan
+  // membuat petugas tidak bisa login dengan nama panggilannya. Tabel percobaan login/Reset dan sesi pemulihan tetap
+  // tidak ikut karena hanya catatan sementara keamanan.
+  staff_login_alias: "alias",
   master_data: "id",
   master_item_review_queue: "review_id",
   access_settings: "key",

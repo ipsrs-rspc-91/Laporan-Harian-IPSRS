@@ -1,4 +1,3 @@
-// BUILD-METADATA: 20261206-LHI-FORM-BLOK4 | rollback baseline 872aa71 (notifikasi nama hidup)
 // Pintu utama API IPSRS. Aksi dikelompokkan per modul di folder actions/, fungsi bantu di lib/.
 import { withSupabase } from "npm:@supabase/server@1.8.0";
 import { LHI_RECOVERY_ACTIONS, staff } from "./lib/sesi.ts";
@@ -24,7 +23,7 @@ async function act(ctx:any,a:string,d:any,req?:Request){
 const db=ctx.supabaseAdmin,s=await staff(ctx,req);
 if(s.__lhi_recovery_mode&&!LHI_RECOVERY_ACTIONS.has(a))return{ok:false,code:"LHI_RECOVERY_ONLY",msg:"Mode Blok Aplikasi aktif. Selama pemulihan, KA IPSRS hanya dapat membuka menu Hak Akses untuk Buka Blokir dan Mulai Kelonggaran 5 hari (120 jam)."};
 for(const handle of ACTION_MODULES){const r=await handle(a,d,s,db,ctx,req);if(r!==NOT_HANDLED)return r;}
-await db.from("staff").update({last_seen_at:new Date().toISOString()}).eq("staff_id",s.staff_id);
+// Audit ulang 12-12-2026: dulu aksi yang tidak dikenal masih memperbarui waktu aktivitas terakhir; kini langsung ditolak.
 return{ok:false,msg:"Action API tidak dikenal: "+a}
 }
 export default{fetch:withSupabase({auth:"user",cors:{headers:cors}},async(req,ctx)=>{if(req.method==="OPTIONS")return new Response("ok",{headers:cors});try{const b=await req.json();return out(await act(ctx,b.action,b.data||{},req))}catch(e:any){console.error(e);return out({ok:false,msg:pesanAman(e)},400)}})};

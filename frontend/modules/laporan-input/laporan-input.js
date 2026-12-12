@@ -95,6 +95,7 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
     title.textContent=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(_dateTimePickerMonth);
     const y=_dateTimePickerMonth.getFullYear(), m=_dateTimePickerMonth.getMonth(), first=new Date(y,m,1);
     const start=new Date(y,m,1-first.getDay()), selected=_dateTimePickerDate;
+    const batasHariIni=parseDateOnly_(todayLocalISO());
     days.innerHTML='';
     for(let i=0;i<42;i++){
       const d=new Date(start); d.setDate(start.getDate()+i);
@@ -102,6 +103,8 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
       if(d.getMonth()!==m) b.classList.add('other-month');
       if(selected&&d.getFullYear()===selected.getFullYear()&&d.getMonth()===selected.getMonth()&&d.getDate()===selected.getDate()) b.classList.add('selected');
       b.textContent=d.getDate();
+      // Tanggal setelah hari ini (WIB) tidak bisa dipilih; server juga menolaknya (audit ulang 12-12-2026).
+      if(d > batasHariIni){ b.disabled=true; b.classList.add('datetime-day-future'); days.appendChild(b); continue; }
       b.addEventListener('click',()=>{
         _dateTimePickerDate=new Date(d);
         _dateTimeDateSelectedByUser=true;

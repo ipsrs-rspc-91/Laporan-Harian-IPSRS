@@ -530,6 +530,7 @@
 .datetime-day{border:0;background:transparent;border-radius:50%;width:36px;height:36px;justify-self:center;cursor:pointer;color:var(--text);font:inherit}
 .datetime-day:hover{background:#eff6ff}
 .datetime-day.other-month{color:#cbd5e1}
+.datetime-day:disabled{color:#cbd5e1;cursor:not-allowed;background:transparent;text-decoration:line-through}
 .datetime-day.selected{background:#dcfce7;color:#166534;font-weight:800;box-shadow:inset 0 0 0 1px #86efac}
 .datetime-time-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .datetime-time-label{font-size:14px;color:var(--text-muted);margin-bottom:9px;font-weight:700;text-align:center;display:block;width:100%}

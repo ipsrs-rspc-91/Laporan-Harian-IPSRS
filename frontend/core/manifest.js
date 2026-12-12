@@ -37,7 +37,7 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan-input', src: 'modules/laporan-input/form-input-ui.js?v=20261212-AU2' },
     { module: 'laporan-input', src: 'modules/laporan-input/keyboard-scroll.js?v=20261212-AU2' },
     { module: 'master-data', src: 'modules/master-data/tambah-master.js?v=20261212-AU2' },
-    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261212-AU2' },
+    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261212-AU5' },
     { module: 'laporan', src: 'modules/laporan/kartu-laporan.js?v=20261210-RAPI2' },
     { module: 'laporan', src: 'modules/laporan/laporan-list.js?v=20261212-AU4' },
     { module: 'laporan', src: 'modules/laporan/laporan-subtab.js?v=20261212-AU4' },
@@ -68,7 +68,7 @@ window.IPSRS_MANIFEST = {
   optional: [
     { module: 'laporan', src: 'modules/laporan/export-laporan-excel.js?v=20261212-AU4', tag: 'IPSRS_EXCEL_EXPORT' },
     { module: 'laporan-input', src: 'modules/laporan-input/lhi-draft-autosave.js?v=20261210-KAT12', tag: 'LHI_DRAFT' },
-    { module: 'jejak-audit', src: 'modules/jejak-audit/jejak-audit.js?v=20261212-AU4', tag: 'JEJAK_AUDIT' }
+    { module: 'jejak-audit', src: 'modules/jejak-audit/jejak-audit.js?v=20261212-AU5', tag: 'JEJAK_AUDIT' }
   ],
   // Pustaka grafik untuk Dashboard, dimuat paling akhir.
   // Dari salinan paket npm chart.js 4.4.0 agar sidik jarinya dapat dibuktikan (R20).
