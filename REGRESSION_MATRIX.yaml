@@ -292,6 +292,9 @@ tests:
     - id: "cek-list-utilitas-isian"
       status: "IMPLEMENTED"
       spec: "Cek List Utilitas: checklist window replaces Pelapor, requires the main readings and fills Ruang, Masalah and Tindakan"
+    - id: "cek-list-utilitas-grafik"
+      status: "IMPLEMENTED"
+      spec: "Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with limits and downloads Excel"
   CLOUDFLARE:
     - id: "cloudflare-http-smoke"
       status: "GATE"

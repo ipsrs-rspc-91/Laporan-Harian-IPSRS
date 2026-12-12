@@ -1,5 +1,5 @@
 // Bagian dari fungsi server ipsrs-api: modul uji coba Cek List Utilitas (MASTER_PROJECT Bagian 6.4).
-// Aksi: apiCekListShift. Minimal 1 cek list (item apa pun di area Cek List Utilitas) pada setiap shift
+// Aksi: apiCekListShift, apiCekListData. Minimal 1 cek list (item apa pun di area Cek List Utilitas) pada setiap shift
 // (keputusan KA IPSRS 12-12-2026). Peringatan tampil selama shift berjalan belum ada cek list, termasuk saat login.
 // Pembagian waktu shift untuk perhitungan (WIB): jam koordinasi serah terima dihitung untuk shift yang masuk.
 //   Pagi  07:00 sampai 13:30 (dinas 07:00-14:00)
@@ -73,10 +73,72 @@ export function hitungStatus(laporan: { tanggal: string; pukul: string }[], now 
   };
 }
 
-export async function handleCekListUtilitas(a: string, _d: any, s: any, db: any, _ctx: any, _req?: Request): Promise<any> {
-  if (a !== "apiCekListShift") return NOT_HANDLED;
+// ---------- Data angka cek list untuk unduhan dan grafik (keputusan KA IPSRS 12-12-2026) ----------
+// Angka dibaca dari kolom Tindakan laporan Cek List yang berformat baku (diisi otomatis oleh jendela cek list),
+// sehingga satu sumber dengan laporan: laporan yang diedit atau dihapus otomatis ikut. Catatan lama yang ditulis
+// bebas tidak dibaca dan hanya dihitung jumlahnya.
+// Batas maksimal dari KA IPSRS; Tekanan Pompa belum punya batas.
+export const PARAMETER = [
+  { cek: "LVMDP", label: "LVMDP", kode: "suhuTrafo", nama: "Suhu Trafo", satuan: "°C", batas: 80 },
+  { cek: "LVMDP", label: "LVMDP", kode: "suhuRuangan", nama: "Suhu Ruangan", satuan: "°C", batas: 45 },
+  { cek: "LVMDP", label: "LVMDP", kode: "ampereTertinggi", nama: "Ampere Tertinggi", satuan: "A", batas: 1200 },
+  { cek: "CHILLER", label: "Chiller", kode: "suhuIn", nama: "Suhu In", satuan: "°C", batas: 20 },
+  { cek: "CHILLER", label: "Chiller", kode: "suhuOut", nama: "Suhu Out", satuan: "°C", batas: 20 },
+  { cek: "CHILLER", label: "Chiller", kode: "tekananPompa", nama: "Tekanan Pompa", satuan: "bar", batas: null },
+  { cek: "CHILLER", label: "Chiller", kode: "discharge", nama: "Discharge", satuan: "psi", batas: 400 },
+  { cek: "CHILLER", label: "Chiller", kode: "suction", nama: "Suction", satuan: "psi", batas: 120 },
+];
+const MAKS_HARI_DATA = 400;
+
+function lolosRegex(t: string) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+/** Baca angka dari Tindakan berformat baku, contoh "LVMDP: Suhu Trafo 45 °C; ... Chiller: Suhu In 12 °C; ...". */
+export function bacaTindakan(teks: string) {
+  const hasil: Record<string, number> = {};
+  const t = String(teks || "");
+  for (const label of ["LVMDP", "Chiller"]) {
+    const bagian = new RegExp("(?:^|[.\\s])" + label + ":\\s*([^.]*)", "i").exec(t);
+    if (!bagian) continue;
+    for (const p of PARAMETER.filter((x) => x.label === label)) {
+      const m = new RegExp(lolosRegex(p.nama) + "\\s+(-?\\d+(?:,\\d+)?)", "i").exec(bagian[1]);
+      if (m) hasil[p.cek + "." + p.kode] = Number(m[1].replace(",", "."));
+    }
+  }
+  return hasil;
+}
+function tanggalSah(v: any) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : ""; }
+
+export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, _ctx: any, _req?: Request): Promise<any> {
+  if (a !== "apiCekListShift" && a !== "apiCekListData") return NOT_HANDLED;
   const tolak = await jagaModulUji(db, KODE, s);
   if (tolak) return tolak;
+  if (a === "apiCekListData") {
+    try {
+      const kini = sekarangWib().tanggal;
+      const sampai = tanggalSah(d?.sampai) || kini;
+      const dari = tanggalSah(d?.dari) || tambahHari(sampai, -29);
+      if (dari > sampai) return { ok: false, msg: "Tanggal awal tidak boleh setelah tanggal akhir." };
+      if ((Date.parse(sampai) - Date.parse(dari)) / 86400000 > MAKS_HARI_DATA) return { ok: false, msg: "Rentang paling lama " + MAKS_HARI_DATA + " hari." };
+      const laporan = await fetchAllPages(() => db.from("reports")
+        .select("report_id,tanggal,pukul,nama_snapshot,staff_id,status,keterangan,tindakan")
+        .eq("area_kerja", AREA).is("deleted_at", null).gte("tanggal", dari).lte("tanggal", sampai)
+        .order("tanggal", { ascending: true }).order("pukul", { ascending: true }));
+      const baris: any[] = [];
+      let tanpaAngka = 0;
+      for (const r of laporan) {
+        const nilai = bacaTindakan(r.tindakan);
+        if (!Object.keys(nilai).length) { tanpaAngka++; continue; }
+        const pukul = String(r.pukul || "").slice(0, 5);
+        const sh = shiftDari(String(r.tanggal), pukul);
+        baris.push({ report_id: r.report_id, tanggal: r.tanggal, pukul, shift_tanggal: sh.tanggal,
+          shift: (SHIFT.find((x) => x.kode === sh.kode) || { nama: sh.kode }).nama,
+          petugas: r.nama_snapshot || r.staff_id || "", status: r.status || "", keterangan: r.keterangan || "", nilai });
+      }
+      return { ok: true, dari, sampai, parameter: PARAMETER, data: baris, tanpa_angka: tanpaAngka };
+    } catch (e) {
+      await catatErrorServerModul(db, KODE, s, e);
+      throw e;
+    }
+  }
   try {
     const dari = tambahHari(sekarangWib().tanggal, -(HARI_RIWAYAT + 1));
     const data = await fetchAllPages(() => db.from("reports").select("tanggal,pukul").eq("area_kerja", AREA)

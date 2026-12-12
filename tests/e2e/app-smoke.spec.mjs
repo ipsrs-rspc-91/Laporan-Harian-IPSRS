@@ -1526,6 +1526,57 @@ test('Cek List Utilitas: checklist window replaces Pelapor, requires the main re
   await expect(page.locator('#cekListIsian')).toBeHidden();
 });
 
+// Grafik Cek List (keputusan KA IPSRS 12-12-2026): sub-tab di Laporan, grafik per angka dengan batas maksimal,
+// titik di atas batas merah, saringan shift, dan unduhan Excel satu kolom per angka.
+test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with limits and downloads Excel', async ({ page }) => {
+  await mockUnblockedLhiStatus(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.laporan, null, { timeout: 20000 });
+  await page.evaluate(() => window.__ipsrsPageReady.laporan);
+  await exposeAppShellForIsolatedUiTest(page);
+  const P = [
+    ['LVMDP', 'LVMDP', 'suhuTrafo', 'Suhu Trafo', '°C', 80], ['LVMDP', 'LVMDP', 'suhuRuangan', 'Suhu Ruangan', '°C', 45], ['LVMDP', 'LVMDP', 'ampereTertinggi', 'Ampere Tertinggi', 'A', 1200],
+    ['CHILLER', 'Chiller', 'suhuIn', 'Suhu In', '°C', 20], ['CHILLER', 'Chiller', 'suhuOut', 'Suhu Out', '°C', 20], ['CHILLER', 'Chiller', 'tekananPompa', 'Tekanan Pompa', 'bar', null],
+    ['CHILLER', 'Chiller', 'discharge', 'Discharge', 'psi', 400], ['CHILLER', 'Chiller', 'suction', 'Suction', 'psi', 120]
+  ].map(([cek, label, kode, nama, satuan, batas]) => ({ cek, label, kode, nama, satuan, batas }));
+  await page.evaluate((parameter) => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' });
+    window.__ujiAoa = null;
+    window.XLSX = { utils: { book_new: () => ({ s: [] }), aoa_to_sheet: (aoa) => { if (!window.__ujiAoa) window.__ujiAoa = aoa; return {}; }, book_append_sheet: () => {} }, writeFile: (b, nama) => { window.__ujiNamaFile = nama; } };
+    const baris = (tanggal, pukul, shift, nilai) => ({ report_id: tanggal + pukul, tanggal, pukul, shift, petugas: 'Petugas Uji', status: 'Selesai', keterangan: '', nilai });
+    window.authRun = async (fn, d) => {
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }] };
+      if (fn === 'apiCekListShift') return { ok: true, shift: { peringatan: false, sudah: true }, terlewat: [] };
+      if (fn === 'apiCekListData') return { ok: true, dari: d.dari, sampai: d.sampai, parameter, tanpa_angka: 2, data: [
+        baris('2026-12-10', '08:00', 'Pagi', { 'LVMDP.suhuTrafo': 70, 'LVMDP.suhuRuangan': 30, 'LVMDP.ampereTertinggi': 900, 'CHILLER.suhuIn': 12, 'CHILLER.suhuOut': 7, 'CHILLER.tekananPompa': 3, 'CHILLER.discharge': 150, 'CHILLER.suction': 60 }),
+        baris('2026-12-10', '21:00', 'Malam', { 'LVMDP.suhuTrafo': 85, 'LVMDP.suhuRuangan': 31, 'LVMDP.ampereTertinggi': 950 }),
+        baris('2026-12-11', '14:00', 'Siang', { 'CHILLER.suhuIn': 13, 'CHILLER.suhuOut': 8, 'CHILLER.tekananPompa': 3, 'CHILLER.discharge': 160, 'CHILLER.suction': 62 })] };
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  }, P);
+  await page.evaluate(() => window.goPage && window.goPage('laporan'));
+  const tombol = page.locator('#page-laporan .sub-tab[data-subtab="ceklis"]');
+  await expect(tombol).toHaveText('Grafik Cek List', { timeout: 5000 });
+  await tombol.click();
+  await expect(page.locator('#subtab-ceklis')).toBeVisible();
+  await expect(page.locator('#cekGrafikInfo')).toContainText('3 cek list');
+  await expect(page.locator('#cekGrafikInfo')).toContainText('2 laporan Cek List Utilitas lama');
+  await expect(page.locator('#subtab-ceklis .cek-grafik-kartu')).toHaveCount(8);
+  await expect(page.locator('#subtab-ceklis .cek-grafik-titik-lewat')).toHaveCount(1);
+  await expect(page.locator('[data-parameter="LVMDP.suhuTrafo"]')).toContainText('1 kali melewati batas');
+  await expect(page.locator('[data-parameter="CHILLER.tekananPompa"]')).toContainText('belum ada batas');
+  await page.locator('#cekGrafikShift').selectOption('Malam');
+  await expect(page.locator('#cekGrafikInfo')).toContainText('1 cek list');
+  await page.locator('#cekGrafikShift').selectOption('');
+  await page.locator('#cekGrafikUnduh').click();
+  await expect.poll(() => page.evaluate(() => window.__ujiNamaFile)).toMatch(/^Cek_List_Utilitas_/);
+  const aoa = await page.evaluate(() => window.__ujiAoa);
+  expect(aoa[0]).toEqual(['No', 'Tanggal', 'Pukul', 'Shift', 'Petugas', 'LVMDP Suhu Trafo (°C)', 'LVMDP Suhu Ruangan (°C)', 'LVMDP Ampere Tertinggi (A)', 'Chiller Suhu In (°C)', 'Chiller Suhu Out (°C)', 'Chiller Tekanan Pompa (bar)', 'Chiller Discharge (psi)', 'Chiller Suction (psi)', 'Melewati batas', 'Status', 'Keterangan']);
+  expect(aoa.length).toBe(4);
+  expect(aoa[2][13]).toBe('LVMDP Suhu Trafo 85 °C (batas 80)');
+});
+
 function fakeJwt_(sub){
   const enc = o => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
   return enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub, aud: 'authenticated', role: 'authenticated', email: 'uji@auth.ipsrs.local', exp: Math.floor(Date.now() / 1000) + 3600 }) + '.c2lnbmF0dXJl';

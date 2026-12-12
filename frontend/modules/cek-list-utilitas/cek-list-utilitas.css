@@ -82,3 +82,26 @@
 #cekListJendelaBg .cek-list-jendela-kaki{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px;border-top:1px solid #e2e8f0}
 #cekListJendelaBg [data-jendela-cek="BATAL"].btn{background:#fff;border:2px solid #eab308}
 #cekListJendelaBg [data-jendela-cek="SIMPAN"]{background:#fff;color:#1d4ed8;border:2px solid #1d4ed8}
+/* Sub-tab Grafik Cek List di halaman Laporan (12-12-2026). */
+#subtab-ceklis .cek-grafik-saring{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+#subtab-ceklis .cek-grafik-saring label{display:grid;gap:4px;margin:0;font-size:12px}
+#subtab-ceklis .cek-grafik-saring input,#subtab-ceklis .cek-grafik-saring select{min-width:140px}
+#subtab-ceklis #cekGrafikTampil{background:#fff;color:#1d4ed8;border:2px solid #1d4ed8}
+#subtab-ceklis #cekGrafikUnduh{background:#fff;color:#15803d;border:2px solid #15803d}
+#subtab-ceklis .cek-grafik-info{margin:10px 0;color:#475569;font-size:13px}
+#subtab-ceklis .cek-grafik-kelompok{margin:16px 0 8px;font-size:16px}
+#subtab-ceklis .cek-grafik-kisi-kartu{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+#subtab-ceklis .cek-grafik-kartu{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#fff}
+#subtab-ceklis .cek-grafik-judul{font-size:14px;margin-bottom:6px}
+#subtab-ceklis .cek-grafik-batas{color:#b91c1c;font-size:12px}
+#subtab-ceklis .cek-grafik-tanpa-batas{color:#64748b;font-size:12px}
+#subtab-ceklis svg{width:100%;height:auto;display:block}
+#subtab-ceklis .cek-grafik-kisi{stroke:#e2e8f0;stroke-width:1}
+#subtab-ceklis .cek-grafik-sumbu{fill:#64748b;font-size:11px}
+#subtab-ceklis .cek-grafik-garis-batas{stroke:#dc2626;stroke-width:1.5;stroke-dasharray:6 4}
+#subtab-ceklis .cek-grafik-garis{fill:none;stroke:#1d4ed8;stroke-width:2}
+#subtab-ceklis .cek-grafik-titik{fill:#1d4ed8}
+#subtab-ceklis .cek-grafik-titik-lewat{fill:#dc2626}
+#subtab-ceklis .cek-grafik-ringkas{font-size:12px;color:#475569;margin-top:4px}
+#subtab-ceklis .cek-grafik-lewat{color:#b91c1c}
+#subtab-ceklis .cek-grafik-kosong{color:#94a3b8;font-size:13px;padding:24px 0;text-align:center}
