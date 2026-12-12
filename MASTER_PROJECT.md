@@ -968,6 +968,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-11 | Tombol tutup (×) jendela Pilih Tanggal / Pilih Pukul dan jendela Spare Part / Material / Unit dibuat merah, seragam dengan 4 tombol tutup lain (permintaan KA IPSRS) |
 | 2026-12-12 | Penjaga ronde Cek List lapis 1 sampai 3 (keputusan KA IPSRS): area ronde hanya lewat form Cek List, saran pindah sebelum ronde disimpan lewat form LHI, minimal 1 cek list per shift (pagi 07:00-14:00, siang 13:30-20:30, malam 20:00-07:30; jam koordinasi masuk shift yang masuk) dengan peringatan 60 menit sebelum batas shift. Aksi server baru `apiCekListShift` |
 | 2026-12-12 | Peringatan cek list per shift diubah (keputusan KA IPSRS): muncul saat login bila shift berjalan belum ada cek list apa pun di area Cek List Utilitas, dan tetap tampil di Form Input sepanjang shift (bukan lagi hanya 60 menit sebelum batas shift) |
+| 2026-12-12 | Judul halaman berganti menjadi "Input Cek List" selama mode Cek List, kembali "Input Laporan" saat kembali ke LHI (permintaan KA IPSRS) |
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
 ---

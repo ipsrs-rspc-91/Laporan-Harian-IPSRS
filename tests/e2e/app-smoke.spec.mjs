@@ -1368,6 +1368,7 @@ test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-fil
   expect(await biru()).toBe(true);
   await expect(page.locator('#cekListBanner')).toHaveCount(0);
   expect(await nilai()).toEqual(['PEMERIKSAAN / INSPEKSI', 'Cek List Utilitas', 'Cek List LVMDP + Gardu PLN + Chiller']);
+  await expect(page.locator('#inputPageTitle')).toHaveText('Input Cek List');
   // Buka lagi Tanggal & Jam lalu OK LHI: kembali ke form biasa dan isian otomatis dikosongkan.
   await pilihTanggalJam();
   await page.locator('[data-cek-list="LHI"]').click();
@@ -1381,6 +1382,7 @@ test('Cek List Utilitas: allowed account chooses OK Cek List for a blue auto-fil
   await page.locator('#cekListKembali').click();
   expect(await biru()).toBe(false);
   await expect(page.locator('#cekListKembali')).toBeHidden();
+  await expect(page.locator('#inputPageTitle')).toHaveText('Input Laporan');
   expect((await nilai()).slice(0, 2)).toEqual(['', '']);
   expect(await page.evaluate(() => document.getElementById('Pukul').value)).toBe(jamSebelum);
   // Form dikosongkan (misalnya sesudah simpan): mode Cek List berakhir.

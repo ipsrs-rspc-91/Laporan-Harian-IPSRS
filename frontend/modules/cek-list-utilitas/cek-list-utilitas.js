@@ -77,6 +77,22 @@
     terapkan();
   }
 
+  // Judul halaman mengikuti mode (permintaan KA IPSRS 12-12-2026): "Input Cek List" saat mode Cek List.
+  // Judul hanya dikembalikan bila masih berisi judul Cek List, sehingga judul mode edit tidak terganggu.
+  const JUDUL = { cekList: 'Input Cek List', cekListDesc: 'Isi cek list utilitas pada shift ini',
+    lhi: 'Input Laporan', lhiDesc: 'Isi laporan kegiatan / perbaikan harian ini ' };
+  function aturJudul(cekList){
+    const judul = document.getElementById('inputPageTitle');
+    const desc = document.getElementById('inputPageDesc');
+    if(cekList){
+      if(judul) judul.innerText = JUDUL.cekList;
+      if(desc) desc.innerText = JUDUL.cekListDesc;
+    } else if(judul && judul.innerText.trim() === JUDUL.cekList){
+      judul.innerText = JUDUL.lhi;
+      if(desc) desc.innerText = JUDUL.lhiDesc;
+    }
+  }
+
   function kunci(aktif){
     DIKUNCI.forEach(function(id){
       const el = document.getElementById(id);
@@ -128,6 +144,7 @@
     const k = kartu();
     if(!boleh()){
       aturAreaCekList(false);
+      aturJudul(false);
       const ps = document.getElementById('cekListShift'); if(ps) ps.hidden = true;
       if(kaki) kaki.classList.remove('cek-list-dua-tombol');
       if(k) k.classList.remove('cek-list-aktif');
@@ -142,6 +159,7 @@
     const tk = pasangTombolKembali(); if(tk) tk.hidden = mode !== 'CEK_LIST';
     const kepala = document.querySelector('#page-input .page-header'); if(kepala) kepala.classList.toggle('cek-list-kepala', mode === 'CEK_LIST');
     kunci(mode === 'CEK_LIST');
+    aturJudul(mode === 'CEK_LIST');
     // Lapis 1: di form LHI area Cek List Utilitas dinonaktifkan (pemilih area melewati pilihan nonaktif).
     aturAreaCekList(mode !== 'CEK_LIST');
     muatStatusShift();
