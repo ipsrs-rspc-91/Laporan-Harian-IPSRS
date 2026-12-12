@@ -5,6 +5,7 @@
 // Output (folder export/):
 //   migrations/<version>_<name>.sql  : SQL setiap migrasi yang tercatat di produksi (persis)
 //   schema/functions.sql             : definisi seluruh fungsi schema public
+//   schema/functions-private.sql     : definisi seluruh fungsi schema private
 //   schema/triggers.sql              : seluruh trigger non-internal schema public
 //   schema/policies.sql              : seluruh RLS policy schema public
 //   schema/tables.sql                : kolom setiap tabel schema public (referensi)

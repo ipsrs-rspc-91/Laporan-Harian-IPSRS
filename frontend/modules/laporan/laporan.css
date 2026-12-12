@@ -567,7 +567,7 @@
 /* ---- Pengingat laporan lama (old-report-reminder.js). Dulu teks gaya yang disuntikkan setiap kali pengingat muncul
    (menumpuk tiap login), dipindah 09-12-2026. Judul, petunjuk, dan judul kolom tetap; hanya baris yang bergulir. ---- */
 #ipsrsOldReportReminder{position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.56);display:flex;align-items:center;justify-content:center;padding:14px;font-family:inherit}
-#ipsrsOldReportReminder .orr-box{width:min(900px,100%);max-height:90vh;background:#fff;color:#172033;border-radius:13px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.24)}
+#ipsrsOldReportReminder .orr-box{width:min(900px,100%);max-height:90vh;background:#fff;color:#172033;border-radius:13px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.24);display:flex;flex-direction:column;overflow:hidden}
 #ipsrsOldReportReminder .orr-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 #ipsrsOldReportReminder .orr-bell{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fee2e2;color:#dc2626;font-size:26px}
 #ipsrsOldReportReminder .orr-headtext{flex:1;min-width:0}
@@ -577,7 +577,7 @@
 #ipsrsOldReportReminder .orr-instructions{background:#fff1f2;border-radius:8px;padding:10px 12px;margin:10px 0 12px;color:#9f1239;font-size:12px;line-height:1.55}
 #ipsrsOldReportReminder .orr-instruction{display:flex;gap:8px;align-items:flex-start;margin:3px 0}
 #ipsrsOldReportReminder .orr-number{width:19px;height:19px;flex:none;border-radius:50%;background:#dc2626;color:white;font-weight:800;display:inline-grid;place-items:center;font-size:11px}
-#ipsrsOldReportReminder .orr-table-wrap{width:100%;overflow-x:auto;border:1px solid #e2e8f0;border-radius:7px}
+#ipsrsOldReportReminder .orr-table-wrap{width:100%;border:1px solid #e2e8f0;border-radius:7px;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #ipsrsOldReportReminder table{width:100%;min-width:720px;border-collapse:collapse;font-size:11px;line-height:1.4}
 #ipsrsOldReportReminder th{background:#eff6ff;color:#475569;text-align:left;font-weight:700;padding:8px 6px;border-bottom:1px solid #dbeafe}
 #ipsrsOldReportReminder td{padding:8px 6px;vertical-align:top;border-bottom:1px solid #e5e7eb}
@@ -596,9 +596,7 @@
 #ipsrsOldReportReminder .orr-subtitle{font-size:11px}
 #ipsrsOldReportReminder .orr-instructions{font-size:12px;padding:9px}
 #ipsrsOldReportReminder .orr-actions button.orr-close{width:100%}}
-#ipsrsOldReportReminder .orr-box{display:flex;flex-direction:column;overflow:hidden}
 #ipsrsOldReportReminder .orr-head,#ipsrsOldReportReminder .orr-instructions,#ipsrsOldReportReminder .orr-actions{flex:none}
-#ipsrsOldReportReminder .orr-table-wrap{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #ipsrsOldReportReminder thead th{position:sticky;top:0;z-index:2}
 #ipsrsOldReportReminderError{position:fixed;z-index:100002;left:12px;right:12px;bottom:12px;max-width:640px;margin:auto;padding:12px 14px;border-radius:9px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;box-shadow:0 6px 22px rgba(0,0,0,.16);}
 

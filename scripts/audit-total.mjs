@@ -67,7 +67,8 @@ for (const ref of manifestSrcs(readIf(manifestPath))) {
 }
 if (!failures.some(x=>x.name.startsWith('Referenced asset exists:'))) pass('HTML asset references','All local script/style references resolve (index.html and core/manifest.js)');
 
-const allText = files.filter(f=>/\.(js|html|css|sql|json|yml|yaml|md)$/i.test(f));
+// Audit ulang 12-12-2026: dulu file .ts (fungsi server), .mjs (skrip dan uji), .toml, dan .sh tidak ikut diperiksa.
+const allText = files.filter(f=>/\.(js|mjs|cjs|ts|html|css|sql|json|yml|yaml|md|toml|sh)$/i.test(f));
 const secretPatterns = [/SUPABASE_SERVICE_ROLE_KEY\s*[:=]/gi,/sb_secret_[A-Za-z0-9_-]+/g,/-----BEGIN (?:RSA|OPENSSH|EC|PRIVATE) KEY-----/g];
 for (const f of allText) {
   const s=fs.readFileSync(f,'utf8');
@@ -240,7 +241,9 @@ if(fs.existsSync(lockRegisterPath) && changed.length){
   const lockedFiles=parseLockedProtectedFiles(lockText);
   const touched=lockedFiles.filter(x=>changed.includes(x.file));
   let commitMessage='';
-  try{ commitMessage=execFileSync('git',['log','-1','--pretty=%B'],{encoding:'utf8'}).trim(); }catch{}
+  // Audit ulang 12-12-2026: satu kiriman bisa berisi beberapa commit; izin [UNLOCK ...] dibaca dari semua commit
+  // dalam kiriman yang diperiksa (auditBase..HEAD), sama dengan daftar file berubah di atas.
+  try{ commitMessage=execFileSync('git',['log','--pretty=%B',(auditBase?auditBase+'..':'')+'HEAD'].concat(auditBase?[]:['-1']),{encoding:'utf8'}).trim(); }catch{}
   const overrides=(commitMessage.match(/\[UNLOCK\s+([A-Z0-9_-]+)\]/gi)||[]).map(x=>x.replace(/^\[UNLOCK\s+/i,'').replace(/\]$/,'').toUpperCase());
   const unauthorized=touched.filter(x=>!overrides.includes(x.module.toUpperCase()));
   if(unauthorized.length){
@@ -637,6 +640,30 @@ if(fs.existsSync(deleteApi) && fs.existsSync(deletePage) && fs.existsSync(delete
   const ganda=[...owner].filter(([,v])=>v.size>1).map(([k,v])=>k+' ('+[...v].join(', ')+')');
   if(ganda.length) fail('CSS single owner gate','Aturan gaya yang sama ditulis di lebih dari satu file: '+ganda.slice(0,10).join('; '));
   else pass('CSS single owner gate','Setiap aturan gaya hanya ditulis di satu file ('+owner.size+' aturan)');
+  // Audit ulang 12-12-2026: aturan dengan daftar selektor yang persis sama, di blok @media yang sama, tidak boleh
+  // ditulis dua kali dalam satu file (dulu lolos karena gerbang di atas hanya membandingkan antar file).
+  {
+    const kembar=[];
+    for(const f of [...cssShared,...cssModul]){
+      const t=fs.readFileSync(f,'utf8').replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '));
+      const konteks=[], dilihat=new Map(); let mulai=0;
+      for(let i=0;i<t.length;i++){
+        const c=t[i];
+        if(c==='{'){ konteks.push(t.slice(mulai,i).trim()); mulai=i+1; }
+        else if(c==='}'){
+          const sel=konteks.pop(); mulai=i+1;
+          if(sel===undefined||sel.startsWith('@')||/^(\d+%|from|to)\b/.test(sel)) continue;
+          if(konteks.some(k=>k.startsWith('@keyframes'))) continue;
+          const kunci=konteks.filter(k=>k.startsWith('@')).join('|')+' :: '+sel.split(',').map(x=>x.trim().replace(/\s+/g,' ')).join(',');
+          const baris=t.slice(0,i).split('\n').length;
+          if(dilihat.has(kunci)) kembar.push(rel(f)+': '+kunci.replace(/^ :: /,'')+' (baris '+dilihat.get(kunci)+' dan '+baris+')'); else dilihat.set(kunci,baris);
+        }
+        else if(c===';' && (!konteks.length||konteks[konteks.length-1].startsWith('@'))) mulai=i+1;
+      }
+    }
+    if(kembar.length) fail('CSS duplicate rule gate','Aturan gaya yang sama ditulis dua kali dalam satu file; gabungkan: '+kembar.slice(0,10).join('; '));
+    else pass('CSS duplicate rule gate','Tidak ada aturan gaya yang ditulis dua kali dalam satu file');
+  }
   const kelasBersama=new Set(); for(const f of cssShared) for(const x of selectorsOf(f)) for(const m of x.matchAll(/\.([A-Za-z0-9_-]+)/g)) kelasBersama.add(m[1]);
   const lintas=[];
   for(const f of cssModul) for(const x of selectorsOf(f)){

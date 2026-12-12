@@ -14,13 +14,7 @@
   @keyframes authPulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:0.6; transform:scale(0.93); } }
 
   /* ===================== LOGIN SCREEN ===================== */
-  #loginScreen{
-    height:100%; overflow-y:auto; display:flex; align-items:center; justify-content:center; padding:var(--sp-4);
-    background:
-      radial-gradient(circle at 15% 15%, rgba(255,255,255,0.10) 0, transparent 45%),
-      radial-gradient(circle at 85% 85%, rgba(255,255,255,0.08) 0, transparent 45%),
-      linear-gradient(135deg, var(--primary-dark), var(--primary) 55%, var(--accent-dark));
-  }
+  /* Aturan dasar #loginScreen digabung ke aturan #loginScreen di bawah (audit ulang 12-12-2026: dulu ditulis dua kali). */
   .login-card{
     width:100%; max-width:380px; background:#fff; border-radius:20px; padding:18px 30px;
     box-shadow:var(--shadow-lg); text-align:center;
@@ -45,8 +39,13 @@
 
 /* ===== Gaya layar login yang dulu ditulis di dalam pages/Page_Login.html (dipindah 08-12-2026, isi tidak diubah).
    Aturan ini lebih spesifik (#loginScreen) sehingga menang atas aturan lama di atas. ===== */
-/* Login screen: independent from legacy login styles. */
 #loginScreen{
+  height:100%;
+  overflow-y:auto;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255,255,255,0.10) 0, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(255,255,255,0.08) 0, transparent 45%),
+    linear-gradient(135deg, var(--primary-dark), var(--primary) 55%, var(--accent-dark));
   width:100%;
   min-height:100vh;
   min-height:100dvh;

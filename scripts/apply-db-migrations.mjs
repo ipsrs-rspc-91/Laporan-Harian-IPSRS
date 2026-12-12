@@ -4,8 +4,8 @@
 // Script ini menerapkan file di supabase/migrations yang BELUM tercatat di
 // supabase_migrations.schema_migrations produksi, dengan versi >= MIGRATION_CUTOFF.
 // Migrasi sebelum batas ini tidak pernah dijalankan ulang otomatis (diterapkan manual di masa lalu).
-// Dicek 09-12-2026: riwayat produksi dan file di repo sama persis (90 dari 90), sehingga selisih apa pun
-// sekarang berarti perubahan database di luar GitHub dan pemasangan dihentikan (temuan R130).
+// Sejak 09-12-2026 riwayat produksi dan file di repo wajib sama persis (temuan R130): selisih apa pun berarti
+// perubahan database di luar GitHub dan pemasangan dihentikan. Jumlah file tidak ditulis di sini karena terus bertambah.
 //
 // Setiap migrasi dijalankan dalam satu transaksi bersama pencatatan versinya:
 // jika gagal, tidak ada perubahan sebagian dan deploy berhenti.
