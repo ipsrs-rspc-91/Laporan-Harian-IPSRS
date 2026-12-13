@@ -42,7 +42,7 @@
     if(showKey===lastShown)return;
     lastShown=showKey;
     // Tampil bergantian dengan pengingat lain sesudah login (antrean jendela core/hooks.js, 12-12-2026).
-    IPSRS.hooks.antreJendela('lhiDisciplineNotice',10,function(){tampilkan(unread);},'lhi-disiplin');
+    IPSRS.hooks.antreJendela('lhiDisciplineNotice',20,function(){tampilkan(unread);},'lhi-disiplin');
   }
   function tampilkan(unread){
     if(document.getElementById('lhiDisciplineNotice'))return;

@@ -102,29 +102,66 @@ test('IPSRS critical frontend assets are reachable', async ({ request }) => {
 });
 
 // Antrean jendela pengingat (permintaan KA IPSRS 12-12-2026): pengingat sesudah login tampil bergantian,
-// satu per satu sesuai urutan (Disiplin LHI, Cek List, Laporan lama, Cadangan), tidak bertumpuk.
+// satu per satu sesuai urutan, tidak bertumpuk. Sejak 13-12-2026 Laporan Belum Selesai 25 hari paling awal
+// (10 Laporan lama, 20 Disiplin LHI, 30 Cek List, 40 Cadangan), dan giliran Laporan lama ditahan selama
+// pemeriksaan ke server sehingga tetap pertama walau jawabannya datang belakangan.
 test('core hooks: login reminders are queued and shown one at a time in priority order', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.IPSRS && IPSRS.hooks && typeof IPSRS.hooks.antreJendela === 'function', null, { timeout: 20000 });
+  await page.waitForFunction(() => window.IPSRS && IPSRS.hooks && typeof IPSRS.hooks.tahanJendela === 'function', null, { timeout: 20000 });
   await page.evaluate(() => {
     window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', token: 't' });
-    const buat = (id) => () => { const d = document.createElement('div'); d.id = id; d.className = 'uji-jendela'; d.textContent = id; document.body.appendChild(d); };
-    IPSRS.hooks.antreJendela('ujiCadangan', 40, buat('ujiCadangan'), 'uji');
-    IPSRS.hooks.antreJendela('ujiLaporanLama', 30, buat('ujiLaporanLama'), 'uji');
-    IPSRS.hooks.antreJendela('ujiDisiplin', 10, buat('ujiDisiplin'), 'uji');
-    IPSRS.hooks.antreJendela('ujiCekList', 20, () => {}, 'uji');   // memutuskan tidak tampil: giliran dilewati
+    window.__buatUji = (id) => () => { const d = document.createElement('div'); d.id = id; d.className = 'uji-jendela'; d.textContent = id; document.body.appendChild(d); };
+    IPSRS.hooks.tahanJendela('ujiLaporanLama', 10, 'uji');   // Laporan lama masih memeriksa ke server
+    IPSRS.hooks.antreJendela('ujiCadangan', 40, window.__buatUji('ujiCadangan'), 'uji');
+    IPSRS.hooks.antreJendela('ujiDisiplin', 20, window.__buatUji('ujiDisiplin'), 'uji');
+    IPSRS.hooks.antreJendela('ujiCekList', 30, () => {}, 'uji');   // memutuskan tidak tampil: giliran dilewati
   });
   const terbuka = () => page.evaluate(() => Array.from(document.querySelectorAll('.uji-jendela')).map(x => x.id));
-  await expect.poll(terbuka).toEqual(['ujiDisiplin']);
+  // Selama ditahan, jendela lain tidak mendahului walau jeda kumpul (800 ms) sudah lewat.
+  await page.waitForTimeout(1500);
+  expect(await terbuka()).toEqual([]);
+  await page.evaluate(() => IPSRS.hooks.antreJendela('ujiLaporanLama', 10, window.__buatUji('ujiLaporanLama'), 'uji'));
+  await expect.poll(terbuka).toEqual(['ujiLaporanLama']);
   await page.waitForTimeout(600);
-  expect(await terbuka()).toEqual(['ujiDisiplin']);
-  for (const [tutup, berikut] of [['ujiDisiplin', 'ujiLaporanLama'], ['ujiLaporanLama', 'ujiCadangan']]) {
+  expect(await terbuka()).toEqual(['ujiLaporanLama']);
+  for (const [tutup, berikut] of [['ujiLaporanLama', 'ujiDisiplin'], ['ujiDisiplin', 'ujiCadangan']]) {
     await page.evaluate((id) => document.getElementById(id).remove(), tutup);
     await expect.poll(terbuka).toEqual([berikut]);
   }
   await page.evaluate(() => document.getElementById('ujiCadangan').remove());
   await page.waitForTimeout(500);
   expect(await terbuka()).toEqual([]);
+  // Tahanan yang dilepas tanpa jendela (tidak ada laporan lama) tidak menahan pengingat lain.
+  await page.evaluate(() => {
+    IPSRS.hooks.tahanJendela('ujiLaporanLama', 10, 'uji');
+    IPSRS.hooks.antreJendela('ujiDisiplin', 20, window.__buatUji('ujiDisiplin'), 'uji');
+    setTimeout(() => IPSRS.hooks.lepasJendela('ujiLaporanLama'), 300);
+  });
+  await expect.poll(terbuka).toEqual(['ujiDisiplin']);
+});
+
+// Permintaan KA IPSRS 13-12-2026: dengan modul asli, pengingat Laporan Belum Selesai 25 hari tampil pertama
+// walau jawaban server datang 2,5 detik sesudah pengingat lain (Disiplin LHI) sudah menunggu.
+test('old report reminder is shown first after login even when its server check answers late', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsCheckOldReportReminder === 'function' && IPSRS.hooks && typeof IPSRS.hooks.tahanJendela === 'function', null, { timeout: 15000 });
+  const muncul = await page.evaluate(async () => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', token: 't' });
+    const iso = (d) => { const x = new Date(Date.now() - d * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    window.__ipsrsFetchOverdueReports = () => new Promise(r => setTimeout(() => r({ ok: true, data: [{ ID: 'R-LAMA', Tanggal: iso(30), Status: 'Belum Selesai', Item: 'Item Lama', Ruang: 'R1', MasalahKegiatan: 'x', Tindakan: 'y' }] }), 2500));
+    const urut = [];
+    new MutationObserver(() => {
+      for (const id of ['ipsrsOldReportReminder', 'ujiDisiplin']) if (document.getElementById(id) && !urut.includes(id)) urut.push(id);
+    }).observe(document.body, { childList: true, subtree: true });
+    IPSRS.hooks.emit('login:success', {});
+    IPSRS.hooks.antreJendela('ujiDisiplin', 20, () => { const d = document.createElement('div'); d.id = 'ujiDisiplin'; document.body.appendChild(d); }, 'uji');
+    for (let i = 0; i < 60 && !document.getElementById('ipsrsOldReportReminder'); i++) await new Promise(r => setTimeout(r, 100));
+    const saatLaporanTampil = urut.slice();
+    document.getElementById('ipsrsOldReportReminder')?.remove();
+    for (let i = 0; i < 30 && !document.getElementById('ujiDisiplin'); i++) await new Promise(r => setTimeout(r, 100));
+    return { saatLaporanTampil, akhir: urut };
+  });
+  expect(muncul).toEqual({ saatLaporanTampil: ['ipsrsOldReportReminder'], akhir: ['ipsrsOldReportReminder', 'ujiDisiplin'] });
 });
 
 test('core hooks: modules extend core functions through official extension points', async ({ page }) => {

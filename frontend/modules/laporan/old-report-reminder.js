@@ -103,14 +103,16 @@
         const id=String(r.ID??r.report_id??r.id??[d,r.Ruang,r.Item,r.Pelapor].join('|'));
         unique.set(id,r);
       });
-      // Tampil bergantian dengan pengingat lain sesudah login (antrean jendela core/hooks.js, 12-12-2026).
-      if(unique.size){const rows=Array.from(unique.values()).sort((a,b)=>rowDate(a).localeCompare(rowDate(b)));IPSRS.hooks.antreJendela('ipsrsOldReportReminder',30,function(){show(rows);},'laporan');}
+      // Tampil bergantian dengan pengingat lain sesudah login (antrean jendela core/hooks.js, 12-12-2026);
+      // urutan 10 (paling awal, permintaan KA IPSRS 13-12-2026).
+      if(unique.size){const rows=Array.from(unique.values()).sort((a,b)=>rowDate(a).localeCompare(rowDate(b)));IPSRS.hooks.antreJendela('ipsrsOldReportReminder',10,function(){show(rows);},'laporan');}
     }catch(e){
       console.warn('[IPSRS_OLD_REPORT_REMINDER] Tidak dapat memuat pengingat:',e);
       showCheckError(e&&e.message?e.message:'Terjadi kesalahan saat memeriksa laporan.');
-    }finally{running=false;}
+    }finally{running=false;IPSRS.hooks.lepasJendela('ipsrsOldReportReminder');}
   }
   // Diperiksa setelah login berhasil (peristiwa resmi core/hooks.js).
-  IPSRS.hooks.on('login:success',function(){setTimeout(check,900);},'laporan');
+  // Giliran pertama ditahan sejak login agar pengingat lain tidak tampil lebih dulu selama pemeriksaan ke server.
+  IPSRS.hooks.on('login:success',function(){IPSRS.hooks.tahanJendela('ipsrsOldReportReminder',10,'laporan');setTimeout(check,900);},'laporan');
   window.__ipsrsCheckOldReportReminder=check;
 })();

@@ -508,7 +508,7 @@
     const kunciSesi = 'ipsrs_ceklist_peringatan_' + staf + '_' + sh.tanggal + '_' + sh.kode;
     try{ if(sessionStorage.getItem(kunciSesi)) return; }catch(_e){}
     // Tampil bergantian dengan pengingat lain sesudah login (antrean jendela core/hooks.js, 12-12-2026).
-    IPSRS.hooks.antreJendela('cekListLoginBg', 20, function(){
+    IPSRS.hooks.antreJendela('cekListLoginBg', 30, function(){
       // Saat gilirannya tiba, akun masih sama dan modul masih boleh dipakai.
       if(stafKini() !== staf || !(typeof window.modulUjiAktif === 'function' && window.modulUjiAktif(KODE))) return;
       try{ sessionStorage.setItem(kunciSesi, '1'); }catch(_e){}

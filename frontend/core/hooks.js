@@ -19,7 +19,12 @@
  *    ditampilkan bergantian, satu per satu, tidak bertumpuk:
  *      IPSRS.hooks.antreJendela('idJendela', urutan, function(){ ...buat jendela... }, 'modul');
  *    Jendela berikutnya tampil setelah jendela sebelumnya ditutup (dihapus, disembunyikan, atau tidak tampil).
- *    Urutan bila menunggu bersamaan: 10 Disiplin LHI, 20 Cek List per shift, 30 Laporan lama, 40 Cadangan data.
+ *    Urutan bila menunggu bersamaan (permintaan KA IPSRS 13-12-2026, Laporan lama paling awal):
+ *      10 Laporan Belum Selesai 25 hari, 20 Disiplin LHI, 30 Cek List per shift, 40 Cadangan data.
+ *    Modul yang masih memeriksa ke server menahan gilirannya agar jendela berurutan lebih belakang tidak mendahului:
+ *      IPSRS.hooks.tahanJendela('idJendela', urutan, 'modul');   // saat mulai memeriksa
+ *      IPSRS.hooks.lepasJendela('idJendela');                     // selesai memeriksa (tampil atau tidak)
+ *    Tahanan habis sendiri setelah BATAS_TAHAN agar server yang lambat tidak menahan pengingat lain terlalu lama.
  */
 (function(){
   const IPSRS = window.IPSRS = window.IPSRS || {};
@@ -81,7 +86,18 @@
   // ---------- Antrean jendela pengingat ----------
   const JEDA_KUMPUL = 800;   // jendela pertama menunggu sebentar agar pengingat lain yang menyusul ikut diurutkan
   const JEDA_ANTARA = 350;   // jeda antar jendela agar pergantiannya tidak berkedip
+  const BATAS_TAHAN = 8000;  // tahanan giliran paling lama 8 detik
   const antrean = [];
+  const tahanan = new Map();   // id -> { urutan, sampai, owner }
+  function adaTahananSebelum(urutan){
+    const kini = Date.now();
+    let ada = false;
+    tahanan.forEach(function(t, id){
+      if(t.sampai <= kini){ tahanan.delete(id); return; }
+      if(t.urutan < urutan) ada = true;
+    });
+    return ada;
+  }
   let jendelaAktif = null, nomorAntre = 0, pemeriksa = null, siapSejak = 0;
   function jendelaTerbuka(id){
     const el = document.getElementById(id);
@@ -98,6 +114,7 @@
     if(!antrean.length){ clearInterval(pemeriksa); pemeriksa = null; return; }
     if(Date.now() < siapSejak) return;
     antrean.sort(function(a, b){ return a.urutan - b.urutan || a.nomor - b.nomor; });
+    if(adaTahananSebelum(antrean[0].urutan)) return;   // modul berurutan lebih awal masih memeriksa ke server
     const x = antrean.shift();
     if(!adaSesiJendela()) return;   // sudah keluar: pengingat akun sebelumnya dibuang
     jendelaAktif = x;
@@ -108,6 +125,7 @@
   function antreJendela(id, urutan, tampilkan, owner){
     if(typeof tampilkan !== 'function') throw new Error('[IPSRS_HOOKS] tampilkan wajib berupa fungsi: '+id);
     for(let i = antrean.length - 1; i >= 0; i--) if(antrean[i].id === id) antrean.splice(i, 1);
+    tahanan.delete(String(id));
     if(!jendelaAktif && !antrean.length && !pemeriksa) siapSejak = Math.max(siapSejak, Date.now() + JEDA_KUMPUL);
     antrean.push({ id: String(id), urutan: Number(urutan) || 99, tampilkan: tampilkan, owner: owner || 'tanpa-nama', nomor: nomorAntre++ });
     if(!pemeriksa) pemeriksa = setInterval(periksaAntrean, 150);
@@ -116,6 +134,10 @@
   IPSRS.hooks = {
     points: POINTS.slice(),
     antreJendela: antreJendela,
+    tahanJendela: function(id, urutan, owner){
+      tahanan.set(String(id), { urutan: Number(urutan) || 99, sampai: Date.now() + BATAS_TAHAN, owner: owner || 'tanpa-nama' });
+    },
+    lepasJendela: function(id){ tahanan.delete(String(id)); },
     events: EVENTS.slice(),
 
     extend: function(point, wrapper, owner){
