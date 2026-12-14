@@ -132,6 +132,10 @@ export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, 
         .order("tanggal", { ascending: true }).order("pukul", { ascending: true }));
       // Angka utilitas dipakai bersama, tetapi nama petugas, status, dan keterangan mengikuti hak lihat laporan
       // (Laporan Tim, laporan KA IPSRS), sama dengan Daftar Laporan (temuan audit 12-12-2026).
+      const pengukuranLvmdp = await fetchAllPages(() => db.from("lvmdp_pengukuran")
+        .select("tanggal,pukul,suhu_trafo_c,ampere_tertinggi_a,klasifikasi_arus")
+        .gte("tanggal", dari).lte("tanggal", sampai)
+        .order("tanggal", { ascending: true }).order("pukul", { ascending: true }));
       const hak = await reportPolicyBatch(db, s, laporan);
       const baris: any[] = [];
       let tanpaAngka = 0;
@@ -146,7 +150,7 @@ export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, 
           petugas: terlihat ? (r.nama_snapshot || r.staff_id || "") : "Petugas lain",
           status: terlihat ? (r.status || "") : "", keterangan: terlihat ? (r.keterangan || "") : "", nilai });
       }
-      return { ok: true, dari, sampai, parameter: PARAMETER, data: baris, tanpa_angka: tanpaAngka };
+      return { ok: true, dari, sampai, parameter: PARAMETER, data: baris, lvmdp_pengukuran: pengukuranLvmdp || [], tanpa_angka: tanpaAngka };
     } catch (e) {
       await catatErrorServerModul(db, KODE, s, e);
       throw e;
