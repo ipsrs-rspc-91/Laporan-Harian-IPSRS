@@ -180,16 +180,25 @@
     return '<div class="cek-lvmdp-stat"><span>'+esc(judul)+'</span><strong style="color:'+warna+'">'+
       (nilai==null?'—':esc(angka(Math.round(Number(nilai)*100)/100)))+' '+esc(satuan)+'</strong><small>'+esc(catatan)+'</small></div>';
   }
-  function grafikSuhuGabungan(dataTrafo, baris, sampai){
-    const ruang={}, trafo={};
+  function gabungDataLvmdp(dataTabel, baris){
+    const hasil=(dataTabel||[]).map(function(z){return {tanggal:z.tanggal,pukul:z.pukul||'00:00',
+      suhu_trafo_c:z.suhu_trafo_c, suhu_ruangan_c:null, ampere_tertinggi_a:z.ampere_tertinggi_a,
+      klasifikasi_arus:z.klasifikasi_arus||'arus_tertinggi', sumber:'tabel'};});
     (baris||[]).forEach(function(z){
-      const v=z.nilai && z.nilai['LVMDP.suhuRuangan'];
-      if(v==null || !isFinite(Number(v))) return;
-      const k=awalMinggu(z.tanggal); (ruang[k]||(ruang[k]=[])).push(Number(v));
+      const n=z.nilai||{};
+      hasil.push({tanggal:z.tanggal,pukul:z.pukul||'00:00',
+        suhu_trafo_c:n['LVMDP.suhuTrafo'],suhu_ruangan_c:n['LVMDP.suhuRuangan'],
+        ampere_tertinggi_a:n['LVMDP.ampereTertinggi'],klasifikasi_arus:'arus_tertinggi',sumber:'laporan'});
     });
-    (dataTrafo||[]).forEach(function(z){
-      if(z.suhu_trafo_c==null || !isFinite(Number(z.suhu_trafo_c))) return;
-      const k=awalMinggu(z.tanggal); (trafo[k]||(trafo[k]=[])).push(Number(z.suhu_trafo_c));
+    return hasil.filter(function(z){return z.suhu_trafo_c!=null||z.suhu_ruangan_c!=null||z.ampere_tertinggi_a!=null;})
+      .sort(function(a,b){return (a.tanggal+' '+a.pukul).localeCompare(b.tanggal+' '+b.pukul);});
+  }
+  function grafikSuhuGabungan(data, sampai){
+    const ruang={}, trafo={};
+    (data||[]).forEach(function(z){
+      const k=awalMinggu(z.tanggal);
+      if(z.suhu_ruangan_c!=null&&isFinite(Number(z.suhu_ruangan_c)))(ruang[k]||(ruang[k]=[])).push(Number(z.suhu_ruangan_c));
+      if(z.suhu_trafo_c!=null&&isFinite(Number(z.suhu_trafo_c)))(trafo[k]||(trafo[k]=[])).push(Number(z.suhu_trafo_c));
     });
     const mulaiDefault='2026-12-14', akhir=awalMinggu(sampai);
     for(let d=mulaiDefault; d<=akhir; d=geserHari(d,7)){
@@ -199,11 +208,10 @@
     const keys=Array.from(new Set(Object.keys(ruang).concat(Object.keys(trafo)))).sort();
     const titik=keys.map(function(k){
       const a=ruang[k]||[], b=trafo[k]||[];
-      return {tanggal:k, ruang:a.length?a.reduce(function(s,v){return s+v;},0)/a.length:null,
-        trafo:b.length?b.reduce(function(s,v){return s+v;},0)/b.length:null,
-        defaultRuang:!!ruang[k] && ruang[k].length===1 && ruang[k][0]===33 && k>='2026-12-14' && !(baris||[]).some(function(z){return awalMinggu(z.tanggal)===k && z.nilai && z.nilai['LVMDP.suhuRuangan']!=null;})};
+      return {tanggal:k,ruang:a.length?a.reduce(function(s,v){return s+v;},0)/a.length:null,
+        trafo:b.length?b.reduce(function(s,v){return s+v;},0)/b.length:null};
     });
-    const valid=titik.filter(function(z){return z.ruang!=null || z.trafo!=null;});
+    const valid=titik.filter(function(z){return z.ruang!=null||z.trafo!=null;});
     const kepala='<div class="cek-grafik-judul"><b>Tren Suhu Ruang LVMDP dan Suhu Trafo</b> <span>(°C)</span></div>';
     if(!valid.length) return '<div class="cek-grafik-kartu">'+kepala+'<div class="cek-grafik-kosong">Belum ada data suhu.</div></div>';
     const L=640,T=250,kiri=58,kanan=16,atas=16,bawah=38;
@@ -220,21 +228,21 @@
       titik.forEach(function(z,i){if(z[kolom]!=null)svg+='<circle class="'+kelas+'-titik" cx="'+x(i)+'" cy="'+y(z[kolom])+'" r="4"><title>'+esc(teksTanggal(z.tanggal)+': '+angka(Math.round(z[kolom]*10)/10)+' °C')+'</title></circle>';});
     }
     garis('ruang','cek-grafik-suhu-ruang'); garis('trafo','cek-grafik-suhu-trafo');
-    if(titik.length){svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text>';}
-    svg+='</svg>';
+    svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text></svg>';
     return '<div class="cek-grafik-kartu cek-lvmdp-grafik">'+kepala+'<div class="cek-lvmdp-legenda"><span><i class="ruang"></i>Suhu Ruang LVMDP</span><span><i class="trafo"></i>Suhu Trafo</span></div>'+svg+
-      '<div class="cek-grafik-ringkas">Suhu ruang yang belum memiliki pengukuran sejak 14/12/2026 ditampilkan 33°C sebagai nilai default, bukan hasil pengukuran.</div></div>';
+      '<div class="cek-grafik-ringkas">Suhu ruang tanpa pengukuran sejak 14/12/2026 ditampilkan 33°C sebagai nilai default, bukan hasil pengukuran.</div></div>';
   }
   function gambar(r){
     const daftar = document.getElementById('cekGrafikDaftar'), info = document.getElementById('cekGrafikInfo');
     const baris = dataTersaring(r);
     if(!daftar) return;
     const dataLvmdp = r.lvmdp_pengukuran || [];
-    const dataArus = dataLvmdp.filter(function(z){ return z.klasifikasi_arus === 'arus_tertinggi'; });
-    const suhuRuang = nilaiTerakhir(baris.slice().sort(function(a,b){return (a.tanggal+' '+a.pukul).localeCompare(b.tanggal+' '+b.pukul);}), 'LVMDP.suhuRuangan');
-    const suhuTrafo = nilaiTerakhir(dataLvmdp, 'suhu_trafo_c');
+    const dataGabungan = gabungDataLvmdp(dataLvmdp, baris);
+    const dataArus = dataGabungan.filter(function(z){ return z.ampere_tertinggi_a != null && z.klasifikasi_arus === 'arus_tertinggi'; });
+    const suhuRuang = nilaiTerakhir(dataGabungan, 'suhu_ruangan_c');
+    const suhuTrafo = nilaiTerakhir(dataGabungan, 'suhu_trafo_c');
     const arus = nilaiTerakhir(dataArus, 'ampere_tertinggi_a');
-    const grafikSuhu = grafikSuhuGabungan(dataLvmdp, baris, r.sampai);
+    const grafikSuhu = grafikSuhuGabungan(dataGabungan, r.sampai);
     const grafikArus = grafikLvmdp('Ampere Tertinggi', 'A', dataArus, 'ampere_tertinggi_a', 'maks');
     const grafikChiller = r.parameter.filter(function(p){ return p.cek === 'CHILLER'; }).map(function(p){ return grafik(p, baris); }).join('');
     const stat='<div class="cek-lvmdp-stat-grid">'+
