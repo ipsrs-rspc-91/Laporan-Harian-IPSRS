@@ -154,7 +154,7 @@
     const tanggalAkhir=catatanRentang.map(function(z){return z.tanggal;}).sort().slice(-1)[0];
     const kepala = '<div class="cek-grafik-judul"><b>' + esc(judul) + '</b> <span>(' + esc(satuan) + ')</span><span class="cek-grafik-batas">Agregasi mingguan · ' + (mode === 'rata' ? 'rata-rata' : 'nilai maksimum') + '</span></div>';
     if(!titik.length) return '<div class="cek-grafik-kartu">' + kepala + '<div class="cek-grafik-kosong">Belum ada data pada periode ini.</div></div>';
-    const L=640,T=220,kiri=58,kanan=16,atas=16,bawah=34;
+    const L=680,T=220,kiri=82,kanan=16,atas=16,bawah=34;
     let vMin=Math.min.apply(null,titik.map(function(z){return z.nilai;}));
     let vMaks=Math.max.apply(null,titik.map(function(z){return z.nilai;}));
     if(vMin===vMaks){vMin=Math.max(0,vMin-1);vMaks=vMaks+1;}
