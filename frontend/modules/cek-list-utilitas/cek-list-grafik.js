@@ -170,11 +170,15 @@
     return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+titik.length+' minggu terisi · terendah '+esc(angka(Math.round(Math.min.apply(null,vals)*100)/100)+' '+satuan)+' · tertinggi '+esc(angka(Math.round(Math.max.apply(null,vals)*100)/100)+' '+satuan)+' · terakhir '+esc(angka(Math.round(vals[vals.length-1]*100)/100)+' '+satuan)+'</div></div>';
   }
 
-  function nilaiTerakhir(data, kolom){
+  // Kartu monitoring selalu memakai nilai maksimum pada tanggal hari ini.
+  // Grafik garis tetap memakai seluruh riwayat dalam rentang maksimal 90 hari.
+  function nilaiMaksHariIni(data, kolom){
+    const hari = hariIni();
     const baca=function(z){return z.nilai ? z.nilai[kolom] : z[kolom];};
-    const ada=(data||[]).filter(function(z){return baca(z)!=null && isFinite(Number(baca(z)));})
-      .sort(function(a,b){return (a.tanggal+' '+(a.pukul||'' )).localeCompare(b.tanggal+' '+(b.pukul||''));});
-    return ada.length ? Number(baca(ada[ada.length-1])) : null;
+    const ada=(data||[]).filter(function(z){
+      return z.tanggal===hari && baca(z)!=null && isFinite(Number(baca(z)));
+    });
+    return ada.length ? Math.max.apply(null, ada.map(function(z){return Number(baca(z));})) : null;
   }
   function kartuAngka(judul, nilai, satuan, warna, catatan){
     return '<div class="cek-lvmdp-stat"><span>'+esc(judul)+'</span><strong style="color:'+warna+'">'+
@@ -242,16 +246,16 @@
     const dataLvmdp = r.lvmdp_pengukuran || [];
     const dataGabungan = gabungDataLvmdp(dataLvmdp, baris);
     const dataArus = dataGabungan.filter(function(z){ return z.ampere_tertinggi_a != null && z.klasifikasi_arus === 'arus_tertinggi'; });
-    const suhuRuang = nilaiTerakhir(dataGabungan, 'suhu_ruangan_c');
-    const suhuTrafo = nilaiTerakhir(dataGabungan, 'suhu_trafo_c');
-    const arus = nilaiTerakhir(dataArus, 'ampere_tertinggi_a');
+    const suhuRuang = nilaiMaksHariIni(dataGabungan, 'suhu_ruangan_c');
+    const suhuTrafo = nilaiMaksHariIni(dataGabungan, 'suhu_trafo_c');
+    const arus = nilaiMaksHariIni(dataArus, 'ampere_tertinggi_a');
     const grafikSuhu = grafikSuhuGabungan(dataGabungan, r.parameter);
     const grafikArus = grafikLvmdp('Ampere Tertinggi', 'A', dataArus, 'ampere_tertinggi_a', 'maks');
     const grafikChiller = r.parameter.filter(function(p){ return p.cek === 'CHILLER'; }).map(function(p){ return grafik(p, baris); }).join('');
     const stat='<div class="cek-lvmdp-stat-grid">'+
-      kartuAngka('Suhu Ruang LVMDP',suhuRuang,'°C','#2563eb',suhuRuang==null?'Belum ada pengukuran':'Pengukuran terakhir')+
-      kartuAngka('Suhu Trafo',suhuTrafo,'°C','#d97706','Pengukuran terakhir')+
-      kartuAngka('Arus Tertinggi',arus,'A','#0d9488','Catatan arus tertinggi terakhir')+'</div>';
+      kartuAngka('Suhu Ruang LVMDP',suhuRuang,'°C','#2563eb',suhuRuang==null?'Belum ada pengukuran':'Maksimum hari ini')+
+      kartuAngka('Suhu Trafo',suhuTrafo,'°C','#d97706','Maksimum hari ini')+
+      kartuAngka('Arus Tertinggi',arus,'A','#0d9488','Maksimum hari ini')+'</div>';
     const lvmdp='<section class="cek-lvmdp-card"><div class="cek-lvmdp-kepala"><div><h3>MONITORING LVMDP</h3><p>Pemantauan suhu dan arus listrik</p></div><span>Monitoring</span></div>'+
       stat+'<h4>Grafik Temperatur</h4>'+grafikSuhu+'<h4>Grafik Arus Tertinggi</h4>'+grafikArus+'</section>';
     daftar.innerHTML=lvmdp+'<h3 class="cek-grafik-kelompok">Cek List Chiller</h3><div class="cek-grafik-kisi-kartu">'+grafikChiller+'</div>';
