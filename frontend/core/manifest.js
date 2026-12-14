@@ -62,7 +62,7 @@ window.IPSRS_MANIFEST = {
     { module: 'cadangan', src: 'modules/cadangan/cadangan.js?v=20261212-ANTRE1' },
     { module: 'modul-uji', src: 'modules/modul-uji/modul-uji.js?v=20261212-AUD1' },
     { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-utilitas.js?v=20261213-AN1' },
-    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-grafik.js?v=20261214-LVMDP5' }
+    { module: 'cek-list-utilitas', src: 'modules/cek-list-utilitas/cek-list-grafik.js?v=20261214-LVMDP6' }
   ],
   // Dimuat setelah halaman tertunda mulai dipasang; kegagalan tidak menghentikan aplikasi.
   optional: [
