@@ -186,8 +186,17 @@
     }
     svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text></svg>';
     const vals=titik.map(function(z){return z.nilai;});
+    const catatanRentang=(data||[]).filter(function(z){return z[kolom]!=null&&isFinite(Number(z[kolom]))&&/^\\d{4}-\\d{2}-\\d{2}$/.test(z.tanggal||'');});
+    const tanggalAwal=catatanRentang.map(function(z){return z.tanggal;}).sort()[0];
+    const tanggalAkhir=catatanRentang.map(function(z){return z.tanggal;}).sort().slice(-1)[0];
+    const hariRentang=tanggalAwal&&tanggalAkhir?Math.floor((Date.parse(tanggalAkhir+'T00:00:00Z')-Date.parse(tanggalAwal+'T00:00:00Z'))/86400000)+1:0;
+    const mingguRentang=hariRentang?Math.ceil(hariRentang/7):titik.length;
+    const bulanRentang=tanggalAwal&&tanggalAkhir?Math.max(1,(Number(tanggalAkhir.slice(0,4))-Number(tanggalAwal.slice(0,4)))*12+Number(tanggalAkhir.slice(5,7))-Number(tanggalAwal.slice(5,7))):0;
+    const nilaiTerendah=Math.round(Math.min.apply(null,vals)*100)/100;
     const nilaiTertinggi=Math.round(Math.max.apply(null,vals)*100)/100;
-    return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+titik.length+' minggu terisi · Terendah '+esc(angka(Math.round(Math.min.apply(null,vals)*100)/100)+' '+satuan)+' · Arus tertinggi <strong style="color:#dc2626">'+esc(angka(nilaiTertinggi)+' '+satuan)+'</strong> · Terakhir '+esc(angka(Math.round(vals[vals.length-1]*100)/100)+' '+satuan)+'</div></div>';
+    const ringkasanRentang=tanggalAwal&&tanggalAkhir?'Data tercatat '+teksTanggal(tanggalAwal)+' - '+teksTanggal(tanggalAkhir)+' (± '+mingguRentang+' Minggu/ '+bulanRentang+' bulan)':'Data tercatat pada '+titik.length+' minggu';
+    const ringkasanArus='Arus Terendah '+angka(nilaiTerendah)+' '+satuan+' - Arus Tertinggi ';
+    return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+esc(ringkasanRentang)+' | '+esc(ringkasanArus)+'<strong style="color:#dc2626">'+esc(angka(nilaiTertinggi)+' '+satuan)+'</strong></div></div>';
   }
 
   // Kartu monitoring selalu memakai nilai maksimum pada tanggal hari ini.
