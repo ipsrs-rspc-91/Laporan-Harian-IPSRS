@@ -217,7 +217,8 @@
     if(!valid.length) return '<div class="cek-grafik-kartu">'+kepala+'<div class="cek-grafik-kosong">Belum ada data suhu.</div></div>';
     const L=640,T=250,kiri=58,kanan=16,atas=16,bawah=38;
     const vals=[]; valid.forEach(function(z){if(z.ruang!=null)vals.push(z.ruang);if(z.trafo!=null)vals.push(z.trafo);});
-    if(batasRuang!=null) vals.push(batasRuang); if(batasTrafo!=null) vals.push(batasTrafo);\n    let vMin=Math.max(0,Math.min.apply(null,vals)-5),vMaks=Math.max.apply(null,vals)+5;
+    if(batasRuang!=null) vals.push(batasRuang); if(batasTrafo!=null) vals.push(batasTrafo);
+    let vMin=Math.max(0,Math.min.apply(null,vals)-5),vMaks=Math.max.apply(null,vals)+5;
     if(vMaks===vMin)vMaks=vMin+1;
     const x=function(i){return titik.length===1?(L-kiri-kanan)/2+kiri:kiri+i/(titik.length-1)*(L-kiri-kanan);};
     const y=function(v){return atas+(vMaks-v)/(vMaks-vMin)*(T-atas-bawah);};
