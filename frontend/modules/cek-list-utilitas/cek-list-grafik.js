@@ -227,7 +227,7 @@
     function garis(kolom,kelas,batas){
       let seg=[]; titik.forEach(function(z,i){if(z[kolom]==null){if(seg.length){svg+='<polyline class="'+kelas+'" points="'+seg.join(' ')+'"/>';seg=[];}return;}seg.push(x(i)+','+y(z[kolom]));});
       if(seg.length)svg+='<polyline class="'+kelas+'" points="'+seg.join(' ')+'"/>';
-      titik.forEach(function(z,i){if(z[kolom]!=null){const lewat=batas!=null&&Number.isFinite(Number(z[kolom]))&&Number.isFinite(Number(batas))&&Number(z[kolom])>Number(batas);svg+='<circle class="'+kelas+'-titik'+(lewat?' cek-grafik-titik-lewat':'')+'" cx="'+x(i)+'" cy="'+y(z[kolom])+'" r="'+(lewat?5:4)+'"><title>'+esc(teksTanggal(z.tanggal)+': '+angka(Math.round(z[kolom]*10)/10)+' °C'+(lewat?' · melewati batas '+batas+' °C':''))+'</title></circle>';}});
+      titik.forEach(function(z,i){if(z[kolom]!=null){const sumberMingguan=(kolom==='ruang'?ruang:trafo)[z.tanggal]||[];const lewat=batas!=null&&Number.isFinite(Number(batas))&&sumberMingguan.some(function(v){return Number.isFinite(Number(v))&&Number(v)>Number(batas);});const keterangan=teksTanggal(z.tanggal)+': rata-rata mingguan '+angka(Math.round(z[kolom]*10)/10)+' °C'+(lewat?' · ada pengukuran harian melewati batas '+batas+' °C':'');svg+='<circle class="'+kelas+'-titik'+(lewat?' cek-grafik-titik-lewat':'')+'" cx="'+x(i)+'" cy="'+y(z[kolom])+'" r="'+(lewat?5:4)+'"><title>'+esc(keterangan)+'</title></circle>';}});
       if(batas!=null)svg+='<line class="cek-grafik-garis-batas" x1="'+kiri+'" x2="'+(L-kanan)+'" y1="'+y(batas)+'" y2="'+y(batas)+'"/>';
     }
     garis('ruang','cek-grafik-suhu-ruang',batasRuang); garis('trafo','cek-grafik-suhu-trafo',batasTrafo);
