@@ -1615,7 +1615,7 @@ test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with 
   await expect(page.locator('#subtab-monitoring')).toBeHidden();
   // Sub-tab Grafik Cek List paling kanan.
   expect(await page.evaluate(() => { const t = Array.from(document.querySelectorAll('#page-laporan .sub-tab')).filter(b => b.offsetParent); return t.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(b => b.dataset.subtab).pop(); })).toBe('ceklis');
-  await expect(page.locator('#cekGrafikInfo')).toContainText('3 cek list');
+  await expect(page.locator('#cekGrafikInfo')).toContainText('3 laporan cek list');
   await expect(page.locator('#cekGrafikInfo')).toContainText('2 laporan Cek List Utilitas lama');
   await expect(page.locator('#subtab-ceklis .cek-grafik-kartu')).toHaveCount(8);
   await expect(page.locator('#subtab-ceklis .cek-grafik-titik-lewat')).toHaveCount(1);
