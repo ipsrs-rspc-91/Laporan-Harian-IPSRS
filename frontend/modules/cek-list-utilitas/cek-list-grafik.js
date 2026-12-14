@@ -149,6 +149,9 @@
       const nilai = mode === 'rata' ? vals.reduce(function(s,v){ return s+v; },0)/vals.length : Math.max.apply(null, vals);
       return { tanggal:k, nilai:nilai, jumlah:vals.length };
     });
+    const catatanRentang=(data||[]).filter(function(z){return z[kolom]!=null&&isFinite(Number(z[kolom]))&&/^\d{4}-\d{2}-\d{2}$/.test(z.tanggal||'');});
+    const tanggalAwal=catatanRentang.map(function(z){return z.tanggal;}).sort()[0];
+    const tanggalAkhir=catatanRentang.map(function(z){return z.tanggal;}).sort().slice(-1)[0];
     const kepala = '<div class="cek-grafik-judul"><b>' + esc(judul) + '</b> <span>(' + esc(satuan) + ')</span><span class="cek-grafik-batas">Agregasi mingguan · ' + (mode === 'rata' ? 'rata-rata' : 'nilai maksimum') + '</span></div>';
     if(!titik.length) return '<div class="cek-grafik-kartu">' + kepala + '<div class="cek-grafik-kosong">Belum ada data pada periode ini.</div></div>';
     const L=640,T=220,kiri=58,kanan=16,atas=16,bawah=34;
@@ -184,11 +187,8 @@
         }
       }
     }
-    svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text></svg>';
+    svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(tanggalAwal||titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(tanggalAkhir||titik[titik.length-1].tanggal))+'</text></svg>';
     const vals=titik.map(function(z){return z.nilai;});
-    const catatanRentang=(data||[]).filter(function(z){return z[kolom]!=null&&isFinite(Number(z[kolom]))&&/^\d{4}-\d{2}-\d{2}$/.test(z.tanggal||'');});
-    const tanggalAwal=catatanRentang.map(function(z){return z.tanggal;}).sort()[0];
-    const tanggalAkhir=catatanRentang.map(function(z){return z.tanggal;}).sort().slice(-1)[0];
     const hariRentang=tanggalAwal&&tanggalAkhir?Math.floor((Date.parse(tanggalAkhir+'T00:00:00Z')-Date.parse(tanggalAwal+'T00:00:00Z'))/86400000)+1:0;
     const mingguRentang=hariRentang?Math.ceil(hariRentang/7):titik.length;
     const bulanRentang=tanggalAwal&&tanggalAkhir?Math.max(1,(Number(tanggalAkhir.slice(0,4))-Number(tanggalAwal.slice(0,4)))*12+Number(tanggalAkhir.slice(5,7))-Number(tanggalAwal.slice(5,7))):0;
