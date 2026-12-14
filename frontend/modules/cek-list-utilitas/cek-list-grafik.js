@@ -255,7 +255,7 @@
     const lvmdp='<section class="cek-lvmdp-card"><div class="cek-lvmdp-kepala"><div><h3>MONITORING LVMDP</h3><p>Pemantauan suhu dan arus listrik</p></div><span>Monitoring</span></div>'+
       stat+'<h4>Grafik Temperatur</h4>'+grafikSuhu+'<h4>Grafik Arus Tertinggi</h4>'+grafikArus+'</section>';
     daftar.innerHTML=lvmdp+'<h3 class="cek-grafik-kelompok">Cek List Chiller</h3><div class="cek-grafik-kisi-kartu">'+grafikChiller+'</div>';
-    if(info) info.textContent = 'Periode '+teksTanggal(r.dari)+' sampai '+teksTanggal(r.sampai)+'. Data LVMDP: '+dataLvmdp.length+' catatan pengukuran dan '+baris.length+' laporan cek list.'+
+    if(info) info.textContent = 'Periode '+teksTanggal(r.dari)+' sampai '+teksTanggal(r.sampai)+'. Data LVMDP: '+dataLvmdp.length+' catatan pengukuran dan '+baris.length+' laporan cek list ('+baris.length+' cek list).'+
       (r.tanpa_angka?' '+r.tanpa_angka+' laporan Cek List Utilitas lama tanpa angka baku tidak ikut ditampilkan.':'');
   }
 
