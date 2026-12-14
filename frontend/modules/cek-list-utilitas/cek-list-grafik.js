@@ -165,6 +165,25 @@
     }
     svg+='<polyline class="cek-grafik-garis" points="'+titik.map(function(z,i){return x(i)+','+y(z.nilai);}).join(' ')+'"/>';
     titik.forEach(function(z,i){svg+='<circle class="cek-grafik-titik" cx="'+x(i)+'" cy="'+y(z.nilai)+'" r="4"><title>Minggu mulai '+esc(teksTanggal(z.tanggal))+': '+esc(angka(Math.round(z.nilai*100)/100))+' '+esc(satuan)+' ('+z.jumlah+' catatan)</title></circle>';});
+    // Tandai nilai arus harian tertinggi pada seluruh periode grafik, lengkap dengan angka dan tanggal pengukuran.
+    if(kolom==='ampere_tertinggi_a'){
+      const catatan=(data||[]).filter(function(z){return z[kolom]!=null&&isFinite(Number(z[kolom]));});
+      if(catatan.length){
+        const maksimum=Math.max.apply(null,catatan.map(function(z){return Number(z[kolom]);}));
+        const puncak=catatan.filter(function(z){return Number(z[kolom])===maksimum;})
+          .sort(function(a,b){return (a.tanggal+' '+(a.pukul||'')).localeCompare(b.tanggal+' '+(b.pukul||''));})[0];
+        const indeks=titik.findIndex(function(z){return z.tanggal===awalMinggu(puncak.tanggal);});
+        if(indeks>=0){
+          const px=x(indeks), py=y(maksimum);
+          const jangkar=px>(L-kanan-150)?'end':'start';
+          const tx=jangkar==='end'?px-10:px+10;
+          const ty=py<38?py+22:py-11;
+          const label=angka(Math.round(maksimum*100)/100)+' A · '+teksTanggal(puncak.tanggal);
+          svg+='<circle cx="'+px+'" cy="'+py+'" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"><title>Arus tertinggi '+esc(label)+'</title></circle>'+
+            '<text x="'+tx+'" y="'+ty+'" text-anchor="'+jangkar+'" fill="#dc2626" font-size="13" font-weight="700" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+esc(label)+'</text>';
+        }
+      }
+    }
     svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text></svg>';
     const vals=titik.map(function(z){return z.nilai;});
     return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+titik.length+' minggu terisi · terendah '+esc(angka(Math.round(Math.min.apply(null,vals)*100)/100)+' '+satuan)+' · tertinggi '+esc(angka(Math.round(Math.max.apply(null,vals)*100)/100)+' '+satuan)+' · terakhir '+esc(angka(Math.round(vals[vals.length-1]*100)/100)+' '+satuan)+'</div></div>';
