@@ -96,6 +96,7 @@
 #subtab-ceklis svg{width:100%;height:auto;display:block}
 #subtab-ceklis .cek-grafik-kisi{stroke:#e2e8f0;stroke-width:1}
 #subtab-ceklis .cek-grafik-sumbu{fill:#64748b;font-size:14px}
+#subtab-ceklis .cek-grafik-tanggal{fill:#64748b;font-size:13px}
 #subtab-ceklis .cek-grafik-garis-batas{stroke:#dc2626;stroke-width:1.5;stroke-dasharray:6 4}
 #subtab-ceklis .cek-grafik-garis{fill:none;stroke:#1d4ed8;stroke-width:2}
 #subtab-ceklis .cek-grafik-titik{fill:#1d4ed8}
