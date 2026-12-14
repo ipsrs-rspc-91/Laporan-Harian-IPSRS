@@ -105,3 +105,27 @@
 #subtab-ceklis .cek-grafik-kosong{color:#94a3b8;font-size:13px;padding:24px 0;text-align:center}
 /* Sub-tab Grafik Cek List paling kanan, sesudah Daftar Laporan. */
 #page-laporan .sub-tabs .sub-tab[data-subtab="ceklis"]{order:5}
+
+
+/* Card terpadu Monitoring LVMDP: ringkasan dan dua grafik dalam satu panel. */
+#subtab-ceklis .cek-lvmdp-card{border:1px solid #dbe3ef;border-radius:16px;background:#fff;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+#subtab-ceklis .cek-lvmdp-kepala{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#subtab-ceklis .cek-lvmdp-kepala h3{margin:0;font-size:18px;font-weight:800;letter-spacing:.02em;color:#0f172a}
+#subtab-ceklis .cek-lvmdp-kepala p{margin:3px 0 0;color:#64748b;font-size:12px}
+#subtab-ceklis .cek-lvmdp-kepala>span{font-size:11px;font-weight:700;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:999px;padding:5px 9px}
+#subtab-ceklis .cek-lvmdp-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+#subtab-ceklis .cek-lvmdp-stat{min-width:0;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:11px;display:flex;flex-direction:column;gap:4px}
+#subtab-ceklis .cek-lvmdp-stat span{font-size:11px;color:#64748b}
+#subtab-ceklis .cek-lvmdp-stat strong{font-size:clamp(20px,3vw,27px);line-height:1.2;font-weight:800}
+#subtab-ceklis .cek-lvmdp-stat small{font-size:10px;color:#64748b}
+#subtab-ceklis .cek-lvmdp-card>h4{font-size:14px;font-weight:750;margin:16px 0 8px;color:#334155}
+#subtab-ceklis .cek-lvmdp-card .cek-grafik-kartu{box-shadow:none;margin-bottom:10px}
+#subtab-ceklis .cek-lvmdp-legenda{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 4px;font-size:12px;color:#475569}
+#subtab-ceklis .cek-lvmdp-legenda span{display:inline-flex;align-items:center;gap:6px}
+#subtab-ceklis .cek-lvmdp-legenda i{display:inline-block;width:18px;height:3px;border-radius:3px;background:#2563eb}
+#subtab-ceklis .cek-lvmdp-legenda i.trafo{background:#d97706}
+#subtab-ceklis .cek-grafik-suhu-ruang{fill:none;stroke:#2563eb;stroke-width:2.5}
+#subtab-ceklis .cek-grafik-suhu-trafo{fill:none;stroke:#d97706;stroke-width:2.5}
+#subtab-ceklis .cek-grafik-suhu-ruang-titik{fill:#2563eb}
+#subtab-ceklis .cek-grafik-suhu-trafo-titik{fill:#d97706}
+@media(max-width:600px){#subtab-ceklis .cek-lvmdp-card{padding:11px}#subtab-ceklis .cek-lvmdp-stat-grid{gap:6px}#subtab-ceklis .cek-lvmdp-stat{padding:8px 6px}#subtab-ceklis .cek-lvmdp-stat span{font-size:10px}#subtab-ceklis .cek-lvmdp-stat small{font-size:9px}}
