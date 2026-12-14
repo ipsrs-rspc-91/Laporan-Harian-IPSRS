@@ -175,10 +175,10 @@
         const indeks=titik.findIndex(function(z){return z.tanggal===awalMinggu(puncak.tanggal);});
         if(indeks>=0){
           const px=x(indeks), py=y(maksimum);
-          const jangkar=px>(L-kanan-150)?'end':'start';
-          const tx=jangkar==='end'?px-10:px+10;
-          const ty=py<38?py+22:py-11;
-          const label=angka(Math.round(maksimum*100)/100)+' A · '+teksTanggal(puncak.tanggal);
+          const jangkar='middle';
+          const tx=px;
+          const ty=py-14;
+          const label=teksTanggal(puncak.tanggal)+' | ('+angka(Math.round(maksimum*100)/100)+' A)';
           svg+='<circle cx="'+px+'" cy="'+py+'" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"><title>Arus tertinggi '+esc(label)+'</title></circle>'+
             '<text x="'+tx+'" y="'+ty+'" text-anchor="'+jangkar+'" fill="#dc2626" font-size="13" font-weight="700" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+esc(label)+'</text>';
         }
