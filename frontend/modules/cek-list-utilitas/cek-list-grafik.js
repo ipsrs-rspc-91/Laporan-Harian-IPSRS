@@ -186,7 +186,7 @@
     }
     svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text></svg>';
     const vals=titik.map(function(z){return z.nilai;});
-    const catatanRentang=(data||[]).filter(function(z){return z[kolom]!=null&&isFinite(Number(z[kolom]))&&/^\\d{4}-\\d{2}-\\d{2}$/.test(z.tanggal||'');});
+    const catatanRentang=(data||[]).filter(function(z){return z[kolom]!=null&&isFinite(Number(z[kolom]))&&/^\d{4}-\d{2}-\d{2}$/.test(z.tanggal||'');});
     const tanggalAwal=catatanRentang.map(function(z){return z.tanggal;}).sort()[0];
     const tanggalAkhir=catatanRentang.map(function(z){return z.tanggal;}).sort().slice(-1)[0];
     const hariRentang=tanggalAwal&&tanggalAkhir?Math.floor((Date.parse(tanggalAkhir+'T00:00:00Z')-Date.parse(tanggalAwal+'T00:00:00Z'))/86400000)+1:0;
