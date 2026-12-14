@@ -171,9 +171,10 @@
   }
 
   function nilaiTerakhir(data, kolom){
-    const ada=(data||[]).filter(function(z){return z[kolom]!=null && isFinite(Number(z[kolom]));})
+    const baca=function(z){return z.nilai ? z.nilai[kolom] : z[kolom];};
+    const ada=(data||[]).filter(function(z){return baca(z)!=null && isFinite(Number(baca(z)));})
       .sort(function(a,b){return (a.tanggal+' '+(a.pukul||'' )).localeCompare(b.tanggal+' '+(b.pukul||''));});
-    return ada.length ? Number(ada[ada.length-1][kolom]) : null;
+    return ada.length ? Number(baca(ada[ada.length-1])) : null;
   }
   function kartuAngka(judul, nilai, satuan, warna, catatan){
     return '<div class="cek-lvmdp-stat"><span>'+esc(judul)+'</span><strong style="color:'+warna+'">'+
