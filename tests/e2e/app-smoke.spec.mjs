@@ -1617,9 +1617,12 @@ test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with 
   expect(await page.evaluate(() => { const t = Array.from(document.querySelectorAll('#page-laporan .sub-tab')).filter(b => b.offsetParent); return t.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(b => b.dataset.subtab).pop(); })).toBe('ceklis');
   await expect(page.locator('#cekGrafikInfo')).toContainText('3 laporan cek list');
   await expect(page.locator('#cekGrafikInfo')).toContainText('2 laporan Cek List Utilitas lama');
-  await expect(page.locator('#subtab-ceklis .cek-grafik-kartu')).toHaveCount(8);
+  await expect(page.locator('#subtab-ceklis .cek-grafik-kartu')).toHaveCount(7);
   await expect(page.locator('#subtab-ceklis .cek-grafik-titik-lewat')).toHaveCount(1);
-  await expect(page.locator('[data-parameter="LVMDP.suhuTrafo"]')).toContainText('1 kali melewati batas');
+  await expect(page.locator('#subtab-ceklis .cek-lvmdp-card')).toContainText('Tren Suhu Ruang LVMDP dan Suhu Trafo');
+  await expect(page.locator('#subtab-ceklis .cek-lvmdp-card')).toContainText('Ampere Tertinggi');
+  await expect(page.locator('#subtab-ceklis .cek-lvmdp-card')).toContainText('Suhu Ruang LVMDP');
+  await expect(page.locator('#subtab-ceklis .cek-lvmdp-card')).toContainText('Suhu Trafo');
   await expect(page.locator('[data-parameter="CHILLER.tekananPompa"]')).toContainText('belum ada batas');
   await page.evaluate(() => window.goLaporanSubTab('monitoring'));
   await expect(page.locator('#subtab-daftar')).toBeHidden();
