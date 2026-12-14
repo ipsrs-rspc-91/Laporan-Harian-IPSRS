@@ -180,7 +180,7 @@
           const ty=py-14;
           const label=teksTanggal(puncak.tanggal)+' | ('+angka(Math.round(maksimum*100)/100)+' A)';
           svg+='<circle cx="'+px+'" cy="'+py+'" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"><title>Arus tertinggi '+esc(label)+'</title></circle>'+
-            '<text x="'+tx+'" y="'+ty+'" text-anchor="'+jangkar+'" fill="#dc2626" font-size="13" font-weight="700" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+esc(label)+'</text>';
+            '<text x="'+tx+'" y="'+ty+'" text-anchor="'+jangkar+'" fill="#dc2626" font-size="11" font-weight="700" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+esc(label)+'</text>';
         }
       }
     }
