@@ -193,18 +193,13 @@
     return hasil.filter(function(z){return z.suhu_trafo_c!=null||z.suhu_ruangan_c!=null||z.ampere_tertinggi_a!=null;})
       .sort(function(a,b){return (a.tanggal+' '+a.pukul).localeCompare(b.tanggal+' '+b.pukul);});
   }
-  function grafikSuhuGabungan(data, sampai){
+  function grafikSuhuGabungan(data){
     const ruang={}, trafo={};
     (data||[]).forEach(function(z){
       const k=awalMinggu(z.tanggal);
       if(z.suhu_ruangan_c!=null&&isFinite(Number(z.suhu_ruangan_c)))(ruang[k]||(ruang[k]=[])).push(Number(z.suhu_ruangan_c));
       if(z.suhu_trafo_c!=null&&isFinite(Number(z.suhu_trafo_c)))(trafo[k]||(trafo[k]=[])).push(Number(z.suhu_trafo_c));
     });
-    const mulaiDefault='2026-12-14', akhir=awalMinggu(sampai);
-    for(let d=mulaiDefault; d<=akhir; d=geserHari(d,7)){
-      const k=awalMinggu(d);
-      if(!ruang[k]) ruang[k]=[33];
-    }
     const keys=Array.from(new Set(Object.keys(ruang).concat(Object.keys(trafo)))).sort();
     const titik=keys.map(function(k){
       const a=ruang[k]||[], b=trafo[k]||[];
@@ -230,7 +225,7 @@
     garis('ruang','cek-grafik-suhu-ruang'); garis('trafo','cek-grafik-suhu-trafo');
     svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text></svg>';
     return '<div class="cek-grafik-kartu cek-lvmdp-grafik">'+kepala+'<div class="cek-lvmdp-legenda"><span><i class="ruang"></i>Suhu Ruang LVMDP</span><span><i class="trafo"></i>Suhu Trafo</span></div>'+svg+
-      '<div class="cek-grafik-ringkas">Suhu ruang tanpa pengukuran sejak 14/12/2026 ditampilkan 33°C sebagai nilai default, bukan hasil pengukuran.</div></div>';
+      '<div class="cek-grafik-ringkas">Data yang tidak memiliki hasil pengukuran tidak diisi dengan angka default.</div></div>';
   }
   function gambar(r){
     const daftar = document.getElementById('cekGrafikDaftar'), info = document.getElementById('cekGrafikInfo');
@@ -242,11 +237,11 @@
     const suhuRuang = nilaiTerakhir(dataGabungan, 'suhu_ruangan_c');
     const suhuTrafo = nilaiTerakhir(dataGabungan, 'suhu_trafo_c');
     const arus = nilaiTerakhir(dataArus, 'ampere_tertinggi_a');
-    const grafikSuhu = grafikSuhuGabungan(dataGabungan, r.sampai);
+    const grafikSuhu = grafikSuhuGabungan(dataGabungan);
     const grafikArus = grafikLvmdp('Ampere Tertinggi', 'A', dataArus, 'ampere_tertinggi_a', 'maks');
     const grafikChiller = r.parameter.filter(function(p){ return p.cek === 'CHILLER'; }).map(function(p){ return grafik(p, baris); }).join('');
     const stat='<div class="cek-lvmdp-stat-grid">'+
-      kartuAngka('Suhu Ruang LVMDP',suhuRuang==null?33:suhuRuang,'°C','#2563eb',suhuRuang==null?'Default sementara':'Pengukuran terakhir')+
+      kartuAngka('Suhu Ruang LVMDP',suhuRuang,'°C','#2563eb',suhuRuang==null?'Belum ada pengukuran':'Pengukuran terakhir')+
       kartuAngka('Suhu Trafo',suhuTrafo,'°C','#d97706','Pengukuran terakhir')+
       kartuAngka('Arus Tertinggi',arus,'A','#0d9488','Catatan arus tertinggi terakhir')+'</div>';
     const lvmdp='<section class="cek-lvmdp-card"><div class="cek-lvmdp-kepala"><div><h3>MONITORING LVMDP</h3><p>Pemantauan suhu dan arus listrik</p></div><span>Monitoring</span></div>'+
