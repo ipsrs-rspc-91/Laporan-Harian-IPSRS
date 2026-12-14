@@ -170,20 +170,81 @@
     return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+titik.length+' minggu terisi · terendah '+esc(angka(Math.round(Math.min.apply(null,vals)*100)/100)+' '+satuan)+' · tertinggi '+esc(angka(Math.round(Math.max.apply(null,vals)*100)/100)+' '+satuan)+' · terakhir '+esc(angka(Math.round(vals[vals.length-1]*100)/100)+' '+satuan)+'</div></div>';
   }
 
+  function nilaiTerakhir(data, kolom){
+    const ada=(data||[]).filter(function(z){return z[kolom]!=null && isFinite(Number(z[kolom]));})
+      .sort(function(a,b){return (a.tanggal+' '+(a.pukul||'' )).localeCompare(b.tanggal+' '+(b.pukul||''));});
+    return ada.length ? Number(ada[ada.length-1][kolom]) : null;
+  }
+  function kartuAngka(judul, nilai, satuan, warna, catatan){
+    return '<div class="cek-lvmdp-stat"><span>'+esc(judul)+'</span><strong style="color:'+warna+'">'+
+      (nilai==null?'—':esc(angka(Math.round(Number(nilai)*100)/100)))+' '+esc(satuan)+'</strong><small>'+esc(catatan)+'</small></div>';
+  }
+  function grafikSuhuGabungan(dataTrafo, baris, sampai){
+    const ruang={}, trafo={};
+    (baris||[]).forEach(function(z){
+      const v=z.nilai && z.nilai['LVMDP.suhuRuangan'];
+      if(v==null || !isFinite(Number(v))) return;
+      const k=awalMinggu(z.tanggal); (ruang[k]||(ruang[k]=[])).push(Number(v));
+    });
+    (dataTrafo||[]).forEach(function(z){
+      if(z.suhu_trafo_c==null || !isFinite(Number(z.suhu_trafo_c))) return;
+      const k=awalMinggu(z.tanggal); (trafo[k]||(trafo[k]=[])).push(Number(z.suhu_trafo_c));
+    });
+    const mulaiDefault='2026-12-14', akhir=awalMinggu(sampai);
+    for(let d=mulaiDefault; d<=akhir; d=geserHari(d,7)){
+      const k=awalMinggu(d);
+      if(!ruang[k]) ruang[k]=[33];
+    }
+    const keys=Array.from(new Set(Object.keys(ruang).concat(Object.keys(trafo)))).sort();
+    const titik=keys.map(function(k){
+      const a=ruang[k]||[], b=trafo[k]||[];
+      return {tanggal:k, ruang:a.length?a.reduce(function(s,v){return s+v;},0)/a.length:null,
+        trafo:b.length?b.reduce(function(s,v){return s+v;},0)/b.length:null,
+        defaultRuang:!!ruang[k] && ruang[k].length===1 && ruang[k][0]===33 && k>='2026-12-14' && !(baris||[]).some(function(z){return awalMinggu(z.tanggal)===k && z.nilai && z.nilai['LVMDP.suhuRuangan']!=null;})};
+    });
+    const valid=titik.filter(function(z){return z.ruang!=null || z.trafo!=null;});
+    const kepala='<div class="cek-grafik-judul"><b>Tren Suhu Ruang LVMDP dan Suhu Trafo</b> <span>(°C)</span></div>';
+    if(!valid.length) return '<div class="cek-grafik-kartu">'+kepala+'<div class="cek-grafik-kosong">Belum ada data suhu.</div></div>';
+    const L=640,T=250,kiri=58,kanan=16,atas=16,bawah=38;
+    const vals=[]; valid.forEach(function(z){if(z.ruang!=null)vals.push(z.ruang);if(z.trafo!=null)vals.push(z.trafo);});
+    let vMin=Math.max(0,Math.min.apply(null,vals)-5),vMaks=Math.max.apply(null,vals)+5;
+    if(vMaks===vMin)vMaks=vMin+1;
+    const x=function(i){return titik.length===1?(L-kiri-kanan)/2+kiri:kiri+i/(titik.length-1)*(L-kiri-kanan);};
+    const y=function(v){return atas+(vMaks-v)/(vMaks-vMin)*(T-atas-bawah);};
+    let svg='<svg viewBox="0 0 '+L+' '+T+'" role="img" aria-label="Tren suhu ruang LVMDP dan suhu trafo">';
+    for(let i=0;i<=4;i++){const v=vMin+(vMaks-vMin)*i/4,yy=y(v);svg+='<line class="cek-grafik-kisi" x1="'+kiri+'" x2="'+(L-kanan)+'" y1="'+yy+'" y2="'+yy+'"/><text class="cek-grafik-sumbu" x="'+(kiri-7)+'" y="'+(yy+4)+'" text-anchor="end">'+esc(angka(Math.round(v*10)/10))+'</text>';}
+    function garis(kolom,kelas){
+      let seg=[]; titik.forEach(function(z,i){if(z[kolom]==null){if(seg.length){svg+='<polyline class="'+kelas+'" points="'+seg.join(' ')+'"/>';seg=[];}return;}seg.push(x(i)+','+y(z[kolom]));});
+      if(seg.length)svg+='<polyline class="'+kelas+'" points="'+seg.join(' ')+'"/>';
+      titik.forEach(function(z,i){if(z[kolom]!=null)svg+='<circle class="'+kelas+'-titik" cx="'+x(i)+'" cy="'+y(z[kolom])+'" r="4"><title>'+esc(teksTanggal(z.tanggal)+': '+angka(Math.round(z[kolom]*10)/10)+' °C')+'</title></circle>';});
+    }
+    garis('ruang','cek-grafik-suhu-ruang'); garis('trafo','cek-grafik-suhu-trafo');
+    if(titik.length){svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text>';}
+    svg+='</svg>';
+    return '<div class="cek-grafik-kartu cek-lvmdp-grafik">'+kepala+'<div class="cek-lvmdp-legenda"><span><i class="ruang"></i>Suhu Ruang LVMDP</span><span><i class="trafo"></i>Suhu Trafo</span></div>'+svg+
+      '<div class="cek-grafik-ringkas">Suhu ruang yang belum memiliki pengukuran sejak 14/12/2026 ditampilkan 33°C sebagai nilai default, bukan hasil pengukuran.</div></div>';
+  }
   function gambar(r){
     const daftar = document.getElementById('cekGrafikDaftar'), info = document.getElementById('cekGrafikInfo');
     const baris = dataTersaring(r);
-    if(info) info.textContent = baris.length + ' cek list dari ' + teksTanggal(r.dari) + ' sampai ' + teksTanggal(r.sampai) + '.' +
-      (r.tanpa_angka ? ' ' + r.tanpa_angka + ' laporan Cek List Utilitas lama tanpa angka baku tidak ikut ditampilkan.' : '');
     if(!daftar) return;
     const dataLvmdp = r.lvmdp_pengukuran || [];
-    const grafikSuhu = grafikLvmdp('Suhu Trafo', '°C', dataLvmdp, 'suhu_trafo_c', 'rata');
-    const grafikArus = grafikLvmdp('Ampere Tertinggi', 'A', dataLvmdp.filter(function(z){ return z.klasifikasi_arus === 'arus_tertinggi'; }), 'ampere_tertinggi_a', 'maks');
+    const dataArus = dataLvmdp.filter(function(z){ return z.klasifikasi_arus === 'arus_tertinggi'; });
+    const suhuRuang = nilaiTerakhir(baris.slice().sort(function(a,b){return (a.tanggal+' '+a.pukul).localeCompare(b.tanggal+' '+b.pukul);}), 'LVMDP.suhuRuangan');
+    const suhuTrafo = nilaiTerakhir(dataLvmdp, 'suhu_trafo_c');
+    const arus = nilaiTerakhir(dataArus, 'ampere_tertinggi_a');
+    const grafikSuhu = grafikSuhuGabungan(dataLvmdp, baris, r.sampai);
+    const grafikArus = grafikLvmdp('Ampere Tertinggi', 'A', dataArus, 'ampere_tertinggi_a', 'maks');
     const grafikChiller = r.parameter.filter(function(p){ return p.cek === 'CHILLER'; }).map(function(p){ return grafik(p, baris); }).join('');
-    daftar.innerHTML = '<h3 class="cek-grafik-kelompok">Monitoring LVMDP · agregasi mingguan</h3><div class="cek-grafik-kisi-kartu">' + grafikSuhu + grafikArus + '</div>' +
-      '<h3 class="cek-grafik-kelompok">Cek List Chiller</h3><div class="cek-grafik-kisi-kartu">' + grafikChiller + '</div>';
-    if(info) info.textContent = 'Periode ' + teksTanggal(r.dari) + ' sampai ' + teksTanggal(r.sampai) + '. Grafik LVMDP diringkas per minggu; suhu memakai rata-rata dan ampere memakai nilai tertinggi. ' + dataLvmdp.length + ' catatan LVMDP ditemukan.' +
-      (r.tanpa_angka ? ' ' + r.tanpa_angka + ' laporan Cek List Utilitas lama tanpa angka baku tidak ikut ditampilkan.' : '');
+    const stat='<div class="cek-lvmdp-stat-grid">'+
+      kartuAngka('Suhu Ruang LVMDP',suhuRuang==null?33:suhuRuang,'°C','#2563eb',suhuRuang==null?'Default sementara':'Pengukuran terakhir')+
+      kartuAngka('Suhu Trafo',suhuTrafo,'°C','#d97706','Pengukuran terakhir')+
+      kartuAngka('Arus Tertinggi',arus,'A','#0d9488','Catatan arus tertinggi terakhir')+'</div>';
+    const lvmdp='<section class="cek-lvmdp-card"><div class="cek-lvmdp-kepala"><div><h3>MONITORING LVMDP</h3><p>Pemantauan suhu dan arus listrik</p></div><span>Monitoring</span></div>'+
+      stat+'<h4>Grafik Temperatur</h4>'+grafikSuhu+'<h4>Grafik Arus Tertinggi</h4>'+grafikArus+'</section>';
+    daftar.innerHTML=lvmdp+'<h3 class="cek-grafik-kelompok">Cek List Chiller</h3><div class="cek-grafik-kisi-kartu">'+grafikChiller+'</div>';
+    if(info) info.textContent = 'Periode '+teksTanggal(r.dari)+' sampai '+teksTanggal(r.sampai)+'. Data LVMDP: '+dataLvmdp.length+' catatan pengukuran dan '+baris.length+' laporan cek list.'+
+      (r.tanpa_angka?' '+r.tanpa_angka+' laporan Cek List Utilitas lama tanpa angka baku tidak ikut ditampilkan.':'');
   }
 
   // ---------- Unduhan Excel: satu baris per cek list, satu kolom per angka ----------
