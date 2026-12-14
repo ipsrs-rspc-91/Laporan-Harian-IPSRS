@@ -186,7 +186,8 @@
     }
     svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text></svg>';
     const vals=titik.map(function(z){return z.nilai;});
-    return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+titik.length+' minggu terisi · terendah '+esc(angka(Math.round(Math.min.apply(null,vals)*100)/100)+' '+satuan)+' · tertinggi '+esc(angka(Math.round(Math.max.apply(null,vals)*100)/100)+' '+satuan)+' · terakhir '+esc(angka(Math.round(vals[vals.length-1]*100)/100)+' '+satuan)+'</div></div>';
+    const nilaiTertinggi=Math.round(Math.max.apply(null,vals)*100)/100;
+    return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+titik.length+' minggu terisi · Terendah '+esc(angka(Math.round(Math.min.apply(null,vals)*100)/100)+' '+satuan)+' · Arus tertinggi <strong style="color:#dc2626">'+esc(angka(nilaiTertinggi)+' '+satuan)+'</strong> · Terakhir '+esc(angka(Math.round(vals[vals.length-1]*100)/100)+' '+satuan)+'</div></div>';
   }
 
   // Kartu monitoring selalu memakai nilai maksimum pada tanggal hari ini.
