@@ -187,7 +187,7 @@
         }
       }
     }
-    svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(tanggalAwal||titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(tanggalAkhir||titik[titik.length-1].tanggal))+'</text></svg>';
+    svg+='<text class="cek-grafik-tanggal" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(tanggalAwal||titik[0].tanggal))+'</text><text class="cek-grafik-tanggal" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(tanggalAkhir||titik[titik.length-1].tanggal))+'</text></svg>';
     const vals=titik.map(function(z){return z.nilai;});
     const hariRentang=tanggalAwal&&tanggalAkhir?Math.floor((Date.parse(tanggalAkhir+'T00:00:00Z')-Date.parse(tanggalAwal+'T00:00:00Z'))/86400000)+1:0;
     const mingguRentang=hariRentang?Math.ceil(hariRentang/7):titik.length;
