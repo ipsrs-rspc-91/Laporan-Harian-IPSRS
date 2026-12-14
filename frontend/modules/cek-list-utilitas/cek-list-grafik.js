@@ -196,7 +196,8 @@
     const nilaiTertinggi=Math.round(Math.max.apply(null,vals)*100)/100;
     const ringkasanRentang=tanggalAwal&&tanggalAkhir?'Data tercatat '+teksTanggal(tanggalAwal)+' - '+teksTanggal(tanggalAkhir)+' (± '+mingguRentang+' Minggu/ '+bulanRentang+' bulan)':'Data tercatat pada '+titik.length+' minggu';
     const ringkasanArus='Arus Terendah '+angka(nilaiTerendah)+' '+satuan+' - Arus Tertinggi ';
-    return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+esc(ringkasanRentang)+' | '+esc(ringkasanArus)+'<strong style="color:#dc2626">'+esc(angka(nilaiTertinggi)+' '+satuan)+'</strong></div></div>';
+    const rentangTampil=esc(ringkasanRentang).replace('(± ','(<strong>±</strong> ');
+    return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+rentangTampil+' | '+esc(ringkasanArus)+'<strong style="color:#dc2626">'+esc(angka(nilaiTertinggi)+' '+satuan)+'</strong></div></div>';
   }
 
   // Kartu monitoring selalu memakai nilai maksimum pada tanggal hari ini.
