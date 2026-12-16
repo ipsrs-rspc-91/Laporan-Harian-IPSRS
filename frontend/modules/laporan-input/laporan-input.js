@@ -31,6 +31,7 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
   window.setInputSelectValue = setInputSelectValue;
   window.openEditModalForReport = openEditModalForReport;
   window.deleteCurrentReport = deleteCurrentReport;
+  window.cancelEditReport = cancelEditReport;
   window.syncDateTimeDisplay_ = syncDateTimeDisplay_;
 /*
  * Modul FORM INPUT: status, pemilih tanggal-waktu, validasi, simpan, edit, hapus laporan,
@@ -580,6 +581,8 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
     if(desc) desc.innerText = 'Isi laporan kegiatan / perbaikan harian ini ';
     if(btn){ btn.innerText = 'Simpan Laporan'; btn.classList.remove('hidden'); }
     if(deleteBtn) deleteBtn.classList.add('hidden');
+    const cancelBtn = document.getElementById('btnCancelEdit');
+    if(cancelBtn) cancelBtn.classList.add('hidden');
     if(note) note.classList.add('hidden');
     if(history) history.classList.add('hidden');
 
@@ -661,6 +664,9 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
     const inputPage = document.getElementById('page-input');
     if(inputPage) inputPage.classList.add('edit-mode');
     if(window.IPSRS && IPSRS.hooks) IPSRS.hooks.emit('forminput:direset', { mode: 'EDIT' });
+    // Tombol Batal tampil sejak form edit dibuka (juga selama data dimuat), agar edit bisa dibatalkan kapan saja.
+    const cancelBtn = document.getElementById('btnCancelEdit');
+    if(cancelBtn){ cancelBtn.innerText = 'Batal'; cancelBtn.classList.remove('hidden'); }
 
     const title = document.getElementById('inputPageTitle');
     const desc = document.getElementById('inputPageDesc');
@@ -721,6 +727,8 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
       btn.innerText = 'Simpan Perubahan';
       btn.classList.toggle('hidden', !editable);
     }
+    const tombolBatal = document.getElementById('btnCancelEdit');
+    if(tombolBatal) tombolBatal.innerText = editable ? 'Batal' : 'Kembali';
     if(deleteBtn){
       const canDelete = editable && CURRENT_SESSION && String(CURRENT_SESSION.role||'').toUpperCase()==='KA_IPSRS';
       deleteBtn.classList.toggle('hidden', !canDelete);
@@ -892,6 +900,16 @@ const INPUT_EDITABLE_IDS = ['Tanggal','Pelapor','Pukul','NoLK','Ruang',
 
   // Judul jendela tetap "Laporan berhasil disimpan" (pages/Page_Input.html); kolom pesan tambahan tidak ada di halaman,
   // jadi baris pengisinya dihapus (audit ulang 12-12-2026).
+  // Batal edit (keputusan KA IPSRS 16-12-2026): keluar dari form edit tanpa menyimpan, kembali ke Daftar Laporan
+  // seperti sesudah Simpan Perubahan. Laporan di server tidak berubah. Saat penyimpanan sedang berjalan, Batal
+  // tidak dijalankan agar tidak memotong proses simpan.
+  function cancelEditReport(){
+    if(_simpanBerjalan || _reportFormMode !== 'EDIT') return;
+    startCreateReportForm(true);
+    if(typeof window.bukaLaporan === 'function') window.bukaLaporan({ tab:'daftar' });
+    else goPage('laporan');
+  }
+
   function openSaveSuccessModal(){
     document.getElementById('saveSuccessModalBg').classList.add('show');
   }

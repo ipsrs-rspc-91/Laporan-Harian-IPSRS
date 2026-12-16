@@ -161,6 +161,9 @@ tests:
     - id: "form-input-double-submit"
       status: "IMPLEMENTED"
       spec: "Form Input: pressing Simpan twice while saving sends only one report"
+    - id: "edit-form-batal"
+      status: "IMPLEMENTED"
+      spec: "edit form has a Batal button that leaves edit mode without saving and returns to Daftar Laporan"
   LAPORAN:
     - id: "laporan-filter-master-data"
       status: "IMPLEMENTED"

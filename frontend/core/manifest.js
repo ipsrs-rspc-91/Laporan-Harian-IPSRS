@@ -9,7 +9,7 @@ window.IPSRS_MANIFEST = {
   pages: {
     initial: {
       loginScreen: 'pages/Page_Login.html?v=20261209-T18',
-      'page-input': 'pages/Page_Input.html?v=20261212-AU7'
+      'page-input': 'pages/Page_Input.html?v=20261216-BT1'
     },
     deferred: {
       'page-dashboard': 'pages/Page_Dashboard.html?v=20261212-AU7',
@@ -37,7 +37,7 @@ window.IPSRS_MANIFEST = {
     { module: 'laporan-input', src: 'modules/laporan-input/form-input-ui.js?v=20261212-AU2' },
     { module: 'laporan-input', src: 'modules/laporan-input/keyboard-scroll.js?v=20261212-AU2' },
     { module: 'master-data', src: 'modules/master-data/tambah-master.js?v=20261212-AU7' },
-    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261212-AU5' },
+    { module: 'laporan-input', src: 'modules/laporan-input/laporan-input.js?v=20261216-BT1' },
     { module: 'laporan', src: 'modules/laporan/kartu-laporan.js?v=20261210-RAPI2' },
     { module: 'laporan', src: 'modules/laporan/laporan-list.js?v=20261216-ED1' },
     { module: 'laporan', src: 'modules/laporan/laporan-subtab.js?v=20261212-AU4' },

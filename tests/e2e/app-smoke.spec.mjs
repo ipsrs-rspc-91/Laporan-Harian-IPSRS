@@ -1911,6 +1911,61 @@ test('Cek List Utilitas: end-to-end save sends the standard Cek List report and 
   expect(await page.evaluate(() => ['Ruang', 'MasalahKegiatan', 'Tindakan'].map(id => document.getElementById(id).readOnly))).toEqual([false, false, false]);
 });
 
+// Keputusan KA IPSRS 16-12-2026: form edit punya tombol Batal. Batal keluar dari edit tanpa mengirim apa pun ke
+// server, mengosongkan form (form Cek List biru ikut lepas), dan kembali ke Daftar Laporan. Laporan yang hanya
+// boleh dilihat memakai tulisan Kembali.
+test('edit form has a Batal button that leaves edit mode without saving and returns to Daftar Laporan', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && typeof window.openEditModalForReport === 'function' && typeof window.cancelEditReport === 'function', null, { timeout: 20000 });
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Herry Hidayat', token: 't' });
+    const laporan = {
+      'LHI-CL-1': { ID: 'LHI-CL-1', report_id: 'LHI-CL-1', CanEdit: true, StaffID: 'KAIPSRS', Petugas: 'Herry Hidayat', Tanggal: '2026-12-12', Pukul: '08:00', Status: 'Selesai',
+        Kategori: 'PEMERIKSAAN / INSPEKSI', AreaKerja: 'Cek List Utilitas', Item: 'Cek List LVMDP + Gardu PLN + Chiller', Ruang: 'Ruang Panel LVMDP',
+        MasalahKegiatan: 'Cek list utilitas: LVMDP', Tindakan: 'LVMDP: Suhu Trafo 58 °C; Suhu Ruangan 30 °C; Ampere Tertinggi 700 A.', Keterangan: '', version: 1 },
+      'LHI-LAIN': { ID: 'LHI-LAIN', report_id: 'LHI-LAIN', CanEdit: false, StaffID: 'PS09', Petugas: 'Rekan', Tanggal: '2026-12-12', Pukul: '09:00', Status: 'Selesai',
+        Kategori: 'PERBAIKAN', AreaKerja: 'M.E. ( Kelistrikan )', Item: 'LVMDP', Ruang: 'Gedung A', MasalahKegiatan: 'MCB trip', Tindakan: 'Diganti', Keterangan: '', version: 1 }
+    };
+    window.__ujiPanggilan = [];
+    window.__ujiBuka = [];
+    window.bukaLaporan = (o) => window.__ujiBuka.push(o && o.tab);
+    window.authRun = async (fn, id) => {
+      window.__ujiPanggilan.push(fn);
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }] };
+      if (fn === 'apiCekListShift') return { ok: true, shift: { peringatan: false, sudah: true }, terlewat: [] };
+      if (fn === 'apiGetReportById') return { ok: true, data: laporan[id] };
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await page.waitForFunction(() => window.modulUjiAktif('cek-list-utilitas'), null, { timeout: 5000 });
+  await page.evaluate(() => { MASTER_ITEMS_BY_AREA['Cek List Utilitas'] = ['Cek List LVMDP + Gardu PLN + Chiller']; window.appendAreaKerjaOption('Cek List Utilitas'); });
+  await page.evaluate(() => window.openEditModalForReport({ ID: 'LHI-CL-1', report_id: 'LHI-CL-1', CanEdit: true }));
+  await expect(page.locator('#inputPageTitle')).toHaveText('Edit Cek List', { timeout: 5000 });
+  const batal = page.locator('#btnCancelEdit');
+  await expect(batal).toBeVisible();
+  await expect(batal).toHaveText('Batal');
+  await page.locator('#Keterangan').fill('perubahan yang tidak jadi');
+  await batal.evaluate((b) => b.click());
+  const sesudah = await page.evaluate(() => ({
+    edit: document.getElementById('page-input').classList.contains('edit-mode'),
+    biru: document.querySelector('#page-input .card').classList.contains('cek-list-aktif'),
+    judul: document.getElementById('inputPageTitle').textContent,
+    keterangan: document.getElementById('Keterangan').value,
+    batalTersembunyi: document.getElementById('btnCancelEdit').classList.contains('hidden'),
+    kirim: window.__ujiPanggilan.filter((f) => /Update|Create|Delete/.test(f)),
+    buka: window.__ujiBuka }));
+  expect(sesudah).toEqual({ edit: false, biru: false, judul: 'Input Laporan', keterangan: '', batalTersembunyi: true, kirim: [], buka: ['daftar'] });
+  // Laporan yang hanya boleh dilihat: tombolnya bertulisan Kembali.
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'PETUGAS_SHIFT', staff_id: 'PS01', nama: 'Petugas', token: 't' });
+    CURRENT_SESSION = window.getSession();
+    return window.openEditModalForReport({ ID: 'LHI-LAIN', report_id: 'LHI-LAIN', CanEdit: false });
+  });
+  await expect(page.locator('#btnCancelEdit')).toHaveText('Kembali', { timeout: 5000 });
+});
+
 // Edit laporan cek list (12-12-2026): laporan berformat baku dibuka sebagai form Cek List dengan angka lama;
 // Kembali ke LHI menjadikannya LHI biasa; laporan biasa tetap dibuka sebagai edit biasa.
 test('Cek List Utilitas: editing a Cek List report reopens the blue Cek List form with the old readings', async ({ page }) => {

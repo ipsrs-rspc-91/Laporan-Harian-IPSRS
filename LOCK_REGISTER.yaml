@@ -205,6 +205,7 @@ modules:
       - "edit-version-conflict"
       - "master-data-load-retry"
       - "form-input-double-submit"
+      - "edit-form-batal"
 
   - id: LAPORAN
     name: "Daftar Laporan, Laporan Saya, ekspor Excel, pengingat laporan lama"

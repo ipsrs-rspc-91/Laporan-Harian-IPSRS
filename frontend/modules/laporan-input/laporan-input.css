@@ -148,6 +148,11 @@
     background:#dc2626!important;border:1px solid #b91c1c!important;
     color:#fff!important;box-shadow:0 3px 0 #991b1b!important;
   }
+  /* Tombol Batal edit: putih bergaris abu-abu, di antara Simpan Perubahan dan Hapus Laporan (16-12-2026). */
+  #page-input.edit-mode #btnCancelEdit:not(.hidden){
+    margin-top:10px;background:#fff!important;border:1px solid #94a3b8!important;
+    color:#334155!important;box-shadow:0 3px 0 #cbd5e1!important;
+  }
 
   /* Tinggi kotak Status 46 px CSS (sekitar 80 piksel fisik di HP Android acuan). Jangan diganti 80 px CSS. */
   #page-input .status-choice-group{
