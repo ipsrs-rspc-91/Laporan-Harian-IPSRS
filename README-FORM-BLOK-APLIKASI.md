@@ -1,6 +1,6 @@
 # README — FORM BLOK APLIKASI LHI
 
-**Status:** Spesifikasi resmi fitur Form Blok Aplikasi LHI. Revisi 05-12-2026 atas keputusan KA IPSRS; tambahan 06-12-2026: KA IPSRS dikecualikan dari blokir hak akses individual (Bagian 5.8).
+**Status:** Spesifikasi resmi fitur Form Blok Aplikasi LHI. Revisi 05-12-2026 atas keputusan KA IPSRS; tambahan 06-12-2026: KA IPSRS dikecualikan dari blokir hak akses individual (Bagian 5.8); tambahan 16-12-2026: KA IPSRS juga tidak memicu Mode Blok global (Bagian 5.8).
 Perubahan script, database, konfigurasi, atau deployment tetap mengikuti `MASTER_PROJECT.md`.
 Versi sebelumnya tersimpan di riwayat Git pada commit `3a485edfae3169b3637737e435e2b4a34cf58b6d`.
 
@@ -83,14 +83,15 @@ Hari ke-4 sampai ke-7 adalah **masa waktu bagi petugas yang lalai untuk mengisi 
 5. Pembukaan blokir tidak menghapus riwayat pelanggaran.
 6. Petugas yang tetap diblokir terus dihitung menuju hari ke-11.
 7. Pengecualian aktivasi kembali: jika petugas yang diblokir diubah menjadi NONAKTIF lalu diaktifkan kembali, blokir individual dibuka otomatis dan hitungan dimulai dari tanggal aktivasi kembali. Pembukaan ini tidak membuka Mode Blok global yang sedang aktif.
-8. **Pengecualian KA IPSRS** (keputusan KA 06-12-2026): KA IPSRS **tidak diblokir hak aksesnya secara individual**, karena tidak ada pejabat lain yang dapat membuka blokir tersebut. KA IPSRS tetap:
-   - menerima dan tercantum dalam Peringatan 1 sampai Peringatan terakhir (hari ke-4 sampai ke-7) dan Peringatan keras (hari ke-10);
-   - pada hari ke-8 dan ke-9 tercantum dalam notifikasi **Peringatan LHI** biasa ke seluruh petugas aktif ("petugas berikut belum menginput LHI ... Mohon saling mengingatkan");
-   - pengecualian ini adalah **hak prerogatif KA IPSRS dan tidak diumumkan** dalam notifikasi apa pun;
-   - dihitung sebagai **pemicu Mode Blok global** pada hari ke-11, dan pemulihannya melalui Reset (Bagian 7).
+8. **Pengecualian KA IPSRS** (keputusan KA 06-12-2026 dan 16-12-2026): KA IPSRS **tidak diblokir hak aksesnya secara individual**, karena tidak ada pejabat lain yang dapat membuka blokir tersebut, dan sejak 16-12-2026 **tidak menjadi pemicu Mode Blok global** pada hari ke-11. KA IPSRS tetap:
+   - wajib mengisi LHI;
+   - menerima dan tercantum dalam Peringatan 1 sampai Peringatan terakhir (hari ke-4 sampai ke-7);
+   - mulai hari ke-8 tercantum setiap hari dalam notifikasi **Peringatan LHI** biasa ke seluruh petugas aktif ("petugas berikut belum menginput LHI ... Mohon saling mengingatkan"), tidak dalam Peringatan keras hari ke-10;
+   - tidak dimasukkan ke daftar kewajiban masa kelonggaran (Bagian 7), sehingga tidak dapat mengaktifkan kembali Mode Blok global;
+   - pengecualian ini adalah **hak prerogatif KA IPSRS dan tidak diumumkan** dalam notifikasi apa pun.
 
 ## 6. Mode Blok Aplikasi global (hari ke-11)
-- Pukul 00.01 WIB hari ke-11, jika **minimal satu petugas berstatus kepegawaian AKTIF** mencapai hari ke-11 tanpa LHI sah, Mode Blok Aplikasi menjadi **AKTIF untuk seluruh pengguna**.
+- Pukul 00.01 WIB hari ke-11, jika **minimal satu petugas berstatus kepegawaian AKTIF** (selain KA IPSRS, Bagian 5.8) mencapai hari ke-11 tanpa LHI sah, Mode Blok Aplikasi menjadi **AKTIF untuk seluruh pengguna**.
 - Tampilan awal aplikasi berubah menjadi **Form Blok Aplikasi**; form login normal disembunyikan untuk seluruh pengguna.
 - Form Blok Aplikasi menampilkan keterangan blokir global, nama petugas pemicu, dan tautan **Reset**.
 - Blokir global wajib ditegakkan juga di **server**: selama Mode Blok AKTIF, API menolak sesi semua pengguna kecuali sesi pemulihan KA IPSRS.
@@ -118,7 +119,7 @@ Hari ke-4 sampai ke-7 adalah **masa waktu bagi petugas yang lalai untuk mengisi 
   - masih ada kewajiban petugas AKTIF yang belum terpenuhi → Mode Blok global **AKTIF kembali** dan harus melalui Reset lagi.
 
 ## 9. Kewenangan
-- Seluruh petugas aktif, termasuk KA IPSRS, wajib mengisi LHI dan mengikuti tahapan peringatan yang sama. Satu-satunya pengecualian: KA IPSRS tidak diblokir hak aksesnya secara individual (Bagian 5.8), tetapi tetap memicu Mode Blok global pada hari ke-11.
+- Seluruh petugas aktif, termasuk KA IPSRS, wajib mengisi LHI dan mengikuti tahapan peringatan yang sama. Pengecualian: KA IPSRS tidak diblokir hak aksesnya secara individual dan tidak memicu Mode Blok global (Bagian 5.8).
 - Hanya KA IPSRS yang dapat membuka blokir individual (Bagian 5) dan menjalankan pemulihan global (Bagian 7–8). Kewenangan ini bukan pengecualian dari kewajiban LHI.
 
 ## 10. Data dan audit

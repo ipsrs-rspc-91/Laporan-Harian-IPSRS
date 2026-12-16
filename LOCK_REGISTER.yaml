@@ -428,7 +428,7 @@ modules:
   - id: LHI_FORM_BLOK
     name: "Disiplin LHI dan Form Blok Aplikasi"
     status: STABLE_CANDIDATE
-    version: "LHI_FORM_BLOK-2026.12.13.01"
+    version: "LHI_FORM_BLOK-2026.12.16.01"
     baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
     protected_files:
       - "frontend/modules/lhi-disiplin/form-blok.js"
@@ -438,14 +438,12 @@ modules:
       - "supabase/functions/lhi-block-status/index.ts"
       - "supabase/functions/lhi-reset-verify/index.ts"
       - "supabase/functions/lhi-reset-verify/kode-reset.ts"
-      - "supabase/functions/lhi-recovery-exchange/index.ts"
-      - "supabase/functions/lhi-recovery-action/index.ts"
       - "README-FORM-BLOK-APLIKASI.md"
       - "backups/2026-12-05"
     protected_behaviors:
       - "warnings day 4 to 10"
       - "individual block day 8"
-      - "global block day 11"
+      - "global block day 11 (KA IPSRS tidak memicu)"
       - "KA recovery mode"
       - "grace 120 hours"
     regression_tests:

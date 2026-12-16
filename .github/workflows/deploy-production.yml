@@ -196,6 +196,24 @@ jobs:
               supabase functions deploy "$fn" --project-ref "$SUPABASE_PROJECT_REF" --yes
             fi
           done
+          # Fungsi yang foldernya dihapus dari repo sejak commit terakhir terpasang ikut dihapus dari server
+          # (keputusan KA IPSRS 16-12-2026). Hanya bila pembanding diketahui; tidak pernah menebak.
+          if [ -n "$DEPLOY_BASE" ]; then
+            removed="$(git diff --name-only --diff-filter=D "$DEPLOY_BASE" HEAD -- 'supabase/functions/*/index.ts' | cut -d/ -f3 | sort -u)"
+            for fn in $removed; do
+              if [ "$fn" = "ipsrs-api" ] || [ "$fn" = "ipsrs-login" ]; then
+                echo "::error::Fungsi inti $fn tidak boleh dihapus otomatis."; exit 1
+              fi
+              if [ ! -d "supabase/functions/$fn" ]; then
+                if supabase functions list --project-ref "$SUPABASE_PROJECT_REF" | grep -qw "$fn"; then
+                  echo "🗑️ Hapus fungsi $fn"
+                  supabase functions delete "$fn" --project-ref "$SUPABASE_PROJECT_REF" --yes
+                else
+                  echo "Fungsi $fn sudah tidak ada di server."
+                fi
+              fi
+            done
+          fi
 
       - name: Verify Supabase deployment
         env:

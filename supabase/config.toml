@@ -16,9 +16,3 @@ verify_jwt = false
 
 [functions.lhi-reset-verify]
 verify_jwt = false
-
-[functions.lhi-recovery-exchange]
-verify_jwt = false
-
-[functions.lhi-recovery-action]
-verify_jwt = false
