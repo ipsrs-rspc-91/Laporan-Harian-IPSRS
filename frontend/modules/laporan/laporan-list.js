@@ -370,7 +370,20 @@
       );
       card.innerHTML = reportCardMarkup_(row);
 
-      // Kartu laporan tidak membuka edit saat area kartu diklik.
+      // Kartu laporan tidak membuka edit saat area kartu diklik. Keputusan KA IPSRS 16-12-2026: tampilan Card (yang
+      // dipakai di HP) diberi tombol Edit seperti tampilan Tabel, hanya untuk laporan yang boleh diedit (CanEdit dari
+      // server); kartu di Dashboard tidak berubah.
+      if(canEdit){
+        const aksi = document.createElement('div');
+        aksi.className = 'rc-actions';
+        aksi.innerHTML = '<button class="btn rc-edit" type="button" aria-label="Edit laporan">✏️ Edit</button>';
+        aksi.querySelector('button').addEventListener('click', function(event){
+          event.preventDefault();
+          event.stopPropagation();
+          openEditModalForReport(row);
+        });
+        card.appendChild(aksi);
+      }
       cardList.appendChild(card);
     });
 

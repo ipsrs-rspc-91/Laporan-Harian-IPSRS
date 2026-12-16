@@ -1732,6 +1732,29 @@ test('Cek List Utilitas: Monitoring LVMDP uses actual readings, shows the 1200 A
   await expect(page.locator('#subtab-ceklis .cek-lvmdp-stat-grid')).toContainText('Belum ada pengukuran hari ini');
 });
 
+// Keputusan KA IPSRS 16-12-2026: tampilan Card Daftar Laporan (dipakai di HP) punya tombol Edit seperti tampilan
+// Tabel, hanya untuk laporan yang boleh diedit, dan tombol itu membuka form edit laporan tersebut.
+test('Daftar Laporan cards show an Edit button only for editable reports and it opens the edit form', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.renderReportTable === 'function' && typeof window.openEditModalForReport === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.laporan, null, { timeout: 20000 });
+  await page.evaluate(() => window.__ipsrsPageReady.laporan);
+  await exposeAppShellForIsolatedUiTest(page);
+  const hasil = await page.evaluate(() => {
+    window.getSession = () => ({ role: 'PETUGAS_SHIFT', staff_id: 'PS01', token: 't' });
+    window.__ujiEdit = [];
+    window.openEditModalForReport = (row) => { window.__ujiEdit.push(row.ID); };
+    window.renderReportTable([
+      { ID: 'R-MILIK', Tanggal: '2026-12-15', Pukul: '08:00', Ruang: 'LVMDP', MasalahKegiatan: 'Cek list', Tindakan: 'ok', Status: 'Selesai', Petugas: 'Saya', CanEdit: true },
+      { ID: 'R-LAIN', Tanggal: '2026-12-15', Pukul: '09:00', Ruang: 'Chiller', MasalahKegiatan: 'x', Tindakan: 'y', Status: 'Belum', Petugas: 'Rekan', CanEdit: false }]);
+    const kartu = Array.from(document.querySelectorAll('#reportCardList .rcard'));
+    return kartu.map((k) => k.querySelectorAll('.rc-edit').length);
+  });
+  expect(hasil).toEqual([1, 0]);
+  await page.locator('#reportCardList .rcard .rc-edit').evaluate((b) => b.click());
+  expect(await page.evaluate(() => window.__ujiEdit)).toEqual(['R-MILIK']);
+});
+
 // Alur nyata Cek List memakai saveData asli (server ditiru): data yang dikirim ke server sesuai standar,
 // angka pokok terbaca kembali oleh format baku, dan form kembali ke Input Laporan sesudah simpan.
 // Audit ulang 12-12-2026: draf Cek List yang dipulihkan kembali menjadi form Cek List (biru, angka terbaca, terkunci),

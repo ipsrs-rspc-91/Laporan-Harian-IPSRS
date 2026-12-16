@@ -209,7 +209,7 @@ modules:
   - id: LAPORAN
     name: "Daftar Laporan, Laporan Saya, ekspor Excel, pengingat laporan lama"
     status: STABLE_CANDIDATE
-    version: "LAPORAN-2026.12.16.01"
+    version: "LAPORAN-2026.12.16.02"
     baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
     protected_files:
       - "frontend/pages/Page_Laporan.html"
@@ -235,6 +235,7 @@ modules:
       - "old-report-reminder"
       - "old-report-reminder-styles"
       - "laporan-filter-master-data"
+      - "laporan-card-edit-button"
 
   - id: MASTER
     name: "Master Area / Item / Kategori"

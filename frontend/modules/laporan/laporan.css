@@ -418,6 +418,19 @@
   color:#1565c0;
 }
 
+/* Tombol Edit di tampilan Card Daftar Laporan (16-12-2026). */
+.rc-actions{
+  display:flex;
+  justify-content:flex-end;
+  padding:0 15px 13px;
+  margin-top:-4px;
+}
+.rc-actions .rc-edit{
+  padding:7px 14px;
+  font-size:13px;
+  min-height:36px;
+}
+
 .rc-input-clock-icon{
   width:13px;
   height:13px;
