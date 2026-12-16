@@ -164,6 +164,9 @@ tests:
     - id: "edit-form-batal"
       status: "IMPLEMENTED"
       spec: "edit form has a Batal button that leaves edit mode without saving and returns to Daftar Laporan"
+    - id: "area-kerja-placeholder-master"
+      status: "IMPLEMENTED"
+      spec: "Area Kerja stays empty and white after master data loads and options are appended (no silent first area)"
   LAPORAN:
     - id: "laporan-filter-master-data"
       status: "IMPLEMENTED"

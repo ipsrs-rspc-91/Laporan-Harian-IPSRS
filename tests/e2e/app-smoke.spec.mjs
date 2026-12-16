@@ -1914,6 +1914,31 @@ test('Cek List Utilitas: end-to-end save sends the standard Cek List report and 
 // Keputusan KA IPSRS 16-12-2026: form edit punya tombol Batal. Batal keluar dari edit tanpa mengirim apa pun ke
 // server, mengosongkan form (form Cek List biru ikut lepas), dan kembali ke Daftar Laporan. Laporan yang hanya
 // boleh dilihat memakai tulisan Kembali.
+test('Area Kerja stays empty and white after master data loads and options are appended (no silent first area)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.loadMasterDataFromSupabase === 'function' && typeof window.appendAddNewOption === 'function' && document.getElementById('AreaKerja'), null, { timeout: 20000 });
+  await page.locator('#appShell').evaluate(el => el.classList.remove('hidden'));
+  const hasil = await page.evaluate(async () => {
+    window.CURRENT_SESSION = { role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Herry Hidayat', bidang: 'me' };
+    window.authRun = async (fn) => fn === 'apiGetMasterData'
+      ? { ok: true, data: { kategori: [{ name: 'PERBAIKAN', sort_order: 1 }], areas: [{ name: 'M.E. ( Kelistrikan )', sort_order: 1 }, { name: 'Rapat/Pertemuan', sort_order: 2 }], items: { 'M.E. ( Kelistrikan )': ['LVMDP'] } } }
+      : { ok: true, data: [] };
+    // Urutan nyata sesudah login KA: pilihan statis, Tambah Area Kerja Baru, data master, lalu pilihan tambahan.
+    populateStaticSelects();
+    window.appendAddNewOption('AreaKerja', '+ Tambah Area Kerja Baru');
+    await window.loadMasterDataFromSupabase();
+    window.appendAddNewOption('AreaKerja', '+ Tambah Area Kerja Baru');
+    window.appendAreaKerjaOption('Cek List Utilitas');
+    window.refreshItemOptions();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const sel = document.getElementById('AreaKerja');
+    const trig = document.querySelector('#areaKerjaPicker .area-picker-trigger');
+    return { area: sel.value, pertama: sel.options[0].value, label: trig.querySelector('.area-picker-value').textContent,
+      hijau: trig.classList.contains('ipsrs-field-filled') || document.getElementById('areaKerjaPicker').classList.contains('ipsrs-field-filled') };
+  });
+  expect(hasil).toEqual({ area: '', pertama: '', label: 'Pilih area kerja\u2026', hijau: false });
+});
+
 test('edit form has a Batal button that leaves edit mode without saving and returns to Daftar Laporan', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && typeof window.openEditModalForReport === 'function' && typeof window.cancelEditReport === 'function', null, { timeout: 20000 });

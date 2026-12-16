@@ -206,6 +206,7 @@ modules:
       - "master-data-load-retry"
       - "form-input-double-submit"
       - "edit-form-batal"
+      - "area-kerja-placeholder-master"
 
   - id: LAPORAN
     name: "Daftar Laporan, Laporan Saya, ekspor Excel, pengingat laporan lama"

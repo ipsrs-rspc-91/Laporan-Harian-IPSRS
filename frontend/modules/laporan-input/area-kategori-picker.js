@@ -538,6 +538,11 @@
         // Pilihan "+ Tambah Area Kerja Baru" (khusus KA) dipertahankan di posisi paling bawah.
         const addNew = Array.from(areaSel.options).find(o => o.value === ADD_NEW_VALUE);
         areaSel.innerHTML = '';
+        // Pilihan kosong "Pilih area kerja…" wajib tetap paling atas (temuan 16-12-2026). Dulu ikut terhapus,
+        // sehingga saat pilihan lain ditambahkan (Tambah Area Kerja Baru, Cek List Utilitas) browser diam-diam
+        // memilih area pertama: kolom tampak hijau padahal bertulisan "Pilih area kerja…", dan laporan bisa
+        // tersimpan dengan area yang tidak pernah dipilih petugas.
+        areaSel.appendChild(new Option('Pilih area kerja\u2026', ''));
         getPrioritizedAreaList_(MASTER_AREA).forEach(a => {
           const opt = document.createElement('option');
           opt.value = a; opt.innerText = a;
