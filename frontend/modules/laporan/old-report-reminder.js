@@ -112,7 +112,15 @@
     }finally{running=false;IPSRS.hooks.lepasJendela('ipsrsOldReportReminder');}
   }
   // Diperiksa setelah login berhasil (peristiwa resmi core/hooks.js).
-  // Giliran pertama ditahan sejak login agar pengingat lain tidak tampil lebih dulu selama pemeriksaan ke server.
+  // Giliran pertama ditahan sejak tombol Masuk ditekan (sesi sudah ada sebelum login selesai, dan pemeriksa
+  // Disiplin LHI berjalan tiap 10 detik), lalu selama pemeriksaan ke server, agar pengingat lain tidak tampil
+  // lebih dulu. Login yang gagal melepas tahanan; login berhasil memperbarui tahanan untuk pemeriksaan.
+  IPSRS.hooks.extend('performLogin',async function(next){
+    IPSRS.hooks.tahanJendela('ipsrsOldReportReminder',10,'laporan',60000);
+    let ok=false;
+    try{ok=await next.apply(this,Array.prototype.slice.call(arguments,1));return ok;}
+    finally{if(!ok||window.__IPSRS_LHI_RECOVERY_MODE)IPSRS.hooks.lepasJendela('ipsrsOldReportReminder');}
+  },'laporan');
   IPSRS.hooks.on('login:success',function(){IPSRS.hooks.tahanJendela('ipsrsOldReportReminder',10,'laporan');setTimeout(check,900);},'laporan');
   window.__ipsrsCheckOldReportReminder=check;
 })();

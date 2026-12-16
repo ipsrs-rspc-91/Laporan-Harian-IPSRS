@@ -92,6 +92,8 @@
 #subtab-ceklis .cek-grafik-kartu{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#fff}
 #subtab-ceklis .cek-grafik-judul{font-size:14px;margin-bottom:6px}
 #subtab-ceklis .cek-grafik-batas{color:#b91c1c;font-size:12px}
+/* Keterangan cara hitung (bukan batas), warna netral (audit 16-12-2026). */
+#subtab-ceklis .cek-grafik-ket{color:#64748b;font-size:12px}
 #subtab-ceklis .cek-grafik-tanpa-batas{color:#64748b;font-size:12px}
 #subtab-ceklis svg{width:100%;height:auto;display:block}
 #subtab-ceklis .cek-grafik-kisi{stroke:#e2e8f0;stroke-width:1}
@@ -129,4 +131,7 @@
 #subtab-ceklis .cek-grafik-suhu-trafo{fill:none;stroke:#d97706;stroke-width:2.5}
 #subtab-ceklis .cek-grafik-suhu-ruang-titik{fill:#2563eb}
 #subtab-ceklis .cek-grafik-suhu-trafo-titik{fill:#d97706}
+/* Titik dan label arus tertinggi pada grafik Ampere Tertinggi. */
+#subtab-ceklis .cek-grafik-titik-puncak{fill:#dc2626;stroke:#fff;stroke-width:2.5}
+#subtab-ceklis .cek-grafik-label-puncak{fill:#dc2626;font-size:14px;font-weight:700;stroke:#fff;stroke-width:3;paint-order:stroke}
 @media(max-width:600px){#subtab-ceklis .cek-lvmdp-card{padding:11px}#subtab-ceklis .cek-lvmdp-stat-grid{gap:6px}#subtab-ceklis .cek-lvmdp-stat{padding:8px 6px}#subtab-ceklis .cek-lvmdp-stat span{font-size:10px}#subtab-ceklis .cek-lvmdp-stat small{font-size:9px}}

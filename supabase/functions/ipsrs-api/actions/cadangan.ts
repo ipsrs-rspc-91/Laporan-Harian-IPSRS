@@ -28,6 +28,8 @@ export const BACKUP_TABLES: Record<string, string> = {
   lhi_obligation_events: "event_id",
   modul_uji: "kode",
   modul_uji_error: "error_id",
+  // Audit 16-12-2026: angka LVMDP dari laporan Cek List Utilitas lama (dipakai Grafik Cek List) ikut dicadangkan.
+  lvmdp_pengukuran: "report_id",
 };
 export const BACKUP_SETTING_KEY = "CADANGAN_MANUAL_TERAKHIR";
 export const BACKUP_INTERVAL_DAYS = 30;

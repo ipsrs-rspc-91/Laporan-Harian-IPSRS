@@ -132,16 +132,19 @@ export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, 
         .order("tanggal", { ascending: true }).order("pukul", { ascending: true }));
       // Angka utilitas dipakai bersama, tetapi nama petugas, status, dan keterangan mengikuti hak lihat laporan
       // (Laporan Tim, laporan KA IPSRS), sama dengan Daftar Laporan (temuan audit 12-12-2026).
+      // Tabel lvmdp_pengukuran berisi angka LVMDP yang dibaca dari laporan Cek List Utilitas lama (teks bebas, tanpa
+      // angka baku). Audit 16-12-2026: hanya dipakai untuk laporan yang masih aktif di rentang ini dan TIDAK punya angka
+      // baku, agar satu pengukuran tidak terhitung dua kali dan laporan yang dihapus tidak ikut tampil.
       const pengukuranLvmdp = await fetchAllPages(() => db.from("lvmdp_pengukuran")
-        .select("tanggal,pukul,suhu_trafo_c,ampere_tertinggi_a,klasifikasi_arus")
+        .select("report_id,tanggal,pukul,suhu_trafo_c,ampere_tertinggi_a,klasifikasi_arus")
         .gte("tanggal", dari).lte("tanggal", sampai)
         .order("tanggal", { ascending: true }).order("pukul", { ascending: true }));
       const hak = await reportPolicyBatch(db, s, laporan);
       const baris: any[] = [];
-      let tanpaAngka = 0;
+      const tanpaAngkaId = new Set<string>();
       for (const r of laporan) {
         const nilai = bacaTindakan(r.tindakan);
-        if (!Object.keys(nilai).length) { tanpaAngka++; continue; }
+        if (!Object.keys(nilai).length) { tanpaAngkaId.add(String(r.report_id)); continue; }
         const pukul = String(r.pukul || "").slice(0, 5);
         const sh = shiftDari(String(r.tanggal), pukul);
         const terlihat = hak.visible.has(String(r.report_id || ""));
@@ -150,7 +153,17 @@ export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, 
           petugas: terlihat ? (r.nama_snapshot || r.staff_id || "") : "Petugas lain",
           status: terlihat ? (r.status || "") : "", keterangan: terlihat ? (r.keterangan || "") : "", nilai });
       }
-      return { ok: true, dari, sampai, parameter: PARAMETER, data: baris, lvmdp_pengukuran: pengukuranLvmdp || [], tanpa_angka: tanpaAngka };
+      const lvmdp: any[] = [];
+      for (const z of (pengukuranLvmdp || [])) {
+        const id = String(z.report_id || "");
+        if (!tanpaAngkaId.has(id)) continue;
+        tanpaAngkaId.delete(id);
+        const pukul = String(z.pukul || "").slice(0, 5);
+        const sh = shiftDari(String(z.tanggal), pukul);
+        lvmdp.push({ tanggal: z.tanggal, pukul, shift: (SHIFT.find((x) => x.kode === sh.kode) || { nama: sh.kode }).nama,
+          suhu_trafo_c: z.suhu_trafo_c, ampere_tertinggi_a: z.ampere_tertinggi_a, klasifikasi_arus: z.klasifikasi_arus });
+      }
+      return { ok: true, dari, sampai, parameter: PARAMETER, data: baris, lvmdp_pengukuran: lvmdp, tanpa_angka: tanpaAngkaId.size };
     } catch (e) {
       await catatErrorServerModul(db, KODE, s, e);
       throw e;

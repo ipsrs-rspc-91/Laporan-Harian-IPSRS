@@ -1,7 +1,8 @@
 /*
  * Modul CEK LIST UTILITAS, bagian Grafik Cek List (12-12-2026, keputusan KA IPSRS).
  * Sub-tab "Grafik Cek List" di halaman Laporan (hanya untuk akun yang diizinkan saklar modul uji):
- * - grafik garis per angka cek list (LVMDP dan Chiller) dengan garis batas maksimal; titik di atas batas merah;
+ * - Monitoring LVMDP (sejak 14-12-2026): angka maksimum hari ini dan grafik mingguan suhu serta ampere tertinggi;
+ * - grafik garis per angka Chiller dengan garis batas maksimal; titik di atas batas merah;
  * - unduhan Excel satu baris per cek list, satu kolom per angka, dengan kolom "Melewati batas".
  * Data dari aksi server apiCekListData (angka dibaca dari Tindakan berformat baku laporan Cek List).
  */
@@ -97,7 +98,7 @@
     const kepala = '<div class="cek-grafik-judul"><b>' + esc(p.label + ' ' + p.nama) + '</b> <span>(' + esc(p.satuan) + ')</span>' +
       (p.batas != null ? ' <span class="cek-grafik-batas">batas maks ' + esc(angka(p.batas)) + ' ' + esc(p.satuan) + '</span>' : ' <span class="cek-grafik-tanpa-batas">belum ada batas</span>') + '</div>';
     if(!titik.length) return '<div class="cek-grafik-kartu" data-parameter="' + p.cek + '.' + p.kode + '">' + kepala + '<div class="cek-grafik-kosong">Belum ada data.</div></div>';
-    const L = 640, T = 220, kiri = 52, kanan = 14, atas = 14, bawah = 30;
+    const L = lebarGambar('chiller', 640), T = 220, kiri = 52, kanan = 14, atas = 14, bawah = 30;
     const tMin = titik[0].t, tMaks = titik[titik.length - 1].t;
     let vMin = Math.min.apply(null, titik.map(function(x){ return x.v; }));
     let vMaks = Math.max.apply(null, titik.map(function(x){ return x.v; }).concat(p.batas != null ? [p.batas] : []));
@@ -109,7 +110,7 @@
     for(let i = 0; i <= 4; i++){
       const v = vMin + (vMaks - vMin) * i / 4, yy = y(v);
       svg += '<line class="cek-grafik-kisi" x1="' + kiri + '" x2="' + (L - kanan) + '" y1="' + yy + '" y2="' + yy + '"/>' +
-        '<text class="cek-grafik-sumbu" x="' + (kiri - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + esc(angka(Math.round(v * 10) / 10)) + '</text>';
+        '<text class="cek-grafik-sumbu" x="' + (kiri - 6) + '" y="' + (yy + 5) + '" text-anchor="end">' + esc(angka(Math.round(v * 10) / 10)) + '</text>';
     }
     if(p.batas != null) svg += '<line class="cek-grafik-garis-batas" x1="' + kiri + '" x2="' + (L - kanan) + '" y1="' + y(p.batas) + '" y2="' + y(p.batas) + '"/>';
     svg += '<polyline class="cek-grafik-garis" points="' + titik.map(function(z){ return x(z.t) + ',' + y(z.v); }).join(' ') + '"/>';
@@ -118,8 +119,8 @@
       svg += '<circle class="cek-grafik-titik' + (lewat ? ' cek-grafik-titik-lewat' : '') + '" cx="' + x(z.t) + '" cy="' + y(z.v) + '" r="' + (lewat ? 5 : 3.5) + '"><title>' +
         esc(teksTanggal(z.b.tanggal) + ' ' + z.b.pukul + ', shift ' + z.b.shift + ', ' + z.b.petugas + ': ' + angka(z.v) + ' ' + p.satuan) + '</title></circle>';
     });
-    svg += '<text class="cek-grafik-sumbu" x="' + kiri + '" y="' + (T - 8) + '">' + esc(teksTanggal(titik[0].b.tanggal)) + '</text>' +
-      '<text class="cek-grafik-sumbu" x="' + (L - kanan) + '" y="' + (T - 8) + '" text-anchor="end">' + esc(teksTanggal(titik[titik.length - 1].b.tanggal)) + '</text></svg>';
+    svg += '<text class="cek-grafik-tanggal" x="' + kiri + '" y="' + (T - 8) + '">' + esc(teksTanggal(titik[0].b.tanggal)) + '</text>' +
+      '<text class="cek-grafik-tanggal" x="' + (L - kanan) + '" y="' + (T - 8) + '" text-anchor="end">' + esc(teksTanggal(titik[titik.length - 1].b.tanggal)) + '</text></svg>';
     const nLewat = titik.filter(function(z){ return p.batas != null && z.v > p.batas; }).length;
     const akhir = titik[titik.length - 1];
     return '<div class="cek-grafik-kartu" data-parameter="' + p.cek + '.' + p.kode + '">' + kepala + svg +
@@ -128,170 +129,211 @@
       (nLewat ? ', <b class="cek-grafik-lewat">' + nLewat + ' kali melewati batas</b>' : '') + '</div></div>';
   }
 
-  // ---------- Grafik monitoring LVMDP: agregasi mingguan dari tabel lvmdp_pengukuran ----------
+  // ---------- Grafik monitoring LVMDP: agregasi mingguan (rancangan KA IPSRS 14-12-2026) ----------
+  // Sumber angka: laporan Cek List berangka baku (r.data) dan catatan lama dari tabel lvmdp_pengukuran
+  // (r.lvmdp_pengukuran, hanya untuk laporan lama tanpa angka baku; dipilah server, audit 16-12-2026).
+  // Audit 16-12-2026: lebar gambar mengikuti lebar layar (ukuran tulisan tetap terbaca di HP), garis batas arus
+  // ditampilkan, label puncak tidak terpotong, tanggal bawah memakai tanggal pengukuran asli, dan ringkasan
+  // arus terendah/tertinggi memakai angka pengukuran asli (bukan nilai mingguan).
+  const lebarTerukur = { lvmdp: 0, chiller: 0 };
+  function lebarGambar(kelompok, bawaan){ const w = lebarTerukur[kelompok]; return w >= 260 ? Math.round(w) : bawaan; }
+  function bulat(v, n){ const f = Math.pow(10, n == null ? 2 : n); return Math.round(Number(v) * f) / f; }
   function awalMinggu(iso){
     const d = new Date(iso + 'T00:00:00Z');
-    const hari = (d.getUTCDay() + 6) % 7;
-    d.setUTCDate(d.getUTCDate() - hari);
+    d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
     return d.toISOString().slice(0, 10);
   }
-  function grafikLvmdp(judul, satuan, data, kolom, mode){
-    const kelompok = {};
+  function angkaSah(v){ return v != null && v !== '' && isFinite(Number(v)); }
+  function rentangTeks(awal, akhir){
+    const hari = Math.floor((Date.parse(akhir + 'T00:00:00Z') - Date.parse(awal + 'T00:00:00Z')) / 86400000) + 1;
+    return teksTanggal(awal) + ' - ' + teksTanggal(akhir) + ' (<strong>±</strong> ' + Math.max(1, Math.ceil(hari / 7)) + ' minggu, ' +
+      '<strong>±</strong> ' + Math.max(1, Math.round(hari / 30)) + ' bulan)';
+  }
+  // Label teks di dalam gambar: rata kiri, tengah, atau kanan sesuai letak titik agar tidak keluar dari gambar.
+  function labelTitik(px, py, L, kiri, kanan, teks, perkiraanLebar){
+    const setengah = perkiraanLebar / 2;
+    const jangkar = px + setengah > L - kanan ? 'end' : (px - setengah < kiri ? 'start' : 'middle');
+    const tx = jangkar === 'end' ? Math.min(px + 8, L - kanan) : (jangkar === 'start' ? Math.max(px - 8, kiri) : px);
+    const ty = py - 14 < 14 ? py + 24 : py - 14;
+    return '<text class="cek-grafik-label-puncak" x="' + tx + '" y="' + ty + '" text-anchor="' + jangkar + '">' + esc(teks) + '</text>';
+  }
+  // Skala sumbu dengan angka bulat (1, 2, 2,5, atau 5 kali 10 pangkat n), sekitar 4 sela.
+  function skala(min, maks){
+    if(maks <= min) maks = min + 1;
+    const kasar = (maks - min) / 4, p10 = Math.pow(10, Math.floor(Math.log10(kasar)));
+    const langkah = [1, 2, 2.5, 5, 10].map(function(k){ return k * p10; }).find(function(l){ return l >= kasar; });
+    const bawah = Math.floor(min / langkah) * langkah;
+    return { vMin: Math.max(0, bawah), vMaks: Math.ceil(maks / langkah) * langkah, langkah: langkah };
+  }
+  function kisiSumbu(L, kiri, kanan, sk, y){
+    let svg = '';
+    for(let v = sk.vMin; v <= sk.vMaks + sk.langkah / 1000; v += sk.langkah){
+      const yy = y(v);
+      svg += '<line class="cek-grafik-kisi" x1="' + kiri + '" x2="' + (L - kanan) + '" y1="' + yy + '" y2="' + yy + '"/>' +
+        '<text class="cek-grafik-sumbu" x="' + (kiri - 7) + '" y="' + (yy + 5) + '" text-anchor="end">' + esc(angka(bulat(v, 1))) + '</text>';
+    }
+    return svg;
+  }
+  function tanggalBawah(L, kiri, kanan, T, awal, akhir){
+    return '<text class="cek-grafik-tanggal" x="' + kiri + '" y="' + (T - 9) + '">' + esc(teksTanggal(awal)) + '</text>' +
+      '<text class="cek-grafik-tanggal" x="' + (L - kanan) + '" y="' + (T - 9) + '" text-anchor="end">' + esc(teksTanggal(akhir)) + '</text>';
+  }
+  function grafikArus(data, p){
+    const batas = p && p.batas != null ? Number(p.batas) : null;
+    const kepala = '<div class="cek-grafik-judul"><b>Ampere Tertinggi</b> <span>(A)</span> <span class="cek-grafik-ket">Agregasi mingguan, nilai maksimum</span>' +
+      (batas != null ? ' <span class="cek-grafik-batas">Batas ' + esc(angka(batas)) + ' A</span>' : '') + '</div>';
+    const catatan = (data || []).filter(function(z){ return angkaSah(z.ampere_tertinggi_a) && /^\d{4}-\d{2}-\d{2}$/.test(z.tanggal || ''); })
+      .map(function(z){ return { tanggal: z.tanggal, pukul: z.pukul || '', v: Number(z.ampere_tertinggi_a) }; });
+    if(!catatan.length) return '<div class="cek-grafik-kartu" data-grafik="lvmdp-arus">' + kepala + '<div class="cek-grafik-kosong">Belum ada data pada periode ini.</div></div>';
+    const minggu = {};
+    catatan.forEach(function(z){ const k = awalMinggu(z.tanggal); (minggu[k] || (minggu[k] = [])).push(z.v); });
+    const titik = Object.keys(minggu).sort().map(function(k){ return { minggu: k, nilai: Math.max.apply(null, minggu[k]), jumlah: minggu[k].length }; });
+    const urut = catatan.slice().sort(function(a, b){ return (a.tanggal + ' ' + a.pukul).localeCompare(b.tanggal + ' ' + b.pukul); });
+    const puncak = urut.reduce(function(m, z){ return z.v > m.v ? z : m; }, urut[0]);
+    const terendah = urut.reduce(function(m, z){ return z.v < m.v ? z : m; }, urut[0]);
+    const L = lebarGambar('lvmdp', 680), T = 230, kiri = 64, kanan = 14, atas = 18, bawah = 34;
+    const nMin = Math.min.apply(null, titik.map(function(z){ return z.nilai; }));
+    const nMaks = Math.max.apply(null, titik.map(function(z){ return z.nilai; }).concat(batas != null ? [batas] : []));
+    const sela = Math.max(1, (nMaks - nMin) * 0.1);
+    const sk = skala(Math.max(0, nMin - sela), nMaks + sela), vMin = sk.vMin, vMaks = sk.vMaks;
+    const x = function(i){ return titik.length === 1 ? (L - kiri - kanan) / 2 + kiri : kiri + i / (titik.length - 1) * (L - kiri - kanan); };
+    const y = function(v){ return atas + (vMaks - v) / (vMaks - vMin) * (T - atas - bawah); };
+    let svg = '<svg viewBox="0 0 ' + L + ' ' + T + '" role="img" aria-label="Ampere tertinggi mingguan LVMDP">' + kisiSumbu(L, kiri, kanan, sk, y);
+    if(batas != null) svg += '<line class="cek-grafik-garis-batas" x1="' + kiri + '" x2="' + (L - kanan) + '" y1="' + y(batas) + '" y2="' + y(batas) + '"/>';
+    svg += '<polyline class="cek-grafik-garis" points="' + titik.map(function(z, i){ return x(i) + ',' + y(z.nilai); }).join(' ') + '"/>';
+    titik.forEach(function(z, i){
+      const lewat = batas != null && z.nilai > batas;
+      svg += '<circle class="cek-grafik-titik' + (lewat ? ' cek-grafik-titik-lewat' : '') + '" cx="' + x(i) + '" cy="' + y(z.nilai) + '" r="' + (lewat ? 5 : 4) + '"><title>' +
+        esc('Minggu mulai ' + teksTanggal(z.minggu) + ': maksimum ' + angka(bulat(z.nilai)) + ' A (' + z.jumlah + ' catatan)' + (lewat ? ', melewati batas ' + angka(batas) + ' A' : '')) + '</title></circle>';
+    });
+    const iPuncak = titik.findIndex(function(z){ return z.minggu === awalMinggu(puncak.tanggal); });
+    const teksPuncak = teksTanggal(puncak.tanggal) + ' | (' + angka(bulat(puncak.v)) + ' A)';
+    svg += '<circle class="cek-grafik-titik-puncak" cx="' + x(iPuncak) + '" cy="' + y(puncak.v) + '" r="7"><title>Arus tertinggi ' + esc(teksPuncak) + '</title></circle>' +
+      labelTitik(x(iPuncak), y(puncak.v), L, kiri, kanan, teksPuncak, teksPuncak.length * 8.4) +
+      tanggalBawah(L, kiri, kanan, T, urut[0].tanggal, urut[urut.length - 1].tanggal) + '</svg>';
+    const nLewat = batas != null ? catatan.filter(function(z){ return z.v > batas; }).length : 0;
+    return '<div class="cek-grafik-kartu" data-grafik="lvmdp-arus">' + kepala + svg + '<div class="cek-grafik-ringkas">Data tercatat ' +
+      rentangTeks(urut[0].tanggal, urut[urut.length - 1].tanggal) + ' | Arus terendah ' + esc(angka(bulat(terendah.v)) + ' A (' + teksTanggal(terendah.tanggal) + ')') +
+      ' - Arus tertinggi <strong class="cek-grafik-lewat">' + esc(angka(bulat(puncak.v)) + ' A') + '</strong> (' + esc(teksTanggal(puncak.tanggal)) + ')' +
+      (nLewat ? ', <b class="cek-grafik-lewat">' + nLewat + ' kali melewati batas</b>' : '') + '</div></div>';
+  }
+  function grafikSuhu(data, parameter){
+    const cari = function(kode){ return (parameter || []).find(function(p){ return p.cek === 'LVMDP' && p.kode === kode; }); };
+    const pRuang = cari('suhuRuangan'), pTrafo = cari('suhuTrafo');
+    const batasRuang = pRuang && pRuang.batas != null ? Number(pRuang.batas) : null;
+    const batasTrafo = pTrafo && pTrafo.batas != null ? Number(pTrafo.batas) : null;
+    const kepala = '<div class="cek-grafik-judul"><b>Tren Suhu Ruang LVMDP dan Suhu Trafo</b> <span>(°C)</span> <span class="cek-grafik-ket">Agregasi mingguan, rata-rata</span>' +
+      (batasRuang != null || batasTrafo != null ? ' <span class="cek-grafik-batas">' + [batasRuang != null ? 'Batas ruang ' + angka(batasRuang) + ' °C' : '',
+        batasTrafo != null ? 'batas trafo ' + angka(batasTrafo) + ' °C' : ''].filter(Boolean).map(esc).join(', ') + '</span>' : '') + '</div>';
+    const ruang = {}, trafo = {}, tanggal = [];
     (data || []).forEach(function(z){
-      const v = z[kolom];
-      if(v == null || !isFinite(Number(v))) return;
-      const k = awalMinggu(z.tanggal);
-      if(!kelompok[k]) kelompok[k] = [];
-      kelompok[k].push(Number(v));
+      const k = awalMinggu(z.tanggal); let ada = false;
+      if(angkaSah(z.suhu_ruangan_c)){ (ruang[k] || (ruang[k] = [])).push(Number(z.suhu_ruangan_c)); ada = true; }
+      if(angkaSah(z.suhu_trafo_c)){ (trafo[k] || (trafo[k] = [])).push(Number(z.suhu_trafo_c)); ada = true; }
+      if(ada) tanggal.push(z.tanggal);
     });
-    const titik = Object.keys(kelompok).sort().map(function(k){
-      const vals = kelompok[k];
-      const nilai = mode === 'rata' ? vals.reduce(function(s,v){ return s+v; },0)/vals.length : Math.max.apply(null, vals);
-      return { tanggal:k, nilai:nilai, jumlah:vals.length };
-    });
-    const catatanRentang=(data||[]).filter(function(z){return z[kolom]!=null&&isFinite(Number(z[kolom]))&&/^\d{4}-\d{2}-\d{2}$/.test(z.tanggal||'');});
-    const tanggalAwal=catatanRentang.map(function(z){return z.tanggal;}).sort()[0];
-    const tanggalAkhir=catatanRentang.map(function(z){return z.tanggal;}).sort().slice(-1)[0];
-    const kepala = '<div class="cek-grafik-judul"><b>' + esc(judul) + '</b> <span>(' + esc(satuan) + ')</span><span class="cek-grafik-batas">Agregasi mingguan · ' + (mode === 'rata' ? 'rata-rata' : 'nilai maksimum') + '</span></div>';
-    if(!titik.length) return '<div class="cek-grafik-kartu">' + kepala + '<div class="cek-grafik-kosong">Belum ada data pada periode ini.</div></div>';
-    const L=680,T=220,kiri=82,kanan=16,atas=16,bawah=34;
-    let vMin=Math.min.apply(null,titik.map(function(z){return z.nilai;}));
-    let vMaks=Math.max.apply(null,titik.map(function(z){return z.nilai;}));
-    if(vMin===vMaks){vMin=Math.max(0,vMin-1);vMaks=vMaks+1;}
-    const rentang=vMaks-vMin; vMin=Math.max(0,vMin-rentang*0.15); vMaks=vMaks+rentang*0.15;
-    const x=function(i){return titik.length===1?(L-kiri-kanan)/2+kiri:kiri+i/(titik.length-1)*(L-kiri-kanan);};
-    const y=function(v){return atas+(vMaks-v)/(vMaks-vMin)*(T-atas-bawah);};
-    let svg='<svg viewBox="0 0 '+L+' '+T+'" role="img" aria-label="'+esc(judul)+'">';
-    for(let i=0;i<=4;i++){
-      const v=vMin+(vMaks-vMin)*i/4, yy=y(v);
-      svg+='<line class="cek-grafik-kisi" x1="'+kiri+'" x2="'+(L-kanan)+'" y1="'+yy+'" y2="'+yy+'"/><text class="cek-grafik-sumbu" x="'+(kiri-7)+'" y="'+(yy+4)+'" text-anchor="end">'+esc(angka(Math.round(v*10)/10))+'</text>';
+    if(!tanggal.length) return '<div class="cek-grafik-kartu cek-lvmdp-grafik" data-grafik="lvmdp-suhu">' + kepala + '<div class="cek-grafik-kosong">Belum ada data suhu.</div></div>';
+    tanggal.sort();
+    const rata = function(a){ return a && a.length ? a.reduce(function(s, v){ return s + v; }, 0) / a.length : null; };
+    const titik = Array.from(new Set(Object.keys(ruang).concat(Object.keys(trafo)))).sort()
+      .map(function(k){ return { minggu: k, ruang: rata(ruang[k]), trafo: rata(trafo[k]) }; });
+    const L = lebarGambar('lvmdp', 680), T = 250, kiri = 58, kanan = 14, atas = 16, bawah = 38;
+    const vals = [];
+    titik.forEach(function(z){ if(z.ruang != null) vals.push(z.ruang); if(z.trafo != null) vals.push(z.trafo); });
+    if(batasRuang != null) vals.push(batasRuang); if(batasTrafo != null) vals.push(batasTrafo);
+    const sk = skala(Math.max(0, Math.min.apply(null, vals) - 3), Math.max.apply(null, vals) + 3), vMin = sk.vMin, vMaks = sk.vMaks;
+    const x = function(i){ return titik.length === 1 ? (L - kiri - kanan) / 2 + kiri : kiri + i / (titik.length - 1) * (L - kiri - kanan); };
+    const y = function(v){ return atas + (vMaks - v) / (vMaks - vMin) * (T - atas - bawah); };
+    let svg = '<svg viewBox="0 0 ' + L + ' ' + T + '" role="img" aria-label="Tren suhu ruang LVMDP dan suhu trafo">' + kisiSumbu(L, kiri, kanan, sk, y);
+    function garis(kolom, kelas, batas, mentah){
+      let seg = [];
+      titik.forEach(function(z, i){
+        if(z[kolom] == null){ if(seg.length){ svg += '<polyline class="' + kelas + '" points="' + seg.join(' ') + '"/>'; seg = []; } return; }
+        seg.push(x(i) + ',' + y(z[kolom]));
+      });
+      if(seg.length) svg += '<polyline class="' + kelas + '" points="' + seg.join(' ') + '"/>';
+      titik.forEach(function(z, i){
+        if(z[kolom] == null) return;
+        // Titik mingguan merah bila ada pengukuran harian minggu itu yang melewati batas.
+        const lewat = batas != null && (mentah[z.minggu] || []).some(function(v){ return v > batas; });
+        svg += '<circle class="' + kelas + '-titik' + (lewat ? ' cek-grafik-titik-lewat' : '') + '" cx="' + x(i) + '" cy="' + y(z[kolom]) + '" r="' + (lewat ? 5 : 4) + '"><title>' +
+          esc('Minggu mulai ' + teksTanggal(z.minggu) + ': rata-rata ' + angka(bulat(z[kolom], 1)) + ' °C' + (lewat ? ', ada pengukuran harian melewati batas ' + angka(batas) + ' °C' : '')) + '</title></circle>';
+      });
+      if(batas != null) svg += '<line class="cek-grafik-garis-batas" x1="' + kiri + '" x2="' + (L - kanan) + '" y1="' + y(batas) + '" y2="' + y(batas) + '"/>';
     }
-    svg+='<polyline class="cek-grafik-garis" points="'+titik.map(function(z,i){return x(i)+','+y(z.nilai);}).join(' ')+'"/>';
-    titik.forEach(function(z,i){svg+='<circle class="cek-grafik-titik" cx="'+x(i)+'" cy="'+y(z.nilai)+'" r="4"><title>Minggu mulai '+esc(teksTanggal(z.tanggal))+': '+esc(angka(Math.round(z.nilai*100)/100))+' '+esc(satuan)+' ('+z.jumlah+' catatan)</title></circle>';});
-    // Tandai nilai arus harian tertinggi pada seluruh periode grafik, lengkap dengan angka dan tanggal pengukuran.
-    if(kolom==='ampere_tertinggi_a'){
-      const catatan=(data||[]).filter(function(z){return z[kolom]!=null&&isFinite(Number(z[kolom]));});
-      if(catatan.length){
-        const maksimum=Math.max.apply(null,catatan.map(function(z){return Number(z[kolom]);}));
-        const puncak=catatan.filter(function(z){return Number(z[kolom])===maksimum;})
-          .sort(function(a,b){return (a.tanggal+' '+(a.pukul||'')).localeCompare(b.tanggal+' '+(b.pukul||''));})[0];
-        const indeks=titik.findIndex(function(z){return z.tanggal===awalMinggu(puncak.tanggal);});
-        if(indeks>=0){
-          const px=x(indeks), py=y(maksimum);
-          const jangkar='middle';
-          const tx=px;
-          const ty=py-14;
-          const label=teksTanggal(puncak.tanggal)+' | ('+angka(Math.round(maksimum*100)/100)+' A)';
-          svg+='<circle cx="'+px+'" cy="'+py+'" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"><title>Arus tertinggi '+esc(label)+'</title></circle>'+
-            '<text x="'+tx+'" y="'+ty+'" text-anchor="'+jangkar+'" fill="#dc2626" font-size="14" font-weight="700" stroke="#ffffff" stroke-width="3" paint-order="stroke">'+esc(label)+'</text>';
-        }
-      }
-    }
-    svg+='<text class="cek-grafik-tanggal" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(tanggalAwal||titik[0].tanggal))+'</text><text class="cek-grafik-tanggal" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(tanggalAkhir||titik[titik.length-1].tanggal))+'</text></svg>';
-    const vals=titik.map(function(z){return z.nilai;});
-    const hariRentang=tanggalAwal&&tanggalAkhir?Math.floor((Date.parse(tanggalAkhir+'T00:00:00Z')-Date.parse(tanggalAwal+'T00:00:00Z'))/86400000)+1:0;
-    const mingguRentang=hariRentang?Math.ceil(hariRentang/7):titik.length;
-    const bulanRentang=tanggalAwal&&tanggalAkhir?Math.max(1,(Number(tanggalAkhir.slice(0,4))-Number(tanggalAwal.slice(0,4)))*12+Number(tanggalAkhir.slice(5,7))-Number(tanggalAwal.slice(5,7))):0;
-    const nilaiTerendah=Math.round(Math.min.apply(null,vals)*100)/100;
-    const nilaiTertinggi=Math.round(Math.max.apply(null,vals)*100)/100;
-    const ringkasanRentang=tanggalAwal&&tanggalAkhir?'Data tercatat '+teksTanggal(tanggalAwal)+' - '+teksTanggal(tanggalAkhir)+' (± '+mingguRentang+' Minggu/ '+bulanRentang+' bulan)':'Data tercatat pada '+titik.length+' minggu';
-    const ringkasanArus='Arus Terendah '+angka(nilaiTerendah)+' '+satuan+' - Arus Tertinggi ';
-    const rentangTampil=esc(ringkasanRentang).replace('(± ','(<strong>±</strong> ');
-    return '<div class="cek-grafik-kartu">'+kepala+svg+'<div class="cek-grafik-ringkas">'+rentangTampil+' | '+esc(ringkasanArus)+'<strong style="color:#dc2626">'+esc(angka(nilaiTertinggi)+' '+satuan)+'</strong></div></div>';
+    garis('ruang', 'cek-grafik-suhu-ruang', batasRuang, ruang);
+    garis('trafo', 'cek-grafik-suhu-trafo', batasTrafo, trafo);
+    svg += tanggalBawah(L, kiri, kanan, T, tanggal[0], tanggal[tanggal.length - 1]) + '</svg>';
+    return '<div class="cek-grafik-kartu cek-lvmdp-grafik" data-grafik="lvmdp-suhu">' + kepala +
+      '<div class="cek-lvmdp-legenda"><span><i class="ruang"></i>Suhu Ruang LVMDP</span><span><i class="trafo"></i>Suhu Trafo</span></div>' + svg +
+      '<div class="cek-grafik-ringkas">Data tercatat ' + rentangTeks(tanggal[0], tanggal[tanggal.length - 1]) + '. Pengukuran yang tidak ada tidak diisi angka pengganti.</div></div>';
   }
-
-  // Kartu monitoring selalu memakai nilai maksimum pada tanggal hari ini.
-  // Grafik garis tetap memakai seluruh riwayat dalam rentang maksimal 90 hari.
-  function nilaiMaksHariIni(data, kolom){
+  // Kartu angka: nilai maksimum pada tanggal hari ini (WIB).
+  function maksHariIni(data, kolom){
     const hari = hariIni();
-    const baca=function(z){return z.nilai ? z.nilai[kolom] : z[kolom];};
-    const ada=(data||[]).filter(function(z){
-      return z.tanggal===hari && baca(z)!=null && isFinite(Number(baca(z)));
-    });
-    return ada.length ? Math.max.apply(null, ada.map(function(z){return Number(baca(z));})) : null;
+    const ada = (data || []).filter(function(z){ return z.tanggal === hari && angkaSah(z[kolom]); }).map(function(z){ return Number(z[kolom]); });
+    return ada.length ? Math.max.apply(null, ada) : null;
   }
-  function kartuAngka(judul, nilai, satuan, warna, catatan){
-    return '<div class="cek-lvmdp-stat"><span>'+esc(judul)+'</span><strong style="color:'+warna+'">'+
-      (nilai==null?'—':esc(angka(Math.round(Number(nilai)*100)/100)))+' '+esc(satuan)+'</strong><small>'+esc(catatan)+'</small></div>';
+  function kartuAngka(judul, nilai, satuan, warna){
+    return '<div class="cek-lvmdp-stat"><span>' + esc(judul) + '</span><strong style="color:' + warna + '">' +
+      (nilai == null ? '-' : esc(angka(bulat(nilai)) + ' ' + satuan)) + '</strong><small>' +
+      (nilai == null ? 'Belum ada pengukuran hari ini' : 'Maksimum hari ini') + '</small></div>';
   }
   function gabungDataLvmdp(dataTabel, baris){
-    const hasil=(dataTabel||[]).map(function(z){return {tanggal:z.tanggal,pukul:z.pukul||'00:00',
-      suhu_trafo_c:z.suhu_trafo_c, suhu_ruangan_c:null, ampere_tertinggi_a:z.ampere_tertinggi_a,
-      klasifikasi_arus:z.klasifikasi_arus||'arus_tertinggi', sumber:'tabel'};});
-    (baris||[]).forEach(function(z){
-      const n=z.nilai||{};
-      hasil.push({tanggal:z.tanggal,pukul:z.pukul||'00:00',
-        suhu_trafo_c:n['LVMDP.suhuTrafo'],suhu_ruangan_c:n['LVMDP.suhuRuangan'],
-        ampere_tertinggi_a:n['LVMDP.ampereTertinggi'],klasifikasi_arus:'arus_tertinggi',sumber:'laporan'});
+    const hasil = (dataTabel || []).map(function(z){
+      return { tanggal: z.tanggal, pukul: z.pukul || '', suhu_trafo_c: z.suhu_trafo_c, suhu_ruangan_c: null,
+        ampere_tertinggi_a: z.klasifikasi_arus === 'arus_tertinggi' ? z.ampere_tertinggi_a : null };
     });
-    return hasil.filter(function(z){return z.suhu_trafo_c!=null||z.suhu_ruangan_c!=null||z.ampere_tertinggi_a!=null;})
-      .sort(function(a,b){return (a.tanggal+' '+a.pukul).localeCompare(b.tanggal+' '+b.pukul);});
+    (baris || []).forEach(function(z){
+      const n = z.nilai || {};
+      hasil.push({ tanggal: z.tanggal, pukul: z.pukul || '', suhu_trafo_c: n['LVMDP.suhuTrafo'], suhu_ruangan_c: n['LVMDP.suhuRuangan'],
+        ampere_tertinggi_a: n['LVMDP.ampereTertinggi'] });
+    });
+    return hasil.filter(function(z){ return angkaSah(z.suhu_trafo_c) || angkaSah(z.suhu_ruangan_c) || angkaSah(z.ampere_tertinggi_a); });
   }
-  function grafikSuhuGabungan(data, parameter){
-    const ruang={}, trafo={};
-    (data||[]).forEach(function(z){
-      const k=awalMinggu(z.tanggal);
-      if(z.suhu_ruangan_c!=null&&isFinite(Number(z.suhu_ruangan_c)))(ruang[k]||(ruang[k]=[])).push(Number(z.suhu_ruangan_c));
-      if(z.suhu_trafo_c!=null&&isFinite(Number(z.suhu_trafo_c)))(trafo[k]||(trafo[k]=[])).push(Number(z.suhu_trafo_c));
-    });
-    const keys=Array.from(new Set(Object.keys(ruang).concat(Object.keys(trafo)))).sort();
-    const titik=keys.map(function(k){
-      const a=ruang[k]||[], b=trafo[k]||[];
-      return {tanggal:k,ruang:a.length?a.reduce(function(s,v){return s+v;},0)/a.length:null,
-        trafo:b.length?b.reduce(function(s,v){return s+v;},0)/b.length:null};
-    });
-    const valid=titik.filter(function(z){return z.ruang!=null||z.trafo!=null;});
-    const pRuang=(parameter||[]).find(function(p){return p.cek==='LVMDP'&&p.kode==='suhuRuangan';});
-    const pTrafo=(parameter||[]).find(function(p){return p.cek==='LVMDP'&&p.kode==='suhuTrafo';});
-    const batasRuang=pRuang&&pRuang.batas!=null?Number(pRuang.batas):null;
-    const batasTrafo=pTrafo&&pTrafo.batas!=null?Number(pTrafo.batas):null;
-    const kepala='<div class="cek-grafik-judul"><b>Tren Suhu Ruang LVMDP dan Suhu Trafo</b> <span>(°C)</span>'+
-      (batasRuang!=null?' <span class="cek-grafik-batas">Batas ruang '+esc(angka(batasRuang))+' °C</span>':'')+
-      (batasTrafo!=null?' <span class="cek-grafik-batas">Batas trafo '+esc(angka(batasTrafo))+' °C</span>':'')+'</div>';
-    if(!valid.length) return '<div class="cek-grafik-kartu">'+kepala+'<div class="cek-grafik-kosong">Belum ada data suhu.</div></div>';
-    const L=640,T=250,kiri=58,kanan=16,atas=16,bawah=38;
-    const vals=[]; valid.forEach(function(z){if(z.ruang!=null)vals.push(z.ruang);if(z.trafo!=null)vals.push(z.trafo);});
-    if(batasRuang!=null) vals.push(batasRuang); if(batasTrafo!=null) vals.push(batasTrafo);
-    let vMin=Math.max(0,Math.min.apply(null,vals)-5),vMaks=Math.max.apply(null,vals)+5;
-    if(vMaks===vMin)vMaks=vMin+1;
-    const x=function(i){return titik.length===1?(L-kiri-kanan)/2+kiri:kiri+i/(titik.length-1)*(L-kiri-kanan);};
-    const y=function(v){return atas+(vMaks-v)/(vMaks-vMin)*(T-atas-bawah);};
-    let svg='<svg viewBox="0 0 '+L+' '+T+'" role="img" aria-label="Tren suhu ruang LVMDP dan suhu trafo">';
-    for(let i=0;i<=4;i++){const v=vMin+(vMaks-vMin)*i/4,yy=y(v);svg+='<line class="cek-grafik-kisi" x1="'+kiri+'" x2="'+(L-kanan)+'" y1="'+yy+'" y2="'+yy+'"/><text class="cek-grafik-sumbu" x="'+(kiri-7)+'" y="'+(yy+4)+'" text-anchor="end">'+esc(angka(Math.round(v*10)/10))+'</text>';}
-    function garis(kolom,kelas,batas){
-      let seg=[]; titik.forEach(function(z,i){if(z[kolom]==null){if(seg.length){svg+='<polyline class="'+kelas+'" points="'+seg.join(' ')+'"/>';seg=[];}return;}seg.push(x(i)+','+y(z[kolom]));});
-      if(seg.length)svg+='<polyline class="'+kelas+'" points="'+seg.join(' ')+'"/>';
-      titik.forEach(function(z,i){if(z[kolom]!=null){const sumberMingguan=(kolom==='ruang'?ruang:trafo)[z.tanggal]||[];const lewat=batas!=null&&Number.isFinite(Number(batas))&&sumberMingguan.some(function(v){return Number.isFinite(Number(v))&&Number(v)>Number(batas);});const keterangan=teksTanggal(z.tanggal)+': rata-rata mingguan '+angka(Math.round(z[kolom]*10)/10)+' °C'+(lewat?' · ada pengukuran harian melewati batas '+batas+' °C':'');svg+='<circle class="'+kelas+'-titik'+(lewat?' cek-grafik-titik-lewat':'')+'" cx="'+x(i)+'" cy="'+y(z[kolom])+'" r="'+(lewat?5:4)+'"><title>'+esc(keterangan)+'</title></circle>';}});
-      if(batas!=null)svg+='<line class="cek-grafik-garis-batas" x1="'+kiri+'" x2="'+(L-kanan)+'" y1="'+y(batas)+'" y2="'+y(batas)+'"/>';
-    }
-    garis('ruang','cek-grafik-suhu-ruang',batasRuang); garis('trafo','cek-grafik-suhu-trafo',batasTrafo);
-    svg+='<text class="cek-grafik-sumbu" x="'+kiri+'" y="'+(T-9)+'">'+esc(teksTanggal(titik[0].tanggal))+'</text><text class="cek-grafik-sumbu" x="'+(L-kanan)+'" y="'+(T-9)+'" text-anchor="end">'+esc(teksTanggal(titik[titik.length-1].tanggal))+'</text></svg>';
-    return '<div class="cek-grafik-kartu cek-lvmdp-grafik">'+kepala+'<div class="cek-lvmdp-legenda"><span><i class="ruang"></i>Suhu Ruang LVMDP</span><span><i class="trafo"></i>Suhu Trafo</span></div>'+svg+
-      '<div class="cek-grafik-ringkas">Data yang tidak memiliki hasil pengukuran tidak diisi dengan angka default.</div></div>';
+  function susun(r){
+    const daftar = document.getElementById('cekGrafikDaftar');
+    const shift = (document.getElementById('cekGrafikShift') || {}).value || '';
+    const baris = dataTersaring(r);
+    const tabel = (r.lvmdp_pengukuran || []).filter(function(z){ return !shift || z.shift === shift; });
+    const data = gabungDataLvmdp(tabel, baris);
+    const pArus = (r.parameter || []).find(function(p){ return p.cek === 'LVMDP' && p.kode === 'ampereTertinggi'; });
+    const stat = '<div class="cek-lvmdp-stat-grid">' +
+      kartuAngka('Suhu Ruang LVMDP', maksHariIni(data, 'suhu_ruangan_c'), '°C', '#2563eb') +
+      kartuAngka('Suhu Trafo', maksHariIni(data, 'suhu_trafo_c'), '°C', '#d97706') +
+      kartuAngka('Arus Tertinggi', maksHariIni(data, 'ampere_tertinggi_a'), 'A', '#0d9488') + '</div>';
+    daftar.innerHTML = '<section class="cek-lvmdp-card"><div class="cek-lvmdp-kepala"><div><h3>MONITORING LVMDP</h3><p>Pemantauan suhu dan arus listrik</p></div><span>Monitoring</span></div>' +
+      stat + '<h4>Grafik Temperatur</h4>' + grafikSuhu(data, r.parameter) + '<h4>Grafik Arus Tertinggi</h4>' + grafikArus(data, pArus) + '</section>' +
+      '<h3 class="cek-grafik-kelompok">Cek List Chiller</h3><div class="cek-grafik-kisi-kartu">' +
+      (r.parameter || []).filter(function(p){ return p.cek === 'CHILLER'; }).map(function(p){ return grafik(p, baris); }).join('') + '</div>';
+    return { baris: baris, tabel: tabel };
+  }
+  function ukurLebar(){
+    const a = document.querySelector('#cekGrafikDaftar .cek-lvmdp-card svg');
+    const b = document.querySelector('#cekGrafikDaftar .cek-grafik-kisi-kartu svg');
+    const baru = { lvmdp: a ? a.clientWidth : 0, chiller: b ? b.clientWidth : 0 };
+    let beda = false;
+    ['lvmdp', 'chiller'].forEach(function(k){ if(baru[k] >= 260 && Math.abs(baru[k] - lebarTerukur[k]) > 4){ lebarTerukur[k] = baru[k]; beda = true; } });
+    return beda;
   }
   function gambar(r){
     const daftar = document.getElementById('cekGrafikDaftar'), info = document.getElementById('cekGrafikInfo');
-    const baris = dataTersaring(r);
     if(!daftar) return;
-    const dataLvmdp = r.lvmdp_pengukuran || [];
-    const dataGabungan = gabungDataLvmdp(dataLvmdp, baris);
-    const dataArus = dataGabungan.filter(function(z){ return z.ampere_tertinggi_a != null && z.klasifikasi_arus === 'arus_tertinggi'; });
-    const suhuRuang = nilaiMaksHariIni(dataGabungan, 'suhu_ruangan_c');
-    const suhuTrafo = nilaiMaksHariIni(dataGabungan, 'suhu_trafo_c');
-    const arus = nilaiMaksHariIni(dataArus, 'ampere_tertinggi_a');
-    const grafikSuhu = grafikSuhuGabungan(dataGabungan, r.parameter);
-    const grafikArus = grafikLvmdp('Ampere Tertinggi', 'A', dataArus, 'ampere_tertinggi_a', 'maks');
-    const grafikChiller = r.parameter.filter(function(p){ return p.cek === 'CHILLER'; }).map(function(p){ return grafik(p, baris); }).join('');
-    const stat='<div class="cek-lvmdp-stat-grid">'+
-      kartuAngka('Suhu Ruang LVMDP',suhuRuang,'°C','#2563eb',suhuRuang==null?'Belum ada pengukuran':'Maksimum hari ini')+
-      kartuAngka('Suhu Trafo',suhuTrafo,'°C','#d97706','Maksimum hari ini')+
-      kartuAngka('Arus Tertinggi',arus,'A','#0d9488','Maksimum hari ini')+'</div>';
-    const lvmdp='<section class="cek-lvmdp-card"><div class="cek-lvmdp-kepala"><div><h3>MONITORING LVMDP</h3><p>Pemantauan suhu dan arus listrik</p></div><span>Monitoring</span></div>'+
-      stat+'<h4>Grafik Temperatur</h4>'+grafikSuhu+'<h4>Grafik Arus Tertinggi</h4>'+grafikArus+'</section>';
-    daftar.innerHTML=lvmdp+'<h3 class="cek-grafik-kelompok">Cek List Chiller</h3><div class="cek-grafik-kisi-kartu">'+grafikChiller+'</div>';
-    if(info) info.textContent = 'Periode '+teksTanggal(r.dari)+' sampai '+teksTanggal(r.sampai)+'. Data LVMDP: '+dataLvmdp.length+' catatan pengukuran dan '+baris.length+' laporan cek list ('+baris.length+' cek list).'+
-      (r.tanpa_angka?' '+r.tanpa_angka+' laporan Cek List Utilitas lama tanpa angka baku tidak ikut ditampilkan.':'');
+    let hasil = susun(r);
+    // Gambar digambar ulang sekali dengan lebar sebenarnya agar ukuran tulisan sama dengan ukuran di layar.
+    if(ukurLebar()) hasil = susun(r);
+    if(info) info.textContent = 'Periode ' + teksTanggal(r.dari) + ' sampai ' + teksTanggal(r.sampai) + '. ' +
+      hasil.baris.length + ' laporan cek list' + (hasil.tabel.length ? ' dan ' + hasil.tabel.length + ' catatan LVMDP dari laporan lama' : '') + '.' +
+      (r.tanpa_angka ? ' ' + r.tanpa_angka + ' laporan Cek List Utilitas lama tanpa angka baku tidak ikut ditampilkan.' : '');
   }
+  let tundaUkur = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(tundaUkur);
+    tundaUkur = setTimeout(function(){
+      const panel = document.getElementById('subtab-' + SUBTAB);
+      if(dataTerakhir && panel && !panel.classList.contains('hidden') && ukurLebar()) gambar(dataTerakhir);
+    }, 200);
+  });
 
   // ---------- Unduhan Excel: satu baris per cek list, satu kolom per angka ----------
   async function unduh(){

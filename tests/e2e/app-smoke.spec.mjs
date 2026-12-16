@@ -164,6 +164,38 @@ test('old report reminder is shown first after login even when its server check 
   expect(muncul).toEqual({ saatLaporanTampil: ['ipsrsOldReportReminder'], akhir: ['ipsrsOldReportReminder', 'ujiDisiplin'] });
 });
 
+// Permintaan KA IPSRS 13-12-2026 (celah ditutup 16-12-2026): pengingat lain yang masuk antrean SELAMA proses login
+// (sebelum login selesai, misalnya pemeriksa Disiplin LHI tiap 10 detik) tetap menunggu sampai pengingat Laporan
+// Belum Selesai 25 hari tampil dan ditutup.
+test('old report reminder stays first even if another reminder is queued while login is still running', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsCheckOldReportReminder === 'function' && IPSRS.hooks && typeof IPSRS.hooks.tahanJendela === 'function', null, { timeout: 15000 });
+  const hasil = await page.evaluate(async () => {
+    const iso = (d) => { const x = new Date(Date.now() - d * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    window.__ipsrsFetchOverdueReports = () => new Promise(r => setTimeout(() => r({ ok: true, data: [{ ID: 'R-LAMA', Tanggal: iso(30), Status: 'Belum Selesai', Item: 'Item Lama', Ruang: 'R1', MasalahKegiatan: 'x', Tindakan: 'y' }] }), 1000));
+    const urut = [];
+    new MutationObserver(() => {
+      for (const id of ['ipsrsOldReportReminder', 'ujiDisiplin']) if (document.getElementById(id) && !urut.includes(id)) urut.push(id);
+    }).observe(document.body, { childList: true, subtree: true });
+    const intiLogin = async () => {
+      window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', token: 't' });   // sesi sudah ada sebelum login selesai
+      await new Promise(r => setTimeout(r, 200));
+      IPSRS.hooks.antreJendela('ujiDisiplin', 20, () => { const d = document.createElement('div'); d.id = 'ujiDisiplin'; document.body.appendChild(d); }, 'uji');
+      await new Promise(r => setTimeout(r, 1500));   // memuat data awal
+      return true;
+    };
+    const ok = await IPSRS.hooks.invoke('performLogin', intiLogin, null, ['', '', false, null, false]);
+    const saatLoginSelesai = urut.slice();
+    IPSRS.hooks.emit('login:success', {});
+    for (let i = 0; i < 60 && !document.getElementById('ipsrsOldReportReminder'); i++) await new Promise(r => setTimeout(r, 100));
+    const saatLaporanTampil = urut.slice();
+    document.getElementById('ipsrsOldReportReminder')?.remove();
+    for (let i = 0; i < 30 && !document.getElementById('ujiDisiplin'); i++) await new Promise(r => setTimeout(r, 100));
+    return { ok, saatLoginSelesai, saatLaporanTampil, akhir: urut };
+  });
+  expect(hasil).toEqual({ ok: true, saatLoginSelesai: [], saatLaporanTampil: ['ipsrsOldReportReminder'], akhir: ['ipsrsOldReportReminder', 'ujiDisiplin'] });
+});
+
 test('core hooks: modules extend core functions through official extension points', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.IPSRS && window.IPSRS.hooks && typeof window.goPage === 'function', null, { timeout: 15000 });
@@ -172,7 +204,7 @@ test('core hooks: modules extend core functions through official extension point
     return (d.extensions.loadMonthlyRecap || []).length > 0;
   }, null, { timeout: 15000 });
   const described = await page.evaluate(() => window.IPSRS.hooks.describe());
-  expect(described.extensions.performLogin).toEqual(['auth']);
+  expect(described.extensions.performLogin).toEqual(['auth', 'laporan']);
   expect(described.extensions.goPage).toEqual(['monitoring-petugas', 'dashboard']);
   // 08-12-2026: penyaring Monitoring di tampilan dibuang; server sudah hanya mengirim petugas aktif.
   expect(described.extensions.authRun || []).toEqual([]);
@@ -1629,7 +1661,7 @@ test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with 
   await expect(page.locator('#subtab-ceklis')).toBeHidden();
   await tombol.click();
   await page.locator('#cekGrafikShift').selectOption('Malam');
-  await expect(page.locator('#cekGrafikInfo')).toContainText('1 cek list');
+  await expect(page.locator('#cekGrafikInfo')).toContainText('1 laporan cek list');
   await page.locator('#cekGrafikShift').selectOption('');
   await page.locator('#cekGrafikUnduh').click();
   await expect.poll(() => page.evaluate(() => window.__ujiNamaFile)).toMatch(/^Cek_List_Utilitas_/);
@@ -1642,6 +1674,62 @@ test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with 
   await page.locator('#cekGrafikDari').fill('2026-12-01');
   await page.locator('#cekGrafikUnduh').click();
   await expect.poll(() => page.evaluate(() => window.__ujiNamaFile)).toMatch(/^Cek_List_Utilitas_2026-12-01_sd_/);
+});
+
+// Audit 16-12-2026 atas Monitoring LVMDP (rancangan KA IPSRS 14-12-2026): catatan lama dari tabel lvmdp_pengukuran
+// ikut grafik dan saringan shift, ringkasan arus memakai angka pengukuran asli, garis batas 1.200 A tampil, label puncak
+// tidak keluar dari gambar walau puncak di minggu terakhir, lebar gambar sama dengan lebar layar HP (tulisan tidak
+// mengecil), dan kartu angka tanpa pengukuran hari ini berkata demikian.
+test('Cek List Utilitas: Monitoring LVMDP uses actual readings, shows the 1200 A limit and stays readable on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.clock.setFixedTime(new Date('2026-12-15T16:00:00+07:00'));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.laporan, null, { timeout: 20000 });
+  await page.evaluate(() => window.__ipsrsPageReady.laporan);
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    const parameter = [['LVMDP', 'suhuTrafo', 'Suhu Trafo', '°C', 80], ['LVMDP', 'suhuRuangan', 'Suhu Ruangan', '°C', 45], ['LVMDP', 'ampereTertinggi', 'Ampere Tertinggi', 'A', 1200],
+      ['CHILLER', 'suhuIn', 'Suhu In', '°C', 20]].map(([cek, kode, nama, satuan, batas]) => ({ cek, label: cek === 'LVMDP' ? 'LVMDP' : 'Chiller', kode, nama, satuan, batas }));
+    const lap = (tanggal, pukul, shift, trafo, ruang, ampere) => ({ report_id: tanggal + pukul, tanggal, pukul, shift, petugas: 'P', status: 'Selesai', keterangan: '',
+      nilai: { 'LVMDP.suhuTrafo': trafo, 'LVMDP.suhuRuangan': ruang, 'LVMDP.ampereTertinggi': ampere } });
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' });
+    window.authRun = async (fn, d) => {
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [{ kode: 'cek-list-utilitas', tahap: 'UJI_KA' }] };
+      if (fn === 'apiCekListShift') return { ok: true, shift: { peringatan: false, sudah: true }, terlewat: [] };
+      if (fn === 'apiCekListData') return { ok: true, dari: d.dari, sampai: d.sampai, parameter, tanpa_angka: 0,
+        lvmdp_pengukuran: [
+          { tanggal: '2026-10-10', pukul: '15:00', shift: 'Siang', suhu_trafo_c: null, ampere_tertinggi_a: 900, klasifikasi_arus: 'beban_tercatat' },
+          { tanggal: '2026-10-10', pukul: '23:00', shift: 'Malam', suhu_trafo_c: 58, ampere_tertinggi_a: 690, klasifikasi_arus: 'arus_tertinggi' },
+          { tanggal: '2026-11-12', pukul: '21:00', shift: 'Malam', suhu_trafo_c: 58, ampere_tertinggi_a: 630, klasifikasi_arus: 'arus_tertinggi' }],
+        data: [lap('2026-12-14', '08:00', 'Pagi', 58, 34, 580), lap('2026-12-14', '10:00', 'Pagi', 55, 35, 800), lap('2026-12-15', '10:00', 'Pagi', 55, 35, 1250)] };
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await page.evaluate(() => window.goPage && window.goPage('laporan'));
+  await page.locator('#page-laporan .sub-tab[data-subtab="ceklis"]').click();
+  const arus = page.locator('[data-grafik="lvmdp-arus"]');
+  await expect(arus).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('#cekGrafikInfo')).toContainText('3 laporan cek list dan 3 catatan LVMDP dari laporan lama.');
+  // Angka asli: terendah 580 A (bukan nilai mingguan), tertinggi 1.250 A; "beban tercatat" 900 A tidak dihitung sebagai arus tertinggi.
+  await expect(arus.locator('.cek-grafik-ringkas')).toContainText('Data tercatat 10/10/2026 - 15/12/2026');
+  await expect(arus.locator('.cek-grafik-ringkas')).toContainText('Arus terendah 580 A (14/12/2026) - Arus tertinggi 1250 A (15/12/2026), 1 kali melewati batas');
+  await expect(arus.locator('.cek-grafik-batas')).toHaveText('Batas 1200 A');
+  await expect(arus.locator('.cek-grafik-garis-batas')).toHaveCount(1);
+  const ukur = await page.evaluate(() => Array.from(document.querySelectorAll('#subtab-ceklis .cek-lvmdp-card svg')).map((svg) => {
+    const lebar = svg.viewBox.baseVal.width;
+    return { samaLayar: Math.abs(lebar - svg.clientWidth) <= 4, terpotong: Array.from(svg.querySelectorAll('text')).filter((t) => { const b = t.getBBox(); return b.x < 0 || b.x + b.width > lebar; }).length };
+  }));
+  expect(ukur).toEqual([{ samaLayar: true, terpotong: 0 }, { samaLayar: true, terpotong: 0 }]);
+  await expect(arus.locator('.cek-grafik-label-puncak')).toHaveText('15/12/2026 | (1250 A)');
+  // Grafik suhu: tanggal bawah memakai tanggal pengukuran asli, bukan awal minggu.
+  await expect(page.locator('[data-grafik="lvmdp-suhu"] .cek-grafik-tanggal')).toHaveText(['10/10/2026', '15/12/2026']);
+  await expect(page.locator('#subtab-ceklis .cek-lvmdp-stat-grid')).toContainText('1250 A');
+  // Saringan shift berlaku juga untuk catatan lama.
+  await page.locator('#cekGrafikShift').selectOption('Malam');
+  await expect(page.locator('#cekGrafikInfo')).toContainText('0 laporan cek list dan 2 catatan LVMDP dari laporan lama.');
+  await expect(arus.locator('.cek-grafik-ringkas')).toContainText('Arus terendah 630 A (12/11/2026) - Arus tertinggi 690 A (10/10/2026)');
+  await expect(page.locator('#subtab-ceklis .cek-lvmdp-stat-grid')).toContainText('Belum ada pengukuran hari ini');
 });
 
 // Alur nyata Cek List memakai saveData asli (server ditiru): data yang dikirim ke server sesuai standar,

@@ -24,7 +24,8 @@
  *    Modul yang masih memeriksa ke server menahan gilirannya agar jendela berurutan lebih belakang tidak mendahului:
  *      IPSRS.hooks.tahanJendela('idJendela', urutan, 'modul');   // saat mulai memeriksa
  *      IPSRS.hooks.lepasJendela('idJendela');                     // selesai memeriksa (tampil atau tidak)
- *    Tahanan habis sendiri setelah BATAS_TAHAN agar server yang lambat tidak menahan pengingat lain terlalu lama.
+ *    Tahanan habis sendiri setelah BATAS_TAHAN (atau batas lain yang diberikan, argumen keempat) agar server yang
+ *    lambat tidak menahan pengingat lain terlalu lama.
  */
 (function(){
   const IPSRS = window.IPSRS = window.IPSRS || {};
@@ -134,8 +135,9 @@
   IPSRS.hooks = {
     points: POINTS.slice(),
     antreJendela: antreJendela,
-    tahanJendela: function(id, urutan, owner){
-      tahanan.set(String(id), { urutan: Number(urutan) || 99, sampai: Date.now() + BATAS_TAHAN, owner: owner || 'tanpa-nama' });
+    tahanJendela: function(id, urutan, owner, batasMs){
+      const batas = Number(batasMs) > 0 ? Number(batasMs) : BATAS_TAHAN;
+      tahanan.set(String(id), { urutan: Number(urutan) || 99, sampai: Date.now() + batas, owner: owner || 'tanpa-nama' });
     },
     lepasJendela: function(id){ tahanan.delete(String(id)); },
     events: EVENTS.slice(),

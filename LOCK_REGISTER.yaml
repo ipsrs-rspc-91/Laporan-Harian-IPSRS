@@ -20,7 +20,7 @@ modules:
   - id: CORE
     name: "Inti aplikasi, pemuat, jalur resmi antar modul, gaya bersama"
     status: STABLE_CANDIDATE
-    version: "CORE-2026.12.13.01"
+    version: "CORE-2026.12.16.01"
     baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
     protected_files:
       - "frontend/index.html"
@@ -49,6 +49,7 @@ modules:
       - "hook-guard"
       - "reminder-queue"
       - "reminder-old-report-first"
+      - "reminder-old-report-first-during-login"
 
   - id: DASH
     name: "Dashboard"
@@ -208,7 +209,7 @@ modules:
   - id: LAPORAN
     name: "Daftar Laporan, Laporan Saya, ekspor Excel, pengingat laporan lama"
     status: STABLE_CANDIDATE
-    version: "LAPORAN-2026.12.13.01"
+    version: "LAPORAN-2026.12.16.01"
     baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
     protected_files:
       - "frontend/pages/Page_Laporan.html"
@@ -471,7 +472,7 @@ modules:
   - id: CADANGAN
     name: "Cadangan manual data dan arsip tabel cadangan"
     status: STABLE_CANDIDATE
-    version: "CADANGAN-2026.12.10.01"
+    version: "CADANGAN-2026.12.16.01"
     baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
     protected_files:
       - "frontend/modules/cadangan/cadangan.js"
@@ -537,7 +538,7 @@ modules:
     name: "Pilihan OK Cek List / OK LHI di Form Input (modul uji coba)"
     # Tahap uji BERTAHAP sejak 12-12-2026 (migrasi 20261212090000): dibuka untuk 8 petugas shift aktif.
     status: TRIAL_BERTAHAP
-    version: "CEK_LIST_UTILITAS-2026.12.13.01"
+    version: "CEK_LIST_UTILITAS-2026.12.16.01"
     baseline_commit: "2f04cf0d072324df9549c2814fc73de3b224e84b"
     protected_files:
       - "frontend/modules/cek-list-utilitas/cek-list-utilitas.js"
@@ -558,6 +559,7 @@ modules:
       - "cek-list-utilitas-ronde-guards"
       - "cek-list-utilitas-isian"
       - "cek-list-utilitas-grafik"
+      - "cek-list-lvmdp-monitoring"
       - "cek-list-utilitas-simpan-nyata"
       - "cek-list-utilitas-edit"
       - "cek-list-draft-restore"
