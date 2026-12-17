@@ -265,7 +265,7 @@
     garis('trafo', 'cek-grafik-suhu-trafo', batasTrafo, trafo);
     svg += tanggalBawah(L, kiri, kanan, T, tanggal[0], tanggal[tanggal.length - 1]) + '</svg>';
     return '<div class="cek-grafik-kartu cek-lvmdp-grafik" data-grafik="lvmdp-suhu">' + kepala +
-      '<div class="cek-lvmdp-legenda"><span><i class="ruang"></i>Suhu Ruang LVMDP</span><span><i class="trafo"></i>Suhu Trafo</span></div>' + svg +
+      '<div class="cek-lvmdp-legenda"><span><i class="ruang"></i>Suhu Ruang</span><span><i class="trafo"></i>Suhu Trafo</span></div>' + svg +
       '<div class="cek-grafik-ringkas">Data tercatat ' + rentangTeks(tanggal[0], tanggal[tanggal.length - 1]) + '. Pengukuran yang tidak ada tidak diisi angka pengganti.</div></div>';
   }
   // Kartu angka: nilai maksimum pada tanggal hari ini (WIB).
