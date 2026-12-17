@@ -299,7 +299,7 @@
     const data = gabungDataLvmdp(tabel, baris);
     const pArus = (r.parameter || []).find(function(p){ return p.cek === 'LVMDP' && p.kode === 'ampereTertinggi'; });
     const stat = '<div class="cek-lvmdp-stat-grid">' +
-      kartuAngka('Suhu Ruang LVMDP', maksHariIni(data, 'suhu_ruangan_c'), '°C', '#2563eb') +
+      kartuAngka('Suhu Ruang', maksHariIni(data, 'suhu_ruangan_c'), '°C', '#2563eb') +
       kartuAngka('Suhu Trafo', maksHariIni(data, 'suhu_trafo_c'), '°C', '#d97706') +
       kartuAngka('Arus Tertinggi', maksHariIni(data, 'ampere_tertinggi_a'), 'A', '#0d9488') + '</div>';
     daftar.innerHTML = '<section class="cek-lvmdp-card"><div class="cek-lvmdp-kepala"><div><h3>MONITORING LVMDP</h3><p>Pemantauan suhu dan arus listrik</p></div><span>Monitoring</span></div>' +
