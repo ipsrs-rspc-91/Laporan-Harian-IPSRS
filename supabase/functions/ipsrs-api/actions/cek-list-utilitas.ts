@@ -116,8 +116,13 @@ function tanggalSah(v: any) {
 
 export async function handleCekListUtilitas(a: string, d: any, s: any, db: any, _ctx: any, _req?: Request): Promise<any> {
   if (a !== "apiCekListShift" && a !== "apiCekListData") return NOT_HANDLED;
-  const tolak = await jagaModulUji(db, KODE, s);
-  if (tolak) return tolak;
+  // Grafik Cek List (apiCekListData) dibuka untuk semua petugas yang login (keputusan KA IPSRS 19-12-2026) agar bisa
+  // memantau bersama dan memberi saran. Form Input Cek List dan pengingat per shift (apiCekListShift) tetap
+  // mengikuti saklar modul uji. Nama, status, dan keterangan di grafik tetap mengikuti hak lihat laporan.
+  if (a === "apiCekListShift") {
+    const tolak = await jagaModulUji(db, KODE, s);
+    if (tolak) return tolak;
+  }
   if (a === "apiCekListData") {
     try {
       const kini = sekarangWib().tanggal;

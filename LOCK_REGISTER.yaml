@@ -539,7 +539,7 @@ modules:
     name: "Pilihan OK Cek List / OK LHI di Form Input (modul uji coba)"
     # Tahap uji BERTAHAP sejak 12-12-2026 (migrasi 20261212090000): dibuka untuk 8 petugas shift aktif.
     status: TRIAL_BERTAHAP
-    version: "CEK_LIST_UTILITAS-2026.12.16.01"
+    version: "CEK_LIST_UTILITAS-2026.12.19.01"
     baseline_commit: "2f04cf0d072324df9549c2814fc73de3b224e84b"
     protected_files:
       - "frontend/modules/cek-list-utilitas/cek-list-utilitas.js"
@@ -560,6 +560,7 @@ modules:
       - "cek-list-utilitas-ronde-guards"
       - "cek-list-utilitas-isian"
       - "cek-list-utilitas-grafik"
+      - "cek-list-grafik-semua-petugas"
       - "cek-list-lvmdp-monitoring"
       - "cek-list-utilitas-simpan-nyata"
       - "cek-list-utilitas-edit"

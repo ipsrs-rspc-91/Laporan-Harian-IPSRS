@@ -1,17 +1,20 @@
 /*
  * Modul CEK LIST UTILITAS, bagian Grafik Cek List (12-12-2026, keputusan KA IPSRS).
- * Sub-tab "Grafik Cek List" di halaman Laporan (hanya untuk akun yang diizinkan saklar modul uji):
+ * Sub-tab "Grafik Cek List" di halaman Laporan, untuk semua petugas yang login (keputusan KA IPSRS 19-12-2026,
+ * agar bisa memantau bersama dan memberi saran; dulu hanya akun yang diizinkan saklar modul uji). Form Input
+ * Cek List tetap mengikuti saklar modul uji (cek-list-utilitas.js).
  * - Monitoring LVMDP (sejak 14-12-2026): angka maksimum hari ini dan grafik mingguan suhu serta ampere tertinggi;
  * - grafik garis per angka Chiller dengan garis batas maksimal; titik di atas batas merah;
  * - unduhan Excel satu baris per cek list, satu kolom per angka, dengan kolom "Melewati batas".
  * Data dari aksi server apiCekListData (angka dibaca dari Tindakan berformat baku laporan Cek List).
  */
 (function(){
-  const KODE = 'cek-list-utilitas';
   const SUBTAB = 'ceklis';
   let dataTerakhir = null;
 
-  function izin(){ return typeof window.modulUjiAktif === 'function' && window.modulUjiAktif(KODE); }
+  // Tanpa sesi (sesudah keluar) sub-tab disembunyikan. Daftar modul uji tetap dipakai sebagai pemicu tampil ulang
+  // (event modulUji:berubah dikirim untuk setiap akun sesudah login), bukan sebagai syarat.
+  function izin(){ try{ return typeof window.getSession === 'function' && !!window.getSession(); }catch(_e){ return false; } }
   function esc(v){ return typeof window.escapeHtml === 'function' ? window.escapeHtml(v) : String(v == null ? '' : v); }
   function hariIni(){ return typeof window.todayLocalISO === 'function' ? window.todayLocalISO() : new Date().toISOString().slice(0, 10); }
   function geserHari(iso, n){ const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }

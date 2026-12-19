@@ -1609,6 +1609,42 @@ test('Cek List Utilitas: checklist window replaces Pelapor, requires the main re
   await expect(page.locator('#cekListIsian')).toBeHidden();
 });
 
+// Grafik Cek List untuk semua petugas (keputusan KA IPSRS 19-12-2026): akun di luar saklar modul uji tetap melihat
+// sub-tab dan grafiknya, tetapi Form Input Cek List tetap tertutup; sesudah keluar sub-tab disembunyikan.
+test('Grafik Cek List is visible to every logged-in staff while the Cek List form stays behind the trial switch', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.modulUjiAktif === 'function' && window.__ipsrsPageReady && window.__ipsrsPageReady.laporan, null, { timeout: 20000 });
+  await page.evaluate(() => window.__ipsrsPageReady.laporan);
+  await exposeAppShellForIsolatedUiTest(page);
+  await page.evaluate(() => {
+    window.__sesiUji = { role: 'PETUGAS', staff_id: 'ELM-01', nama: 'Petugas Elektromedis', token: 't' };
+    window.getSession = () => window.__sesiUji;
+    window.__panggil = [];
+    window.authRun = async (fn, d) => {
+      window.__panggil.push(fn);
+      if (fn === 'apiModulUjiSaya') return { ok: true, modul: [] };
+      if (fn === 'apiCekListData') return { ok: true, dari: d.dari, sampai: d.sampai, tanpa_angka: 0,
+        parameter: [{ cek: 'CHILLER', label: 'Chiller', kode: 'suhuIn', nama: 'Suhu In', satuan: '°C', batas: 20 }],
+        data: [{ report_id: null, tanggal: '2026-12-18', pukul: '08:00', shift: 'Pagi', petugas: 'Petugas lain', status: '', keterangan: '', nilai: { 'CHILLER.suhuIn': 12 } }] };
+      return { ok: true, data: [] };
+    };
+    IPSRS.hooks.emit('login:success', {});
+  });
+  await page.evaluate(() => window.goPage && window.goPage('laporan'));
+  const tombol = page.locator('#page-laporan .sub-tab[data-subtab="ceklis"]');
+  await expect(tombol).toBeVisible({ timeout: 5000 });
+  await tombol.click();
+  await expect(page.locator('#subtab-ceklis')).toBeVisible();
+  await expect(page.locator('#subtab-ceklis .cek-grafik-kartu').first()).toBeVisible();
+  expect(await page.evaluate(() => window.__panggil.includes('apiCekListData'))).toBe(true);
+  // Form Input Cek List tidak ikut terbuka untuk akun ini.
+  expect(await page.evaluate(() => window.modulUjiAktif('cek-list-utilitas'))).toBe(false);
+  expect(await page.evaluate(() => window.__panggil.includes('apiCekListShift'))).toBe(false);
+  // Sesudah keluar, sub-tab tidak tampil lagi.
+  await page.evaluate(() => { window.__sesiUji = null; IPSRS.hooks.emit('modulUji:berubah', { modul: [] }); });
+  await expect(tombol).toBeHidden();
+});
+
 // Grafik Cek List (keputusan KA IPSRS 12-12-2026): sub-tab di Laporan, grafik per angka dengan batas maksimal,
 // titik di atas batas merah, saringan shift, dan unduhan Excel satu kolom per angka.
 test('Cek List Utilitas: Grafik Cek List sub-tab shows a chart per reading with limits and downloads Excel', async ({ page }) => {
