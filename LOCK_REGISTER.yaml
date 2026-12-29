@@ -146,7 +146,7 @@ modules:
   - id: HAK_AKSES
     name: "Hak Akses, izin edit, panel petugas, kartu Kode Reset"
     status: STABLE_CANDIDATE
-    version: "HAK_AKSES-2026.12.13.01"
+    version: "HAK_AKSES-2026.12.29.01"
     baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
     protected_files:
       - "frontend/modules/hak-akses/access-control.js"
@@ -157,7 +157,7 @@ modules:
       - "supabase/functions/ipsrs-api/lib/laporan-akses.ts"
     protected_behaviors:
       - "access settings"
-      - "edit permissions"
+      - "edit permissions (termasuk target Semua tim kecuali KA IPSRS)"
       - "staff filter panel"
       - "admin reset password"
       - "reset code strengthening"
@@ -165,6 +165,7 @@ modules:
       - "access-button-follows-account"
       - "reset-code-strengthen"
       - "report-edit-permission"
+      - "edit-permission-semua-tim"
 
   - id: REPORT
     name: "Form Input / siklus laporan"

@@ -1336,6 +1336,39 @@ test('Filter Petugas Daftar Laporan does not load Dashboard behind Laporan (S10)
   expect(result).toEqual({ dashboardCalls: 0, overlayShown: false, dashUnchanged: true });
 });
 
+// Izin Edit Khusus (29-12-2026): target "Semua tim (kecuali KA IPSRS)" tersedia, dan izin aktif (kolom boolean)
+// tampil AKTIF dengan tombol Cabut yang benar-benar mencabut (dulu tampil NONAKTIF dan tidak dapat dicabut).
+test('Hak Akses edit permission offers Semua tim and shows boolean active permissions correctly', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsOpenAccessPanel === 'function', null, { timeout: 20000 });
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' });
+    window.__kirim = [];
+    window.authRun = async (fn, ...args) => {
+      if (fn === 'apiGetAccessControl') return { ok: true, laporan_tim: 'AKTIF', administrasi_edit: 'NONAKTIF', lhi_global_block: 'NONAKTIF' };
+      if (fn === 'apiListStaff') return { ok: true, data: [{ staff_id: 'KAIPSRS', nama: 'Herry', role: 'KA_IPSRS', status: 'Aktif' }, { staff_id: 'KASIE-ME', nama: 'Pantiarso', role: 'KASIE', status: 'Aktif' }, { staff_id: 'A1', nama: 'Andi', role: 'PETUGAS', status: 'Aktif' }] };
+      if (fn === 'apiListEditPermissions') return { ok: true, data: [{ permission_id: 'P1', granted_to_staff_id: 'KASIE-ME', granted_to_staff_name: 'Pantiarso', target_staff_id: 'SEMUA_TIM', target_staff_name: 'Semua tim (kecuali KA IPSRS)', is_active: true }] };
+      if (fn === 'apiSetEditPermission') { window.__kirim.push(args); return { ok: true }; }
+      return { ok: true, data: null };
+    };
+  });
+  await page.evaluate(() => window.__ipsrsOpenAccessPanel());
+  await expect(page.locator('#permTarget option').first()).toHaveAttribute('value', 'SEMUA_TIM');
+  await expect(page.locator('#permTarget option').first()).toHaveText('Semua tim (kecuali KA IPSRS)');
+  const baris = page.locator('.access-table tbody tr').first();
+  await expect(baris).toContainText('Semua tim (kecuali KA IPSRS)');
+  await expect(baris.locator('td').nth(2)).toHaveText('AKTIF');
+  await expect(baris.locator('button')).toHaveText('Cabut');
+  await baris.locator('button').click();
+  await expect.poll(() => page.evaluate(() => window.__kirim)).toEqual([['KASIE-ME', 'SEMUA_TIM', false]]);
+  // Memberi izin Semua tim dari formulir.
+  await page.locator('#permGrantee').selectOption('KASIE-ME');
+  await page.locator('#permTarget').selectOption('SEMUA_TIM');
+  await page.locator('button', { hasText: 'Simpan Izin' }).click();
+  await expect.poll(() => page.evaluate(() => window.__kirim.length)).toBe(2);
+  expect(await page.evaluate(() => window.__kirim[1])).toEqual(['KASIE-ME', 'SEMUA_TIM', true]);
+});
+
 test('Hak Akses button follows the logged-in account', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ipsrsOpenAccessPanel === 'function', null, { timeout: 20000 });

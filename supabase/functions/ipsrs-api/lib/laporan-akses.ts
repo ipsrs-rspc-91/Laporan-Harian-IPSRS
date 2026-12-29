@@ -2,6 +2,11 @@
 // Pengolah dan pemeriksa isi laporan ada di laporan-data.ts; aturan kategori di kategori.ts (dirapikan 08-12-2026).
 import { OWNER_ROLE_CACHE_TTL, PERMISSION_CACHE_TTL, accessSettingCache, reportOwnerRoleCache } from "./cache.ts";
 
+// Izin edit khusus untuk seluruh tim (keputusan KA IPSRS 29-12-2026): satu baris edit_permissions dengan
+// target_staff_id SEMUA_TIM berarti boleh mengedit laporan semua petugas, termasuk petugas baru nanti, kecuali
+// laporan KA IPSRS. Laporan KA IPSRS tetap hanya dapat diedit KA IPSRS.
+export const SEMUA_TIM = "SEMUA_TIM";
+export const SEMUA_TIM_NAMA = "Semua tim (kecuali KA IPSRS)";
 export async function reportOwnerRole(db:any,staffId:string){
  const k=String(staffId||"").trim();
  if(!k)return "";
@@ -45,7 +50,7 @@ export async function canEditReport(db:any,s:any,r:any){
  const {data,error}=await db.from("edit_permissions")
    .select("permission_id")
    .eq("granted_to_staff_id",s.staff_id)
-   .eq("target_staff_id",r.staff_id)
+   .in("target_staff_id",[String(r.staff_id||""),SEMUA_TIM])
    .eq("is_active",true)
    .limit(1)
    .maybeSingle();
@@ -80,7 +85,7 @@ export async function reportPolicyBatch(db:any,s:any,rows:any[]){
    const own=r.staff_id===s.staff_id;
    const ownerIsKa=String(r.role_snapshot||'').toUpperCase()==="KA_IPSRS"||ownerRoles.get(ownerId)==="KA_IPSRS";
    if(s.role==="KA_IPSRS"||(own&&!ownerIsKa)||(!ownerIsKa&&teamAccess))visible.add(id);
-   if(s.role==="KA_IPSRS"||(own&&!ownerIsKa)||(adminEdit&&!ownerIsKa)||(!ownerIsKa&&permissionTargets.has(ownerId)))editable.add(id);
+   if(s.role==="KA_IPSRS"||(own&&!ownerIsKa)||(adminEdit&&!ownerIsKa)||(!ownerIsKa&&(permissionTargets.has(ownerId)||permissionTargets.has(SEMUA_TIM))))editable.add(id);
  }
  return{visible,editable};
 }
