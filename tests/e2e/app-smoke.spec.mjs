@@ -1353,24 +1353,60 @@ test('Hak Akses edit permission offers Semua tim, replaces the Administrasi swit
     };
   });
   await page.evaluate(() => window.__ipsrsOpenAccessPanel());
-  await expect(page.locator('#permTarget option').first()).toHaveAttribute('value', 'SEMUA_TIM');
+  await expect(page.locator('#permTarget input').first()).toHaveAttribute('value', 'SEMUA_TIM');
   // Saklar "Administrasi — Izin Edit" sudah digabung ke Izin Edit Khusus (29-12-2026).
   await expect(page.locator('#accessContent')).not.toContainText('Administrasi — Izin Edit');
   await expect(page.locator('#accessContent [data-key="ADMINISTRASI_EDIT"]')).toHaveCount(0);
   await expect(page.locator('#accessContent [data-key="LAPORAN_TIM"]')).toHaveCount(1);
-  await expect(page.locator('#permTarget option').first()).toHaveText('Semua tim (kecuali KA IPSRS)');
+  await expect(page.locator('#permTarget .access-target-item').first()).toHaveText('Semua tim (kecuali KA IPSRS)');
   const baris = page.locator('.access-table tbody tr').first();
   await expect(baris).toContainText('Semua tim (kecuali KA IPSRS)');
   await expect(baris.locator('td').nth(2)).toHaveText('AKTIF');
   await expect(baris.locator('button')).toHaveText('Cabut');
   await baris.locator('button').click();
   await expect.poll(() => page.evaluate(() => window.__kirim)).toEqual([['KASIE-ME', 'SEMUA_TIM', false]]);
-  // Memberi izin Semua tim dari formulir.
+  // Memberi izin Semua tim dari formulir: pilihan per petugas ikut dinonaktifkan.
   await page.locator('#permGrantee').selectOption('KASIE-ME');
-  await page.locator('#permTarget').selectOption('SEMUA_TIM');
+  await page.locator('#permTarget input[value="SEMUA_TIM"]').check();
+  await expect(page.locator('#permTarget input[value="A1"]')).toBeDisabled();
   await page.locator('button', { hasText: 'Simpan Izin' }).click();
   await expect.poll(() => page.evaluate(() => window.__kirim.length)).toBe(2);
   expect(await page.evaluate(() => window.__kirim[1])).toEqual(['KASIE-ME', 'SEMUA_TIM', true]);
+});
+
+// Izin Edit Khusus untuk beberapa petugas sekaligus (permintaan KA IPSRS 29-12-2026: ketua tim dengan 4 anak buah).
+test('Hak Akses edit permission can be given for several staff at once', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ipsrsOpenAccessPanel === 'function', null, { timeout: 20000 });
+  await page.evaluate(() => {
+    window.getSession = () => ({ role: 'KA_IPSRS', staff_id: 'KAIPSRS', nama: 'Uji', token: 't' });
+    window.__kirim = [];
+    const staf = [['KAIPSRS', 'Herry', 'KA_IPSRS'], ['KETUA', 'Ketua Tim', 'PETUGAS'], ['T1', 'Anggota 1', 'PETUGAS'], ['T2', 'Anggota 2', 'PETUGAS'], ['T3', 'Anggota 3', 'PETUGAS'], ['T4', 'Anggota 4', 'PETUGAS'], ['X9', 'Lain', 'PETUGAS']]
+      .map(([staff_id, nama, role]) => ({ staff_id, nama, role, status: 'Aktif' }));
+    window.authRun = async (fn, ...args) => {
+      if (fn === 'apiGetAccessControl') return { ok: true, laporan_tim: 'AKTIF', lhi_global_block: 'NONAKTIF' };
+      if (fn === 'apiListStaff') return { ok: true, data: staf };
+      if (fn === 'apiListEditPermissions') return { ok: true, data: [] };
+      if (fn === 'apiSetEditPermission') { window.__kirim.push(args); return args[1] === 'T3' ? { ok: false, msg: 'Uji gagal' } : { ok: true }; }
+      return { ok: true, data: null };
+    };
+    window.__pesan = []; window.alert = (m) => window.__pesan.push(String(m));
+  });
+  await page.evaluate(() => window.__ipsrsOpenAccessPanel());
+  await page.locator('#permGrantee').selectOption('KETUA');
+  // Petugas yang diberi izin tidak muncul sebagai pilihan untuk dirinya sendiri; KA IPSRS tidak ada di daftar.
+  await expect(page.locator('#permTarget .access-target-item[data-staf="KETUA"]')).toBeHidden();
+  await expect(page.locator('#permTarget .access-target-item[data-staf="KAIPSRS"]')).toHaveCount(0);
+  // Tanpa pilihan: ditolak tanpa memanggil server.
+  await page.locator('button', { hasText: 'Simpan Izin' }).click();
+  expect(await page.evaluate(() => [window.__kirim.length, window.__pesan[0]])).toEqual([0, 'Pilih minimal satu petugas atau Semua tim.']);
+  for (const id of ['T1', 'T2', 'T3', 'T4']) await page.locator(`#permTarget input[value="${id}"]`).check();
+  await expect(page.locator('#permTargetJumlah')).toHaveText('(4 petugas dipilih)');
+  await page.locator('button', { hasText: 'Simpan Izin' }).click();
+  await expect.poll(() => page.evaluate(() => window.__kirim.length)).toBe(4);
+  expect(await page.evaluate(() => window.__kirim)).toEqual([['KETUA', 'T1', true], ['KETUA', 'T2', true], ['KETUA', 'T3', true], ['KETUA', 'T4', true]]);
+  // Satu yang gagal disebut namanya; yang lain tetap tersimpan.
+  await expect.poll(() => page.evaluate(() => window.__pesan[1] || '')).toContain('Anggota 3: Uji gagal');
 });
 
 test('Hak Akses button follows the logged-in account', async ({ page }) => {

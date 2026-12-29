@@ -20,6 +20,16 @@
 .access-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:14px}
 .access-form label{font-size:12px;font-weight:700;color:#475569}
 .access-form select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+.access-target-list{max-height:220px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:4px 0}
+.access-target-item{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13px;font-weight:500;color:#1e293b;cursor:pointer;text-transform:none;letter-spacing:normal}
+.access-target-item[hidden]{display:none}
+.access-target-item input{width:16px;height:16px;flex:0 0 auto}
+.access-target-item input:disabled{cursor:not-allowed}
+.access-target-item:has(input:disabled){color:#94a3b8}
+.access-target-semua{border-bottom:1px solid #e2e8f0;font-weight:700}
+/* Daftar centang lebih tinggi dari pilihan biasa: kolom diratakan atas, tombol Simpan tetap di bawah. */
+.access-form:has(.access-target-list){align-items:start}
+.access-form:has(.access-target-list)>.access-btn-primary{align-self:end}
 .access-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
 .access-table th,.access-table td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}
 .access-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}

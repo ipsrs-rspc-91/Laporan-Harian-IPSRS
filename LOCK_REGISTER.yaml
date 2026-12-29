@@ -146,7 +146,7 @@ modules:
   - id: HAK_AKSES
     name: "Hak Akses, izin edit, panel petugas, kartu Kode Reset"
     status: STABLE_CANDIDATE
-    version: "HAK_AKSES-2026.12.29.02"
+    version: "HAK_AKSES-2026.12.29.03"
     baseline_commit: "302d887999166ce63d9ab9e4693bddfe90670a25"
     protected_files:
       - "frontend/modules/hak-akses/access-control.js"
@@ -166,6 +166,7 @@ modules:
       - "reset-code-strengthen"
       - "report-edit-permission"
       - "edit-permission-semua-tim"
+      - "edit-permission-banyak-petugas"
 
   - id: REPORT
     name: "Form Input / siklus laporan"
