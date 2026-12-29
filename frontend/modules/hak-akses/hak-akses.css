@@ -8,6 +8,8 @@
 .access-head h2{margin:0 0 5px}
 .access-muted{color:#64748b;font-size:13px}
 .access-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+/* Sejak 29-12-2026 hanya satu saklar (Visibilitas Laporan Tim); Administrasi Izin Edit digabung ke Izin Edit Khusus. */
+.access-grid.access-grid-satu{grid-template-columns:1fr}
 .access-card{border:1px solid #e2e8f0;border-radius:14px;padding:16px}
 .access-card h3{margin:0 0 6px;font-size:15px}
 .access-row{display:flex;justify-content:space-between;align-items:center;gap:12px}

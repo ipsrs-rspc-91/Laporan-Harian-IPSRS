@@ -72,7 +72,7 @@
 
     if(ownerId && ownerId === String(CURRENT_SESSION.staff_id||'').trim()) return true;
 
-    // ADMINISTRASI_EDIT adalah setting server-side. Jika backend mengirim
+    // Izin edit laporan orang lain (Izin Edit Khusus) diputuskan server. Jika backend mengirim
     // CanEdit=true, gunakan nilai tersebut agar UI tidak berbeda dengan server.
     if(report.CanEdit === true || report.canEdit === true) return true;
 

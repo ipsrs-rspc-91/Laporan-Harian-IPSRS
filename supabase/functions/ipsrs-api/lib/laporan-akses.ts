@@ -43,10 +43,8 @@ export async function canEditReport(db:any,s:any,r:any){
  if(r.staff_id===s.staff_id)return{ok:true};
  if(String(r.role_snapshot||"").toUpperCase()==="KA_IPSRS")return{ok:false,reason:"Laporan KA IPSRS hanya dapat diedit oleh KA IPSRS."};
  if((await reportOwnerRole(db,r.staff_id))==="KA_IPSRS")return{ok:false,reason:"Laporan KA IPSRS hanya dapat diedit oleh KA IPSRS."};
- if(s.role==="ADMINISTRASI"){
-   if((await accessSetting(db,"ADMINISTRASI_EDIT","NONAKTIF"))==="AKTIF")return{ok:true};
-   return{ok:false,reason:"Administrasi tidak memiliki izin edit laporan staf lain saat ADMINISTRASI_EDIT NONAKTIF."};
- }
+ // Saklar ADMINISTRASI_EDIT digabung ke Izin Edit Khusus (keputusan KA IPSRS 29-12-2026): Administrasi kini sama
+ // dengan petugas lain, hanya mengedit laporan orang lain bila diberi izin di edit_permissions.
  const {data,error}=await db.from("edit_permissions")
    .select("permission_id")
    .eq("granted_to_staff_id",s.staff_id)
@@ -70,10 +68,8 @@ export async function reportPolicyBatch(db:any,s:any,rows:any[]){
  const ownOnly=(rows||[]).every((r:any)=>r.staff_id===s.staff_id);
  const ownerRoles=(s.role==="KA_IPSRS"||ownOnly)?new Map<string,string>():await bulkOwnerRoles(db,rows);
  const teamAccess=s.role==="KA_IPSRS"||ownOnly||await accessSetting(db,"LAPORAN_TIM","NONAKTIF")==="AKTIF";
- let adminEdit=false;
  const permissionTargets=new Set<string>();
- if(s.role==="ADMINISTRASI")adminEdit=await accessSetting(db,"ADMINISTRASI_EDIT","NONAKTIF")==="AKTIF";
- else if(s.role!=="KA_IPSRS"){
+ if(s.role!=="KA_IPSRS"){
    const {data,error}=await db.from("edit_permissions").select("target_staff_id").eq("granted_to_staff_id",s.staff_id).eq("is_active",true);
    if(error)throw error;
    for(const p of data||[])permissionTargets.add(String(p.target_staff_id||''));
@@ -85,7 +81,7 @@ export async function reportPolicyBatch(db:any,s:any,rows:any[]){
    const own=r.staff_id===s.staff_id;
    const ownerIsKa=String(r.role_snapshot||'').toUpperCase()==="KA_IPSRS"||ownerRoles.get(ownerId)==="KA_IPSRS";
    if(s.role==="KA_IPSRS"||(own&&!ownerIsKa)||(!ownerIsKa&&teamAccess))visible.add(id);
-   if(s.role==="KA_IPSRS"||(own&&!ownerIsKa)||(adminEdit&&!ownerIsKa)||(!ownerIsKa&&(permissionTargets.has(ownerId)||permissionTargets.has(SEMUA_TIM))))editable.add(id);
+   if(s.role==="KA_IPSRS"||(own&&!ownerIsKa)||(!ownerIsKa&&(permissionTargets.has(ownerId)||permissionTargets.has(SEMUA_TIM))))editable.add(id);
  }
  return{visible,editable};
 }

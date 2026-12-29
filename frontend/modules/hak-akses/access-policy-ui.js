@@ -9,7 +9,7 @@
     if(s.role === 'KA_IPSRS') return true;
     if(String(report.StaffID||'') === String(s.staff_id||'')) return true;
     if(String(report.Role||'') === 'KA_IPSRS') return false;
-    // Server mengirim CanEdit per laporan (termasuk aturan ADMINISTRASI_EDIT dan izin edit khusus);
+    // Server mengirim CanEdit per laporan (termasuk izin edit khusus);
     // tampilan tidak boleh memberi hak edit sendiri bila server mengirim CanEdit=false.
     return report.CanEdit === true;
   }, 'hak-akses');

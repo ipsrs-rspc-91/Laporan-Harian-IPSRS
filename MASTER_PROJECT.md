@@ -277,7 +277,7 @@ Hak akses akhir ditegakkan oleh fungsi server `ipsrs-api` dan RLS database. Tamp
 |---|---|---|---|
 | Membuat laporan | Ya | Ya | Ya |
 | Mengedit laporan sendiri | Ya | Ya | Ya |
-| Mengedit laporan petugas lain | Ya (semua) | Hanya jika pengaturan `ADMINISTRASI_EDIT` AKTIF; tidak untuk laporan KA IPSRS | Hanya jika diberi izin di `edit_permissions`; tidak untuk laporan KA IPSRS |
+| Mengedit laporan petugas lain | Ya (semua) | Hanya jika diberi izin di `edit_permissions` (per petugas atau Semua tim; sejak 29-12-2026 saklar `ADMINISTRASI_EDIT` digabung ke sini); tidak untuk laporan KA IPSRS | Hanya jika diberi izin di `edit_permissions`; tidak untuk laporan KA IPSRS |
 | Menghapus laporan (soft delete) | Ya | Tidak | Tidak |
 | Melihat jejak audit | Ya (menu logo, Manajemen, Jejak Audit; unduh Excel) | Tidak | Tidak |
 | Melihat dan mengubah pengaturan akses | Lihat dan ubah | Lihat saja | Tidak |
@@ -467,7 +467,7 @@ Penegakan blokir LHI (individual dan global) dilakukan di setiap permintaan ke `
 - **Tabel utama:** `reports`, `staff`, `master_data`, `report_history`, `audit_log`, `access_settings`, `edit_permissions`, serta tabel LHI (`lhi_discipline_incidents`, `lhi_discipline_obligations`, `lhi_obligation_events`, `lhi_discipline_notifications`, `lhi_block_history`, dan tabel pemulihan). Daftar kolom lengkap di `supabase/schema/tables.sql`.
 - **Penjadwal:** pg_cron `lhi-discipline-scheduler-every-5-minutes` menjalankan `run_lhi_discipline_scheduler()` setiap 5 menit.
 - **Aturan data:** ID laporan unik; versi naik setiap edit; riwayat menyimpan sebelum dan sesudah; hapus laporan memakai `deleted_at` (soft delete); snapshot nama, bidang, dan peran petugas disimpan di laporan.
-- **Keamanan:** RLS aktif; hak edit Administrasi untuk laporan staf lain mengikuti pengaturan `ADMINISTRASI_EDIT` dan `edit_permissions`; laporan KA IPSRS dilindungi dari edit pihak lain.
+- **Keamanan:** RLS aktif; hak edit laporan staf lain (termasuk Administrasi) hanya dari `edit_permissions`, per petugas atau target `SEMUA_TIM`; laporan KA IPSRS dilindungi dari edit pihak lain.
 
 ### 8.1 Migrasi database
 1. Migrasi baru dibuat sebagai file `supabase/migrations/<versi 14 digit>_<nama>.sql` di GitHub.
@@ -490,7 +490,7 @@ Daftar kolom lengkap ada di `supabase/schema/tables.sql`. Tabel berikut menjelas
 | `audit_log` | Jejak tindakan penting | `audit_id`, `timestamp`, `staff_id`, `action`, `report_id`, nilai lama dan baru | Tidak dihapus |
 | `master_data` | Area, item, kategori | `id`, `data_type`, `parent_id`, `name`, `sort_order`, `is_active` | Sumber utama pilihan Form Input |
 | `master_item_review_queue` | Item baru yang menunggu diperiksa KA IPSRS | | Diperiksa lewat menu master data |
-| `access_settings` | Pengaturan akses | `key` (contoh `LAPORAN_TIM`, `ADMINISTRASI_EDIT`), `value` | Diubah hanya oleh KA IPSRS |
+| `access_settings` | Pengaturan akses | `key` (contoh `LAPORAN_TIM`; baris `ADMINISTRASI_EDIT` tinggal catatan sejarah sejak 29-12-2026), `value` | Diubah hanya oleh KA IPSRS |
 | `edit_permissions` | Izin edit antar petugas | `granted_to_staff_id`, `target_staff_id`, `is_active` | Diatur hanya oleh KA IPSRS |
 | `lhi_discipline_obligations`, `lhi_obligation_events` | Kewajiban dan peristiwa LHI harian | | Diisi penjadwal |
 | `lhi_discipline_incidents`, `lhi_discipline_notifications` | Kejadian dan peringatan disiplin | | Satu peringatan per tahap per hari |
@@ -999,6 +999,7 @@ Urutan dan jadwal disetujui KA IPSRS pada 06-12-2026.
 | 2026-12-16 | Laporan KA IPSRS: kolom Area Kerja di Form Input sudah hijau saat pertama dibuka padahal bertulisan "Pilih area kerja…". Penyebab: saat data master dimuat, pilihan kosong "Pilih area kerja…" ikut terhapus dari daftar Area Kerja; begitu pilihan lain ditambahkan (Tambah Area Kerja Baru milik KA, atau Cek List Utilitas dari modul uji untuk petugas shift) browser diam-diam memilih area pertama (M.E. ( Kelistrikan )). Akibatnya kolom hijau, daftar Item ikut tersaring ke area itu, dan laporan bisa tersimpan dengan area yang tidak pernah dipilih. Perbaikan di area-kategori-picker.js: pilihan kosong selalu dipasang paling atas saat data master dimuat. Bukan dipulihkan dari arsip rollback, karena celah ini sudah ada sejak pemecahan modul 06-12-2026 dan arsip akan membatalkan semua perbaikan sesudahnya. Uji baru gagal di kode lama (area terisi M.E. ( Kelistrikan )) dan lulus di kode baru. Uji lokal 86 dari 86 lulus. |
 | 2026-12-19 | Keputusan KA IPSRS: Grafik Cek List (sub-tab di Laporan, termasuk Monitoring LVMDP dan unduhan Excel) dibuka untuk semua petugas yang login agar bisa memantau bersama dan memberi saran. Server: apiCekListData tidak lagi dijaga saklar modul uji; apiCekListShift (pengingat per shift) tetap dijaga. Frontend: cek-list-grafik.js menampilkan sub-tab bila ada sesi, dan menyembunyikannya sesudah keluar. Form Input Cek List tetap mengikuti saklar modul uji (8 petugas shift dan KA). Nama petugas, status, dan keterangan di grafik tetap mengikuti hak lihat laporan (petugas tanpa hak lihat melihat "Petugas lain"). Uji baru gagal di kode lama dan lulus di kode baru; uji server: staf di luar modul uji mendapat data grafik, pengingat shift tetap ditolak. |
 | 2026-12-29 | Keputusan KA IPSRS: Pantiarso (KASIE-ME) boleh mengedit laporan semua tim kecuali laporan KA IPSRS. Izin Edit Khusus kini punya target "Semua tim (kecuali KA IPSRS)" (target_staff_id SEMUA_TIM) yang ikut mencakup petugas baru; laporan KA IPSRS tetap hanya dapat diedit KA IPSRS (canEditReport dan reportPolicyBatch di laporan-akses.ts). Server menolak memberi izin kepada akun KA IPSRS. Migrasi 20261229010000 memberi izin itu kepada Pantiarso atas nama KA IPSRS dan mencatat jejak audit SET_EDIT_PERMISSION; dapat dicabut dari panel Hak Akses. Temuan saat memeriksa: kolom is_active bertipe boolean, tetapi panel Hak Akses membandingkannya dengan teks AKTIF, sehingga izin aktif tampil NONAKTIF dengan tombol Aktifkan dan tidak dapat dicabut dari panel. Sudah diperbaiki. Uji baru gagal di kode lama dan lulus di kode baru; uji server: sebelum izin tidak bisa mengedit, sesudah izin bisa mengedit laporan petugas lain dan petugas baru tetapi tidak laporan KA IPSRS, sesudah dicabut kembali tidak bisa. |
+| 2026-12-29 | Keputusan KA IPSRS: saklar "Administrasi — Izin Edit" (`ADMINISTRASI_EDIT`) digabung ke Izin Edit Khusus. Kartu saklarnya dihapus dari panel Hak Akses; server tidak lagi membaca `ADMINISTRASI_EDIT` dan menolak mengubahnya; Administrasi kini sama dengan petugas lain, hanya mengedit laporan orang lain bila diberi izin di `edit_permissions`. Agar tidak ada hak yang hilang, migrasi 20261229020000 memberi Izin Edit Khusus Semua tim kepada petugas ADMINISTRASI aktif (Riko Ferdyan) karena saklar lama sedang AKTIF, dicatat di jejak audit atas nama KA IPSRS. private.can_edit_report disamakan (cabang Administrasi dibuang, SEMUA_TIM dikenali; fungsi ini tidak dipakai kebijakan RLS mana pun). Catatan dokumen yang masih menyebut Administrasi dapat mereset password ikut dibetulkan (sejak 13-12-2026 hanya KA IPSRS). |
 Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan bukti verifikasi.
 
 ---
@@ -1053,11 +1054,11 @@ Entri baru ditulis singkat: tanggal, permintaan KA IPSRS, modul, commit, dan buk
 6. Isi LHI pada hari kerja. Setiap petugas berhak libur 2 hari per minggu dan tidak wajib mengisi LHI pada hari liburnya. Tujuh hari kalender berturut-turut tanpa LHI menyebabkan hak akses diblokir (aturan lengkap di README Form Blok).
 
 **Administrasi IPSRS**
-- Dapat mereset password petugas. Dapat mengedit laporan petugas lain hanya bila pengaturan `ADMINISTRASI_EDIT` diaktifkan KA IPSRS.
+- Reset password petugas hanya oleh KA IPSRS (sejak 13-12-2026). Dapat mengedit laporan petugas lain hanya bila diberi Izin Edit Khusus oleh KA IPSRS (sejak 29-12-2026; dulu saklar `ADMINISTRASI_EDIT`).
 
 **KA IPSRS**
 - **Jejak Audit** (menu logo, Manajemen): melihat siapa melakukan apa dan kapan, menyaring, dan mengunduh Excel.
-- **Hak Akses** (menu akun): mengatur `LAPORAN_TIM`, `ADMINISTRASI_EDIT`, izin edit, reset password, membuka blokir LHI individual, dan melihat Riwayat Petugas Terblokir.
+- **Hak Akses** (menu akun): mengatur `LAPORAN_TIM`, Izin Edit Khusus (per petugas atau Semua tim), reset password, membuka blokir LHI individual, dan melihat Riwayat Petugas Terblokir.
 - **Menu logo:** informasi sistem dan manajemen data.
 - **Cadangan data:** minimal sebulan sekali buka menu logo, Manajemen, lalu tekan Cadangkan Data. File `cadangan-lhi-tanggal.json` tersimpan di folder Download; pindahkan ke hardisk eksternal atau Google Drive. Aplikasi mengingatkan setelah login bila sudah 30 hari belum dicadangkan.
 - **Blokir global:** pada layar Form Blok, masukkan angka Reset, lalu di Mode Pemulihan tekan Buka Hak Akses untuk memulai masa kelonggaran.
